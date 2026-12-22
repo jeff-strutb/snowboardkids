@@ -1,0 +1,236 @@
+token,name,meaning
+func_80054AE4,ArcingShotFly,flies the falling shot and bursts it where it lands
+func_80054C8C,ArcingShotThrow,throws the falling shot
+func_80054CCC,RandomShotBegin,begins the random shot
+func_80054D0C,RandomShotSetUp,sets the random shot up once its pictures are there
+func_80054D70,RandomShotTryHit,looks whether the random shot has met a rider and does one of five things to him
+func_80054F44,RandomShotLaunch,lets the random shot go
+func_800550B4,RandomShotFly,flies the random shot after the rider ahead of it
+func_800553A8,RandomShotEnd,gives the random shot's pictures back when it has ended
+func_800553D4,RandomShotThrow,throws the random shot
+func_80055418,TargetShotBegin,begins the target shot
+func_80055460,TargetShotSetUp,sets the target shot up once its pictures are there
+func_800554BC,TargetShotTryHit,looks whether the target shot has met a target
+func_800554FC,TargetShotLaunch,lets the target shot go
+func_80055650,TargetShotFly,flies the target shot
+func_80055820,TargetShotThrow,throws the target shot
+func_80055864,CourseShotBegin,begins the course's shot
+func_800558A4,CourseShotSetUp,sets the course's shot up once its pictures are there
+func_80055900,CourseShotTryHit,looks whether the course's shot has met a rider
+func_80055964,CourseShotLaunch,lets the course's shot go
+func_80055A84,CourseShotFly,flies the course's shot
+func_80055C80,CourseShotFire,fires the course's shot
+func_80055D10,CourseFactsFind,finds what is known of a course: where its goal is and more
+func_80055D34,CourseLoadFirstFile,loads the first of a course's three packed files
+func_80055D7C,CourseLoadSecondFile,loads the second of a course's three packed files
+func_80055DC4,CourseLoadPlainFile,loads the one file of a course that is not packed
+func_80055DF8,CourseLoadThirdFile,"loads the third of a course's packed files, the largest"
+func_80055E40,CourseFirstRecord,finds the first of three records the program holds for a course
+func_80055E54,CourseSecondRecord,finds the second of three records the program holds for a course
+func_80055E68,CourseThirdRecord,finds the third of three records the program holds for a course
+func_80055E7C,CommonLoadPlainFile,loads the file that is not packed and lies before those of the courses
+func_80055EA4,CommonLoadPackedFile,loads the packed file that goes with func_80055E7C's; the same things use both
+func_80055ED0,CourseThingsLoadLargeFile,loads the large packed file many things on a course are drawn from
+func_80055EFC,CourseThingsLoadSecondSmall,loads the second small packed file for things on a course
+func_80055F28,CourseThingsLoadThirdSmall,loads the third small packed file for things on a course
+func_80055F54,CourseThingsLoadFourthSmall,loads the fourth small packed file for things on a course
+func_80055F80,CourseThingsLoadFirstSmall,"loads the first small packed file, which menus use too"
+func_80055FB0,BootStart,starts the game
+func_8005600C,BootIdleThread,"starts the main thread, then idles for ever"
+func_80056080,SoundSceneBegin,begins the scene that makes the sound
+func_8005610C,SoundSceneSetUp,starts the music player and empties everything here
+func_8005628C,SoundSceneUpdate,plays the frame's sounds as they are heard from the ears
+func_80056914,SoundAddEar,"puts an ear up for this frame, one that has no number"
+func_80056990,SoundSetReach,sets how far sounds are heard
+func_800569A4,SoundPutEar,"puts an ear up for this frame, or moves it when it is up already"
+func_80056A88,SoundPutEarWithEcho,"puts an ear up for this frame that hears an echo, or moves it"
+func_80056B7C,SoundAt,"asks for a sound at a place, once"
+func_80056C6C,SoundAtOnChannel,asks for a sound at a place on a channel of its own
+func_80056D64,SoundAtWithPriority,"asks for a sound at a place on a channel, with a priority"
+func_80056E64,SoundAtPitched,"asks for a sound at a place that goes on, at a pitch"
+func_80056F8C,SoundAtPitchedWithVolume,"asks for a sound at a place that goes on, at a pitch and a volume"
+func_800570BC,SoundCountStarted,counts a sound that was started
+func_800570E0,SongTaskIdle,"the song's task, with no song: waits for one to be asked for"
+func_80057124,SongTaskLoad,loads the song that is wanted and the bank of its waves
+func_800571D0,SongTaskSetBank,tells the player about the loaded bank
+func_80057214,SongTaskStart,starts the loaded song
+func_800572B0,SongTaskPlaying,looks after the song while it plays
+func_800573F8,SongTaskFading,waits until the song has faded
+func_80057470,SongTaskStopped,"waits until the player has no song left, then waits for the next"
+func_800574A0,SongPlay,asks for a song
+func_800574E0,SongPlayWithEcho,asks for a song with an echo that is given
+func_80057514,SongPlaySwelling,asks for a song that swells up from silence
+func_80057550,SongSetVolume,moves the song's volume
+func_80057564,SongFadeOut,asks for the song to fade out
+func_8005758C,MusicThreadStart,starts the music thread
+func_80057614,MusicThreadMain,"the music thread: does what it is told, one command after the other"
+func_80057870,MusicStopForGood,fades everything out for good; the main thread does so before a reset
+func_800578DC,MusicStop,stops one sound or song
+func_80057928,MusicSetVolume,sets the volume of one sound or song
+func_80057974,MusicStartSong,starts a song
+func_800579CC,MusicStartSongDry,starts a song without an echo
+func_800579E8,MusicSetBank,tells the player about a bank that was loaded
+func_80057A34,MusicIsPlaying,asks whether a sound or song still plays
+func_80057A7C,MusicCountSounds,asks whether any sound still plays
+func_80057ABC,MusicStopChannel,stops what plays on a channel
+func_80057B1C,MusicStopSounds,"stops all sounds, but not the song"
+func_80057B70,ChannelKeepPitched,keeps a sound with a pitch going on a channel
+func_80057CB4,ChannelKeepPitchedEcho,"keeps a sound with a pitch going on a channel, with some echo"
+func_80057CE4,ChannelPlay,"plays a sound on a channel, in place of what plays there"
+func_80057DF0,ChannelPlayEcho,plays a sound on a channel with some echo
+func_80057E18,ChannelPlayMiddle,"plays a sound on a channel, from the middle"
+func_80057F28,ChannelPlayMiddleEcho,"plays a sound on a channel, from the middle, with some echo"
+func_80057F48,ChannelPlayMiddleLow,"plays a sound on a channel, from the middle, with the least priority"
+func_80058048,ChannelPlayMiddleLowEcho,"plays a sound on a channel, from the middle, with the least priority, with some echo"
+func_80058064,ChannelPlayFull,"plays a sound on a channel at full volume, from the middle"
+func_80058138,ChannelPlayFullEcho,plays a sound on a channel at full volume with some echo
+func_80058154,ChannelPlayFullLow,"plays a sound on a channel at full volume, with the least priority"
+func_80058220,ChannelPlayFullLowEcho,"plays a sound on a channel at full volume, with the least priority, with some echo"
+func_8005823C,SoundOnceMiddle,"plays a sound once, from the middle"
+func_800582C0,SoundOnceMiddleEcho,"plays a sound once, from the middle, with some echo"
+func_800582DC,SoundOnce,plays a sound once
+func_80058360,SoundOnceEcho,plays a sound once with some echo
+func_80058380,SoundOnceLow,plays a sound once with the least priority
+func_800583F8,SoundOnceLowEcho,"plays a sound once with the least priority, with some echo"
+func_80058414,SoundOnceMiddleLow,"plays a sound once from the middle, with the least priority"
+func_80058490,SoundOnceMiddleLowEcho,"plays a sound once from the middle, with the least priority, with some echo"
+func_800584AC,SoundOnceFull,plays a sound once at full volume
+func_80058530,SoundOnceFullEcho,plays a sound once at full volume with some echo
+func_8005854C,SoundOnceFullLow,"plays a sound once at full volume, with the least priority"
+func_800585C8,SoundOnceFullLowEcho,"plays a sound once at full volume, with the least priority, with some echo"
+func_800585E4,MusicCountAll,asks whether anything still plays
+func_80058638,MusicCountSongs,asks whether a song still plays
+func_80058690,RiderSetStats,works out a rider's numbers for the ride
+func_80058804,RiderTopSpeed,"works out the top speed of a rider on a board, for a menu to show"
+func_800588E0,HitAskGround,"asks for a state that comes from the ground or a thing on the course, with a push"
+func_80058924,HitAskLight,asks for state 3
+func_80058950,HitAskPushBack,asks for a rider to be pushed back the way something came from
+func_800589A0,HitAskFall,asks for state 0x32
+func_800589CC,HitAskHardPush,"asks for state 0x31, a hard push off something"
+func_80058A10,HitAskByScatterShot,asks for state 0x33; a shot does it
+func_80058A3C,HitAskByShotSecond,asks for state 0x34; a shot does it
+func_80058A68,HitAskByCommonShot,asks for state 0x35; the common shot and the course's own do it
+func_80058A94,HitAskByShotFourth,asks for state 0x36; a shot does it
+func_80058AC0,HitAskByShotFifth,asks for state 0x3C; a shot does it
+func_80058AEC,HitAskThrown,"asks for state 0x3D, being thrown by a burst"
+func_80058B30,HitAskByBoss,"asks for state 0x3E, when a boss's weapon hits"
+func_80058B68,HitAskStrong,asks for state 0x50
+func_80058B94,HitAskStrongest,"asks for state 0x64, the strongest"
+func_80058BB0,ItemGiveFastHelper,gives a rider the fast one of the two helpers on his back
+func_80058C10,ItemGiveLongHelper,gives a rider the helper of item 10
+func_80058C64,ItemGiveSlowHelper,gives a rider the slow one of the two helpers on his back
+func_80058CC4,ItemMakeUnseen,makes a rider unseen
+func_80058CFC,ItemUseUpdate,"has a rider use his weapon and his item, when he wants to"
+func_80059394,ItemWantsToFire,"tells whether a rider fires his weapon now, and which way"
+func_800597C0,ItemWantsToUse,tells whether a rider uses his item now
+func_80059A48,PurseAddCoins,"gives a rider coins, or takes some"
+func_80059A88,PurseAddPoints,"gives a rider points, or takes some"
+func_80059AC4,PurseCountCoins,tells how many coins a rider has
+func_80059ADC,VoiceOneOfThree,"has a rider shout one of three things, by lot"
+func_80059BD4,VoiceWhenFreeFourth,has a rider shout on the fourth occasion
+func_80059C24,VoiceShotHit,has a rider shout because his shot hit
+func_80059C90,VoiceFastHelper,has a rider shout as the fast helper takes hold of him
+func_80059CE0,VoiceWhenFreeSeventh,has a rider shout on the seventh occasion
+func_80059D30,VoiceOneOfTwo,"has a rider shout one of two things, by lot"
+func_80059DB8,VoiceTenth,has a rider shout on the tenth occasion
+func_80059DFC,VoiceEleventh,has a rider shout on the eleventh occasion
+func_80059E40,VoiceTwelfth,has a rider shout on the twelfth occasion
+func_80059E90,GroundFindCell,finds the ground cell under a point of a rider
+func_80059ED0,GroundKeepOffWalls,keeps a rider out of the walls
+func_8005A26C,GroundLayRider,lays a rider on the ground
+func_8005A930,GroundKeepBelowCeiling,notes the ground cell a rider is over and keeps him from flying too high
+func_8005A9A8,GoalReachLap,looks whether a rider comes to the goal between two laps
+func_8005AA9C,GoalIsNear,looks whether a rider is at the goal
+func_8005AB58,TouchRiders,pushes a rider away from the riders he touches
+func_8005AE8C,TouchBoss,pushes a rider away from the boss
+func_8005B24C,TouchFindRider,finds the rider that a thing touches
+func_8005B400,TouchTestRider,tells whether a rider touches a thing
+func_8005B548,TouchFindHit,finds the rider that a shot hits
+func_8005B730,TouchPushByBar,pushes the riders out of a thing that is long and moves along its way
+func_8005B9E4,TouchPushByPost,"pushes the riders away from a thing that stands upright, and throws the first who runs into it hard back"
+func_8005BCB8,TouchHitByPost,"pushes the riders away from a thing that stands upright, and hits those who run into it hard"
+func_8005BF50,TouchAimAtNearest,finds the way a shot must turn to get at the nearest rider before it
+func_8005C250,TouchBurst,throws all riders that a burst reaches
+func_8005C454,TouchFindHitAndWay,finds the rider that a thing hits and how he lies from it
+func_8005C60C,TouchPushByBall,pushes a rider away from a thing
+func_8005C838,TouchAddTarget,hangs a rider into the list of those that can be hit
+func_8005C868,BossLayOnGround,lays a boss on the ground
+func_8005CE98,CourseWayAt,finds the way along the course where a rider is
+D_80090F90,course_facts,the goal of each course and more
+D_80091250,course_first_files,each course's first packed file
+D_80091310,course_second_files,each course's second packed file
+D_800913D0,course_plain_files,each course's file that is not packed
+D_80091450,course_third_files,each course's third packed file
+D_80091510,course_first_records,the first of three records the program holds for each course
+D_80091550,course_second_records,the second of three records the program holds for each course
+D_80091590,course_third_records,the third of three records the program holds for each course
+D_800A24B0,idle_thread,the first thread
+D_800A27E0,main_thread,the thread the game runs in
+D_80092E28,sound_effects,the tracks of all sounds
+D_80093308,sound_effect_priorities,the priority of each sound
+D_800937E8,song_files,the songs in the cartridge
+D_80093974,song_bank_files,the banks of the songs' waves
+D_80093B00,song_waves,where each song's waves lie in the cartridge
+D_80093B84,song_echoes,the echo of each song
+D_80093BA5,music_thread_runs,set when the music thread can be sent commands
+D_80093BA6,music_stopped_for_good,set once everything was faded out before a reset
+D_800A2990,sound_state,what the sound's scene keeps
+D_800A2998,music_thread,the thread that calls the music player
+D_800A2B48,music_thread_stack,its stack
+D_800A2CD0,music_commands,the queue of commands to the music thread
+D_800A2CE8,music_command_room,room for one command
+D_800A2CF0,music_answers,the queue of its answers
+D_800A2D08,music_answer_room,room for one answer
+D_800A2D10,music_order,what the command needs
+D_80093BB0,board_rider_stats,each rider's numbers on each board
+D_80093F7C,one_rider_stats,the numbers in the mode with one rider
+D_80093F90,voice_first_of_three,sounds of a shout by rider
+D_80093FA4,voice_second_of_three,sounds of a shout by rider
+D_80093FB8,voice_third_of_three,sounds of a shout by rider
+D_80093FE0,voice_shot_hit,the shout when his shot hit by rider
+D_80093FF4,voice_fast_helper,the shout as the fast helper takes hold by rider
+D_80094080,wall_points,the three points of a rider that are kept off the walls and their room
+D_800940B0,ground_points,the six points under a rider that are laid on the ground
+D_800940F8,lean_points,the two points at his sides that give how he leans
+D_80094110,first_boss_feet,the three points the first boss stands on
+D_80094134,second_boss_feet,the three points the second boss stands on
+D_80094158,third_boss_feet,the three points the third boss stands on
+D_820BADE0,use_odds,when riders that are not played use their things
+pl434,place_x,where the rider is
+pl438,place_y,how high he is
+pl43C,place_z,where the rider is
+pl458,ground_normal_x,the ground's normal under him
+pl45C,ground_normal_y,the ground's normal under him
+pl460,ground_normal_z,the ground's normal under him
+plA8E,pitch_angle,how the ground tips him forward
+plAA0,stat_speed,his top speed from his numbers and his board
+plAC4,asked_way,the way he is pushed
+plAC8,asked_push_x,the push that goes with it
+plACC,asked_push_y,the push that goes with it
+plAD0,asked_push_z,the push that goes with it
+plAE0,ball_radius,how large it is
+plB6C,coins,his coins
+plB70,points,his points
+plB76,weapon_wait,frames until one not played thinks of firing
+plB78,item_wait,frames until one not played thinks of using his item
+plB7E,buttons_pressed,the buttons pressed in this frame
+plB94,ground_cell,the ground cell he is over
+plB9A,helper_time,how long the helper on his back stays
+plBA4,unseen_time,how long he cannot be seen
+plBA6,long_helper_time,how long the helper of item 10 stays
+plBB4,ball_count,how many balls a boss is made of
+plBBB,board,his board
+plBC4,rank,his place in the race from 0
+plBC5,lap,the lap he is on
+plBC6,goal_place,"his place, set as he reaches the goal; 0 until then"
+plBC7,by_computer,not 0 when no person plays him
+plBC8,wall_room_steps,how far the room round him has grown back
+plBD0,back_helper,which helper is on his back
+plBD1,long_helper,whether he has the helper of item 10
+plBD2,weapon,the weapon he has
+plBD3,weapon_shots,its shots left
+plBD4,item,the item he has
+plBD9,boss,which boss he is or 0
+plBDA,is_computer,not played by a person
+plBDD,use_odds_row,his row of the table of odds
+plBDE,warnings,what is coming at him

@@ -1,0 +1,112 @@
+token,name,meaning
+func_8005CFC0,GroundHeightGet,gives the height of the ground at a place
+func_8005CFDC,GroundHeightAndNormal,gives the height of the ground and which way it faces
+func_8005CFFC,GroundKindGet,gives the kind of ground at a place
+func_8005D020,GroundRoomAbove,tells how much room there is above a place
+func_8005D03C,RiderSpeedLimit,keeps a rider from going over his top speed
+func_8005D180,RiderMoveRepeat,"plays a rider's move one frame on, over and over"
+func_8005D308,RiderMoveOnce,"plays a rider's move one frame on, once through"
+func_8005D48C,RiderMovePart,puts a rider part of the way into a move
+func_8005D61C,RiderModelsSet,gives a rider's parts their models for this frame
+func_8005D804,RiderFaceSet,sets the face a rider makes
+func_8005D810,RiderNothing,empty
+func_8005D818,RiderTrickDirection,tells which way a rider pushes for a trick
+func_8005D8C8,RiderStruggle,tells how hard a rider struggles to get free
+func_8005D990,RiderModelsLoad,loads the models of a rider
+func_8005D9D0,RiderPicturesLoad,loads the pictures on a rider's models
+func_8005DA20,RiderMotionsLoad,loads the motions of a rider
+func_8005DA84,RiderPlainListsFind,finds what a rider is drawn from on the course with the first set of models
+func_8005DAAC,RiderListsFind,finds what a rider's models are drawn from
+func_8005DAD4,EffectPicturesLoad,loads the pictures the race's effects share
+func_8005DB00,TaskFileLoad,loads one of the files three of the race's tasks draw from
+func_8005DB48,BoardModelLoad,loads the model of a snowboard
+func_8005DB80,BoardPicturesLoad,loads the pictures on a snowboard
+func_8005DBD0,BoardPaintLoad,loads the paint of a snowboard
+func_8005DC48,BoardListsFind,finds what a snowboard is drawn from
+func_8005DC60,CourseRiderFileLoad,loads the rider's file that goes with the course
+func_8005DD20,CourseRiderFileSize,tells how large that file is
+func_8005DD90,RiderExtraFileLoad,loads the file a rider's record holds at 02C
+func_8005DDD8,FaceListsFind,finds what a rider's heads with other faces are drawn from
+func_8005DE04,FaceModelsLoad,loads the models of those heads
+func_8005DE30,FacePicturesLoad,loads the pictures on those heads
+func_8005DE60,MotionPlacesFind,finds the places in a file of motions
+func_8005DE6C,MotionKeysFind,finds the keys of one bone in a motion
+func_8005DE98,MotionStart,starts a bone on a motion
+func_8005DF10,TurnAboutAxis,makes the matrix of a turn about any axis
+func_8005E22C,MotionStepOnce,"takes a bone one frame on, once through"
+func_8005E500,MotionStepOnceMirrored,the same with left and right changed over
+func_8005E800,MotionPart,puts a bone part of the way through a key
+func_8005EA44,MotionPartMirrored,the same with left and right changed over
+func_8005ECB8,MotionStepRepeat,"takes a bone one frame on, over and over"
+func_8005EFC4,MotionStepRepeatMirrored,the same with left and right changed over
+func_8005F2FC,BoneMotionStart,starts a rider's bone on a motion
+func_8005F344,BoneStepOnce,"takes a rider's bone one frame on, once through"
+func_8005F6DC,BoneStepOnceMirrored,the same with left and right changed over
+func_8005FAA0,BonePart,puts a rider's bone part of the way through a key
+func_8005FDAC,BonePartMirrored,the same with left and right changed over
+func_800600E4,BoneStepRepeat,"takes a rider's bone one frame on, over and over"
+func_80060504,BoneStepRepeatMirrored,the same with left and right changed over
+func_80060950,MotionLinksFind,finds how the bones of a motion hang together
+func_8006097C,MotionBoneCount,tells how many bones a motion moves
+func_800609A0,GroundInit,finds the parts of a course's ground data
+func_800609E8,GroundLineSide,tells on which side of a line a place lies
+func_80060A3C,GroundCellFind,"finds the cell a place lies in, starting from where it was"
+func_80060CDC,GroundWallsPush,keeps a round thing in a cell off the walls
+func_80061A64,GroundFloorHeight,gives the height of the ground at a place in a cell
+func_80061D6C,GroundFloorPlane,gives the height of the ground and its plane's direction
+func_800620D0,GroundCellAlong,tells how far along the course a place lies in its cell
+func_80062254,GroundCellNumber,gives the number a cell holds at 0A
+func_80062274,GroundRoofRoom,tells how much room there is under what hangs over a place
+func_800625A4,GroundChainEnd,gives the place and angle at the end of the chain of cells
+func_800626C4,GroundCellSearch,finds the cell a place lies in when nothing is known of it
+func_80062918,GroundFloorKind,gives the kind of ground at a place in a cell
+func_80062B1C,GroundCellEnds,gives the two ends of a cell and the way it goes
+func_80062C98,GroundCellNext,gives the next cell along the course
+func_80062CD0,GroundKindGroup,tells how a kind of ground behaves
+func_80062CF0,FullModelSetUp,sets up for a model with the matrix of 6BFB8
+func_8006300C,FullModelDrawFirst,draws its first pass
+func_80063058,FullModelDrawSecond,draws its second pass
+func_800630A4,FullModelDrawThird,draws its third pass
+func_800630F0,FullModelShow,has it drawn in this frame
+func_8006318C,ModelSetUp,sets up for a model with the matrix of 6C130
+func_800634E8,ModelDrawFirst,draws its first pass
+func_80063534,ModelDrawSecond,draws its second pass
+func_80063580,ModelDrawThird,draws its third pass
+func_800635CC,ModelShow,has it drawn in this frame
+func_80063668,SeenModelDrawFirst,draws the first pass of a model in sight
+func_800636C8,SeenModelDrawSecond,draws the second pass of a model in sight
+func_80063728,SeenModelDrawThird,draws the third pass of a model in sight
+func_80063788,SeenModelShow,has a model drawn when it is in sight
+func_80063824,FadedModelDrawFirst,draws the first pass of a model that fades
+func_800638C0,FadedModelDrawSecond,draws the second pass of a model that fades
+func_8006395C,FadedModelDrawThird,draws the third pass of a model that fades
+func_800639F8,FadedModelShow,has a model that fades drawn
+func_80063A94,FacingModelSetUp,sets up for a model that turns along with the view
+func_8006405C,FacingModelDrawFirst,draws its first pass
+func_800640BC,FacingModelDrawSecond,draws its second pass
+func_8006411C,FacingModelDrawThird,draws its third pass
+func_8006417C,FacingModelShow,has it drawn in this frame
+func_80064218,ModelRowSetUp,sets up for a row of models
+func_800643AC,ModelRowMemberSetUp,sets up for one model of a row
+func_80064628,ModelRowDrawFirst,draws the first pass of a row of models
+func_800646C8,ModelRowDrawSecond,draws the second pass of a row of models
+func_80064768,ModelRowDrawThird,draws the third pass of a row of models
+func_80064808,ModelRowShow,has a row of models drawn
+func_800648EC,LitSingleSetUp,sets up for one model with lights of its own
+func_80064CF4,LitSingleDrawFirst,draws its first pass
+func_80064E34,LitSingleDrawSecond,draws its second pass
+func_80064F74,LitSingleDrawThird,draws its third pass
+func_800650B4,LitSingleShow,has it drawn in this frame
+func_80065150,LitModelDrawFirst,draws the first pass of a row of models with lights of their own
+func_800653E0,LitModelDrawSecond,draws the second pass of a row of models with lights of their own
+D_80094180,face_heads,for each rider the head he wears with each face
+D_800941BC,mirrored_parts,for each part of a rider the part on the other side
+D_80094390,rider_model_files,by rider and look
+D_80094600,rider_picture_files,by rider and look
+D_800947E0,rider_motion_files,by rider
+D_80094780,rider_plain_lists,display lists by rider and look for the course with the first set
+D_800947B0,rider_lists,display lists by rider and look
+D_80094900,board_model_files,by board
+D_80094990,board_picture_files,by board
+D_80094A68,board_paint_files,by paint
+D_80094B28,board_lists,display lists by board

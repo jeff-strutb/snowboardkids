@@ -1,0 +1,216 @@
+token,name,meaning
+func_8004C170,PlacePanelInit,starts the sign that shows a rider's place
+func_8004C254,PlacePanelShow,shows a rider's place
+func_8004C294,PlacePanelEnd,ends the sign that shows a rider's place
+func_8004C2C0,ItemPanelInit,"starts the two boxes that show what a rider holds, and how many shots he has left"
+func_8004C46C,ItemPanelShowLarge,"shows what a rider holds, in the large boxes"
+func_8004C5A8,ItemPanelShowSmall,"shows what a rider holds, in the small boxes"
+func_8004C6F0,ItemPanelEnd,ends the boxes that show what a rider holds
+func_8004C728,LapPanelInit,starts the panel that shows a rider's lap and how many there are
+func_8004C928,LapPanelShowLarge,shows a rider's lap in the large panel
+func_8004C9E8,LapPanelShowSmall,shows a rider's lap in the small panel
+func_8004CA58,LapPanelEnd,ends the panel that shows a rider's lap
+func_8004CA90,CoinPanelInit,starts the panel that shows a rider's coins
+func_8004CBF0,CoinPanelShowLarge,"shows a rider's coins in the large panel, with a turning coin"
+func_8004CCC4,CoinPanelShowSmall,"shows a rider's coins in the small panel, with a turning coin"
+func_8004CD88,CoinPanelEnd,ends the panel that shows a rider's coins
+func_8004CDC0,ProgressBarInit,starts the bar that shows how far each rider has come
+func_8004CEC4,ProgressBarRun,moves the heads down the bar and draws them
+func_8004D0D0,ProgressBarEnd,ends the bar that shows how far each rider has come
+func_8004D134,SlidingBannerInit,starts the banner that slides across a rider's view
+func_8004D19C,SlidingBannerSlideIn,slides the banner in from the right
+func_8004D23C,SlidingBannerStand,keeps the banner in the middle for a while
+func_8004D298,SlidingBannerSlideOut,slides the banner out to the left and ends it
+func_8004D338,SlidingBannerEnd,ends the sliding banner
+func_8004D364,SlidingBannerMake,shows the banner that slides across a rider's view
+func_8004D3A4,StillBannerInit,starts a still banner
+func_8004D3E4,StillBannerShow,shows a still banner in the middle of a rider's view
+func_8004D464,StillBannerEnd,ends a still banner
+func_8004D490,StillBannerMake,shows one of four still banners in a rider's view
+func_8004D544,CoinBannerInit,starts the banner that shows how many coins a rider is given
+func_8004D63C,CoinBannerDraw,draws the banner that shows how many coins a rider is given
+func_8004D6FC,CoinBannerSlideIn,slides the coins' banner in from the right
+func_8004D784,CoinBannerStand,keeps the coins' banner in the middle for a while
+func_8004D7D0,CoinBannerSlideOut,slides the coins' banner out to the left and ends it
+func_8004D858,CoinBannerEnd,ends the coins' banner
+func_8004D890,CoinBannerMake,shows how many coins a rider is given
+func_8004D8E4,GoalPlaceInit,starts the sign that shows the player's place when he is over the goal
+func_8004D954,GoalPlaceShow,shows the player's place
+func_8004D98C,GoalPlaceEnd,ends the sign that shows the player's place
+func_8004D9B8,PrizePanelClear,makes a panel that cannot be seen yet
+func_8004D9D0,CoinsWonInit,starts the panel that shows the coins won
+func_8004DB98,CoinsWonShow,"shows the coins won, and brings the next panel when it is up"
+func_8004DCC4,CoinsWonEnd,ends the panel that shows the coins won
+func_8004DCFC,CoinTotalInit,starts the panel that shows the coins there are now
+func_8004DDD0,CoinTotalShow,shows the coins there are now
+func_8004DEC0,CoinTotalEnd,ends the panel that shows the coins there are now
+func_8004DEF8,RoundsWonInit,starts the panel that shows how many rounds a rider has won
+func_8004DFA0,RoundsWonShow,shows how many rounds a rider has won
+func_8004E0BC,RoundsWonEnd,ends the panel that shows how many rounds a rider has won
+func_8004E0F4,RoundsWonMake,shows how many rounds a rider has won
+func_8004E134,FallingPictureInit,starts one of the small pictures that fall
+func_8004E2D8,FallingPictureDrift,moves a small picture that drifts
+func_8004E410,FallingPictureSwing,moves a small picture that swings
+func_8004E4EC,FallingPictureDrawFull,"draws a small picture that falls, in full size"
+func_8004E580,FallingPictureDrawHalf,"draws a small picture that falls, in half size"
+func_8004E614,FallingPictureEnd,ends one of the small pictures that fall
+func_8004E640,FallingPictureMakerRun,makes a new falling picture every other frame
+func_8004E6A4,FallingPictureMakerMake,lets small pictures fall over a rider's view
+func_8004E6F8,PauseWindowInit,starts the pause window
+func_8004E794,PauseWindowShow,draws the pause window while the race is paused
+func_8004E884,PauseWindowEnd,ends the pause window
+func_8004E8BC,BossGaugeInit,starts the boss's gauge
+func_8004E940,BossGaugeRun,draws the boss's gauge and brings it to the boss's number
+func_8004EA28,BossGaugeEnd,ends the boss's gauge
+func_8004EA54,ShotCountInit,starts the panel that shows how many shots are left
+func_8004EAF0,ShotCountShow,shows how many shots are left
+func_8004EB90,ShotCountEnd,ends the panel that shows how many shots are left
+func_8004EBC8,ShotCountMake,shows how many shots a rider has left
+func_8004EC08,HitCountInit,starts the panel that counts the hits
+func_8004ECA4,HitCountShow,shows the count of hits
+func_8004ED94,HitCountEnd,ends the panel that counts the hits
+func_8004EDCC,HitCountMake,shows the count of hits
+func_8004EE24,TimeLeftInit,starts the panel with the time that runs down
+func_8004EEB4,TimeLeftRun,"runs the time down and shows it as minutes, seconds and hundredths"
+func_8004F04C,TimeLeftEnd,ends the panel with the time that runs down
+func_8004F084,UnfoldingSignWait,"waits, then starts the sign that unfolds"
+func_8004F104,UnfoldingSignShow,shows the sign as it unfolds
+func_8004F168,UnfoldingSignEnd,ends the sign that unfolds
+func_8004F194,UnfoldingSignMake,shows the sign that unfolds after some frames
+func_8004F1D4,BonusPanelInit,starts the panel with the bonus
+func_8004F27C,BonusPanelShow,"shows the bonus, and brings the panel with the coins there are now when it is up"
+func_8004F3EC,BonusPanelEnd,ends the panel with the bonus
+func_8004F424,RaceClockInit,starts the clock
+func_8004F4A8,RaceClockRun,runs the clock and shows it
+func_8004F69C,RaceClockEnd,ends the clock
+func_8004F6D4,ItemBoxAloneInit,"starts the box that shows the item a rider holds, alone"
+func_8004F760,ItemBoxAloneShow,shows the item a rider holds
+func_8004F7F4,ItemBoxAloneEnd,ends the box that shows the item a rider holds
+func_8004F820,GoalClockInit,starts the clock that shows when the rider came to the goal
+func_8004F898,GoalClockShow,"shows the time at the goal in hours, minutes and seconds"
+func_8004F9E8,GoalClockEnd,ends the clock at the goal
+func_8004FA20,TrickBannerInit,starts the banner with the points of one trick
+func_8004FAB4,TrickBannerDraw,draws the banner with the points of one trick
+func_8004FB64,TrickBannerSlideIn,slides the trick's banner in from the right
+func_8004FBE8,TrickBannerStand,keeps the trick's banner in the middle for a while
+func_8004FC34,TrickBannerSlideOut,slides the trick's banner out to the left and ends it
+func_8004FCB8,TrickBannerEnd,ends the trick's banner
+func_8004FCF0,TrickBannerMake,shows the points of one trick
+func_8004FD30,TrickPointsInit,starts the panel with the points altogether
+func_8004FDD0,TrickPointsShow,shows the points altogether
+func_8004FF28,TrickPointsEnd,ends the panel with the points altogether
+func_8004FF60,TrickPointsMake,shows the points altogether
+func_8004FFB8,CornerSignInit,starts the sign in the corner of the special games
+func_80050098,CornerSignShow,draws the sign in the corner
+func_800500F0,CornerSignEnd,ends the sign in the corner
+func_8005011C,RacePanelsMake,puts up the panels a race needs
+func_80050460,ShotTrailInit,starts one puff of a shot's trail
+func_800504A0,ShotTrailSetUp,sets a trail's puff up a frame after it was made
+func_80050504,ShotTrailRun,moves and draws a trail's puff
+func_800505D8,ShotTrailEnd,ends a trail's puff
+func_80050604,ShotTrailMake,leaves a puff of a shot's trail in the air
+func_800506B4,BoardSprayInit,starts what a board throws up at its two ends
+func_80050740,BoardSprayRun,draws and moves what a board throws up
+func_80050864,BoardSprayEnd,ends what a board throws up
+func_80050890,BoardSprayMake,lets a board throw up what it rides on
+func_8005098C,RiderPuffInit,starts a puff at a rider
+func_800509CC,RiderPuffSetUp,"sets a rider's puff to its place, a frame after it was made"
+func_80050AA8,RiderPuffRun,moves and draws a rider's puff
+func_80050BD4,RiderPuffEnd,ends a rider's puff
+func_80050C00,RiderPuffMakeStar,puts a star near a rider's middle
+func_80050C80,RiderPuffMakeGround,lets a rider whirl up what he slides over
+func_80050D70,ShotEndPuffInit,starts the puff where a shot ends
+func_80050DB0,ShotEndPuffSetUp,sets a shot's last puff up a frame after it was made
+func_80050E08,ShotEndPuffRun,draws a shot's last puff
+func_80050EA0,ShotEndPuffEnd,ends a shot's last puff
+func_80050ECC,ShotEndPuffMake,shows a puff where a shot ends
+func_80050F18,BoxFlashInit,starts the flash over the box of a thing just given
+func_80050F64,BoxFlashRun,draws the flash over a box
+func_80050FE0,BoxFlashEnd,ends the flash over a box
+func_8005100C,BoxFlashMake,shows a flash over the box of a thing just given
+func_800510A4,LongPuffsInit,starts the two long puffs one of the bosses leaves
+func_80051124,LongPuffsRun,draws and moves the two long puffs
+func_80051250,LongPuffsEnd,ends the two long puffs
+func_8005127C,LongPuffsMake,leaves two long puffs in the air
+func_80051348,BoardLightsInit,starts the lights at the two ends of a rider's board
+func_8005152C,BoardLightsRun,draws the lights at the ends of a rider's board
+func_80051688,BoardLightsEnd,ends the lights at the ends of a rider's board
+func_800516B4,BoardLightsMake,shows lights at the ends of a rider's board
+func_800516F4,BackLightInit,starts the light on a rider's back
+func_80051760,BackLightRun,draws the light on a rider's back
+func_80051800,BackLightEnd,ends the light on a rider's back
+func_8005182C,BackLightMake,shows a light on a rider's back
+func_8005186C,RiderRingInit,starts the ring round a rider
+func_800518AC,RiderRingSetUp,sets the ring up a frame after it was made
+func_80051978,RiderRingRun,makes the ring round a rider wider and draws it
+func_80051B8C,RiderRingEnd,ends the ring round a rider
+func_80051BB8,RiderRingMakeLight,shows a faint ring that goes up round a rider
+func_80051C08,RiderRingMakeGround,shows a ring of what a rider hits with his board
+func_80051C80,ShotSpeedSetLength,gives a speed a set length
+func_80051DEC,SlidingShotInit,starts the sliding shot
+func_80051E34,SlidingShotSetUp,sets the sliding shot up a frame after it was made
+func_80051E90,SlidingShotTryHit,"looks whether the sliding shot has met a rider, who then slides and loses up to 300 coins"
+func_80051FC4,SlidingShotLaunch,lets the sliding shot go
+func_80052128,SlidingShotFly,flies the sliding shot after the rider ahead of it
+func_800523EC,SeekingShotEnd,ends a shot
+func_80052418,SlidingShotThrow,throws the sliding shot
+func_8005245C,ParachuteShotInit,starts the parachute shot
+func_800524A4,ParachuteShotSetUp,sets the parachute shot up a frame after it was made
+func_80052500,ParachuteShotTryHit,"looks whether the parachute shot has met a rider, who then is stopped by a parachute"
+func_800525F4,ParachuteShotLaunch,lets the parachute shot go
+func_80052758,ParachuteShotFly,flies the parachute shot after the rider ahead of it
+func_80052A24,ParachuteShotThrow,throws the parachute shot
+func_80052A68,HoldingShotInit,starts the holding shot
+func_80052AB0,HoldingShotSetUp,sets the holding shot up a frame after it was made
+func_80052B0C,HoldingShotTryHit,"looks whether the holding shot has met a rider, who then is held where he is"
+func_80052C00,HoldingShotLaunch,lets the holding shot go
+func_80052DB4,HoldingShotFly,flies the holding shot after the rider ahead of it
+func_80053078,HoldingShotThrow,throws the holding shot
+func_800530BC,WrappingShotInit,starts the wrapping shot
+func_80053104,WrappingShotSetUp,sets the wrapping shot up a frame after it was made
+func_80053160,WrappingShotTryHit,"looks whether the wrapping shot has met a rider, who then is wrapped up"
+func_80053254,WrappingShotLaunch,lets the wrapping shot go
+func_80053434,WrappingShotFly,flies the wrapping shot after the rider ahead of it
+func_80053784,WrappingShotEnd,ends the wrapping shot
+func_800537B0,WrappingShotThrow,throws the wrapping shot
+func_800537F4,BurstingShotInit,starts the bursting shot
+func_8005383C,BurstingShotSetUp,sets the bursting shot up a frame after it was made
+func_80053898,BurstingShotTryHit,"looks whether the bursting shot has met a rider, who is blown away from it"
+func_80053990,BurstingShotLaunch,lets the bursting shot go
+func_80053B38,BurstingShotFly,flies the bursting shot after the rider ahead of it
+func_80053DF0,BurstingShotThrow,throws the bursting shot
+func_80053E48,LiftingShotInit,starts the lifting shot
+func_80053E90,LiftingShotSetUp,sets the lifting shot up a frame after it was made
+func_80053EEC,LiftingShotTryHit,"looks whether the lifting shot has met a rider, who then is carried up"
+func_80053FE0,LiftingShotLaunch,lets the lifting shot go
+func_80054144,LiftingShotFly,flies the lifting shot after the rider ahead of it
+func_80054470,LiftingShotThrow,throws the lifting shot
+func_800544B4,WeaponShotThrow,throws one of the seven shots
+func_80054568,BurstingShotTryRider,looks whether a shot that bursts has met a rider
+func_800545B0,CourseGunShotInit,starts the course's shot
+func_800545F8,CourseGunShotSetUp,sets the course's shot up a frame after it was made
+func_80054658,CourseGunShotFly,flies the course's shot and bursts it where it lands
+func_800547E0,CourseGunShotFire,fires a shot from a gun of the course
+func_80054880,FallingShotInit,starts the falling shot
+func_800548C8,FallingShotLaunch,aims the falling shot at the player and lets it go
+D_003F3940,places_large_file,"the pictures of the places, large, in the cartridge"
+D_003F3D10,places_small_file,"the pictures of the places, small"
+D_003F3EF0,shots_and_items_large_file,"the pictures of the shots and items, large"
+D_003F58E0,shots_and_items_small_file,"the pictures of the shots and items, small"
+D_003F6420,lap_sign_large_file,"the lap sign, large"
+D_003F65C0,lap_sign_small_file,"the lap sign, small"
+D_003F6670,coin_file,the pictures of the turning coin
+D_003F6950,number_letters_file,the letters the numbers on the screen are written with
+D_80090460,first_prizes,the coins the first wins on each course
+D_800904A0,second_prizes,the coins the second wins on each course
+D_800904E0,third_prizes,the coins the third wins on each course
+D_80090E60,still_banner_pictures,the pictures of the four still banners
+D_80090E70,ground_spray_pictures,the first picture of what each kind of ground throws up; 0xFF for none
+D_80090E80,board_ends_backwards,the two ends of the board of a rider who goes backwards
+D_80090E98,board_ends,the two ends of a rider's board
+D_80090EB0,back_light_place,the place of the light on a rider's back
+D_80090EC0,back_light_corners,the corners of the light on a rider's back
+D_80090F00,rider_ring_corners,the corners of a picture of the ring round a rider
+D_80090F40,ring_growth,how a rider's ring starts and by how much it grows in a frame
+D_80090F4C,ground_ring_start,how far out the ring of ground starts
+D_80090F60,course_shot_aim_points,from where on its thrower the falling shot leaves and from where it is aimed

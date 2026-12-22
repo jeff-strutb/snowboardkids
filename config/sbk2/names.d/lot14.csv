@@ -1,0 +1,100 @@
+token,name,meaning
+func_80065670,LitModelDrawThird,draws the third layer of a model under its own lights
+func_80065900,LitModelShow,asks for a model with its own lights to be drawn
+func_800659E4,CameraModelDraw,draws a model that moves along with the camera
+func_80065DA8,CameraModelShow,asks for a model around the camera to be drawn
+func_80065DD8,WorldPictureDraw,draws a picture of the course that faces the viewer
+func_80066444,WorldPictureShow,asks for a picture that faces the viewer
+func_80066474,TurnedPictureDraw,draws a picture of the course with a turn of its own
+func_80066AC0,TurnedPictureShow,asks for a picture with a turn of its own
+func_80066AF0,WidePictureDraw,draws a picture that is loaded row by row
+func_800670A4,WidePictureShow,asks for a picture that is loaded row by row
+func_800670D4,FadedPictureDraw,draws a picture that lets through what is behind it
+func_800677C0,FadedPictureShow,asks for a picture that can fade
+func_800677F0,SmallFadedPictureDraw,draws a picture that can fade at a quarter of the size
+func_80067EDC,SmallFadedPictureShow,asks for a picture that can fade at a quarter of the size
+func_80067F0C,WorldPictureSetFrame,gives a picture of the course a frame of a sheet
+func_80067F5C,WorldPictureSetFrameColours,gives a picture a frame of a sheet and a palette
+func_80067FB0,FirstSceneStart,the first scene loads the race's counters and the small letters
+func_80068060,FirstSceneReady,the first scene hands the letters on and ends
+func_80068090,FirstSceneEndOnResult,ends the scene once a child scene has left a result
+func_800680C4,FirstSceneNext,starts the scene that follows the first one
+func_800680F0,SmallLettersSet,takes over the file of the small letters
+func_80068128,SmallLettersDraw,draws a text in the small letters
+func_800688D4,SmallLettersShow,asks for a text in the small letters
+func_800689C0,SmallLettersDrawDark,draws a text in the small letters darkened
+func_800692F0,SceneListReset,gets the list of scenes ready when the game starts
+func_80069530,SceneRunAll,runs all scenes for one frame
+func_800698DC,SceneMark,tells the running scene's mark
+func_80069E3C,LoadPlain,loads a piece of the ROM as it stands and lets the caller wait
+func_80069F94,LoadPacked,loads and unpacks a piece of the ROM and lets the caller wait
+func_8006A0EC,LoadPackedInto,loads and unpacks into memory the task has already
+func_8006A220,BlockReset,empties the pool of memory
+func_8006A258,BlockGet,gives a block of memory or the one its owner has
+func_8006A3FC,BlockRelease,gives a block of memory back
+func_8006A428,BlockSweep,drops the blocks that nothing uses any more
+func_8006A4DC,BlockSetLoading,notes that a load is on its way into a block
+func_8006A4E8,BlockSetLoaded,notes that a block's load is there
+func_8006A51C,BlockIsLoading,tells whether a load is on its way into a block
+func_8006A524,BlockSetLoadOrder,gives a block's load its number
+func_8006A52C,BlockLoadOrder,tells the number of a block's load
+func_8006A540,Sine,the sine of an angle
+func_8006A588,Cosine,the cosine of an angle
+func_8006A5CC,TurnX,makes a turn about the x axis
+func_8006A640,TurnY,makes a turn about the y axis
+func_8006A6B0,TurnZ,makes a turn about the z axis
+func_8006A724,TurnXY,makes a turn about x then y
+func_8006A838,TurnYX,makes a turn about y then x
+func_8006A948,TurnZX,makes a turn about z then x
+func_8006AA5C,TurnZY,makes a turn about z then y
+func_8006AB64,TurnXYZ,makes a turn about x then y then z
+func_8006AD9C,TurnZXY,makes a turn about z then x then y
+func_8006AFDC,XformSetPlace,sets the move of a transform
+func_8006AFEC,TurnScale,makes what a transform turns bigger or smaller
+func_8006B084,XformJoin,joins two transforms
+func_8006B35C,PointThroughXform,takes a point through a transform
+func_8006B5A8,PointTurn,turns a point
+func_8006B7DC,PointTurnBack,turns a point back
+func_8006BA10,PointSeenFrom,tells where a point lies as a transform sees it
+func_8006BC6C,PointTurnY,turns a point about the y axis
+func_8006BDBC,TurnJoin,joins two turns
+func_8006BE4C,TurnJoinBack,joins a turn with another one backwards
+func_8006BEDC,XformOrbit,places a camera at a distance from the point it looks at
+func_8006BFB8,MatrixFromXform,makes a transform into a matrix for the graphics chip
+func_8006C130,MatrixFromXformSmall,the same four times smaller
+func_8006C2A8,MatrixFromXformSmallest,the same eight times smaller
+func_8006C3F0,SquareRoot,the square root of a 32-bit number
+func_8006C438,SquareRootLong,the square root of a 64-bit number
+func_8006C590,LengthFlat,the length of a line in the plane
+func_8006C5E0,LengthOfLine,the length of a line in space
+func_8006C654,XformLookAt,places a camera at one point so that it looks at another
+func_8006C8FC,MirrorDirections,finds the two directions a shiny model mirrors by
+func_8006CF7C,DirectionOfLine,the direction of a line on the ground
+func_8006D21C,DirectionBetween,the direction from one place to another
+D_8009A780,picture_setup,sets up for pictures of the course
+D_8009A7D0,faded_picture_setup,sets up for pictures that fade
+D_8009A820,small_letters_setup,sets up for the small letters
+D_8009A860,scene_now,the scene being run
+D_8009A864,task_now,the task being run
+D_8009A890,unturned_place,a transform with no turn; its move is set as needed
+D_8009A8D0,slope_angles,the angle of each slope up to an eighth of a turn
+D_800A2D40,segment1_set,the address segment 1 was set to last
+D_800A2D44,segment2_set,the address segment 2 was set to last
+D_800A2D48,segment3_set,the address segment 3 was set to last
+D_800A2D4C,picture_loaded,the picture of the course loaded last
+D_800A2D50,picture_palette_loaded,its palette
+D_800A2D54,picture_alpha_set,the alpha set last
+D_800A2D60,small_letters_texels,the picture of the small letters
+D_800A2D64,small_letters_palettes,the palettes of the small letters
+D_800A2D68,small_letters_palette_loaded,the palette loaded now
+D_800A2D70,scene_pool,the 16 scenes
+D_800A3270,scene_list,the head of the list of scenes
+D_800A32C0,scene_free,the scenes not in use
+D_800A8A84,draw_list_end,the end of the display list being built
+D_800A8B14,view_turn_matrix,the matrix that turns a picture to the viewer
+D_800AB060,drawn_last,what kind of things were drawn last
+D_800AB064,frame_made,the count of the frame being made
+D_800AB068,view_now,the view being drawn
+D_800AB12C,frame_drawn,the count of the frame drawn last
+D_800AB130,block_first,the lowest block of the pool
+D_8018F800,block_pool,the 2 MB that blocks are cut from

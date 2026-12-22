@@ -72,7 +72,7 @@ def prefixes():
 
 
 def token_rx():
-    return re.compile(r'\b(?:(?:func|D)_[0-9A-F]{8}|(?:%s)[0-9A-F]{2,4})\b' % '|'.join(sorted(prefixes())))
+    return re.compile(r'\b(?:(?:func|D)_[0-9A-F]{8}(?:_end)?|(?:%s)[0-9A-F]{2,4})\b' % '|'.join(sorted(prefixes())))
 
 
 # What a name must not look like to count as one: the tokens, and the names a

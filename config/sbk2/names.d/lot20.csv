@@ -1,0 +1,184 @@
+token,name,meaning
+func_8B0BB2B0,ClingingGhostDraw,draws a ghost
+func_8B0BB388,ClingingGhostStart,"starts a ghost, unseen at first"
+func_8B0BB45C,ClingingGhostEnd,gives back the pictures of a ghost
+func_8B0BB488,ClingingGhostMove,moves a ghost over the floor and tells when it must go
+func_8B0BB5B0,ClingingGhostAppear,a ghost comes into sight
+func_8B0BB620,ClingingGhostDrift,"a ghost drifts about, flickering, until it touches a rider or must go"
+func_8B0BB6F4,ClingingGhostFade,a ghost fades away
+func_8B0BB74C,ClingingGhostMakerStart,starts the task that makes the ghosts
+func_8B0BB778,ClingingGhostMakerRun,makes ghosts in the rooms the riders are in
+func_8B0BB8E8,SwingingThrowerLoad,loads the swinging model and puts it in its place
+func_8B0BB9A4,SwingingThrowerRun,"swings the model from side to side, keeps riders off it and throws when one comes near"
+func_8B0BBC2C,SwingingThrowerEnd,gives back the memory of the swinging model
+func_8B0BBC64,PassingSpriteStart,starts a picture that flies past
+func_8B0BBCE8,PassingSpriteEnd,gives back the pictures of the one that flies past
+func_8B0BBD14,PassingSpriteFly,flies the picture along its line and draws it
+func_8B0BBE84,PassingSpriteMakerStart,starts the task that sends the pictures past
+func_8B0BBEAC,PassingSpriteMakerRun,sends a picture past every 180 to 211 frames
+func_8B0BBF4C,BobbingSpriteStart,starts one of the five pictures that rise and fall
+func_8B0BBFC8,BobbingSpriteRun,"moves one of the five up and down, keeps riders out of it and draws it"
+func_8B0BC0D0,BobbingSpriteEnd,gives back the pictures of one of the five
+func_8B0BC0FC,BobbingSpritesMake,makes one of the five pictures that rise and fall
+func_8B0BC13C,WakingLightsLoad,loads the pictures of the lights
+func_8B0BC184,WakingLightsPlace,puts the eight lights in their places
+func_8B0BC220,WakingLightsRun,lights as many as the riders have come to and has them drawn
+func_8B0BC340,WakingLightsEnd,gives back the memory of the lights
+func_8B0BC378,WakingLightsDraw,draws the lights one view can see
+func_8B0BC72C,WakingLightsSoundStart,starts the task that plays the sound of the lights
+func_8B0BC750,WakingLightsSoundRun,plays a sound when the first player of a lap comes to the lights
+func_8F0BB2B0,TurretBossRun,runs the boss for one frame
+func_8F0BB66C,TurretBossSetUp,puts the boss at the start of the course
+func_8F0BB86C,TurretBossRace,runs the boss's step while he races
+func_8F0BB89C,TurretBossWait,keeps the boss at the start until the race begins
+func_8F0BB930,TurretBossRide,lets the boss race and shoot
+func_8F0BBE68,TurretBossLevel,brings the boss's upper part back to level
+func_8F0BBEBC,TurretBossRollOut,lets the boss roll out behind the goal
+func_8F0BBF40,TurretBossHit,runs the boss's step while a hit holds him
+func_8F0BBF70,TurretBossSquashed,holds the boss while he is squashed flat
+func_8F0BC094,TurretBossThrown,a hit throws the boss's upper part up
+func_8F0BC1C0,TurretBossBeaten,the boss is beaten and the lower part of his vehicle bursts
+func_8F0BC378,TurretBossPlaceSettle,sets the boss's place against the course after all riders have moved
+func_8F0BC474,TurretBossPartsMake,makes the places of the boss's three parts
+func_8F0BC5A8,TurretBossDraw,"draws the boss in the four views, runs the sound of his motor and throws up snow behind him"
+func_8F0BCA10,TurretBossShadow,lays the boss's shadow on the ground and draws it in the four views
+func_8C0BB2B0,TwoFormBossRun,runs the boss for one frame
+func_8C0BB66C,TwoFormBossSetUp,puts the boss at the start of the course
+func_8C0BB8E0,TwoFormBossRace,runs the boss's step while he races
+func_8C0BB910,TwoFormBossChange,gives the boss his second form
+func_8C0BB998,TwoFormBossWait,keeps the boss at the start until the race begins
+func_8C0BBA54,TwoFormBossRide,lets the boss race and attack
+func_8C0BC008,TwoFormBossRollOut,lets the boss roll out behind the goal
+func_8C0BC0A8,TwoFormBossHit,runs the boss's step while a hit holds him
+func_8C0BC0D8,TwoFormBossStagger,"a hit in the first form: he staggers on, loses pieces and may burst into the second form"
+func_8C0BC3B8,TwoFormBossThrown,a hit in the second form throws him up
+func_8C0BC4AC,TwoFormBossBeaten,the boss is beaten
+func_8C0BC520,TwoFormBossPlaceSettle,sets the boss's place against the course after all riders have moved
+func_8C0BC61C,TwoFormBossLimbsMake,makes the places of the boss's limbs
+func_8C0BC7A8,TwoFormBossDraw,draws the boss in the four views
+func_8C0BC89C,TwoFormBossShadow,lays the boss's shadow on the ground and draws it in the four views
+func_8D0BB2B0,PathFlyerStart,starts a flyer at the first point of its path
+func_8D0BB3A0,PathFlyerFly,flies along the path and knocks down the riders it meets
+func_8D0BB650,PathFlyerEnd,gives back the memory of a flyer
+func_8D0BB688,PathFlyerMakerStart,starts the task that makes the flyers
+func_8D0BB6B4,PathFlyerMakerRun,makes a flyer every 120 frames
+func_8E0BB2B0,WheelModelLoad,loads the turning model and puts it in its place
+func_8E0BB334,WheelModelRun,turns the model and draws it
+func_8E0BB390,WheelModelEnd,gives back the memory of the turning model
+func_900BB2B0,HopperDraw,draws a hopper
+func_900BB320,HopperPushRiders,pushes riders away from a hopper
+func_900BB454,HopperStart,starts a hopper at the first end of its route
+func_900BB598,HopperRest,"a hopper rests, then chooses how it goes on"
+func_900BB63C,HopperHopHigh,a hopper goes high hops of its three towards the end it makes for
+func_900BB89C,HopperHopLow,a hopper goes low hops of its six towards the end it makes for
+func_900BBAFC,HopperEnd,gives back the memory of a hopper
+func_900BBB34,HoppersMake,makes the six hoppers
+func_910BB2B0,PassingCarLoad,loads the car and its four wheels
+func_910BB3D8,PassingCarWait,"waits for a player to come near, then puts the car on the road"
+func_910BB488,PassingCarDrive,drives the car along its way and draws it
+func_910BB7D0,PassingCarEnd,gives back the memory of the car
+func_910BB814,LeapingModelLoad,loads the leaping model
+func_910BB890,LeapingModelWait,"waits, then starts a leap from one of the four places"
+func_910BBA34,LeapingModelLeap,leaps and draws the model
+func_910BBB18,LeapingModelEnd,gives back the memory of the leaping model
+func_920BB2B0,SwingingBellLoad,loads the swinging thing and hangs it in its place
+func_920BB350,SwingingBellRun,"swings, pushes riders with the lower end and draws it"
+func_920BB420,SwingingBellEnd,gives back the memory of the swinging thing
+func_920BB458,ThrownThingStart,starts a thrown thing
+func_920BB5B0,ThrownThingRun,moves a thrown thing and draws it
+func_920BB7B8,ThrownThingEnd,gives back the memory of a thrown thing
+func_920BB7F0,ThrownThingMakerStart,starts the task that throws the things
+func_920BB828,ThrownThingMakerRun,"throws things to both sides, each every 80 frames"
+func_930BB2B0,LessonsLoad,loads the lessons
+func_930BB320,LessonsWait,waits for the place of the next lesson and opens the window
+func_930BB51C,LessonsOpenWide,the window opens to its width
+func_930BB5CC,LessonsTurnPage,the window closes for the next page
+func_930BB670,LessonsOpenHigh,the window opens to its height
+func_930BB724,LessonsShowPage,shows a page until the button is pressed
+func_930BB87C,LessonsCloseLow,the window closes to one row
+func_930BB928,LessonsCloseNarrow,the window closes to nothing and the race goes on
+func_930BB9E0,LessonsEnd,gives back the memory of the lessons
+func_940BB2B0,SnatcherStart,loads a snatcher and puts it in one of its two places
+func_940BB3B8,SnatcherDraw,draws a snatcher
+func_940BB468,SnatcherLurk,"a snatcher waits, rises when a rider is near and strikes"
+func_940BB658,SnatcherSink,a snatcher sinks into the ground after a hit
+func_940BB71C,SnatcherStayAway,"a snatcher stays away, then comes back in one of its two places"
+func_940BB7D0,SnatcherEnd,gives back the memory of a snatcher
+func_940BB808,CourseGunLoad,loads the gun and puts it in its place
+func_940BB8B8,CourseGunRun,shoots when a rider comes by and draws the gun
+func_940BBA60,CourseGunEnd,gives back the memory of the gun
+func_940BBA98,SnatchersAndGunMake,makes the five snatchers and the gun of course 6
+func_950BAF10,WindowBorderMake,makes a window with a frame
+func_950BAFF0,WindowBorderSetPlace,sets place and size of a window
+func_950BB008,WindowBorderSetCorners,sets a window by its corners
+func_950BB028,WindowBorderSetColour,sets the colour of a window's frame
+func_950BB038,WindowBorderShow,shows a window's frame
+func_950BB040,WindowBorderHide,hides a window's frame
+func_950BB04C,WindowBorderThirdState,puts a window in its third state
+func_950BB058,WindowBorderStart,starts the task of a frame
+func_950BB084,WindowBorderDraw,draws the frame of a window
+func_950BB1CC,WindowBorderEnd,does nothing when the task of a frame ends
+func_950BB1E0,EmptyWindowPartAnswer,answers 0
+func_950BB1F0,LetterWindowIsShown,tells whether a letter window is shown
+func_950BB1F8,LetterWindowMake,makes a letter window
+func_950BB2E8,LetterWindowClose,closes a letter window
+func_950BB2F4,LetterWindowSetRowPalette,sets the palette of a row
+func_950BB320,LetterWindowPutLetter,writes one letter
+func_950BB388,LetterWindowPutText,writes a text into a row
+func_950BB404,LetterWindowPutColouredText,writes a text into a row and gives the row a palette
+func_950BB47C,LetterWindowFill,fills a rectangle of the window with one letter
+func_950BB550,LetterWindowMoveCursor,moves the cursor
+func_950BB56C,LetterWindowSetCursorPalette,sets the palette of the cursor
+func_950BB584,LetterWindowSetCursorLetters,gives the cursor other letters
+func_950BB5C0,LetterWindowSetShown,shows or hides a letter window
+func_950BB5D4,LetterWindowStart,makes the rows of a letter window
+func_950BB720,LetterWindowDraw,draws a letter window
+func_950BB82C,LetterWindowEnd,gives back the memory of a letter window
+D_8B0BC7F0,ghost_corners,the corners a ghost is drawn with
+D_8B0BC830,ghost_pictures,the pictures of a ghost and how long each stays
+D_8B0BC844,ghost_first_room,where ghosts rise in the first room
+D_8B0BC884,ghost_second_room,where ghosts rise in the second room
+D_8B0BC8C8,passing_sprite_corners,the corners of the picture that flies past
+D_8B0BC908,passing_sprite_from,where the picture that flies past starts
+D_8B0BC914,passing_sprite_to,where the picture that flies past goes
+D_8B0BC9A0,bobbing_sprite_places,where the five pictures stand
+D_8B0BC9DC,bobbing_sprite_pictures,which picture each of the five has
+D_8B0BC9E8,bobbing_sprite_heights,how far each of the five rises and falls
+D_8B0BC9F4,bobbing_sprite_speeds,how fast each of the five rises and falls
+D_8B0BCA00,waking_light_places,where the eight lights are
+D_8B0BCA60,waking_light_corners,the corners of a light
+D_8B0BCAA0,ghost_no_speed,"no speed, to start from"
+D_8F0BCB20,turret_boss_states,the routines of the boss's states
+D_8F0BCB30,turret_boss_middle,the boss's middle from his place
+D_8F0BCB3C,turret_boss_touch_points,where else the boss can be touched
+D_8F0BCB54,turret_boss_starts,"where each rider starts, along x"
+D_8F0BCB5C,turret_boss_race_steps,the steps of the boss's race
+D_8F0BCB68,turret_boss_push,the boss's push forward
+D_8F0BCB74,turret_boss_hits,the routines for the kinds of hits
+D_8F0BCB7C,turret_boss_spring_back,how the squashed boss springs back up
+D_8F0BCBA0,turret_boss_drops,how far the boss drops and where the bursts are
+D_8F0BCBE8,turret_boss_shadow_points,the nine points of the boss's shadow
+D_8C0BC9F0,two_form_boss_touch_points,where the boss can be touched besides his middle
+D_8C0BCA14,two_form_boss_states,the routines of the boss's states
+D_8C0BCA24,two_form_boss_middle_first,the boss's middle in his first form
+D_8C0BCA30,two_form_boss_middle_second,the boss's middle in his second form
+D_8C0BCA3C,two_form_boss_starts,"where each rider starts, along x"
+D_8C0BCA44,two_form_boss_race_steps,the steps of the boss's race
+D_8C0BCA50,two_form_boss_push,the boss's push forward
+D_8C0BCA5C,two_form_boss_hits,the routines for the kinds of hits
+D_8C0BCA64,two_form_boss_shadow_first,the nine points of his shadow in the first form
+D_8C0BCAD0,two_form_boss_shadow_second,the nine points of his shadow in the second form
+D_8D0BB7B0,flyer_path_first,the first path of the flyers
+D_8D0BB860,flyer_path_second,the second path of the flyers
+D_8D0BB910,flyer_path_third,the third path of the flyers
+D_8D0BB9C0,flyer_step,how far a flyer goes in a frame
+D_900BBB90,hopper_routes,the ground cell and the two ends of each hopper's route
+D_900BBC08,hopper_step_high,a frame's way in high hops
+D_900BBC14,hopper_step_low,a frame's way in low hops
+D_910BBB50,passing_car_way,the points the car drives by
+D_910BBB68,leap_starts,where the four leaps start
+D_910BBB88,leap_ends,where the four leaps end
+D_910BBBA8,leap_rests,how long the rests between leaps are
+D_920BB930,thrown_thing_lanes,where thrown things come down
+D_930BCB94,lesson_pages,the text numbers of each lesson's pages
+D_940BBB90,snatcher_spots,"turn and place of each snatcher, two for each"

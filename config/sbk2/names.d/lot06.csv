@@ -1,0 +1,181 @@
+token,name,meaning
+func_80023E30,ChoiceBoardInit,puts a player's board on show
+func_80024048,ChoiceBoardShow,shows a player's board while it is chosen
+func_80024220,ChoiceBoardReload,gets the files of another board in the same place
+func_80024298,ChoiceBoardReplace,gets the board moved to and sets it beside the window
+func_80024414,ChoiceBoardSlideIn,slides the new board in
+func_80024518,ChoiceBoardWaitMoveOver,shows the new board until the move is over
+func_80024600,ChoiceBoardEnd,gives the board's files back
+func_80024644,ChoiceOldBoardInit,puts up the board just left
+func_80024810,ChoiceOldBoardSlideOut,slides the old board out
+func_8002494C,ChoiceOldBoardEnd,gives the old board's files back
+func_80024990,ChoiceRiderInit,puts a player's rider on show
+func_80024AAC,ChoiceRiderFirstFrame,shows the rider for the first frame
+func_80024BA0,ChoiceRiderTurn,shows the rider turning
+func_80024C8C,ChoiceRiderPickColor,shows the rider while colors are chosen
+func_80024D40,ChoiceRiderRemake,makes the rider again in its place
+func_80024DCC,ChoiceRiderRecolor,makes the rider in the new color
+func_80024E58,ChoiceRiderSetAside,sets the new rider beside the window
+func_80024F48,ChoiceRiderSlideIn,slides the new rider in
+func_80024FEC,ChoiceRiderWaitMoveOver,shows the new rider until the change is over
+func_80025058,ChoiceRiderEnd,gives the rider's model back
+func_80025074,ChoiceOldRiderInit,puts up the rider in the color just left
+func_80025130,ChoiceOldRiderFirstFrame,shows the old rider for the first frame
+func_800251AC,ChoiceOldRiderSlideOut,slides the old rider out
+func_80025280,ChoiceOldRiderEnd,gives the old rider's model back
+func_8002529C,QualityBarsInit,sets up the bars of a board's qualities
+func_800253E0,QualityBarsWait,waits before the bars grow
+func_80025418,QualityBarsGrow,lets the bars grow
+func_800255A0,QualityBarsFollow,draws the bars of the board in the window
+func_8002567C,QualityBarsEnd,gives the bars' sheet back
+func_800256A8,QualityMarksInit,sets up the marks of a board's qualities
+func_80025824,QualityMarksDraw,draws the marks
+func_80025904,QualityMarksUnknown,draws the marks while a board is looked for
+func_80025A88,QualityMarksTaken,draws the marks of the board that was taken
+func_80025C38,QualityMarksEnd,gives the marks' sheet back
+func_80025C64,ChoiceEntriesInit,sets up the entries a player goes through
+func_80025DAC,ChoiceEntriesDraw,draws the entries with the chosen one blinking
+func_80025EE4,ChoiceEntriesFlash,draws the entries with the taken one flashing
+func_80025FFC,ChoiceEntriesEnd,gives the entries' sheet back
+func_80026028,QualityNamesInit,sets up the names of the qualities
+func_800260EC,QualityNamesDraw,draws the names in every window
+func_80026190,QualityNamesEnd,gives the names' sheet back
+func_800261BC,BoardArrowsInit,sets up the arrows at the kind and the board
+func_800262D4,BoardArrowsDraw,draws the arrows at the kind and the board
+func_80026538,BoardArrowsEnd,gives the arrows' sheet back
+func_80026564,ColorArrowsInit,sets up the arrows at the color
+func_8002667C,ColorArrowsDraw,draws the arrows at the color
+func_80026834,ColorArrowsEnd,gives the arrows' sheet back
+func_80026860,BoardKindNamesInit,sets up the names of the players' kinds of board
+func_800269C8,BoardKindNamesDraw,draws the names of the kinds
+func_80026BAC,BoardKindNamesEnd,gives the names' sheet back
+func_80026BD8,BoardNamesInit,sets up the names of the players' boards
+func_80026D34,BoardNamesDraw,draws the names of the boards
+func_80026FC8,BoardNamesEnd,gives the names' sheet back
+func_80026FF4,WindowMarksInit,sets up the marks that tell the windows apart
+func_800270B8,WindowMarksDraw,draws each player's mark
+func_8002712C,WindowMarksEnd,gives the marks' sheet back
+func_80027158,BoardKindPictureInit,sets up a picture of the first player's kind; not reached
+func_800271E4,BoardKindPictureDraw,draws it while a kind is chosen
+func_8002723C,BoardKindPictureEnd,gives its sheet back
+func_80027268,DropWindowInit,sets up the window that comes down over a player's own
+func_800272FC,DropWindowWait,waits until it is called for
+func_80027348,DropWindowPlace,puts its parts above the player's window
+func_80027400,DropWindowComeDown,lets it come down and holds it
+func_80027544,DropWindowGoUp,lets it go up again
+func_8002764C,DropWindowEnd,gives its sheet back
+func_80027678,QualityNumbersInit,sets up the numbers of a board's qualities
+func_800277F4,QualityNumbersDraw,draws the numbers
+func_800279A8,QualityNumbersEnd,gives the digits' sheet back
+func_800279D4,ChoiceBackgroundInit,loads the background of the choice screen
+func_80027A28,ChoiceBackgroundSetUp,sets the background up once it is loaded
+func_80027A50,ChoiceBackgroundSlide,draws the background sliding
+func_80027AAC,ChoiceBackgroundEnd,gives its file back
+func_80027AD8,MiddlePictureInit,sets up a picture in the middle of the screen; not reached
+func_80027B70,MiddlePictureDraw,draws it
+func_80027B9C,MiddlePictureEnd,gives its sheet back
+func_80027BC8,ChoiceBoardSetLight,sets the light on a board to that of its window
+func_80027C44,BoardFirstQuality,a board's first quality
+func_80027C60,BoardSecondQuality,a board's second quality
+func_80027C7C,BoardThirdQuality,a board's third quality
+func_80027CA0,MenuViewFullScreen,sets up a view that fills the screen
+func_80027E04,MenuViewsHalves,sets up the views of two players
+func_80028074,MenuViewsQuarters,sets up the views of three or four players
+func_80028480,TownPeopleInit,chooses who is about in the town
+func_800285EC,TownPeopleWait,keeps the task alive while somebody is about
+func_80028600,TownPersonInit,makes a person of the town
+func_80028744,TownPersonReturn,brings the person back with something else to do
+func_800288A0,TownPersonWaitTown,waits until the town is ready
+func_800288D4,TownPersonStart,sets the person at one end of the path
+func_80028AEC,TownPersonLeave,takes the person away at the path's end
+func_80028B44,TownPersonPause,waits before the person comes back
+func_80028B80,TownPersonEnd,gives the person's model back
+func_80028BB0,TownActFaceStopInit,starts the walk with a stop and another face
+func_80028C08,TownActFaceStop,walks with one stop and another face
+func_80028D90,TownActLongStopInit,starts the walk with one long stop
+func_80028DF0,TownActLongStop,walks with one long stop
+func_80028FAC,TownActHurryInit,starts the walk that halts and hurries on
+func_8002900C,TownActHurry,halts with a mark overhead and hurries on
+func_8002917C,TownActPausesInit,starts the walk with pauses
+func_800291CC,TownActPauses,stops for one movement every 120 frames
+func_80029300,TownActMarkedInit,starts the walk with a marked stop
+func_80029360,TownActMarked,stops with a mark overhead and goes on at another speed
+func_80029584,TownActWalkFaceInit,starts a plain walk with another face
+func_800295E0,TownActWalkInit,starts a plain walk
+func_80029630,TownActWalkInitAgain,starts a plain walk: a copy
+func_80029680,TownActWalkMarkedInit,starts a plain walk with a mark overhead and another face
+func_80029724,TownActWalkOtherMarkInit,starts a plain walk with another mark overhead
+func_800297D8,TownActCallFaceInit,starts a walk with a call and another face
+func_80029840,TownActCallInit,starts a walk with a call
+func_8002989C,TownActCallInitSecond,starts a walk with a call: a second one
+func_800298F8,TownActCallInitThird,starts a walk with a call: a third one
+func_80029954,TownActWalk,walks and calls out once if a timer is set
+func_80029A54,TownActThreeMovesInit,starts the walk with stops of three movements
+func_80029AA4,TownActThreeMoves,stops for three movements every 120 frames
+func_80029C40,TownActThreeMovesSoundInit,starts the walk with three movements and a sound
+func_80029C90,TownActThreeMovesSound,stops for three movements every 75 frames with a sound before
+func_80029E58,TownActOtherMovesInit,starts the walk with stops of three other movements
+func_80029EA8,TownActOtherMoves,stops for three other movements every 120 frames
+func_8002A044,TownPersonCall,lets the person call out
+func_8002A0DC,TownPersonMoveSound,plays the person's sound of the act of three movements
+func_8002A108,TownActSimpleInit,starts the simplest walk; not reached
+func_8002A154,TownActSimple,only walks and can be talked to
+func_8002A1F8,TownActNothing,does nothing; not reached
+func_8002A200,TownPersonTalk,runs a person who talks with the player
+func_8002A290,TownPersonFirstFrame,shows a person for the first frame of an act
+func_8002A2D0,TownPersonShow,places a person's model and runs its movement
+func_8002A390,TownPersonStep,takes a person one step on
+func_8002A4AC,TownPersonFollowPath,walks a person along the path
+func_8002A7CC,TownPersonGoAround,takes a person off the path one step on
+func_8002ACFC,TownPlayerInTheWay,whether the player stands in a person's way
+func_8002ADB4,TownPersonTurnStep,turns an angle towards another by a frame's worth
+func_8002AE80,TownPersonTalkStep,runs the person's side of a talk
+func_8002B248,TownPersonTurnBack,turns a person back after a talk
+func_8002B4B8,AngleDistance,"how far one angle is from another, the short way round"
+func_8002B4E4,TownPersonOwnWords,gives two persons other words in one act each
+func_8002B598,PathMakerCircle,makes a path of a circle; not reached
+func_8002B760,PathMakerSway,makes a path of a circle with a sway; not reached
+func_8002B94C,PathMakerLongRound,makes a path of a long round line; not reached
+func_8002BAEC,PathMakerTurnAbout,makes a path of a circle turned about once; not reached
+D_8008DD2C,choice_slide_ends,"where a model waits beside its window, by players and side"
+D_8008DD4E,choice_entry_places,"places of the entries, by players"
+D_8008DD6C,choice_story_entry_place,places of the entries in the game with a story
+D_8008DD6E,quality_mark_places,"places of the quality marks, by players"
+D_8008DD8C,board_qualities,"three qualities of each board, 1 to 10"
+D_8008DDBE,quality_name_places,"places of the names of the qualities, by players"
+D_8008DDD8,window_mark_places,"places of the players' marks, by players"
+D_8008DDE6,quality_bar_places,"places of the quality bars, by players"
+D_8008DE02,quality_bar_lengths,how long the bar of a quality is
+D_8008DE18,quality_bar_colors,the colors of the three bars
+D_8008DE1A,board_arrow_places,"places of the arrows at the kind and the board, by players"
+D_8008DE36,board_arrow_drops,"how much lower the arrows at the board are, by players"
+D_8008DE3A,color_arrow_places,"places of the arrows at the color, by players"
+D_8008DE54,board_kind_taken_places,"places of the name of the kind that is taken, by players"
+D_8008DE64,board_kind_choice_places,"places of the name of the kind while it is chosen, by players"
+D_8008DE7A,lone_board_name_halves,"half the width of a lone board's name, by board"
+D_8008DE9C,board_name_taken_places,"places of the name of the board that is taken, by players"
+D_8008DEAC,board_name_choice_places,"places of the name of the board while it is chosen, by players"
+D_8008DECA,quality_number_places,"places of the quality numbers, by players"
+D_8008DEF0,menu_lamp,the lamp of the menus' views
+D_8008DEF8,menu_ambient,the light that is everywhere in the menus' views
+D_8008DF00,town_duo_chances,"scenes for two, by the player's rider"
+D_8008DF3C,town_person_chances,"persons to meet, by the player's rider"
+D_8008E030,town_act_chances,the acts a person may do
+D_8008E0C0,town_act_paths,the path of an act
+D_8008E0E4,town_path_lengths,how many points the paths have
+D_8008E0F0,town_act_speeds,the speed of an act
+D_8008E134,town_act_movements,the usual movement of an act
+D_8008E158,town_act_starts,the first routine of an act
+D_8008E19C,town_person_radii,how wide a person is
+D_8008E590,town_move_sounds,the persons' sounds in the act of three movements
+D_8008E6E8,town_person_voices,"what a person says, by person and rider"
+D_8008E818,town_person_scripts,"the movements while a person speaks, by person and rider"
+D_8009F230,town_leave_x,x where the person left the path
+D_8009F234,town_leave_z,z where the person left the path
+D_8009F238,town_leave_heading,the heading where the person left the path
+D_8009F240,made_path,the path the path makers write
+D_800AB06C,path_maker_frames,how many frames the path maker has run
+D_800AB244,path_maker_sway,the sway's place in its circle
+D_800AB248,path_maker_turned,set once the circle is turned about
+D_0041A1D0,window_marks_sheet,the marks that tell the players' windows apart
+D_00458E30,choice_background_file,the background of the choice screen

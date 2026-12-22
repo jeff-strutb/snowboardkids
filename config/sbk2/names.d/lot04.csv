@@ -1,0 +1,185 @@
+token,name,meaning
+func_80014A90,StoryFlowStart,starts the story for one player
+func_80014AEC,StoryFlowSavesOpen,shows the choice of a saved game
+func_80014B1C,StoryFlowSavesDone,goes on or back to the title
+func_80014B70,StoryFlowTownOpen,goes to the town
+func_80014BA0,StoryFlowTownDone,goes to the courses or the title
+func_80014C0C,StoryFlowCourseOpen,shows the choice of a course
+func_80014C3C,StoryFlowCourseDone,goes to the course or back to the town
+func_80014C94,StoryFlowOpeningOpen,shows the scene before the first town
+func_80014CC4,StoryFlowOpeningDone,goes to the town after it
+func_80014CF8,StoryFlowBeforeRace,shows the course's scene before the race
+func_80014D3C,StoryFlowBeforeRaceDone,goes to the race
+func_80014D78,StoryFlowRaceOpen,runs the race
+func_80014DA8,StoryFlowRaceDone,notes how the race went and goes on
+func_80014F60,StoryFlowAfterRace,shows the course's scene after a won race
+func_80014FA4,StoryFlowAfterRaceDone,goes on after it
+func_80015028,StoryFlowFirstRaceScene,shows the scene after the story's first race
+func_80015064,StoryFlowFirstRaceDone,goes to the town after it
+func_80015098,StoryFlowEarnedScene,shows a scene the race earned
+func_800150DC,StoryFlowEarnedDone,goes to the town after it
+func_8001511C,StoryFlowEndingOpen,shows the ending
+func_8001514C,StoryFlowEndingDone,goes on after the ending
+func_800151A4,StoryFlowKeepEnding,shows the saved games after the ending
+func_800151E4,StoryFlowKeepDone,ends the story after the saving
+func_80015218,StoryFlowTitleAgain,starts the title again
+func_8001523C,TownEntryGet,tells how the town is entered
+func_80015248,TownEntrySet,sets how the town is entered next
+func_80015254,CourseOpenNext,opens the courses the wins have earned
+func_800154A8,BytesClear,clears a piece of memory
+func_800154E0,TitleMenuTell,tells what was chosen on the title
+func_80015504,TitleMenuLeave,turns the line into the mode and frees the title
+func_8001563C,TitleMenuSendBlock,sends a cleared block and waits; not reached
+func_800156AC,TitleMenuUpdate,moves the cursor and takes a line
+func_80015960,TitleMenuBegin,starts the menu after the fade
+func_800159AC,TitleMenuWaitLoad,waits for the title's files
+func_80015A18,TitleMenuStart,makes the title screen
+func_80015CA4,TitleCodeShorter,follows the shorter button code
+func_80015DF4,TitleCodeLonger,follows the longer button code
+func_80016070,ProgressOpenAll,opens everything in the saved game
+func_80016150,ProgressOpenMost,opens the courses and part of the boards and riders
+func_800161F4,ProgressNew,makes a new game's progress
+func_800163A0,TitleBackdropEnd,gives the backdrop back
+func_800163CC,TitleBackdropDraw,draws the backdrop
+func_800163F8,TitleBackdropReady,reads the picture's head and places it
+func_80016434,TitleBackdropStart,loads the backdrop
+func_80016488,TitleLinesStart,makes the menu's lines
+func_800165D8,TitleLinesDraw,draws the lines of the page shown
+func_800166FC,TitleLinesEnd,gives the lines' sheet back
+func_80016728,TitleBlinkStart,loads the blinking picture
+func_800167B0,TitleBlinkUpdate,blinks and draws it
+func_80016834,TitleBlinkEnd,gives its sheet back
+func_80016860,TitlePlaceStart,makes the title's scenery and light
+func_800168BC,TitlePlaceDraw,draws the title's scenery
+func_800168D8,TitlePlaceEnd,gives the title's scenery back
+func_800168F4,TitleRiderStart,makes a rider of the title
+func_80016964,TitleRiderReady,puts him in his place
+func_80016A00,TitleRiderUpdate,goes through his rows of motions
+func_80016B68,TitleRiderBeforeFlight,leads the seventh rider to his leaving
+func_80016C28,TitleRiderFlight,lets him fly off the top
+func_80016D0C,TitleRiderBeforeAnswer,leads the sixth rider to his own motion
+func_80016DE0,TitleRiderAnswer,shows that motion
+func_80016E70,TitleRiderEnd,gives the rider's model back
+func_80016EA0,TownStart,makes the town
+func_80017110,TownWaitLoad,waits for the town's files
+func_8001716C,TownUpdate,keeps the town until the walker leaves
+func_80017248,TownTellHouse,tells that a house was entered
+func_80017264,TownTellLeft,tells that the walker left the town
+func_80017280,TownPlaceStart,makes the town's scenery and light
+func_800172DC,TownPlaceReady,shortens the wait for the town
+func_8001730C,TownPlaceDraw,draws the town's scenery
+func_80017328,TownPlaceEnd,gives the town's scenery back
+func_80017350,TownWalkWait,holds the walker until the town is there
+func_80017384,TownWalkStart,puts the walker where he enters
+func_800175E0,TownWalkUpdate,walks him by the stick
+func_80017FE8,TownWalkToDoor,turns him to a door
+func_80018148,TownWalkThroughDoor,walks him in at a door
+func_8001829C,TownWalkToPlace,leaves for a place without a door
+func_800182F4,TownWalkIndoors,nothing to do
+func_800182FC,TownWalkAtDoor,puts him at the door he comes out of
+func_80018474,TownWalkOutOfDoor,walks him out of a door
+func_80018580,TownWalkIntoTown,walks him in from an end of the town
+func_80018798,TownWalkAway,leaves the town by an end
+func_800187DC,TownWalkGone,nothing to do
+func_800187E4,NumberSize,gives a number without its sign
+func_80018800,TownFigureStart,makes the walker's figure
+func_80018858,TownFigureWait,holds it until the town is there
+func_80018898,TownFigureReady,shows it for the first time
+func_80018904,TownFigureUpdate,moves it with the walker
+func_80018A5C,TownFigureEnd,gives its model back
+func_80018A90,TownCameraStart,sets the town's camera up
+func_80018B90,TownCameraUpdate,turns it after the walker
+func_80018C9C,TownCameraNothing,nothing; not reached
+func_80018CB0,TownDoorStart,sets up a house's door
+func_80018D04,TownDoorCheck,tells whether the walker is at it
+func_80018DC0,HouseVisitStart,goes into a house
+func_80018E2C,HouseVisitWait,waits for the house's scene
+func_80018E80,HouseVisitTell,tells what the house told
+func_80018EB0,TownFlowStart,starts the town or the choice of a rider
+func_80018F50,TownFlowTownDone,goes into the house chosen
+func_80019078,TownFlowHouseDone,goes on after a house
+func_800191B4,TownFlowSceneDone,goes to the town after an earned scene
+func_80019220,TownFlowTellCourses,tells that the walker left for the courses
+func_8001923C,TownFlowTellBack,tells that the first choice was left
+func_80019258,TownFlowTellFirst,tells that a new story begins
+func_80019280,SheetFindPicture,finds a picture in a sheet
+func_800192CC,SheetFindRecolored,finds one with a palette of the caller's
+func_80019320,PhoneBoxStart,sets up the telephone box
+func_80019368,PhoneBoxCheck,tells whether the walker is at it
+func_80019420,WallPaperStart,sets up the wall newspaper; not reached
+func_80019468,WallPaperCheck,tells whether the walker is at it
+func_80019510,TownObstacleFind,finds the thing a place is inside of
+func_8001960C,TownObstaclePush,pushes a place out of it
+func_8001974C,TownPersonFind,tells whether a place is inside a person
+func_800197D8,TownPersonPush,pushes the walker out of a person
+func_800198F0,TownPersonMeets,tells whether a person would run into the walker
+func_80019970,ClockTowerStart,sets up the clock tower
+func_800199B8,ClockTowerCheck,tells whether the walker is at it
+func_80019A80,TrickHouseStart,sets up the trick house; not reached
+func_80019AC8,TrickHouseCheck,tells whether the walker is at it
+func_80019B70,TownFarModelStart,makes the model outside the town
+func_80019BBC,TownFarModelWait,holds it until the town is there
+func_80019BF0,TownFarModelReady,puts it in its place
+func_80019C7C,TownFarModelUpdate,moves it
+func_80019CB4,TownFarModelEnd,gives it back
+func_80019CD0,HouseNameStart,takes the name of the house
+func_80019D24,HouseNameDraw,draws it
+func_80019D50,ExtraCourseStart,starts an extra course
+func_80019D84,ExtraCourseFirstOpen,shows its first screen
+func_80019DC4,ExtraCourseFirstDone,goes on or back to the town
+func_80019E18,ExtraCourseSecondOpen,shows its second screen
+func_80019E60,ExtraCourseSecondDone,goes on or back to the first
+func_80019EA8,ExtraCourseSceneOpen,shows the scene before the race
+func_80019EFC,ExtraCourseSceneDone,goes to the race
+func_80019F30,ExtraCourseRaceOpen,runs the race
+func_80019F60,ExtraCourseRaceDone,notes how the race went
+func_8001A070,ExtraCourseEarnedOpen,shows a scene the race earned
+func_8001A0B4,ExtraCourseEarnedDone,forgets that scene
+func_8001A0F4,ExtraCourseTell,tells that the extra course is over
+func_8001A110,BoardShopStart,makes the shop
+func_8001A3D8,BoardShopWaitLoad,waits for the shop's files
+func_8001A434,BoardShopOpen,opens the shop after the fade
+func_8001A478,BoardShopUpdate,serves in the shop
+func_8001AC30,BoardShopGoodbye,lets the shopkeeper say goodbye
+func_8001AC70,BoardShopFade,starts the last fade
+func_8001ACC8,BoardShopClose,takes the shop down
+func_8001AD80,BoardShopTell,tells that the shop was left
+func_8001AD9C,BoardShopCountOwned,counts the boards of the kind chosen
+func_8001ADFC,BoardShopRollRow,moves the row on sale on by one
+func_8001AE80,EmptyHouseStart,makes a house with nothing but its name
+func_8001AF18,EmptyHouseWait,leaves it after a second or with A
+func_8001AF80,EmptyHouseTell,tells that it was left
+func_8001AFA0,RiderChoiceLoad,loads the program of the choice
+func_8001B020,RiderChoiceStart,makes the choice of the riders
+func_8001B368,RiderChoiceWaitLoad,waits for its files
+func_8001B3B8,RiderChoiceBegin,gives the players their cursors
+func_8001B3E8,RiderChoiceUpdate,lets the players choose
+func_8001BBE8,RiderChoiceClose,takes the choice down
+func_8001BC78,RiderChoiceTellDone,tells that the riders were chosen
+func_8001BCC0,RiderChoiceTellBack,tells that the choice was left
+func_8001BCDC,RiderChoiceVoicesFree,lets the riders call out again
+func_8001BD74,RiderChoiceSkipClosed,finds the neighbor of a closed place
+D_8008D534,title_rider_motions,"two rows of motions, each closed by 0xFFFF"
+D_8008D5C4,title_rider_places,where each rider of the title stands
+D_8008D6B0,walker_radius,how thick each rider is in the town
+D_8008D6C4,town_door_ranges,between which turns round the town each door is reached
+D_8008D6EC,town_door_places,x and z of each door
+D_8008D714,town_door_names,"names of the six houses, 20 letters each"
+D_8008D78C,house_scenes,"the scene of each house, from 1 on"
+D_8008D7C0,phone_box_name,its name
+D_8008D7D0,wall_newspaper_name,its name
+D_8008D7E0,town_obstacles,place and radius of two things that stand in the town
+D_8008D7F0,clock_tower_name,its name
+D_8008D800,trick_house_name,its name
+D_8008D8E0,shop_board_prices,what each board costs
+D_8008D900,rider_at_place,which rider stands at each place of the choice
+D_8008D90C,place_of_rider,the place of each rider in the choice
+D_8008D918,rider_call_sounds,what each rider calls out when taken
+D_8008D92C,rider_taken_sounds,the sound of taking each rider
+D_8008D940,rider_call_delays,frames until he calls out
+D_8009F200,town_entry,"how the town is entered: 0 not, 1 and 2 from its ends, 3 after a race"
+D_8009F210,title_choice,what the title tells its parent
+D_8009F220,house_result,what the house told
+D_800A8A98,town_visited,the walker has been in the town
+D_800A8CC8,town_house,"the door gone into, from 1 on, 0 for none"
+D_800A8CC9,first_race_run,the last race was the first of the story

@@ -1,0 +1,94 @@
+token,name,meaning
+func_8000DB70,AlbumPlayTune,plays a tune and remembers it
+func_8000DBA8,AlbumListFadeOut,starts to fade the list's view out
+func_8000DBE0,AlbumListFadeIn,starts to fade the list's view in
+func_8000DC18,AlbumMenuCount,how many entries the menu has
+func_8000DC44,AlbumMenuEntry,finds an entry of the menu
+func_8000DC88,AlbumModelMove,has the model do something
+func_8000DCD8,AlbumShow,"shows the model, the backdrop and the menu"
+func_8000E154,AlbumFree,gives back what the album holds
+func_8000E1D0,AlbumOpen,opens the album once its files are there
+func_8000E240,AlbumFadeIn,waits until the menu has faded in
+func_8000E2AC,AlbumChoose,lets the player choose in the menu
+func_8000E4CC,AlbumLeaveMenu,goes to what was chosen
+func_8000E56C,AlbumInList,waits for a list to close
+func_8000E5B0,AlbumClose,starts to close the album
+func_8000E614,AlbumFadeOut,ends the scene once it has faded out
+func_8000E680,AlbumScene,the scene's first frame
+func_8000E6E0,AlbumSetUp,"files, sprites, model, views and lights"
+func_8000EC98,AlbumRun,runs the album in every frame
+func_8000ED88,AlbumEnd,tells the parent scene that it is closed
+func_8000EDB0,AlbumLineWon,has the player won a line of the list
+func_8000EE88,AlbumListShow,shows a list in every frame
+func_8000F4BC,AlbumListOpen,opens a list
+func_8000F4F0,AlbumListWaitOpen,waits until the list has faded in
+func_8000F564,AlbumListMoveCourses,moves the cursor in the list of courses
+func_8000F690,AlbumListMoveBoards,moves the cursor in the list of boards
+func_8000F7B0,AlbumListMoveSpecials,moves the cursor in the list of nine
+func_8000F884,AlbumListMoveTunes,moves the cursor among the tunes and plays one
+func_8000FA90,AlbumListMoveMoreCourses,moves the cursor in the last list
+func_8000FBBC,AlbumListChoose,lets the player go through a list
+func_8000FD1C,AlbumListClose,starts to close a list
+func_8000FD50,AlbumListWaitClose,ends the list's task once it has faded out
+func_8000FD98,AlbumListTask,the list's task: first frame
+func_8000FE00,AlbumListRun,runs a list in every frame
+func_8000FEA0,AlbumListEnd,tells the menu that the list is closed
+func_8000FED0,SheetSpriteDraw,draws a sprite as it is
+func_80010240,SheetSpriteDrawPalette,the same in any palette of its sheet
+func_800105B0,SheetSpriteDrawHalf,draws a sprite at half its size
+func_80010924,SheetSpriteDrawHalfPalette,half its size in any palette of its sheet
+func_80010C98,SheetSpriteDrawPart,draws the start of a sprite at any size
+func_800112AC,SheetSpriteDrawScaledLit,draws a sprite at any size with light on it
+func_80011924,SheetSpriteDrawScaledFaded,any size with light and an alpha
+func_80012004,SheetSpriteDrawLit,draws a sprite at its own size with light on it
+func_80012518,SheetSpriteDrawFaded,its own size with light and an alpha
+func_80012A58,SheetSpriteDrawBlended,draws a sprite faded into a colour
+func_80012FA8,SheetSpriteDrawFlash,draws a sprite with white light over it
+func_800136E0,SheetSpriteDrawRow,draws one row of a sprite of two rows
+func_80013EA0,SheetSpriteLoadTexture,loads a sprite's texels
+func_80014440,SheetSpriteMakeWhitePalette,makes the white palette
+func_80014480,FrontFlowStart,takes the session's memory and starts the front of the game
+func_800144DC,FrontFlowFromLogos,the front of the game with the logos
+func_8001452C,FrontFlowFromTitle,the front of the game from the title on
+func_8001457C,FrontFlowLogos,shows the logos
+func_800145AC,FrontFlowWaitLogos,waits for the logos to end
+func_800145E0,FrontFlowFirstDemo,starts the first kind of demo
+func_80014620,FrontFlowWaitFirstDemo,waits for the first demo to end
+func_80014660,FrontFlowTitle,shows the title
+func_80014690,FrontFlowWaitTitle,goes on by what the title found
+func_8001474C,FrontFlowDemo,starts a demo race
+func_8001478C,FrontFlowWaitDemo,waits for the demo race and counts to the next
+func_80014808,FrontFlowTraining,starts the training course
+func_80014854,FrontFlowWaitTraining,waits for the training to end; may start it again
+func_8001489C,FrontFlowOptions,shows the options
+func_800148CC,FrontFlowWaitOptions,waits for the options to end
+func_80014900,FrontFlowLeave,starts what comes after the front of the game
+func_80014958,SessionReset,sets what is kept from game to game
+func_80014990,SessionClear,clears what is held of one game
+D_8008CE40,album_tune,the tune that plays
+D_8008CE9C,album_menus,the two menus and their counts
+D_8008CEAC,album_icon_frames,frames of a chosen entry's picture
+D_8008CEB0,album_icon_frame_count,how many frames it has
+D_8008CEB4,album_model_x,the model's place across
+D_8008CEB8,album_model_y,the model's height
+D_8008CEBC,album_model_z,the model's place in depth
+D_8008CEC0,album_viewer_distance,how far off the viewer is
+D_8008CED0,album_number_texts,the numbers' texts
+D_8008D348,album_lists,the five lists and their counts
+D_8008D374,album_number_palette,the numbers' palette
+D_8009DF6C,album_notes_place,where the notes rise from the model
+D_8008D3B0,sprite_formats,a frame's format as the drawing unit names it
+D_8008D3B8,sprite_sizes,a frame's texel size as the drawing unit names it
+D_8008D3C0,sprite_ways,the way through the texture for each flip
+D_8008D3D0,sprite_setup_list,sets the drawing up for sprites
+D_800A8A80,sprite_loaded_palette,the palette loaded last
+D_800AFCD0,sprite_loaded_texture,the texture loaded last
+D_800AB258,white_palette,the palette that is all white
+D_800AFCD4,clip_edges,left edge of the view being drawn
+D_800AFCD6,clip_top,its top edge
+D_800AFCD8,clip_right,its right edge
+D_800AFCDA,clip_bottom,its bottom edge
+D_800AFCDC,clip_middle_x,its middle across
+D_800AFCDE,clip_middle_y,its middle down
+D_800AFE8C,session,what the menus chose
+D_800A8D14,saved_game,what is saved of the game

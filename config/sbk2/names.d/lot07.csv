@@ -1,0 +1,167 @@
+token,name,meaning
+func_8002BCF0,DuoCreate,makes the two riders of a scene
+func_8002BE44,DuoWaitMenu,starts the scene when the menu lets it
+func_8002BE8C,DuoNothing,does nothing; not reached
+func_8002BE94,DuoEnd,gives the riders' models back
+func_8002BEF4,DuoTalkRun,runs the riders while the player talks to them
+func_8002BFEC,DuoTalkUpdate,leads both riders through the talk
+func_8002C570,DuoTurnBack,turns both riders back to their scene
+func_8002C798,DuoLastRankScript,gives two riders another speech at the last rank
+func_8002C8C0,DuoSameStart,"sets up scene 0, both in one movement"
+func_8002CA8C,DuoSameRun,runs scene 0
+func_8002CB88,DuoChatStart,"sets up scene 1, the two chatting"
+func_8002CD3C,DuoChatRun,runs scene 1
+func_8002CFAC,DuoShowStart,"sets up scene 2, one shows the other something"
+func_8002D140,DuoShowRun,runs scene 2
+func_8002D46C,DuoMarksStart,"sets up scene 3, a mark over each head"
+func_8002D668,DuoMarksRun,runs scene 3
+func_8002D814,DuoRaceStart,"sets up scene 4, a race round the square"
+func_8002DA54,DuoRaceRun,runs scene 4
+func_8002DE44,DuoNoticeStart,"sets up scene 5, the second joins the first"
+func_8002E024,DuoNoticeRun,runs scene 5
+func_8002E170,DuoGameStart,"sets up scene 6, a game in turns"
+func_8002E314,DuoGameRun,runs scene 6
+func_8002E680,DuoCrossStart,"sets up scene 7, two cross the square"
+func_8002E8B4,DuoCrossRun,runs scene 7
+func_8002EBB0,DuoStopForTalk,stops a scene for a talk
+func_8002ED30,PlayerMoneyGet,tells how much money the player has
+func_8002ED40,PlayerMoneyAdd,gives or takes money
+func_8002ED90,ShopCameraTestStart,starts the camera test; not reached
+func_8002EDEC,ShopCameraTestUpdate,moves the shop's camera with the pad
+func_8002EF3C,BoardShopKeeperStart,makes the shopkeeper
+func_8002EFD8,BoardShopKeeperFirst,shows the shopkeeper for the first time
+func_8002F024,BoardShopKeeperUpdate,moves the shopkeeper and lets him talk
+func_8002F110,BoardShopKeeperEnd,gives his model back
+func_8002F12C,BoardShopBoardStart,makes a board of the row
+func_8002F290,BoardShopBoardStand,shows a board until the row slides
+func_8002F36C,BoardShopBoardUnload,frees the board that changes
+func_8002F3E4,BoardShopBoardLoad,loads the board that comes in
+func_8002F518,BoardShopBoardSlide,slides a board to its new spot
+func_8002F5C8,BoardShopBoardWait,shows a board until the player may choose
+func_8002F614,BoardShopBoardEnd,frees a board of the row
+func_8002F658,BoardShopSpareStart,makes the fourth board
+func_8002F72C,BoardShopSpareWait,waits for a slide and loads the fourth board
+func_8002F860,BoardShopSpareShow,shows the fourth board for one frame
+func_8002F88C,BoardShopSpareSlide,slides the fourth board out
+func_8002F948,BoardShopSpareRest,waits until the slide is over
+func_8002F980,BoardShopSpareEnd,frees the fourth board
+func_8002F9C4,BoardShopRoomLoad,loads the picture behind the shop
+func_8002FA1C,BoardShopRoomReady,gets the picture ready
+func_8002FA44,BoardShopRoomDraw,draws the picture
+func_8002FA70,BoardShopRoomEnd,frees the picture
+func_8002FA9C,BoardShopArrowsStart,makes the arrows beside the row
+func_8002FB40,BoardShopArrowsDraw,draws the arrows fading
+func_8002FCA8,BoardShopArrowsEnd,frees the arrows
+func_8002FCD4,BoardShopNameStart,makes the board's name
+func_8002FDFC,BoardShopNameDraw,draws the board's name
+func_8002FF28,BoardShopNameEnd,frees the board's name
+func_8002FF54,BoardShopLevelStart,makes the board's level
+func_8003006C,BoardShopLevelDraw,draws the board's level
+func_80030194,BoardShopLevelEnd,frees the board's level
+func_800301C0,BoardShopQuestionStart,makes the question whether to buy
+func_80030238,BoardShopQuestionDraw,draws the question
+func_80030280,BoardShopQuestionEnd,frees the question
+func_800302AC,BoardShopMoneyStart,makes the player's money
+func_80030378,BoardShopMoneyDraw,draws the player's money
+func_80030480,BoardShopMoneyEnd,frees the money's sheets
+func_800304B8,BoardShopPriceStart,makes the board's price
+func_80030540,BoardShopPriceDraw,draws the board's price
+func_80030668,BoardShopPriceEnd,frees the price's sheet
+func_80030694,BoardShopStrengthsStart,makes the window of the board's strengths
+func_80030764,BoardShopStrengthsDraw,draws the window with three strengths
+func_800308C4,BoardShopStrengthsEnd,frees the window
+func_800308FC,BoardShopSoldStart,makes the sign for a sold board
+func_80030974,BoardShopSoldDraw,draws the sign for a sold board
+func_800309D4,BoardShopSoldEnd,frees the sign
+func_80030A00,BoardShopGreetingStart,makes the window with the shopkeeper's words
+func_80030AEC,BoardShopGreetingDraw,draws the shopkeeper's words
+func_80030B70,BoardShopGreetingEnd,frees the window and the font
+func_80030BA8,BoardShopListBoards,lists the boards for sale
+func_80030C70,PaintRevealStart,makes the old board over the new one
+func_80030E54,PaintRevealWait,shows the old board for 12 frames
+func_80030EAC,PaintRevealClose,closes the view on the old board
+func_80030F6C,PaintRevealEnd,frees the old board and its view
+func_80030FBC,PaintSparksStart,makes twenty sparks
+func_80031100,PaintSparksWait,waits as long as the old board
+func_80031138,PaintSparksUpdate,makes the sparks jump along the edges
+func_80031248,PaintSparksEnd,frees the sparks
+func_80031288,PaintShopBoardStart,makes the board on show
+func_800313A4,PaintShopBoardWait,waits until the shop is open
+func_800313DC,PaintShopBoardEnter,slides the first board in
+func_80031458,PaintShopBoardStand,shows the board and does what the shop asks
+func_80031510,PaintShopBoardLoadNext,loads the next board outside
+func_800315C0,PaintShopBoardSlideIn,slides the next board in
+func_8003165C,PaintShopBoardUnpaint,frees the board for its new design
+func_800316AC,PaintShopBoardRepaint,loads the board with the new design
+func_80031758,PaintShopBoardLeave,slides the board out at the end
+func_800317D4,PaintShopBoardEnd,frees the board on show
+func_80031818,PaintShopOldBoardStart,makes the board that slides out
+func_80031944,PaintShopOldBoardSlide,slides it out
+func_800319C8,PaintShopOldBoardEnd,frees it
+func_80031A0C,PaintShopKeeperStart,makes the shopkeeper
+func_80031ABC,PaintShopKeeperWait,shows him until the shop is open
+func_80031B30,PaintShopKeeperUpdate,moves the shopkeeper and lets him talk
+func_80031C4C,PaintShopKeeperEnd,gives his model back
+func_80031C68,PaintShopRoomLoad,loads the picture behind the shop
+func_80031CC0,PaintShopRoomReady,gets the picture ready
+func_80031CE8,PaintShopRoomDraw,draws the picture
+func_80031D14,PaintShopRoomEnd,frees the picture
+func_80031D40,PaintShopArrowsStart,makes the arrows beside the board
+func_80031DE4,PaintShopArrowsDraw,draws the arrows fading
+func_80031F68,PaintShopArrowsEnd,frees the arrows
+func_80031F94,PaintShopKindStart,makes the name of the kind of board
+func_80032020,PaintShopKindDraw,draws the kind
+func_800320B8,PaintShopKindEnd,frees the kind
+func_800320E4,PaintShopLevelStart,makes the board's level
+func_80032170,PaintShopLevelDraw,draws the level
+func_80032218,PaintShopLevelEnd,frees the level
+func_80032244,PaintShopQuestionStart,makes the question whether to buy
+func_800322BC,PaintShopQuestionDraw,draws the question
+func_80032304,PaintShopQuestionEnd,frees the question
+func_80032330,PaintShopMoneyStart,makes the player's money
+func_800323FC,PaintShopMoneyDraw,draws the player's money
+func_80032504,PaintShopMoneyEnd,frees the money's sheets
+func_8003253C,PaintListStart,makes the list of designs
+func_80032628,PaintListDrop,drops the designs into their rows
+func_80032708,PaintListChoose,shows the list while the player chooses
+func_800329A8,PaintListTaken,shows the list while a design is bought
+func_80032B0C,PaintListScrollStart,sets the list up for a scroll
+func_80032BCC,PaintListScroll,scrolls the list by one row
+func_80032CB4,PaintListClose,sends the designs out of the picture
+func_80032DBC,PaintListEnd,frees the list
+func_80032DE8,PaintListLeaverStart,makes the design that leaves the list
+func_80032EA4,PaintListLeaverShow,shows it for one frame
+func_80032EDC,PaintListLeaverMove,moves it out
+func_80032F64,PaintListLeaverEnd,frees it
+func_80032F90,PaintShopWordsStart,makes the line of the shopkeeper's words
+func_80033014,PaintShopWordsDraw,draws the shopkeeper's words
+func_80033088,PaintShopWordsEnd,frees the font
+func_800330B4,PaintShopWindowStart,makes the window round the words
+func_8003316C,PaintShopWindowDraw,draws the window
+func_800331CC,PaintShopWindowEnd,frees the window
+D_8008EAE0,duo_cast,how many riders each scene has and which
+D_8008EB18,duo_has_script,whether a rider speaks with movements of a script
+D_8008EB28,duo_voices,"voices by scene, rank and rider"
+D_8008EBD0,duo_speak_frames,frames a rider without a script speaks
+D_8008EBE0,duo_stay_frames,frames a rider with nothing to do stands
+D_8008EBF0,duo_scene_starts,the first routine of each scene
+D_8008EE5C,duo_scripts,the movements of each rider's speech
+D_8008F044,duo_turns_to_player,whether a rider turns for the talk
+D_8008F054,duo_talk_faces,each rider's face in the talk
+D_8008F070,board_prices,what each board costs
+D_8008F0B8,board_shop_speeches,the shopkeeper's movements for each thing he says
+D_8008F0C4,special_board_name_widths,how wide the names of the special boards are
+D_8008F0D8,special_board_name_shifts,how far those names are moved to the left
+D_8008F110,board_shop_greeting,the shopkeeper's words
+D_8008F150,paint_prices,what each design costs
+D_8008F170,paint_shop_speeches,the shopkeeper's movements for each thing he says
+D_8008F17C,paint_list_rows,where each row of the list stands
+D_8008F184,paint_turn_speeds,how fast the width of the turning design changes
+D_8008F18C,paint_shop_first_words,the first of the shopkeeper's words
+D_8008F204,paint_shop_words,all of the shopkeeper's words
+D_8008F20C,paint_shop_word_places,where each of the words begins
+D_004237C0,shop_letters_sheet,"the shops' names, levels and arrows"
+D_0042F1D0,board_shop_picture,the picture behind the board shop
+D_004488E0,paint_shop_picture,the picture behind the paint shop
+D_004547D0,designs_sheet,the designs and the sparks
+D_00419C60,shop_frames_sheet,the corners and signs of the shops' windows

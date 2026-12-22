@@ -1,0 +1,93 @@
+token,name,meaning
+pad46C,jump_start,where he jumped from on to the thing that carries him: x from byte 4 on; its height and z follow; the first four bytes are not used
+padB96,way_in_cell,how far he has come in his ground cell; a s16
+padBD8,just_given,bits for the panels: 1 a weapon and 2 an item was just given to him
+pl000,motions,the file of his motions
+pl004,body_shapes,the file his body's models are drawn from
+pl008,body_pictures,the pictures on his body's models
+pl00C,board_shapes,the file his board is drawn from
+pl010,board_pictures,the pictures on his board
+pl014,board_paint,the paint of his board or 0
+pl018,effect_pictures,the pictures the race's effects share; the first is his shadow's
+pl01C,course_ways,the ways of the computer's riders on this course; starts with where each rider's begin
+pl020,face_shapes,the file his heads with other faces are drawn from or 0
+pl024,face_pictures,the pictures on those heads
+pl028,own_ways,his own part of course_ways: for each ground cell the way and the lane and what to do there
+pl030,shadow_vertices,the nine corners of his shadow made for this frame
+pl034,shadow_matrix,the matrix of his shadow made for this frame
+pl06C,body_light_red,the light on his body when the ground tints it: it stands with the first part and counts for all of them
+pl06D,body_light_green,the light on his body when the ground tints it: it stands with the first part and counts for all of them
+pl06E,body_light_blue,the light on his body when the ground tints it: it stands with the first part and counts for all of them
+pl070,body_shade_red,the shade that goes with that light
+pl071,body_shade_green,the shade that goes with that light
+pl072,body_shade_blue,the shade that goes with that light
+pl0A8,upper_light_red,the light on the second part: used for a boss whose lower part is gone
+pl0A9,upper_light_green,the light on the second part: used for a boss whose lower part is gone
+pl0AA,upper_light_blue,the light on the second part: used for a boss whose lower part is gone
+pl0AC,upper_shade_red,the shade that goes with that light
+pl0AD,upper_shade_green,the shade that goes with that light
+pl0AE,upper_shade_blue,the shade that goes with that light
+pl1F0,chest_x,where his chest is drawn; along x
+pl1F4,chest_y,where his chest is drawn; the height
+pl1F8,chest_z,where his chest is drawn; along z
+pl238,head_lists,what his head is drawn from
+pl23C,head_shapes,the file his head is drawn from: the body's or that of the faces
+pl240,head_pictures,the pictures on his head: the body's or those of the faces
+pl42C,board_light_red,the light on his board when it is drawn alone on ground that tints it
+pl42D,board_light_green,the light on his board when it is drawn alone on ground that tints it
+pl42E,board_light_blue,the light on his board when it is drawn alone on ground that tints it
+pl430,board_shade_red,the shade that goes with that light
+pl431,board_shade_green,the shade that goes with that light
+pl432,board_shade_blue,the shade that goes with that light
+pl468,state_speed,a second speed that a state keeps: the climb of the jump to the carrier; for a boss the climb of his upper part and then its spin
+pl474,state_height,a second height that a state keeps: the one under the jump to the carrier; for a boss how far his upper part is thrown up
+pl480,jump_height,how high the jump to the carrier has brought him; laid on state_height
+pl956,body_up_x,the up direction of his whole body; x; made shorter while he is squashed
+pl958,body_up_y,the up direction of his whole body; y; made shorter while he is squashed
+pl95A,body_up_z,the up direction of his whole body; z; made shorter while he is squashed
+plA9A,spin_spare,cleared as a spin begins; never read
+plA9C,upper_pitch,how far a boss's upper part tips to the first rider
+plA9E,upper_turn,how far a boss's upper part or his head is turned to the first rider
+plAC0,turn_sharpness,from his numbers and his board: the more; the tighter the circle he rides at a tilt
+plAC1,turn_width,from his numbers and his board: the more; the wider that circle
+plAE4,first_ball_x,the middle of the first ball a boss is made of; from his place; along x
+plAE8,first_ball_y,the middle of the first ball a boss is made of; from his place; the height
+plAEC,first_ball_z,the middle of the first ball a boss is made of; from his place; along z
+plAF0,second_ball_x,the middle of the second ball a boss is made of; from his place; along x
+plAF4,second_ball_y,the middle of the second ball a boss is made of; from his place; the height
+plAF8,second_ball_z,the middle of the second ball a boss is made of; from his place; along z
+plAFC,third_ball_x,the middle of the third ball a boss is made of; from his place; along x
+plB00,third_ball_y,the middle of the third ball a boss is made of; from his place; the height
+plB04,third_ball_z,the middle of the third ball a boss is made of; from his place; along z
+plB08,fourth_ball_x,the middle of the fourth ball a boss is made of; from his place; along x
+plB0C,fourth_ball_y,the middle of the fourth ball a boss is made of; from his place; the height
+plB10,fourth_ball_z,the middle of the fourth ball a boss is made of; from his place; along z
+plB14,fifth_ball_x,the middle of the fifth ball a boss is made of; from his place; along x
+plB18,fifth_ball_y,the middle of the fifth ball a boss is made of; from his place; the height
+plB1C,fifth_ball_z,the middle of the fifth ball a boss is made of; from his place; along z
+plB20,sixth_ball_x,the middle of the sixth ball a boss is made of; from his place; along x
+plB24,sixth_ball_y,the middle of the sixth ball a boss is made of; from his place; the height
+plB28,sixth_ball_z,the middle of the sixth ball a boss is made of; from his place; along z
+plB2C,first_ball_radius,how large the first ball of a boss is
+plB30,second_ball_radius,how large the second ball of a boss is
+plB34,third_ball_radius,how large the third ball of a boss is
+plB38,fourth_ball_radius,how large the fourth ball of a boss is
+plB3C,fifth_ball_radius,how large the fifth ball of a boss is
+plB40,sixth_ball_radius,how large the sixth ball of a boss is
+plB44,carrier_x,where the thing that carries him up has him; along x
+plB48,carrier_y,where the thing that carries him up has him; the height
+plB4C,carrier_z,where the thing that carries him up has him; along z
+plB54,target_place,where shots and things look for him: points to his place
+plB64,target_radius,how large he is for shots and things
+plB68,target_rider,his number for what hits him
+plB74,carrier_pitch,how the thing that carries him tips
+plB90,step_sound_frame,the frame in the round of a boss's run by which his steps are heard
+plB9C,lap_goal_order,the more; the earlier he came to the goal between two laps; 0 again as his next lap begins
+plBA0,stretch_width,how wide he is while he is spun up or down: 0x2000 is his own width
+plBA2,stretch_height,how tall he is while he is spun up or down: 0x2000 is his own height
+plBCA,ground_echo,not 0 where the ground says that sounds have an echo
+plBCB,unsteady_frames,how many frames on end he has been on ground of kind 1; after 3 he loses his balance
+plBDB,hits_left,how many hits a boss can still take
+plBE6,face,the face he makes
+plBE7,face_time,how long he still makes it
+D_00419440,town_paths_file,the paths of the people in the town; the title's letters end here

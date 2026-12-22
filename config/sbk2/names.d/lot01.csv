@@ -1,0 +1,180 @@
+token,name,meaning
+func_80000450,PlaceShow,shows a place or hides it
+func_80000458,PlaceKindCount,how many kinds of place there are
+func_80000460,PlaceLight,lights a view as its place asks
+func_8000056C,PlaceOpen,loads a place and makes its moving things
+func_80000710,PlaceClose,frees a place and ends its things
+func_80000760,PlaceDraw,draws ground and sky
+func_800007C4,PlaceDrawModel,draws a model that stands in a place
+func_800007F0,PlaceSpinnerStart,a thing that turns round and round
+func_800008D0,PlaceSpinnerUpdate,turns and draws it
+func_80000968,PlaceSpinnerEnd,frees it
+func_800009A0,PlaceSwingStart,a thing that swings to and fro
+func_80000A68,PlaceSwingUpdate,swings and draws it
+func_80000BF4,PlaceSwingEnd,frees it
+func_80000C2C,PlacePictureStart,a moving picture that stands in a place
+func_80000CAC,PlacePictureUpdate,plays and draws it
+func_80000DA4,PlacePictureEnd,frees it
+func_80000DC0,PlaceStillStart,a thing that stands still
+func_80000E84,PlaceStillUpdate,draws it
+func_80000F14,PlaceStillEnd,frees it
+func_80000F4C,PlaceSlidingStart,a thing whose texture slides over it
+func_80001040,PlaceSlidingUpdate,slides the texture and draws it
+func_80001114,PlaceSlidingEnd,frees it
+func_80001158,PlacePuffSourceStart,the spot puffs rise from
+func_800011DC,PlacePuffSourceUpdate,makes the puffs
+func_80001264,PlacePuffSourceEnd,frees its sprite
+func_80001280,PlacePuffStart,one puff
+func_800013B8,PlacePuffUpdate,plays it once and draws it
+func_800014C8,PlacePuffEnd,frees it
+func_800014F0,ActorEndTask,tells its own task to end
+func_800014FC,ActorSetShadowHeight,height its flat shadow lies at
+func_80001504,ActorUseUsualShadow,the shadow of ActorShadowDraw
+func_8000150C,ActorUseFlatShadow,a shadow at a height of its own
+func_80001518,ActorHideShadow,no shadow
+func_80001524,ActorShowShadow,shadow again
+func_8000152C,ActorSetAlpha,how solid it is
+func_80001534,ActorGetAlpha,how solid it is
+func_8000153C,ActorSetPlace,turn and place
+func_80001560,ActorKindCount,how many kinds there are
+func_8000156C,ActorGetPlace,its turn and place
+func_80001574,ActorKindMotionCount,motions of a kind
+func_800015A0,ActorKindPartCount,parts of a kind
+func_800015CC,ActorSetSignal,tells its own task what to do
+func_800015D4,ActorSignal,what its own task was told
+func_800015FC,ActorSetVisible,lets it be seen at all
+func_80001604,ActorSetShown,shows or hides it
+func_8000160C,ActorShowHeld,shows or hides what it holds
+func_80001624,HeldThingCount,how many things there are to hold
+func_80001630,ActorSetShadowSize,how large its shadow is
+func_80001638,ActorLastMotionFrames,how long the last motion took
+func_80001640,ActorSetLowFlag,sets the lowest flag
+func_80001650,ActorClearLowFlag,clears the lowest flag
+func_80001660,ActorGetFace,which face it makes
+func_80001668,ActorFaceCount,how many faces it can make
+func_80001688,ActorSetFace,changes the face
+func_800016E0,ActorShowPart,shows one part
+func_800016F8,ActorHidePart,hides one part
+func_80001714,ActorFaceFile,one file of a kind's faces
+func_800017F4,ActorIsSeen,whether it is seen
+func_80001818,ActorLoadExtra,third file of its kind
+func_80001868,ActorLoadLists,display lists of its kind
+func_800018AC,ActorLoadTextures,textures of its kind
+func_800018F4,ActorHasBoard,whether it has a board
+func_80001904,ActorKindUsesRider,whether a kind takes a rider's model
+func_80001934,ActorKindName,name of a kind
+func_80001970,ActorStopMotion,forgets every motion
+func_8000198C,ActorMakePlain,"makes one without a board, holding nothing"
+func_800019B8,ActorMake,allocates one and sets it up
+func_80001A6C,ActorOpen,loads and sets up all of an actor
+func_80002014,ActorFree,frees an actor and its record
+func_80002040,ActorClose,frees all that an actor holds
+func_80002170,ActorDrawPart,draws one part
+func_800021B8,ActorPlay,a motion that goes on for ever
+func_800021E8,ActorPlayThen,a motion some times and another after it
+func_80002220,ActorPlayChain,a motion with one before and one after
+func_80002260,ActorStartMotion,starts a motion
+func_80002468,ActorStep,moves it on by a frame
+func_80002484,ActorStepShare,moves it on by a frame or a share of the way
+func_80002750,ActorDraw,"draws parts, face and shadow"
+func_80002B50,ActorDrawModel,draws a model that belongs to an actor
+func_80002C14,PictureInfoFill,notes a picture of a file in a record
+func_80002C70,ActorShadowDraw,draws the usual shadow
+func_80002F80,PlaceDrawTaskMake,makes the task that draws a stage's place
+func_80002FD4,PlaceDrawTaskUpdate,draws it in each frame
+func_80003000,PictureRowsMake,the two rows of a stage
+func_800030B4,PictureRowStart,loads a row's pictures
+func_80003184,PictureRowUpdate,rolls and draws a row
+func_800033AC,PictureRowEnd,frees a row
+func_80003450,CutsceneChoose,the scene of the story shown next
+func_80003464,CutsceneAnswerNo,always 0
+func_8000346C,CutsceneNoteScript,which script part is looked for
+func_80003488,CutsceneStart,loads overlay D
+func_80003508,CutsceneSetUp,makes its tasks and views
+func_8000378C,CutsceneNextPart,goes on to the next part or ends
+func_80003898,CutscenePlayPart,plays one part
+func_80003C34,CutsceneWaitAnswer,waits for the player's answer
+func_80003C88,CutsceneOver,tells its parent it is over
+func_80003CA4,CutsceneTestStart,start of the test loop
+func_80003CC4,CutsceneTestShow,shows the scene the test loop has come to
+func_80003D30,CutsceneTestWait,waits for it and goes on
+func_80003E10,CutsceneTestLeave,back to the game
+func_80003E40,CreditsLight,lights the walkers' view
+func_80003EE0,CreditsSetUp,"loads files and code, makes the views"
+func_80004368,CreditsRun,runs them until the last frame
+func_80004454,CreditsFadeOut,runs them while they go dark
+func_8000454C,CreditsOver,tells its parent they are over
+func_80004570,CreditsSendWalker,sends the next one walking past
+func_8000464C,CreditsWalkerStart,one who walks past
+func_800047A0,CreditsWalkerUpdate,moves and draws it
+func_800048D0,CreditsWalkerEnd,frees it
+func_80004920,SlidingTextureLoad,loads a sliding picture for a plain model
+func_80004F74,SlidingDrawSolid,first list of a plain model
+func_80004FA0,SlidingDrawClear,second list of a plain model
+func_80004FCC,SlidingDrawLast,third list of a plain model
+func_80004FF8,SlidingAdd,asks for a plain model to be drawn
+func_80005094,SlidingFadedTextureLoad,loads a sliding picture for a see-through model
+func_800056E8,SlidingFadedDrawSolid,first list of a see-through model
+func_80005714,SlidingFadedDrawClear,second list of a see-through model
+func_80005740,SlidingFadedDrawLast,third list of a see-through model
+func_8000576C,SlidingFadedAdd,asks for a see-through model to be drawn
+func_80005808,UfoStart,the flying saucer among the actors
+func_8000595C,UfoUpdate,"body, ring and beam"
+func_80005D30,UfoEnd,frees it
+func_80005DB0,BusWheelsStart,the wheels of the bus
+func_80005E54,BusWheelsUpdate,rolls and draws them
+func_80005FBC,BusWheelsEnd,frees them
+func_80006010,ActorLeanStart,leans an actor to a side
+func_8000605C,ActorLeanUpdate,goes there step by step
+func_800061C0,ActorLeanEnd,nothing to free
+func_800061D0,ActorDropStart,a small picture that falls from an actor
+func_8000629C,ActorDropUpdate,lets it fall and draws it
+func_80006398,ActorDropEnd,frees it
+func_800063B4,ButterflyStart,the butterfly among the actors
+func_80006458,ButterflyUpdate,flutters around its actor
+func_80006924,ButterflyEnd,frees it
+func_80006940,BombFlameStart,the flame of a bomb
+func_800069B4,BombFlameUpdate,plays and draws it
+func_80006A88,BombFlameEnd,frees it
+func_80006AB0,RadioRockStart,the radio among the actors
+func_80006B04,RadioRockUpdate,rocks it from side to side
+func_80006C3C,RadioRockEnd,nothing to free
+func_80006C50,GhostFadeStart,the ghost among the actors
+func_80006CBC,GhostFadeUpdate,fades it in and out
+func_80006E44,GhostFadeEnd,frees it
+func_80006E60,ItemBoxRockStart,the item box among the actors
+func_80006EE0,ItemBoxRockUpdate,stretches and rocks it
+func_80007030,ItemBoxRockEnd,frees it
+D_80088640,bus_wheel_lists,display lists of a bus wheel
+D_80088720,item_box_lists,display lists of the item box
+D_800885D0,ufo_body_lists,display lists of the saucer's body
+D_800885E0,ufo_ring_lists,display lists of its ring
+D_800885F0,ufo_beam_lists,display lists of its beam
+D_800891A8,place_kinds,the 14 places actors stand in
+D_800894F0,place_puff_sizes,four sizes of a puff
+D_800895A0,held_kinds,the things an actor can hold
+D_80089768,held_kind_count,how many there are
+D_80089A6C,actor_kinds,the 117 kinds of actor
+D_8008BD28,actor_kind_count,how many there are
+D_8008BD2C,actor_no_name,seven spaces
+D_8008BD38,actor_flat_shadow_corners,corners of the flat shadow
+D_8008BD80,actor_shadow_setup,drawing commands before a shadow
+D_8008BF70,picture_row_kinds,the two rows of pictures
+D_8008BF90,script_course,course of the script looked for
+D_8008BF92,script_scene,its scene
+D_8008BF94,script_part,its part
+D_8008BF98,cutscene_test_course,course of the test loop
+D_8008BF9C,cutscene_test_scene,scene of the test loop
+D_8008BFA0,credits_picture_files,six files in the ROM
+D_8008BFF0,credits_walk_edge,how far to the side they come in
+D_8008BFF4,credits_walk_step,how far they get in a frame
+D_8008BFF8,credits_eye_x,where the walkers' view is seen from
+D_8008BFFC,credits_eye_y,where the walkers' view is seen from
+D_8008C000,credits_eye_z,where the walkers' view is seen from
+D_8008C00C,credits_walkers,who walks past
+D_8008C11C,credits_walker_count,how many
+D_8008C120,bus_wheel_places,where the four wheels are
+D_8008C150,radio_rock_steps,how the radio rocks
+D_8008C180,radio_rock_step_count,how many steps
+D_800AB070,cutscene_course,course whose scene is shown
+D_800AFEF0,cutscene_scene,which of its scenes

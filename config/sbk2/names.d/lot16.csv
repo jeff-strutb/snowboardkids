@@ -1,0 +1,160 @@
+token,name,meaning
+func_80074800,SynthesizerStart,makes the one synthesizer
+func_80074850,SynthesizerBuild,"builds its voices, buses and changes"
+func_80074B1C,EchoConnect,puts the echo between the two buses
+func_80074BB8,EchoBuild,takes the memory for the largest echo
+func_80074D04,EchoSetValues,fills an echo's values in
+func_80074FE4,EchoAskFirst,asks for the first echo at the start
+func_80074FFC,EchoMostTaps,how many taps the echoes need at most
+func_80075040,EchoLongestLine,how long a delay line the echoes need at most
+func_80075084,EchoChange,changes to another echo
+func_810AFF30,RandomRestart,starts both rows of random numbers over
+func_810AFF44,RandomNext,a random byte from the first row
+func_810AFF6C,RandomNextSecond,a random byte from the second row
+func_810AFF94,RandomAt,the random byte at a place in the table
+func_820B00C0,RiderSetState,puts a rider into another state
+func_820B00D4,RiderSetPart,goes to another part of a rider's state
+func_820B00E4,RiderRideOn,lets a rider ride on
+func_820B00FC,RiderMoveBoosted,moves a rider with the push of a boost
+func_820B02AC,RiderMove,moves a rider by its speed
+func_820B0300,RiderMoveFreely,moves a rider without asking the ground
+func_820B0334,RidersRun,runs all riders for a frame
+func_820B05B8,RiderRun,runs one rider for a frame
+func_820B0F14,RiderInit,puts a rider at the start
+func_820B12C0,RideRun,runs a rider that rides
+func_820B12F0,RideWaitAtStart,waits for the start signal
+func_820B13D4,RideAlongWall,takes a rider along a wall
+func_820B1544,RideOnSnow,rides down the snow
+func_820B1DA0,RideInAir,through the air without a jump
+func_820B1F60,RideMustTurnRound,whether a rider is to turn round on its board
+func_820B1FCC,TurnRoundRun,turns a rider round on its board
+func_820B1FFC,TurnRoundBegin,its first step
+func_820B2018,TurnRoundStraighten,straightens out first
+func_820B214C,TurnRoundSwap,puts the other end ahead
+func_820B217C,TurnRoundShow,shows the motion
+func_820B2254,RideLand,lands after a while in the air
+func_820B23AC,JumpRun,runs a jump and its tricks
+func_820B23DC,JumpBegin,its first step
+func_820B243C,JumpCrouch,crouches for a jump
+func_820B255C,JumpGather,gathers strength while A is held
+func_820B26D0,JumpTakeOff,takes off
+func_820B27FC,TrickClear,forgets what the last jump has won
+func_820B2818,TrickCountSpin,counts a spin
+func_820B2950,TrickCountGrab,counts a grab
+func_820B2A3C,JumpLeaveGround,waits for the rider to be in the air
+func_820B2B3C,JumpSteer,steers in the air
+func_820B2C18,JumpEnd,ends a jump on the ground and pays for it
+func_820B2DDC,JumpMove,moves a rider through a jump
+func_820B2E38,JumpFly,a jump without a spin
+func_820B2E80,SpinBegin,begins a spin
+func_820B2EE4,SpinListen,begins a spin and listens for the next
+func_820B2FD0,SpinFlip,a flip
+func_820B30B0,SpinFlipBack,the same flip the other way
+func_820B3190,SpinTurn,a spin about the upright axis
+func_820B3270,SpinTurnBack,the same spin the other way
+func_820B3350,SpinBoth,flip and spin at once
+func_820B3438,SpinBothSecond,"flip and spin at once, the second way"
+func_820B3520,SpinBothThird,"flip and spin at once, the third way"
+func_820B3608,SpinBothFourth,"flip and spin at once, the fourth way"
+func_820B36F0,GrabAsked,which grab a rider begins
+func_820B3784,GrabRun,runs the grabs of a jump
+func_820B3950,PastGoalRun,runs a rider past the goal
+func_820B3980,PastGoalSlide,slides to a stop
+func_820B3CBC,PastGoalWait,waits for the race to be over
+func_820B3DF0,PastGoalGlad,glad to have won
+func_820B3F2C,PastGoalSad,sad to have lost
+func_820B4058,BodyTumble,turns the body in a flip or a spin
+func_820B40D4,BodyStraighten,brings lean and sway back
+func_820B419C,BodyStraightenInAir,"the same in the air, slower"
+func_820B42A8,BoardFriction,takes the ground's friction from the speed
+func_820B468C,HurtRun,runs a hurt rider
+func_820B46BC,HurtByTrick,a fall from landing in the middle of a trick
+func_820B470C,HurtShoved,shoved by a blow
+func_820B48AC,HurtShovedBack,shoved the other way
+func_820B4A4C,HurtThrown,thrown through the air
+func_820B4B08,HurtLie,lies after it
+func_820B4CB8,HurtGetUp,gets up
+func_820B4DB8,HurtSlide,slides down the course after a fall
+func_820B4F5C,HurtLoseBalance,has lost its balance and slides until it falls
+func_820B50C0,HurtThrownFar,thrown far
+func_820B5234,HurtLieLong,lies after that
+func_820B5394,HurtOffCourse,has left the course
+func_820B5478,HurtOffCourseLie,lies there
+func_820B55B4,HurtPutBack,is put back on the course
+func_820B58B8,HurtSetDown,sinks down onto the course
+func_820B5938,HurtGetUpLate,gets up after it was thrown far
+func_820B5A40,HurtParachute,floats down on a parachute
+func_820B5B90,HurtHeld,held fast on the spot
+func_820B5CB8,HurtDrop,drops after it was held or carried
+func_820B5D68,HurtWrapped,rides on wrapped and cannot steer
+func_820B5E90,HurtSlideOn,slides after another kind of blow
+func_820B5FC4,HurtBlownAway,blown away
+func_820B6194,HurtBlownSlide,slides after that
+func_820B62E4,HurtCarriedUp,carried up into the air; loses an item
+func_820B6488,HurtFlattened,squeezed flat for a while
+func_820B65C8,LiftRun,runs a rider that takes the lift
+func_820B65F8,LiftTakeRider,gives a rider over to the lift
+func_820B6610,LiftApproachRun,takes a rider to the lift
+func_820B6640,LiftApproachBegin,its first step
+func_820B6688,LiftApproach,brings the rider there and turns it
+func_820B67E4,LiftCrouch,crouches in front of it
+D_8009B168,echo_first,the values of the first echo
+D_8009B2F0,echo_count,how many echoes there are
+D_8009B2F4,echo_table,the values of every echo
+D_8009BDE0,synthesizer,the one synthesizer
+D_800AFE60,echo_owner,the synthesizer the echo belongs to
+D_800AFE70,echo_memory,the taps and the delay line
+D_800AFE78,echo_parts,the echo's resampler and lowpass with their states
+D_810AFFB0,random_table,256 bytes in disorder
+D_810B00B0,random_place,the place in the first row
+D_810B00B4,random_place_second,the place in the second row
+D_820BAA80,rider_states,the routine of each state
+D_820BAA90,rider_middle,"the middle of a rider, from its feet"
+D_820BAA9C,place_speed_gains,what each place in the race adds to the top speed
+D_820BAAAC,replay_lengths,how many frames the input of each demo lasts
+D_820BAAC4,start_places_x,"where riders start, across the course"
+D_820BAAD4,ride_parts,the routine of each part of riding
+D_820BAAF4,turn_round_steps,the routine of each step of turning round
+D_820BAB04,jump_steps,the routine of each step of a jump
+D_820BAB3C,jump_push,the push of a jump in the rider's own axes
+D_820BAB48,spin_coins,the coins for the spins of a jump in turn
+D_820BAB58,spin_points,the points for them
+D_820BAB68,past_goal_steps,the routine of each step past the goal
+D_820BAB78,hurt_parts,the routine of each kind of hurt
+D_820BABD4,slide_least,the slowest slide after a fall
+D_820BABE0,put_back_place,where on a piece of the course a rider is put back
+D_820BABEC,flat_sizes,"a flattened rider's sizes, each with its frames"
+D_820BAC10,lift_parts,the routine of each part of the lift
+D_820BAC14,lift_steps,the routine of each step on the way to it
+pl02C,replay_input,the input a demo plays back or records
+pl9A4,body_sway,how far the body sways to the side of the board
+plA90,board_tilt,how far the board tilts to its edge
+plA96,flip_angle,the angle of a flip
+plA98,spin_angle,the angle of a spin
+plAAC,place_gain,what the place in the race adds to the top speed
+plAB0,friction_across,the friction across the board
+plAB4,gravity_own,the rider's own pull down
+plAB8,gravity,the pull down in this frame
+plABC,jump_strength,what is added to every jump
+plB7A,stick_across,"the stick, left and right"
+plB7B,stick_along,"the stick, up and down"
+plB7C,buttons_held,the buttons held
+plB80,stick_across_last,plB7A a frame ago
+plB81,stick_along_last,plB7B a frame ago
+plB82,buttons_last,plB7C a frame ago
+plB88,hurt_flags,bits for what a blow is doing to him
+plB98,course_left,how far it is to the end of the lap
+plBA8,replay_frame,the frame of the demo's input
+plBAA,jump_points,the points won in this jump
+plBAC,jump_coins,the coins won in this jump
+plBAE,jump_spins,a bit for each kind of spin done in it
+plBB5,jump_spin_count,how many spins it had
+plBB6,jump_grabs,a bit for each kind of grab done in it
+plBC2,turn_round_wait,frames till he may turn round again
+plBCD,next_spin,"the spin chosen next, -1 for none"
+plBD5,grab_step,how far a grab has come
+plBD6,grab_motion,the motion of the grab
+plBD7,grab_next,the grab asked for next
+plBDC,computer_trick,the trick the computer wants
+plBE3,input_kind,"from the controller, from a demo, or recorded"
+plBE4,replay_number,which demo's input

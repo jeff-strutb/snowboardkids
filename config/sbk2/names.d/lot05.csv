@@ -1,0 +1,128 @@
+token,name,meaning
+func_8001BDC0,BoardSaleInit,opens the board shop
+func_8001C0D8,BoardSaleWaitLoad,"waits until the shop is ready to be seen, then fades it in"
+func_8001C144,BoardSaleGreet,"lets the shopkeeper greet the player, or say that nothing is left"
+func_8001C1E0,BoardSaleGreeted,starts the choosing once the greeting is over
+func_8001C28C,BoardSaleEmptyWait,leaves the empty shop at the press of a button
+func_8001C2FC,BoardSaleChoose,"runs the shop: choosing a board, asking, paying and leaving"
+func_8001C6E4,BoardSaleGoodbye,lets the shopkeeper say goodbye before the shop fades out
+func_8001C744,BoardSaleClose,closes the shop once it is dark
+func_8001C7E8,BoardSaleReturn,tells the scene that opened the shop that it is closed
+func_8001C810,NamedPlaceUnusedInit,shows the name of the place the player has gone into
+func_8001C898,NamedPlaceUnusedWait,"shows the name for a second, or until A is pressed"
+func_8001C900,NamedPlaceUnusedReturn,tells the scene that opened it that the name has been shown
+func_8001C920,SaveSlotsInit,opens the screen of the three saved games
+func_8001CD58,SaveSlotsMarkCurrent,puts the mark on the slot of the game being played
+func_8001CD90,SaveSlotsUpdate,runs the screen of the saved games
+func_8001DD54,SaveSlotsClose,closes the screen once it is dark
+func_8001DE84,SaveSlotsReturnOn,tells the scene that opened the screen to go on
+func_8001DEA0,SaveSlotsReturnBack,tells the scene that opened the screen that the player went back
+func_8001DEBC,SaveSlotsShakePanel,"shakes the panel that waits for the player, then lets it rest"
+func_8001DF5C,SaveSlotsCheckRead,decides whether a slot that was read holds a good game
+func_8001E104,SaveDataMend,mends a saved game whose values cannot be
+func_8001E320,SaveSlotsVerifyWrite,reads the slot just written back and checks it
+func_8001E3E8,SaveSlotsShutPanel,shuts the panel of the game being written a little further
+func_8001E470,NamedPlaceInit,shows the name of the place the player has gone into
+func_8001E508,NamedPlaceWait,"shows the name for a second, or until A is pressed"
+func_8001E570,NamedPlaceReturn,tells the scene that opened it that the name has been shown
+func_8001E590,CourseSelectOpenSingle,opens the course scene for one course that is chosen already
+func_8001E5C0,CourseSelectOpenList,opens the course scene with the list to choose from
+func_8001E5EC,CourseSelectInit,sets the course scene up
+func_8001EAB0,CourseSelectWaitLoad,"waits until everything is loaded, then lets the picture come up"
+func_8001EB1C,CourseSelectWaitFade,"waits until the picture is bright, then lets the player choose"
+func_8001EB4C,CourseSelectUpdate,runs the choice of a course
+func_8001F25C,CourseSelectClose,closes the course scene once it is dark
+func_8001F33C,CourseSelectReturnOn,tells the scene that opened this one that a course is chosen
+func_8001F358,CourseSelectReturnBack,tells the scene that opened this one that the player went back
+func_8001F374,CourseSelectSetLaps,writes down how many laps the chosen course is raced for
+func_8001F42C,CourseSelectShowCourse,brings the course under the cursor into its view
+func_8001F5EC,CourseSelectListOpen,lists the courses that are open
+func_8001F6A0,CourseFlightInit,starts the flight over the course under the cursor
+func_8001F7C8,CourseFlightPlace,puts the view over the start of the course
+func_8001FA00,CourseFlightDown,"flies down the course, one frame of it"
+func_8001FE64,CourseFlightRestLow,stands still at the lower end of the flight
+func_8001FEB4,CourseFlightTurnBack,turns round for the flight back up
+func_8001FFE4,CourseFlightUp,"flies back up the course, one frame of it"
+func_80020418,CourseFlightRestHigh,"stands still at the upper end, then turns round and flies down again"
+func_80020528,CourseFlightEnd,clears up after the flight
+func_8002055C,CourseFlightGroundTop,finds the highest ground round the point the view looks at
+func_800206B4,CoursePictureInit,starts the task of the course's picture
+func_80020708,CoursePictureSetUp,sets the four halves and the two words up
+func_800208AC,CoursePictureShow,"draws the two words, or begins to turn the picture over"
+func_80020924,CoursePictureTurnStart,gives the halves the pictures they need for the turn
+func_80020A00,CoursePictureTurn,turns the four halves and draws them
+func_80020B18,CoursePictureEnd,gives the sheet back when the task ends
+func_80020B44,CourseSignsInit,sets the signs up
+func_80020D18,CourseSignsDraw,draws the signs
+func_80020FA4,CourseSignsEnd,gives the two sheets of the signs back
+func_80020FDC,CourseQuestionInit,sets up the question whether it shall be this course
+func_80021054,CourseQuestionDraw,draws the question while the player is asked
+func_8002109C,CourseQuestionEnd,gives the question's sheet back
+func_800210C8,CourseMapInit,sets up the map behind the choice
+func_8002115C,CourseMapStart,gets the map ready to be drawn once it is loaded
+func_80021184,CourseMapDraw,draws the map
+func_80021238,CourseMapEnd,gives the map and the sheet back
+func_80021270,CourseRiderInit,makes the model beside the choice of a course
+func_800213C8,CourseRiderStart,stands the model in its place with its first motion
+func_8002144C,CourseRiderUpdate,moves and draws the model
+func_8002152C,CourseRiderEnd,ends the model
+func_80021548,CourseRiderSetPose,gives the model the motion the scene asks for
+func_800215DC,CourseRiderNextMotion,lets the second motion on the page follow the first
+func_80021658,CoursePagePatternInit,starts the pattern behind the page
+func_800216AC,CoursePagePatternStart,gets the pattern ready to be drawn once it is loaded
+func_800216D4,CoursePagePatternSlide,slides the pattern and draws it while the page is read
+func_8002174C,CoursePagePatternEnd,gives the pattern's file back
+func_80021778,CoursePageTextInit,sets the text of the page up
+func_80021810,CoursePageTextDraw,draws the text while the page is read
+func_80021880,CoursePageTextEnd,gives the letters back
+func_800218AC,LapsWindowInit,sets the window up
+func_80021A20,LapsWindowDraw,draws the window while the laps are asked for and until the course is confirmed
+func_80021B88,LapsWindowEnd,gives the window's files back
+func_80021BD0,SoloFlowCourse,lets the player choose a course
+func_80021C00,SoloFlowCourseDone,goes on or back after the choice of a course
+func_80021C58,SoloFlowRider,lets the player choose a rider and a board
+func_80021C90,SoloFlowRiderDone,goes on or back after the choice of a rider
+func_80021CE4,SoloFlowReturnOn,tells the scene before that the race may start
+func_80021D00,SoloFlowReturnBack,tells the scene before that the player went back
+func_80021D20,VersusFlowInit,starts the game for several players
+func_80021D50,VersusFlowPlayers,asks how many players there are
+func_80021D88,VersusFlowPlayersDone,goes on or back once the number of players is known
+func_80021DE8,VersusFlowSaveSlots,lets the players choose a saved game
+func_80021E18,VersusFlowSaveSlotsDone,goes on or back after the saved games
+func_80021E6C,VersusFlowGameKind,lets the players choose the kind of game
+func_80021E9C,VersusFlowGameKindDone,"goes on to the course, or ends the game for several players"
+func_80021EFC,VersusFlowCourse,lets the players choose a course
+func_80021F2C,VersusFlowCourseDone,goes on or back after the choice of a course
+func_80021F80,VersusFlowRiders,lets the players choose their riders and boards
+func_80021FB8,VersusFlowRidersDone,goes on to the race or back to the course
+func_80022018,VersusFlowInterlude,shows the scene between the saved games and the kind of game
+func_80022048,VersusFlowInterludeDone,goes on to the kind of game once that scene has ended
+func_8002207C,VersusFlowRace,runs a race
+func_800220AC,VersusFlowRaceDone,"races again, or goes back to the kind of game"
+func_80022108,VersusFlowLeave,leaves the game for several players
+func_80022130,PlayerCountInit,opens the question how many players there are
+func_80022304,PlayerCountFiguresEnter,brings the four figures in while the picture fades in
+func_800223CC,PlayerCountChoose,runs the choice of the number of players
+func_800225C8,PlayerCountClose,closes the scene once it is dark
+func_800226B0,PlayerCountReturnOn,tells the scene before that the number is chosen
+func_800226CC,PlayerCountReturnBack,tells the scene before that the player went back
+func_800226F0,RiderSelectInit,opens the choice of a rider
+func_80022C80,RiderSelectWaitLoad,"waits until everything is loaded, then lets the picture come up"
+func_80022CEC,RiderSelectWaitFade,"waits until the picture is bright, then gives every player his menu"
+func_80022D74,RiderSelectUpdate,runs every player's choice
+func_80023C7C,RiderSelectClose,closes the scene once it is dark
+func_80023D74,RiderSelectReturnOn,tells the scene before that the riders are chosen
+func_80023DA0,RiderSelectReturnBack,tells the scene before that the player went back
+func_80023DCC,RiderBoardsCount,counts the boards the player has for a rider
+D_8008D960,board_sale_costs,what each board costs in the shop
+D_8008D9B0,save_mark,the eight letters every good saved game begins with
+D_8008D9C0,course_rider_colors,"the colour the lone rider wears, by course"
+D_8008D9D0,course_flight_frames,how long the flight down a course takes
+D_8008D9F0,course_flight_starts,"the piece of ground the flight begins at, by course"
+D_8008DA00,course_sign_places,where the ten signs of the course choice stand
+D_8008DA28,course_picture_corners,the corners of the picture's left and right half
+D_8008DAA8,course_picture_frames,the first of a course's two pictures in the sheet
+D_8008DC2C,course_page_texts,what the page about each special course says
+D_8008DC38,laps_window_title,the title of the window that asks for the laps
+D_8008DCF4,rider_chosen_sounds,the sound when a rider is chosen
+D_8008DCFC,color_chosen_sounds,the sound when a colour is chosen

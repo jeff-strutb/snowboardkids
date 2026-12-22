@@ -1,0 +1,183 @@
+token,name,meaning
+func_860B6610,ActorMotionFrames,tells how many frames a figure's motion takes in all
+func_860B6618,ActorTurnDistance,tells how far it is from one turn to another
+func_860B66B4,ActorMotionClear,clears a figure's motion
+func_860B6760,ActorShapeMake,"makes the matrix a figure is drawn with from its turns, size and place"
+func_860B68F4,ActorSizeSet,gives a figure a size at once
+func_860B6910,ActorMoveByPad,"lets a controller move a figure about, as someone building a scene would"
+func_860B6AB8,ActorTurnStart,sets a figure turning the short way to where it shall look
+func_860B6B6C,ActorTurnStartSlow,sets a figure turning the short way at the slower pace
+func_860B6BDC,ActorPutUpright,"puts a figure at a place, upright"
+func_860B6C04,ActorPut,"puts a figure at a place, at rest"
+func_860B6C8C,ActorWalkEvenly,sends a figure walking to a place
+func_860B6CD8,ActorWalkTo,"sends a figure to a place in a number of frames, looking the way it goes"
+func_860B6FA4,ActorWalkTurning,sends a figure to a place while it turns evenly to a given way
+func_860B7128,ActorWalkAndSlide,sends a figure to a place where it slides round to look a last way
+func_860B734C,ActorTurnTo,"turns a figure on the spot, the short way"
+func_860B7450,ActorTurnInFrames,"turns a figure on the spot in a number of frames, on a chosen side"
+func_860B75C4,ActorSpin,lets a figure spin on the spot for some frames
+func_860B7620,ActorCircle,lets a figure go round the middle of the scene
+func_860B7760,ActorGrowX,lets a figure grow or shrink along x
+func_860B77C4,ActorGrowY,lets a figure grow or shrink along y
+func_860B7828,ActorGrowZ,lets a figure grow or shrink along z
+func_860B788C,ActorJump,lets a figure jump the way it looks
+func_860B7914,ActorWalkBackward,sends a figure to a place walking backward
+func_860B7A60,ActorSlideTo,slides a figure to a place without turning it
+func_860B7B70,ActorThrow,throws a figure to a place in an arc
+func_860B7C48,ActorSnowFly,lets the snow fly up where a moving figure's board touches it
+func_860B826C,ActorWalkStep,one frame of a walk or a turn on the spot
+func_860B83B8,ActorSpinStep,one frame of a spin on the spot
+func_860B844C,ActorSlideStep,one frame of a walk that ends in a slide round
+func_860B8874,ActorGlideStep,"one frame of a glide, which starts and stops softly"
+func_860B8AC4,ActorCircleStep,one frame of going round the middle of the scene
+func_860B8C3C,ActorGrowStep,one frame of growing or shrinking
+func_860B8D34,ActorJumpStep,one frame of a jump
+func_860B8DA8,ActorThrownStep,one frame of being thrown
+func_860B8E38,ActorMotionRun,runs one frame of whatever a figure is doing
+func_860B9020,FadingRowStart,starts the row of three pictures
+func_860B9074,FadingRowSheetLoad,loads the pictures' sheet
+func_860B90B0,FadingRowSheetFree,gives the pictures' sheet back
+func_860B90DC,FadingRowPictureSetUp,sets up one picture of the row
+func_860B9180,FadingRowPictureLeave,fades a picture of the row out
+func_860B91E4,FadingRowPictureShow,fades a picture of the row in and keeps it until the row leaves
+func_860B9264,FadingRowPictureEnd,ends a picture of the row
+func_860B9290,FadingRowSetUp,sets up the task that brings the pictures
+func_860B92D4,FadingRowRun,brings the pictures one by one and sends them away again
+func_860B93CC,FadingRowEnd,ends the task that brought the pictures
+func_860B93F0,BalloonStepOfSize,turns a size into the step a picture is drawn with
+func_860B9440,BalloonCornersFit,fits the balloon's four corners to its size
+func_860B956C,BalloonPartsSetUp,"sets up the balloon's corners, its text and the mark that asks for the button"
+func_860B9680,BalloonOpenStart,starts the balloon opening
+func_860B96B4,BalloonOpen,opens the balloon
+func_860B9708,BalloonSpringBack,lets the balloon spring back to its width
+func_860B9774,BalloonPageTake,takes the page to be written
+func_860B97C8,BalloonPageWrite,writes a page letter by letter and turns to the next one
+func_860B993C,BalloonSetUp,sets up a balloon's task
+func_860B99A0,BalloonRun,runs a balloon each frame
+func_860B9C20,BalloonEnd,ends a balloon's task
+func_870BB2B0,RollerDraw,draws a roller in the four views
+func_870BB320,RollerHitRiders,lets a roller knock over the riders it touches
+func_870BB454,RollerSetUp,sets up a roller at the start of its way
+func_870BB5BC,RollerRunHigh,rolls a roller with high hops across the course
+func_870BB7D4,RollerRunLow,"rolls a roller with low hops, twice as fast, across the course"
+func_870BB9F0,RollerEnd,ends a roller
+func_870BBA28,RollerMakerSetUp,sets up the task that sends the rollers
+func_870BBA54,RollerMakerRun,"sends the rollers, one after another"
+func_870BBAF8,LineSoundSetUp,sets up the sound of the passing riders
+func_870BBB1C,LineSoundRun,plays the sound when a rider on the awaited lap comes to ground cells 0x95 to 0xA1
+func_880BB2B0,CourseBossRun,runs the boss for one frame
+func_880BB754,CourseBossSetUp,puts the boss at the start of the course
+func_880BB9E8,CourseBossRace,runs the boss's step while he races
+func_880BBA18,CourseBossWait,keeps the boss at the start until the race begins
+func_880BBAB8,CourseBossRide,lets the boss race
+func_880BBD98,CourseBossRollOut,lets the boss roll out behind the goal
+func_880BBE1C,CourseBossHit,runs the boss's step while a hit holds him
+func_880BBE4C,CourseBossSquashed,holds the boss while he is squashed flat
+func_880BBF3C,CourseBossThrown,throws the boss up after a hit
+func_880BBFEC,CourseBossPlaceSettle,sets the boss's place against the course after all riders have moved
+func_880BC0E8,CourseBossLimbsMake,makes the matrices of the boss's limbs
+func_880BC23C,CourseBossDraw,draws the boss in the four views
+func_880BC330,CourseBossShadow,lays the boss's shadow on the ground and draws it in the four views
+func_890BB2B0,TargetBoardsLoad,loads what the boards need
+func_890BB310,TargetBoardsSetUp,sets the boards up
+func_890BB428,TargetBoardsRun,lets the boards block the riders and draws them in the four views
+func_890BB4B8,TargetBoardsEnd,ends the boards
+func_890BB504,TargetBoardsHitTest,"tells whether a shot hits a board, and counts it when it is the first hit"
+func_890BB690,TargetBoardsDraw,draws the boards that can be seen
+func_890BBA50,TargetBoardsMake,makes the boards of the shooting course
+func_890BBA90,TurningModelSetUp,sets up the turning model
+func_890BBB14,TurningModelRun,turns the model and draws it in the four views
+func_890BBB70,TurningModelEnd,ends the turning model
+func_8A0BB2B0,BlinkingPairSetUp,sets up the two models
+func_8A0BB368,BlinkingPairRun,draws the two models in the four views
+func_8A0BB45C,BlinkingPairEnd,ends the two models
+func_8A0BB494,LightSheetSetUp,sets up the sheet of light
+func_8A0BB51C,LightSheetShow,moves the sheet's picture on and draws the sheet in the four views
+func_8A0BB5FC,LightSheetFadeIn,fades the sheet in
+func_8A0BB664,LightSheetStay,keeps the sheet for its time
+func_8A0BB6C0,LightSheetFadeOut,fades the sheet out and ends it
+func_8A0BB718,LightSheetEnd,ends the sheet
+func_8A0BB75C,LightSheetPictureLoad,"loads the sheet's picture where it has run to, and its strength"
+func_8A0BBB0C,LightSheetDrawSolid,draws the solid part of the sheet
+func_8A0BBB38,LightSheetDrawEdges,draws the edges of the sheet
+func_8A0BBB64,LightSheetDrawClear,draws the see-through part of the sheet
+func_8A0BBB90,LightSheetMake,makes a sheet of light at one of the two gates
+func_8A0BBC28,SpringPostSetUp,sets up a post
+func_8A0BBCFC,SpringPostRun,runs a post and draws it in the four views
+func_8A0BBEA0,SpringPostEnd,ends a post
+func_8A0BBED8,SpringPostsMake,makes the seven posts
+func_8A0BBF28,TumblingFlyerSetUp,sets up a flyer at the start of its way
+func_8A0BC084,TumblingFlyerCross,flies a flyer to the end of its way
+func_8A0BC1AC,TumblingFlyerMeet,"flies one of a pair to where the two meet, and decides how it goes on"
+func_8A0BC3D0,TumblingFlyerBurst,flies one of a pair to where it bursts
+func_8A0BC4F0,TumblingFlyerEnd,ends a flyer
+func_8A0BC528,TumblingFlyerMakerSetUp,sets up the task that sends the flyers
+func_8A0BC550,TumblingFlyerMakerRun,"sends the flyers, round after round"
+func_8A0BC6C4,SlidingDoorSetUp,"sets up a door, closed"
+func_8A0BC768,SlidingDoorRun,opens and closes a door and draws it in the four views
+func_8A0BC984,SlidingDoorEnd,ends a door
+func_8A0BC9BC,SlidingDoorsMake,makes the two doors
+D_860BAD80,board_corners,the four corners of a board
+D_860BADB0,long_board_corners,the four corners of the longer board
+D_860BADE0,fading_row_pictures,the picture of each place in the row
+D_860BADF0,balloon_corner_places,where the balloon's corners lie from its middle
+D_870BBBC0,roller_ways,the ways the rollers take across the slope
+D_870BBC10,roller_step_high,the step of a roller with high hops
+D_870BBC1C,roller_step_low,the step of a roller with low hops
+D_880BC440,course_boss_states,what the boss does in each state
+D_880BC44C,course_boss_columns,where each rider starts along x
+D_880BC454,course_boss_race_steps,the steps of his race
+D_880BC460,course_boss_hits,the kinds of hits
+D_880BC468,course_boss_squash,how he springs back up
+D_880BC48C,course_boss_shadow,the nine points of his shadow
+D_890BBBB0,target_board_corners,the four corners of a board
+D_8A0BCA30,spring_post_places,where the posts stand
+D_8A0BCA84,tumbling_flyer_places,where each way comes by
+D_8A0BCAF0,tumbling_flyer_turns,the direction of each way
+D_8A0BCB04,tumbling_flyer_speeds,the speed of each way
+D_8A0BCB70,tumbling_flyer_pitch_steps,how fast each tumbles forward
+D_8A0BCB84,tumbling_flyer_turn_steps,how fast each turns
+D_8A0BCB98,sliding_door_places,where the doors stand
+D_8A0BCBB0,sliding_door_cells,the ground cell before each door
+D_800955B0,light_sheet_lists,the lists that draw the sheet of light
+D_004060A0,target_board_places_rom,the boards' places in the ROM
+D_00646910,fading_row_sheet_rom,the row's pictures in the ROM
+pl434,place_x,"where the rider is, along x"
+pl438,place_y,"where the rider is, height"
+pl43C,place_z,"where the rider is, along z"
+pl440,last_place_x,"where he was a frame ago, along x"
+pl444,last_place_y,"where he was a frame ago, height"
+pl448,last_place_z,"where he was a frame ago, along z"
+pl44C,speed_x,his speed along x
+pl450,speed_y,his climb
+pl454,speed_z,his speed along z
+pl984,drawn_place_x,"where he is drawn, along x"
+pl988,drawn_place_y,"where he is drawn, height"
+pl98C,drawn_place_z,"where he is drawn, along z"
+plA10,shadow_points,the nine points of his shadow
+plA7C,aim_x,"the point he makes for, along x"
+plA84,aim_z,"the point he makes for, along z"
+plA8C,pose,the pose he takes
+plA92,roll,how far he leans to the side
+plA94,turn,the way he looks
+plAA4,top_speed_goal,the top speed he shall have
+plAA8,top_speed,his top speed now
+plAC2,hit_kind,the hit that waits for him
+plAD4,body_middle_x,"the middle of his body from his place, along x"
+plAD8,body_middle_y,"the middle of his body from his place, height"
+plADC,body_middle_z,"the middle of his body from his place, along z"
+plB84,rider_flags,bits about the rider
+plB8C,state_wait,frames left of what he does
+plB94,ground_cell,the ground cell he is on
+plB9E,squash_height,how tall he is while he is squashed
+plBB7,limb_count,how many limbs he has
+plBB8,rider_number,which rider he is
+plBB9,body_kind,whose body he has
+plBBA,body_dress,what the body wears
+plBBD,rider_state,what he does
+plBBE,rider_state_kind,which way of it
+plBBF,rider_state_step,how far it has come
+plBC0,rider_state_part,the part within a step
+plBC5,lap,the lap he is on
+plBC9,ground_kind,the surface he is on
+plBCC,ground_tint,the light that the ground gives him

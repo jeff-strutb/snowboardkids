@@ -1,0 +1,249 @@
+token,name,meaning
+func_860B1F94,CutsceneEffectNothing,"nothing in it, returns 0; unused"
+func_860B3470,CutsceneScriptMagic,a number of the script that is always 0x8000; unused
+func_860B3510,CutsceneScriptEmptyFirst,hands the script to a routine with nothing in it; unused
+func_860B3540,CutsceneScriptEmptySecond,hands the script to another routine with nothing in it; unused
+func_80001534,ActorGetAlpha,how solid it is
+func_8000156C,ActorGetPlace,where it is
+func_800015DC,ActorFixedNumberFirst,always 0x98; what it stands for is not known
+func_800015E4,ActorFixedNumberSecond,always 0x9B; what it stands for is not known
+func_800015EC,ActorFixedSixFirst,always 6; unused
+func_800015F4,ActorFixedSixSecond,always 6; unused
+func_80001660,ActorGetFace,the face it makes
+func_80002B8C,ActorBoardlessNumberFirst,a number for a rider without a board; unused
+func_80002BD0,ActorBoardlessNumberSecond,the number that goes with it; unused
+func_80072960,SoundFadeOut,"stops one sound or song, fading it out"
+func_800693C4,SceneStart,makes a scene that has no parent
+func_80069470,SceneStartChild,makes a child of the running scene
+func_800697CC,SceneEnd,ends the running scene
+func_800697F4,SceneSetResult,tells the parent how it went
+func_80069810,SceneTakeResult,takes the result a child left
+func_8006982C,SceneSetStep,changes what the running scene does from the next frame on
+func_8006983C,SceneRunStep,changes what it does and runs that in this frame too
+func_80069854,SceneGetMemory,gives the running scene its own memory
+func_800698BC,SceneMemory,finds the running scene's own memory
+func_800698CC,SceneSetMark,sets a mark on the running scene
+func_800698EC,SceneMakeTasks,how many tasks of each kind the running scene may have
+func_800699F4,TaskStart,makes a task in the running scene
+func_80069AEC,TaskRoom,how many more tasks of a kind there may be
+func_80069B04,TaskRunAll,runs the tasks of the running scene once
+func_80069CC0,TaskSetStep,changes what the running task does from the next frame on
+func_80069CD0,TaskRunStep,changes what it does and runs that in this frame too
+func_80069CE8,TaskSetEnd,what is called when the running task has ended
+func_80069CF8,TaskEnd,ends the running task
+func_80069D20,TaskAnyLeft,whether the running scene has a task left
+func_80069D34,TaskEndAll,ends every task of the running scene
+func_80069D7C,TaskEndKind,ends every task of one kind
+func_80069DD4,TaskEndKindId,ends the tasks of one kind and id
+func_8006A1C0,TaskGetBlock,gives the running task a block of memory
+func_8006A200,BlockFree,gives a block of memory back
+D_0009FDF0,random_overlay_rom,overlay 1 in the ROM: random numbers
+D_0009FF70,race_overlay_rom,overlay 2 in the ROM: the race
+D_001DA660,rider_choice_overlay_rom,overlay 3 in the ROM: the choice of a rider
+D_001DB7A0,player_count_overlay_rom,overlay 4 in the ROM: the choice of the number of players
+D_001DC260,credits_overlay_rom,overlay 5 in the ROM: the credits
+D_001DD170,cutscene_overlay_rom,overlay 6 in the ROM: the cutscenes
+D_001DC0D0,character_marks_places_file,the places the characters' marks go through
+D_000B7E70,course_plain_file,a plain file the courses share
+D_00216290,course_shared_file_1,the first packed file the courses share
+D_0034CB50,course_shared_file_2,the second
+D_0034F7E0,course_shared_file_3,the third
+D_0034F9A0,course_shared_file_4,the fourth
+D_00350140,course_shared_file_5,the fifth
+D_003505F0,course_shared_file_6,the sixth
+D_001FB4E0,rocket_fan_shapes_file,the shapes of the rocket fan
+D_001FB8B0,growing_mark_vertices_file,the corners of the growing mark
+D_00215120,light_spot_shapes_file,the shapes of the spot of light
+D_002151D0,growing_light_shapes_file,the shape of the growing light
+D_00215D70,first_letters_file,the letters of the first screen
+D_003ECE40,rider_shared_pictures_file,pictures the riders' models share
+D_003FF010,race_corners_file,the corners of the race's pictures and spots
+D_0040A450,course_rider_pictures_1,the first course's own pictures for the riders
+D_0040A590,course_rider_pictures_2,the second course's
+D_0040A760,course_rider_pictures_3,the third course's
+D_0040E1C0,lesson_messages_file,the lessons' messages
+D_00418520,title_letters_file,the letters of the title
+D_004196E0,options_sheet_file,the pictures of the options screen
+D_0041AD80,character_marks_file,the pictures of the characters' marks
+D_00422C60,choice_arrows_file,pictures of a choice
+D_00426EF0,player_count_pictures_file,pictures of the choice of the number of players
+D_0043A000,course_picture_file,the pictures of the courses
+D_0043F050,course_picture_next_file,the file behind the pictures of the courses
+D_00459310,course_marks_file,the marks on the courses and the slots' pictures
+D_00459E00,small_letter_sheet,the sheet of small letters
+D_0045A890,town_letters_file,the letters of the town
+D_0049B420,twin_flash_corners_file,the corners of the twin flash
+D_0049B500,box_burst_corners_file,the corners of a burst box
+D_0049BA20,song_words_file,when the words of the credits song are shown
+D_004C9E70,rocket_fan_pictures_file,the pictures of the rocket fan
+D_004CA440,growing_mark_pictures_file,the pictures of the growing mark
+D_00646850,actor_shadow_picture_file,the picture of an actor's shadow
+D_00646DF0,trick_trail_pictures_file,the pictures of a trick's trail
+D_00647F90,twin_flash_pictures_file,the pictures of the twin flash
+D_006636F0,light_spot_pictures_file,the pictures of the spot of light
+D_006637B0,growing_light_sheet_file,the sheet of the growing light
+D_00663BE0,growing_light_pictures_file,the pictures of the growing light
+D_0067AB10,first_logo_file,the first maker's sign
+D_0067BEB0,second_logo_file,the second maker's sign
+D_0067DB80,logo_letters_file,the letters under the signs
+D_0067E860,credits_letters_file,the letters of the credits
+D_0067FB80,album_backdrop_file,the background of the album
+D_00684630,album_panel_file,the panel of the album
+D_006A83F0,placed_sounds_bank_file,the bank of waves for sounds with a place
+D_006C6300,placed_sounds_waves,the waves themselves
+D_8008C004,credits_eye_up_y,the camera's up: y
+D_8008C008,credits_eye_up_z,and z
+D_8008D420,title_front_place,where the title's front view looks from
+D_8008D7FC,house_names,"the names of the houses, counted from 1"
+D_8008D94C,choice_faces,the faces of the riders to choose from
+D_8008DAB0,course_rider_models,who stands by the picture of a course
+D_8008DAB8,course_rider_clothes,"the clothes, by course"
+D_8008DAC0,course_rider_rest_motions,"the motion at rest, by course"
+D_8008DAC8,course_rider_page_motions,"the motion on the page, by course"
+D_8008DCC0,default_riders_of_players,the rider each player begins with
+D_8008DCD0,chosen_light_near,the light on a rider while he is chosen
+D_8008DCD8,chosen_light_far,the other part of it
+D_8008DCDC,usual_light_near,the usual light on a rider
+D_8008DCE4,usual_light_far,the other part of it
+D_8008DCE8,flash_light_near,the light of the flash
+D_8008DCF0,flash_light_far,the other part of it
+D_8008E568,town_act_13_sounds,the persons' sounds in act 13
+D_8008E57C,town_act_14_sounds,the persons' sounds in act 14
+D_8008E75C,town_act_8_movements,the fourth person's movements in act 8
+D_8008E768,town_act_5_movements,the fifth person's movements in act 5
+D_8008EB10,duo_plain_firsts,the first plain picture of each scene of two
+D_8008ECF0,duo_script_usual,what an actor of a scene of two does
+D_8008ED00,duo_script_other,the other of the two
+D_8008EF70,duo_rider_values,a value for each rider in the scenes of two
+D_8008F210,slot_number_pictures,the pictures that number a slot
+D_8008F22C,slot_panel_tiles,the tiles a slot's panel is made of
+D_8008F2AC,slot_arrows_x,where the arrows stand across
+D_8008F2B8,slot_arrows_y,where the arrows stand down
+D_8008F2C4,slot_hand_pictures,the pictures of the hand that points
+D_8008F5F0,slot_window_title,the text on top of a slot's window
+D_8008F79C,slot_window_texts,three lines for each question and one for each failure
+D_8008F7C4,slot_window_answers,the two answers
+D_8008F7CC,slot_row_texts,three titles and the text of an empty slot
+D_8008F7DC,slot_help_usual,a help text
+D_8008F7E0,slot_help_other,the other help text
+D_8008F810,door_sign_places,where the signs of the doors hang
+D_8008F870,door_sign_corners,the corners of a sign
+D_8008F9B4,door_sign_names,the names on the signs
+D_8008F9F0,town_person_talk,"what each person says, by chapter"
+D_8008FAC0,town_chapter_moves,how the talker moves in a chapter's talk
+D_8008FACC,town_person_moves,"how each person moves in his talk, by chapter"
+D_8008FC54,town_pair_moves,how each pair moves in its talk
+D_8008FC74,town_pair_talk,"what each pair says, by chapter"
+D_8008FD10,town_chapter_talk,what is said once in a chapter
+D_8008FD1C,town_chapter_looks,the look that goes with it
+D_8008FD30,options_title,the title of the options
+D_8008FD8C,options_word_first,a word of the switches
+D_8008FD9C,options_word_second,a word of the switches
+D_8008FDAC,options_word_third,a word of the switches
+D_8008FDBC,options_word_fourth,a word of the switches
+D_8008FE54,options_names,the names of the options
+D_80090860,snowflake_quad,the corners of a snowflake
+D_80093FCC,voices_fourth,what each rider shouts on the fourth occasion
+D_80094008,voices_seventh,on the seventh occasion
+D_8009401C,voices_eighth,on the eighth
+D_80094030,voices_ninth,on the ninth
+D_80094044,voices_tenth,on the tenth
+D_80094058,voices_eleventh,on the eleventh
+D_8009406C,voices_twelfth,on the twelfth
+D_800941C4,computer_trick_directions,the direction of a computer rider's trick
+D_80094870,rider_set_pictures,"pictures of a rider's set, by number"
+D_80094B70,board_pictures_first,files of pictures by board
+D_80094C30,board_pictures_second,a second list of them
+D_80094DA0,course_0_strip,the moving strip of course 0
+D_80094DE0,course_1_strip_first,the moving strips of course 1
+D_80094DF0,course_1_strip_second,the second
+D_80094E00,course_1_strip_third,the third
+D_80094E10,course_1_strip_fourth,the fourth
+D_80094EE0,course_2_strip_first,the moving strips of course 2
+D_80094EF0,course_2_strip_second,the second
+D_80094FC0,course_3_strip_first,the moving strips of course 3
+D_80094FD0,course_3_strip_second,the second
+D_800950B0,course_4_strip,the moving strip of course 4
+D_80095360,course_6_strip_first,the moving strips of course 6
+D_80095370,course_6_strip_second,the second
+D_80095380,course_6_strip_third,the third
+D_80095460,course_7_strip_first,the moving strips of course 7
+D_80095470,course_7_strip_second,the second
+D_80095480,course_7_strip_third,the third
+D_800955C0,course_8_strip_first,the moving strips of course 8
+D_800955D0,course_8_strip_second,the second
+D_800955E0,course_8_strip_third,the third
+D_80095860,course_strip_down_first,a strip that moves the other way
+D_80095930,course_strip_down_second,another one
+D_8009A550,empty_model,a model with nothing in it
+D_8009A8A4,ground_pull_x,the pull of the ground: x
+D_8009A8A8,ground_pull_y,y
+D_8009A8AC,ground_pull_z,and z
+D_8009B044,audio_never_waits,1 and never changed
+D_8009F630,pak_file_kind,the kind of the file on the pak
+D_8009F638,pak_file_name,the name of the file on the pak
+D_8009F650,pak_file_numbers,the file's number on each pak
+D_8009F660,pads_status,what osContInit says of each pad
+D_8009F670,pads_thread,the controllers' thread
+D_800A1838,pads_commands_buffer,room for the thread's commands
+D_800A1880,pads_read_done_buffer,room for its message
+D_800A18A0,pads_save_answers_buffer,room for its answer
+D_800A18C0,rumble_answers_buffer,room for its answer
+D_800A1F70,rom_loads_stack,the loading thread's stack
+D_800A2108,rom_loads_buffer,room for the loading thread's commands
+D_800A2110,rom_loads_copy_done,the queue that says a piece is copied
+D_800A2128,rom_loads_copy_buffer,room for its message
+D_800A2148,overlay_copy_buffer,room for the message of an overlay's copying
+D_800A2150,cartridge_commands,the cartridge manager's commands
+D_800A2168,cartridge_commands_buffer,room for them
+D_800A8A98,town_visited,the walker has been in the town
+D_800A8D10,pads_port_buffer,room for the controller port's event
+D_800A9018,pads_present,"the pads that are plugged in, a bit for each"
+D_800AB054,first_pad_pressed,the buttons the first pad pressed in this frame
+D_800AB1C8,story_flow_mark,cleared when a story begins
+D_800AB47A,story_quit,the story is to be left
+D_800AFCD4,clip_edges,the edges of the part of the screen that is drawn
+D_800AFF14,second_pad_pressed,the buttons the second pad pressed in this frame
+D_800AFF20,path_line_place,the place on the line without the sway
+D_800AFF28,path_line_place_z,its z
+D_800AFF30,random_overlay_start,where overlay 1 is loaded
+D_800AFFB0,random_code_end,the end of its code
+D_800B00B0,random_data_end,the end of its data
+D_820B00C0,race_code,the start of the race overlay's code
+D_820BAA30,race_data,the start of its data
+func_820BAA30,race_code_end,the end of its code
+D_820BB2B0,race_bss,"its .bss, which is empty"
+func_820BB2B0,race_data_end,the end of its data
+D_830B00C0,rider_choice_code,the start of overlay 3's code
+D_830B1140,character_mark_lists,the drawings of the characters' marks; overlay 3's data starts with them
+func_830B1140,rider_choice_code_end,the end of its code
+D_820B1200,rider_choice_data_end,the end of its data
+D_830B1200,rider_choice_bss,its .bss
+func_830B1200,rider_choice_bss_end,which is empty
+D_830B1150,character_mark_repeats,how often a rider goes through his motion before the next
+D_840B00C0,player_count_code,the start of overlay 4's code
+func_840B09A0,player_count_code_end,the end of its code
+D_820B09F0,player_count_data_end,the end of its data
+D_840B09F0,player_count_bss,its .bss
+func_840B09F0,player_count_bss_end,which is empty
+D_850B00C0,credits_code,the start of overlay 5's code
+func_850B0EE0,credits_code_end,the end of its code
+D_820B0FD0,credits_data_end,the end of its data
+D_850B0FD0,credits_bss,its .bss
+func_850B0FD0,credits_bss_end,which is empty
+D_860B00C0,cutscene_code,the start of overlay 6's code
+D_860B9C70,cutscene_data,the start of its data
+func_860B9C70,cutscene_code_end,the end of its code
+func_860BAEB0,cutscene_data_end,the end of its data
+D_820BAC74,lift_waiting_place,"where a rider waits, seen from the lift"
+D_820BAC80,lift_dark_way,the way he goes while the picture goes dark
+D_820BAC8C,lift_up_way,the way he goes while he is lifted
+D_820BAC98,lift_exit_place,"where he comes out, seen from the top"
+D_8B0BC920,drifting_corners_first,the corners of a drifting picture
+D_8B0BC960,drifting_corners_second,another set of them
+D_00419440,town_paths_file,the paths of the town
+D_00414CF0,title_backdrop_file,the background of the title
+D_00646CD0,box_burst_sheet_file,the pictures of a burst box
+D_810B00C0,random_bss_end,the end of its .bss
+D_860BAF10,cutscene_bss_end,the end of its .bss
+D_820BB2B0_end,race_bss_end,the end of its .bss

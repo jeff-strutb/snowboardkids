@@ -1,0 +1,278 @@
+token,name,meaning
+func_80071620,MusicTrackEnd,ends a track and frees its channel
+func_80071640,MusicWaveSet,chooses the wave the next notes play
+func_80071670,MusicSlideStart,each note slides from the one before
+func_80071690,MusicSlideStop,no more slides
+func_8007169C,MusicEnvelopeSet,sets how loud a note is as it goes on
+func_800717C4,MusicTempoSet,sets the tempo in beats a minute
+func_800718A8,MusicEarlyEndSet,lets notes go some ticks before they end
+func_800718BC,MusicCutoffSet,lets notes go some ticks after they start
+func_800718E0,MusicVibratoUp,vibrato that starts upward
+func_80071950,MusicVibratoDown,vibrato that starts downward
+func_800719C4,MusicVibratoStop,no more vibrato
+func_800719D4,MusicFixedLengthSet,gives all notes the same length
+func_80071A14,MusicFixedLengthSkip,the next note brings its own length
+func_80071A24,MusicTransposeSet,moves all notes by semitones
+func_80071A34,MusicTransposeStop,notes are no longer moved
+func_80071A44,MusicDetuneSet,detunes the channel
+func_80071A9C,MusicEnvelopeStored,takes one of the song's stored envelopes
+func_80071AFC,MusicEnvelopeKeep,new notes go on with the envelope
+func_80071B0C,MusicEnvelopeRestart,each note starts the envelope again
+func_80071B18,MusicWaveKeep,new notes do not start the wave again
+func_80071B28,MusicWaveRestart,each note starts the wave
+func_80071B34,MusicLoopStart,starts a loop
+func_80071BE8,MusicLoopEnd,the end of a loop
+func_80071C94,MusicWobbleStart,a pitch that jumps between two notes
+func_80071CBC,MusicWobbleStop,no more wobble
+func_80071CC8,MusicVelocityRead,each note is followed by its velocity
+func_80071CD8,MusicVelocityStop,notes come without a velocity
+func_80071CE4,MusicVelocitySet,sets the velocity of all notes
+func_80071CF8,MusicPanSet,sets where the channel sounds
+func_80071D0C,MusicNothing,a command that does nothing
+func_80071D14,MusicDrumsStart,notes from here on are drums
+func_80071D3C,MusicDrumsStop,notes are notes again
+func_80071D48,MusicNothingLater,another command that does nothing
+func_80071D50,MusicJump,goes on at another place of the track
+func_80071DC0,MusicReverbSet,sets how much reverb the channel has
+func_80071DD0,MusicRandomTranspose,moves the notes by a random number of semitones
+func_80071E20,MusicRandomVolume,a random volume
+func_80071E70,MusicRandomPan,a random place from left to right
+func_80071EC0,MusicVolumeSet,sets the volume
+func_80071ED0,MusicEffectStart,starts a sound effect next to the track
+func_80071FA0,MusicBendRangeSet,sets how far a full pitch bend goes
+func_80071FDC,MusicSweepSet,lets the channel move from side to side
+func_80071FEC,MusicReverbKindSet,chooses the kind of reverb if songs may
+func_80072030,PlayerStart,starts the music player
+func_8007239C,PlayerVolumeSet,sets the volume of effects or songs or both
+func_800723C8,PlayerSongStart,starts a song
+func_80072540,EffectPlay,starts a sound effect as it was written
+func_800725F4,EffectPlayWith,starts a sound effect with a volume and a pan and a priority
+func_80072704,EffectPlayInPlace,starts a sound effect in place of another
+func_80072814,PlayerStop,fades out all effects or songs or both
+func_800728E0,PlayerCount,counts the channels that play effects or songs
+func_80072960,SoundFadeOut,fades out one sound or song
+func_80072A14,SoundCount,counts the channels that still play a sound
+func_80072A6C,SoundVolumeSet,sets the volume of one sound
+func_80072ACC,SoundPanSet,sets where one sound is heard
+func_80072B3C,SoundPitchSet,moves the pitch of one sound
+func_80072BAC,SoundTempoSet,sets the tempo of one sound
+func_80072C38,SoundReverbSet,sets the least reverb of one sound
+func_80072CC0,BankLoad,makes a newly loaded bank of waves ready
+func_80072CDC,SongPlayFromBank,starts a song with a given bank
+func_80072D20,EffectPlayFromBank,starts a sound effect with a given bank
+func_80072D64,EffectPlayFromBankWith,the same with a volume and a pan and a priority
+func_80072DBC,SoundBank,which bank a sound plays from
+func_80072E18,SoundHold,holds a sound where it is
+func_80072E3C,SoundRelease,lets a held sound go on
+func_80072E64,ReverbKindSet,chooses the kind of reverb
+func_80072E94,ReverbAllowSongs,whether songs may change the reverb
+func_80072ED8,PlayerQueueMake,makes the queue of commands for the sound thread
+func_80072F54,PlayerQueueRun,carries out the commands that wait
+func_80072FD8,PlayerCommandRun,carries out one command
+func_80073058,PlayerCommandPut,puts a command in the queue
+func_800730EC,PlayerUpdate,moves every channel on by one update
+func_8007335C,ChannelReadNote,reads a channel's next note and starts it
+func_80073738,ChannelStartWave,starts the wave a note asked for
+func_800737C4,ChannelTellVolume,works out volume and pan and tells the voice
+func_80073928,ChannelTellPitch,works out the pitch and tells the voice
+func_80073A3C,ChannelStartEnvelope,starts a note's envelope
+func_80073AA4,ChannelMoveEnvelope,moves the envelope on
+func_80073C98,ChannelStartSweep,starts a move from side to side
+func_80073CB4,ChannelMoveSweep,moves a channel from side to side
+func_80073D6C,ChannelMoveWobble,moves the wobble on
+func_80073DC4,ChannelMoveVibrato,moves the vibrato on
+func_80073E20,ChannelReadVolume,reads the volume stream up to now
+func_80073EE4,ChannelReadBend,reads the pitch bend stream up to now
+func_80073FF8,PowerOfTwo,two to a power
+func_8007418C,BankPlace,makes a bank's offsets into addresses and its detunes into numbers
+func_80074324,PlayerRandom,a random number for the track commands
+func_800743B8,ChannelReset,puts a channel back to how a track finds it
+func_800744EC,ChannelFind,finds a channel for a song's track
+func_8007466C,PlayerFill,fills memory with one value
+func_80074698,PlayerCopy,copies memory
+func_800746CC,OffsetsPlace,makes offsets into addresses
+func_80074704,ChannelStartEffect,puts a sound effect on a channel
+func_800747A0,SoundFlagsSet,changes the flags of all channels of a sound
+func_80070BD0,SoundMakerStart,sets the sound's making up and starts its thread
+func_80071000,SoundMakerThread,makes a piece of sound for every retrace
+func_800710EC,SoundPieceMake,has the last piece played and the next made
+func_80071294,SoundPieceCheck,looks whether the output has run dry
+func_800712D4,WaveRead,gets a stretch of a wave into memory
+func_800714D8,WaveReaderMake,tells the synthesizer how a voice reads its wave
+func_80071518,WaveReaderTidy,frees the read buffers nobody used
+func_800701B0,SchedulerStart,starts the scheduler's four threads
+func_80070448,SchedulerEventThread,counts the retraces and tells the clients
+func_800705D0,SchedulerAddClient,adds a client to be told of the retraces
+func_80070650,SchedulerRemoveClient,takes a client off the list
+func_800706B8,SchedulerTaskThread,decides what runs on the signal processor
+func_8007091C,SchedulerSoundThread,sees the sound's tasks through
+func_80070990,SchedulerSendSound,hands a sound task to the scheduler
+func_800709B8,SchedulerPictureThread,sees each picture through and shows it when due
+func_80070B9C,SchedulerSendPicture,hands a picture's task to the scheduler
+func_8006DA40,MainThread,sets the game's parts up and runs the game for ever
+func_8006D250,RectFill,fills a rectangle of the view being drawn
+func_8006D4B8,WindowFrameDrawColour,draws a window's frame in a colour
+func_8006D7B0,WindowFrameDraw,draws a window's frame in green
+func_8006D820,RectFillFlat,fills a rectangle of a flat view
+func_8006DC40,PictureInit,gets the drawing of pictures ready
+func_8006DEE4,PictureSend,sends a built picture to the scheduler
+func_8006E000,PictureDone,a picture is done and its display list free
+func_8006E02C,PictureSendWaiting,sends off the picture that waits
+func_8006E054,PictureBuild,builds the picture from the lists of all views
+func_8006F4F8,PictureRateSet,sets how many rounds are left out after a picture
+func_8006F504,PictureMemoryTake,takes the two blocks for matrices and lights and vertices
+func_8006F550,PictureMemoryEmpty,empties one of the two blocks
+func_8006F580,PictureAlloc,gives memory that lasts until the picture is drawn
+func_8006F5C0,NodeMemoryTake,takes the block for what is to be drawn
+func_8006F5EC,NodeMemoryEmpty,empties that block
+func_8006F610,NodeAlloc,gives memory that lasts until the list is built
+func_8006F644,NodeAllocAny,the same for any size
+func_8006F668,DrawListMemoryTake,takes the two blocks for the display lists
+func_8006F6AC,DrawListBegin,begins a new display list
+func_8006F6D8,DrawListFull,whether the display list is nearly full
+func_8006F6F4,ScreenShift,puts the whole screen at its shift
+func_8006F718,ViewReset,sets up the whole screen and leaves no other view
+func_8006F82C,ViewPlaceAll,works out where every view lies on the screen
+func_8006F994,ViewSetPlace,gives a view its place and its edges
+func_8006F9BC,ViewSetScale,makes what a view shows larger or smaller
+func_8006FA0C,ViewSetLens,gives a view its perspective
+func_8006FA58,ViewEmpty,empties a view's lists of what is to be drawn
+func_8006FAA4,ViewAdd,makes a view and puts it in the lists
+func_8006FC68,ViewNothing,an empty routine
+func_8006FC70,ViewGroupSetLights,lights all views of a group
+func_8006FD3C,ViewGroupSetCamera,puts the camera of a group's views somewhere
+func_8006FDA0,ViewFade,has a view fade into its fade colour or out of it
+func_8006FDC8,ViewFadeById,the same for the views with a number
+func_8006FE10,ViewFadeLeft,how many pictures a fade still takes
+func_8006FE28,ViewSetFadeColour,sets the colour a view fades into
+func_8006FE48,ViewGroupSetFog,sets the fog of all views of a group
+func_8006FE94,ViewClearColour,has a view filled with a colour first
+func_8006FEBC,ViewKeepColour,has a view no longer filled
+func_8006FED8,ViewClearDepth,has a view's depths forgotten first
+func_8006FEE8,ViewKeepDepth,has a view keep the depths before it
+func_8006FEF8,ViewSetGroup,puts a view in a group
+func_8006FF00,ViewRemove,takes a view out of the lists
+func_8006FF90,DrawAdd,has something drawn in this picture
+func_8007001C,DrawAddToView,has something drawn in a given view
+func_80070094,DrawAddToGroup,has something drawn in all views of a group
+func_80070140,PlaceTooFar,whether a place is too far from the camera to be drawn
+func_800845F0,boot_program,the signal processor's boot program
+func_800846C0,boot_program_end,its end
+D_800846C0,sound_program,the signal processor's sound program right behind the boot program
+D_80000300,tv_kind,the television's kind as the boot code leaves it
+D_8009ADF0,draw_list_first,sets the drawing unit up once after the start
+D_8009AED0,draw_list_start,what every display list begins with
+D_8009AF48,draw_list_fade,sets up for a rectangle of the fade colour
+D_8009AFC8,draw_list_now,which of the two display lists is built
+D_8009AFCC,framebuffer_now,which framebuffer is drawn into
+D_8009AFD0,picture_wait,rounds until a picture is built again
+D_8009AFD4,picture_rate,rounds left out after each picture
+D_8009AFD8,view_microcodes,the graphics programs for each kind of view
+D_8009AFE8,draw_first_time,1 until the first list is built
+D_8009AFF0,event_retrace,the message for a retrace
+D_8009AFFC,event_processor_done,the message for the end of a task
+D_8009B008,event_rasteriser_done,the message for the end of the drawing
+D_8009B014,event_reset,the message for the reset button
+D_8009B020,reset_pressed,1 when the reset button was pressed
+D_8009B024,reset_retraces_left,retraces left after it
+D_8009B030,sound_frame,frames of sound made
+D_8009B034,wave_reads,wave reads under way
+D_8009B038,sound_list_now,which command list of the sound is next
+D_8009B03C,sound_thread_made,1 when the sound's thread has been made
+D_8009B040,sound_piece_last,the last piece of sound made
+D_8009B050,track_commands,the routines of the track commands from 0x80 on
+D_8009BE70,video_modes,the video modes
+D_8009D270,sound_program_data,the sound program's data
+D_800A32D0,main_client,the main thread's place among those told of the retraces
+D_800A32E0,main_messages,room for the main thread's messages
+D_800A3360,graphics_stack,the graphics program's stack
+D_800A3364,graphics_output,its commands on their way to the drawing unit
+D_800A3368,graphics_yield,where it keeps its state when stopped
+D_800A3370,view_screen,the first view: the whole screen
+D_800A3548,draw_list_busy,1 while a display list is being drawn
+D_800A3550,draw_list_frame,the count of the picture in each display list
+D_800A3558,draw_list_limit,the end of the display list's memory
+D_800A355C,picture_memory,the two blocks for matrices and lights and vertices
+D_800A3564,picture_memory_free,what is free of the current one
+D_800A3568,picture_memory_limit,its end
+D_800A356C,picture_waiting,1 when a built picture waits for its turn
+D_800A3570,clear_tasks,the tasks that clear the framebuffers
+D_800A3574,node_memory,the block for what is to be drawn
+D_800A3578,node_memory_free,what is free of it
+D_800A357C,node_memory_limit,its end
+D_800A3580,draw_list_memory,the two blocks for the display lists
+D_800A3588,view_by_id,the views by their numbers
+D_800A35D0,event_thread,the thread that hears the events
+D_800A3780,event_stack,its stack
+D_800A3900,task_thread,the thread that runs the tasks
+D_800A3AB0,task_stack,its stack
+D_800A3C30,picture_thread,the thread that takes the pictures through
+D_800A3DE0,picture_stack,its stack
+D_800A3F60,sound_task_thread,the thread that brings the sound's tasks
+D_800A4110,sound_task_stack,its stack
+D_800A4290,event_queue,the machine's events
+D_800A42A8,event_messages,room for them
+D_800A42B8,task_queue,tasks to run and word that one has run
+D_800A42D0,task_messages,room for them
+D_800A42F0,sound_task_queue,the sound's tasks
+D_800A4308,sound_task_messages,room for them
+D_800A4328,picture_queue,the pictures' tasks
+D_800A4340,picture_messages,room for them
+D_800A43C0,rasteriser_queue,word that the drawing is done
+D_800A43D8,rasteriser_messages,room for it
+D_800A43E8,picture_done_queue,word that a picture's task has run
+D_800A4400,picture_done_messages,room for it
+D_800A4410,sound_done_queue,word that a sound task has run
+D_800A4428,sound_done_messages,room for it
+D_800A4438,swap_queue,retraces for the thread that shows the pictures
+D_800A4450,swap_messages,room for them
+D_800A4454,retrace_clients,those told of the retraces
+D_800A4458,retrace_count,the retraces in 12 bits
+D_800A445A,black_retraces,retraces the screen still stays black
+D_800A4460,sound_stack,the sound thread's stack
+D_800A6460,wave_reader,the buffers that waves are read into
+D_800A646C,sound_samples_least,samples in the shortest piece
+D_800A6470,sound_samples,samples in a frame
+D_800A6474,sound_samples_room,samples there is room for
+D_800A6478,sound_commands_room,commands there is room for
+D_800A6480,wave_queue,wave reads that are done
+D_800A6498,wave_buffers,the read buffers
+D_800A649C,wave_requests,a request for each read of a frame
+D_800A64A0,wave_messages,room for the messages of the reads
+D_800A64A4,wave_buffer_size,a read buffer's size
+D_800A64A8,sound_samples_extra,samples a piece may be longer than a frame
+D_800A64AC,cartridge_handle,the cartridge as the library knows it
+D_800A64B0,disk_drive_handle,the disk drive's ROM as the library knows it
+D_800A64C0,player_client,the player as the synthesizer calls it
+D_800A64D8,player_heap,the player's memory
+D_800A64E8,channel_count,how many channels there are
+D_800A64EC,channel_voices,a voice for each channel
+D_800A64F0,player_channels,the player's channels
+D_800A64F4,effect_tracks,the sound effects' tracks
+D_800A64F8,effect_priority_table,their priorities
+D_800A64FC,player_rate,updates a second
+D_800A6500,player_period,microseconds from one update to the next
+D_800A6504,effects_volume,the volume of all sound effects
+D_800A6506,songs_volume,the volume of all songs
+D_800A6508,sound_next_handle,the next handle to give out
+D_800A650C,player_random_state,the state of the player's random numbers
+D_800A6510,bank_now,the bank new channels get
+D_800A6514,bank_usual,the bank it goes back to
+D_800A6518,reverb_songs_allowed,1 when songs may change the reverb
+D_800A651C,reverb_kind,the kind of reverb the game asked for
+D_800A6520,player_queue_read,the next command to read
+D_800A6524,player_queue_write,where the next command is written
+D_800A6528,player_queue_size,how many commands the queue holds
+D_800A652C,player_queue,the queue of commands
+D_800A8A9A,screen_shift_y,how far the screen is moved down
+D_800A8D90,sound_maker,the sound thread's lists and pieces and queues
+D_800A8FC8,sound_synthesizer,the library's synthesizer
+D_800AB198,draw_count,how many things were drawn
+D_800AB1B0,main_queue,the main thread's messages
+D_800AB250,draw_layer,the layer being drawn
+D_800AB478,screen_shift_x,how far the screen is moved to the right
+D_800AB480,player_flags,the player's flags from its setup
+D_800AFCE0,view_now_kind,the kind of the view being drawn
+D_800AFCE2,reset_seen,1 when the main thread was told of the reset button
+D_8016A000,depth_buffer,the depths
+D_8038F800,framebuffers,the three framebuffers

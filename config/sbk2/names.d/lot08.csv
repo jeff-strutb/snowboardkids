@@ -1,0 +1,167 @@
+token,name,meaning
+func_80033200,RumbleCheckStart,starts the look for Rumble Paks
+func_80033254,RumbleCheckAsk,asks the players' controllers one after another for a Rumble Pak
+func_800333BC,RumbleCheckEnd,tells the scene that the look is over
+func_800333E0,SlotLabelInit,starts the label of a slot
+func_80033458,SlotLabelDraw,draws the label of a slot
+func_8003365C,SlotLabelEnd,gives the label's sheet back
+func_80033688,SlotPakWindowInit,starts the window that asks for the Rumble Pak
+func_80033800,SlotPakWindowDraw,draws that window and its blinking mark
+func_80033974,SlotPakWindowEnd,gives the window's sheets back
+func_800339AC,SlotMarksInit,starts the fifteen course marks of a slot
+func_80033AE4,SlotMarksDraw,draws the course marks of a slot
+func_80033E08,SlotMarksEnd,gives the marks' sheets back
+func_80033E40,SlotEmptyInit,starts the line an empty slot shows
+func_80033EDC,SlotEmptyDraw,draws the line of an empty slot
+func_80033F50,SlotEmptyEnd,gives the line's letters back
+func_80033F7C,SlotNumbersInit,starts the fifteen course numbers of a slot
+func_800340F4,SlotNumbersDraw,draws the course numbers of a slot
+func_800343D0,SlotNumbersEnd,gives the numbers' sheet back
+func_800343FC,SlotTitleInit,starts the screen's title and the words about the Rumble Pak
+func_800344A8,SlotTitleDraw,writes the title and what to do with the Rumble Pak
+func_80034640,SlotTitleEnd,gives the title's letters back
+func_8003466C,SlotMoneyInit,starts the four slots' coins and amounts
+func_80034750,SlotMoneyDraw,draws the money of every slot in use
+func_8003498C,SlotMoneyEnd,gives the coin's sheet back
+func_800349B8,SlotWaitPictureInit,starts the picture shown while the screen waits
+func_80034A30,SlotWaitPictureDraw,draws the picture in the states that wait
+func_80034A94,SlotWaitPictureEnd,gives the picture's sheet back
+func_80034AC0,SlotSparksInit,starts the four sparks at one side of the sliding slot
+func_80034BD8,SlotSparksDraw,moves the sparks with the slide and draws them
+func_80034CD0,SlotSparksEnd,gives the sparks' sheet back
+func_80034CFC,SlotQuestionInit,starts the window for questions and failures
+func_80034D58,SlotQuestionDraw,draws the window and what it says
+func_80035074,SlotQuestionEnd,gives the window's sheets back
+func_800350AC,SlotPointerInit,starts the pointer beside the answers
+func_8003513C,SlotPointerDraw,draws the pointer at the chosen answer
+func_80035234,SlotPointerEnd,gives the pointer's sheet back
+func_80035260,LettersWrite,"writes a text, letter by letter, into the draw queue"
+func_80035408,LettersDrawLine,draws a line of the draw queue
+func_80035548,LettersDrawLineStart,draws a line up to its limit
+func_800356AC,LettersWriteStart,writes a text up to a limit
+func_80035878,LettersDrawOne,draws one letter
+func_80035DE0,LettersWritePlain,writes a text without alpha
+func_80035F80,LettersLoad,loads the letters or the short set of them
+func_80035FE0,ScreenPlaceFind,finds the dot of the screen where a place in the world is seen
+func_80036250,DoorSignsInit,starts watching the doors
+func_80036274,DoorSignsWatch,puts a sign up when the walker comes to a door
+func_80036328,DoorSignInit,starts a door's sign
+func_80036424,DoorSignRun,"opens, holds, shuts and draws a door's sign"
+func_80036848,DoorSignEnd,gives the sign's sheets back
+func_80036880,TownExitArrowInit,starts the arrow at a way out of the town
+func_80036920,TownExitArrowDraw,draws the arrow at a way out
+func_80036A10,TownExitArrowEnd,gives the arrow's sheet back
+func_80036A3C,TownExitWatchInit,starts watching the two ways out
+func_80036A68,TownExitWatchRun,tells the town that the walker stands at a way out
+func_80036AF8,DoorSignTextShift,how far a text is moved to stand in the middle of a sign
+func_80036C20,TownTalkBegins,"says whether the walker begins to talk, and to whom"
+func_80036D54,TownTalkRun,runs the walker while he talks
+func_800371CC,TownTalkSpecialLine,changes what is said and done for person 3 with line 8
+func_80037270,OptionsInit,starts the options screen
+func_800373B0,OptionsWaitFade,waits until the screen has faded in
+func_800373E0,OptionsRun,moves between the rows and changes the switches
+func_80037688,OptionsClose,ends the screen once it has faded out
+func_800376EC,OptionsTellOver,tells the scene that asked for the options that they are over
+func_80037710,OptionsTitleInit,starts the title with a picture at each side
+func_800377FC,OptionsTitleDraw,draws the title
+func_80037874,OptionsTitleEnd,gives the title's sheets back
+func_800378AC,OptionsSwitchesInit,starts the two words of each switch
+func_80037A64,OptionsSwitchesDraw,draws the words of the switches
+func_80037BC4,OptionsSwitchesEnd,gives the switches' sheets back
+func_80037BFC,OptionsRowNamesInit,starts the names of the four rows
+func_80037D18,OptionsRowNamesDraw,draws the names of the rows
+func_80037E40,OptionsRowNamesEnd,gives the names' sheets back
+func_80037E78,OptionsFrameInit,starts the frame round the chosen row
+func_80037F14,OptionsFrameDraw,draws the frame round the chosen row's switch
+func_80037FB0,OptionsFrameEnd,gives the frame's sheet back
+func_80037FE0,ProgressCourseWon,says whether a course was won
+func_80038000,ProgressRiderOpen,says whether a rider may be chosen
+func_80038058,ProgressBoardOwned,says whether the player has a board
+func_80038070,ProgressStoryOver,says whether the story is over
+func_80038090,RewardsForCourse,gives the player what the course he won opens
+func_80038340,RewardsHasFirstBoards,says whether the player has all of the first boards
+func_80038388,RewardsAddBoard,adds a board to the ones won
+func_800383D8,RewardsAddOther,adds to the second list of what was won
+func_80038420,TileMapDraw,draws the part of a tile map that shows in its window
+func_800394BC,TileMapInit,sets a tile map up from its file
+func_800395F0,PadsInit,sets the controllers up and starts their thread
+func_800397CC,PadsThread,waits for a command for the controller port and does it
+func_80039B88,PadsAskRead,asks for a reading of the controllers
+func_80039C34,PadsTakeRead,takes over a reading and works out what was pressed
+func_8003A1DC,PakSetupAsk,empty
+func_8003A1E4,PakSetupAnswer,always says that the pak is set up
+func_8003A1EC,PakSetup,sets a pad's Controller Pak up
+func_8003A284,PakLoadAsk,empty
+func_8003A28C,PakLoadAnswer,always says that the file is loaded
+func_8003A294,PakLoad,loads a file from a pad's Controller Pak
+func_8003A51C,PakSaveAsk,empty
+func_8003A524,PakSaveAnswer,always says that the file is saved
+func_8003A52C,PakSave,saves a file on a pad's Controller Pak
+func_8003A854,PakListAsk,empty
+func_8003A85C,PakListAnswer,always says that the files are listed
+func_8003A864,PakList,lists the files on a pad's Controller Pak
+func_8003A9DC,PakEraseListedAsk,empty
+func_8003A9E4,PakEraseListedAnswer,always says that the listed file is erased
+func_8003A9EC,PakEraseListed,erases one of the listed files
+func_8003AAC4,PakEraseAsk,empty
+func_8003AACC,PakEraseAnswer,always says that the file is erased
+func_8003AAD4,PakErase,erases the game's file from a pad's Controller Pak
+func_8003AB74,PakMeasureAsk,empty
+func_8003AB7C,PakMeasureAnswer,always says that the pak is measured
+func_8003AB84,PakMeasure,measures how much is free on a pak and how many files it has
+func_8003AC30,RumbleEmpty,empty
+func_8003AC38,RumbleFrame,works the Rumble Paks for a frame
+func_8003AC58,RumblePadsRun,switches every pad's motor on or off for a frame
+func_8003AF38,RumbleAsk,asks for a pad to rumble this frame
+func_8003AF6C,RumbleStopAll,has every Rumble Pak set up again and stopped
+func_8003AFA0,RumbleClear,clears the Rumble Paks' record
+func_8003B000,RumbleLookAsk,has a pad looked at for a Rumble Pak
+func_8003B098,RumbleLookAnswer,says how the look for a Rumble Pak went
+func_8003B0E8,EepromLookAsk,has the EEPROM looked for
+func_8003B170,EepromLookAnswer,says whether an EEPROM was found
+func_8003B1C0,EepromLook,looks for the EEPROM
+func_8003B1F4,EepromReadAsk,has a saved game read
+func_8003B28C,EepromReadAnswer,says how the reading went
+func_8003B2DC,EepromRead,reads a saved game
+func_8003B324,EepromSaveAsk,has the game being played saved
+func_8003B3B0,EepromSaveAnswer,says how the saving went
+func_8003B400,EepromSave,saves the game being played with its checksum
+func_8003B47C,EepromWriteAllAsk,has the whole EEPROM written
+func_8003B510,EepromWriteAllAnswer,says how writing the whole EEPROM went
+func_8003B560,EepromWriteAll,writes the whole EEPROM
+func_8003B5A0,RomLoadsInit,sets loading from the cartridge up
+func_8003B6B4,RomLoadsThread,waits for a job and loads or unpacks its file
+func_8003B8F0,RomLoadPlain,gives a plain file and has it loaded if it is not in memory
+func_8003BA24,RomLoadPacked,gives a packed file and has it loaded if it is not in memory
+func_8003BB5C,RomLoadsLeft,how many files are still being loaded
+func_8003BB68,RomLoadPackedInto,has a packed file loaded into a block the caller has
+func_8003BC58,RomLoadsEmpty,empty
+func_8003BC60,RomLoadOverlay,loads an overlay and waits for it
+D_8008FE8C,pads_next_command,the next free command for the controllers' thread
+D_8008FE8E,pads_connected,"the ports with a controller, a bit each"
+D_8008FE8F,pads_command_running,1 while a command is under way
+D_8008FE94,pads_hold_time,how long each pad's buttons have been held
+D_800A1820,pads_commands,the queue of the controllers' thread
+D_800A1868,pads_read_done,the queue that says the pads have been read
+D_800A1888,pads_save_answers,the queue of the Controller Paks' and the EEPROM's answers
+D_800A18A8,rumble_answers,the queue of the Rumble Paks' answers
+D_800A18C8,pak_files,the Controller Paks' records of the system library
+D_800A1A68,rumble_paks,the Rumble Paks' records of the system library
+D_800A1C08,pads_raw,what the controllers sent
+D_800A1C20,pads_command_list,the commands waiting for the controllers' thread
+D_800A1C98,pads_reading,1 while a reading is on its way
+D_800AB0A8,pads_repeated,"the buttons pressed, again and again while held"
+D_800AB1A0,pads_held_before,the buttons held the frame before
+D_800AB078,rumble_state,what each Rumble Pak is doing
+D_800AFED0,rumble_present,"the pads with a Rumble Pak, a bit each"
+D_800AF490,pads_port_events,the queue of the controller port's events
+D_800A8A88,pak_file_count,how many files are on the Controller Pak
+D_800AB24C,pak_free_bytes,how much is free on the Controller Pak
+D_8008FEA0,rom_loads_left,how many files are still being loaded
+D_800A1DC0,rom_load_thread,the thread that loads files
+D_800A20F0,rom_load_jobs,the queue of the loading thread
+D_800A2130,overlay_copy_done,the queue that says an overlay's piece is copied
+D_800A2488,rom_load_next_job,the next free job
+D_800A248C,rom_load_job_list,the jobs of the loading thread
+D_800A2490,rom_load_age,"files loaded so far, the age given to a block"
+D_800A2494,rom_load_packed,where packed files are read to

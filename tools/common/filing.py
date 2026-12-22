@@ -39,7 +39,7 @@ TAG = re.compile(r'@routine\b\s*(\S*)\s*(\S*)')
 NEED = ('WHAT IT DOES:', 'HOW:', 'Entry:', 'Exit:')
 ADDR_NAME = re.compile(r'(?i)(^|[^0-9a-f])(0x)?80[0-9a-f]{4,6}([^0-9a-f]|$)|^(func|sub|fn)_[0-9a-f]{4,}|'
                        r'^(slice|batch|bank|chunk|lot|part|object|segment|file|misc)_?\d+\.\w+$')
-CODE_DIRS = ('src/sbk/', 'asm/sbk/')
+CODE_DIRS = ('src/sbk/', 'asm/sbk/', 'src/sbk2/', 'asm/sbk2/')
 NEVER_DIRS = ('build/', 'references/', 'tools/toolchains/')
 NEVER_EXT = ('.z64', '.n64', '.v64', '.rom', '.bin', '.eep', '.sra', '.fla', '.mpk')
 PICTURES = ('.png', '.jpg', '.jpeg', '.gif')

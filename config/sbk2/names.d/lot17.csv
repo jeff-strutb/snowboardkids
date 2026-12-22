@@ -1,0 +1,99 @@
+token,name,meaning
+func_820B6890,LiftRideGoToLift,takes a rider from the course's end to the lift and makes the lift
+func_820B6D14,LiftRideGetOn,the rider waits for the lift and gets on
+func_820B6DB8,LiftRideGoUp,the lift takes him up and his picture goes dark
+func_820B6E5C,LiftRideComeOut,he comes out at the top and a new lap begins
+func_820B6FE8,LiftRideGetOff,he leaves the lift and rides again
+func_820B7078,LiftRideCarrierCrouch,he crouches before he jumps to the one who carries him
+func_820B7108,LiftRideCarrierJump,he jumps on to the one who carries him
+func_820B71E4,LiftRideCarrierLand,he lands there
+func_820B724C,LiftRideCarrierGoUp,he is carried to the top and a new lap begins
+func_820B735C,LiftRideCarrierGoOn,he is carried on until he is let go
+func_820B73CC,LiftRideCarrierCrouchOff,he crouches to jump off
+func_820B7444,LiftRideCarrierJumpOff,he jumps off and rides again
+func_820B74E4,LiftRideSpinWait,he stands where he will be spun up
+func_820B756C,LiftRideSpinBegin,he spins faster and faster
+func_820B75F4,LiftRideSpinFull,he spins at full speed
+func_820B76BC,LiftRideSpinVanish,he is drawn out to a line and is gone
+func_820B7784,LiftRideSpinGone,he waits for his picture to be dark
+func_820B781C,LiftRideSpinComeBack,he comes back at the top and a new lap begins
+func_820B7998,LiftRideSpinSlowDown,his spinning runs down
+func_820B7A30,LiftRideSpinCrouch,he crouches before he jumps to the course
+func_820B7A94,LiftRideSpinJump,he jumps down and rides again
+func_820B7B44,RumbleStart,shakes a controller in a pattern from its beginning
+func_820B7B64,RumbleKeep,shakes a controller in a pattern for as long as it is called
+func_820B7B7C,RidersFinishFrame,"ground, pictures, order, goal and shaking for all riders"
+func_820B82D8,RiderSettle,keeps a rider out of the walls and on the snow
+func_820B8894,RiderBuildBody,"puts a rider's body together, has it drawn, sounds his board and throws up snow"
+func_820B9500,RiderShadowDraw,draws a rider's shadow in one view
+func_820B98CC,RiderShadowPlace,lays a rider's shadow on the snow
+func_820B99E0,RiderFilesLoad,loads what a rider needs
+func_820B9AE0,RiderFilesFree,gives a rider's files back
+func_820B9B90,ComputerAim,finds the point a computer's rider steers to
+func_820B9EF0,ComputerLaneEnd,the point where his lane leaves a segment
+func_820BA4B8,ComputerLaneStart,the point where his lane enters a segment
+func_820BA694,ComputerChooseDeed,what a computer's rider is to do now
+func_830B00C0,CharacterMarksRank,gives the players at one rider their turns
+func_830B0218,CharacterMarkPlace,puts a player's mark at the rider he points at
+func_830B0368,CharacterModelStart,makes one of the riders to be chosen
+func_830B0598,CharacterModelFirstFrame,one frame between the making and the first motion
+func_830B05DC,CharacterModelBegin,places a rider and starts his motion
+func_830B0638,CharacterModelWait,a rider waits to be chosen
+func_830B0720,CharacterModelChosen,a chosen rider shows it
+func_830B08FC,CharacterModelGoBack,a rider given up goes back to waiting
+func_830B0964,CharacterModelEnd,gives a rider's model back
+func_830B0980,CharacterMarksStart,makes the players' marks
+func_830B0A54,CharacterMarksUpdate,moves and draws the players' marks
+func_830B0BC0,CharacterMarksEnd,gives the marks' pictures back
+func_830B0BEC,PlaceFinderStart,makes a cross to try places on the screen with
+func_830B0C54,PlaceFinderUpdate,moves the cross and writes where it is
+func_830B0D4C,CharacterBackgroundEnd,gives the background's file back
+func_830B0D78,CharacterBackgroundLoad,loads the background
+func_830B0DD0,CharacterBackgroundSetUp,sets the background up
+func_830B0DF8,CharacterBackgroundDraw,draws the background
+func_830B0E24,CharacterReadySignStart,makes the sign for a first player who is ready
+func_830B0E94,CharacterReadySignDraw,draws it for as long as he is
+func_830B0EEC,CharacterReadySignEnd,gives its picture back
+func_830B0F18,CharacterAskedSignStart,makes the sign for a first player in state 2
+func_830B0F88,CharacterAskedSignDraw,draws it for as long as he is
+func_830B0FE0,CharacterAskedSignEnd,gives its picture back
+func_830B100C,CharacterSceneryStart,makes the screen's piece of scenery
+func_830B10D4,CharacterSceneryDraw,draws it
+func_830B1104,CharacterSceneryEnd,gives its files back
+func_840B00C0,CountNumberStart,makes one of the numbers of players
+func_840B01B8,CountNumberUpdate,moves and draws one of the numbers
+func_840B0520,CountNumberEnd,gives its pictures back
+func_840B054C,CountCornersStart,makes the four corners of the frame
+func_840B0610,CountCornersDraw,draws them
+func_840B0664,CountCornersEnd,gives their pictures back
+func_840B0690,CountLineStart,makes the line over the numbers
+func_840B070C,CountLineDraw,draws it
+func_840B0774,CountSignEnd,gives the picture of the line or of the number's sign back
+func_840B07A0,CountSignStart,makes the sign that goes with the number pointed at
+func_840B0804,CountSignDraw,draws it
+func_840B087C,CountSpriteEndUnused,gives a sprite's picture back and is not called
+func_840B08A8,CountAskedSignStart,makes the sign for the scene's state 2
+func_840B0920,CountAskedSignDraw,draws it
+func_840B0968,CountAskedSignEnd,gives its picture back
+func_850B00C0,CreditsEndPicturesStart,sets up the last pictures of the credits
+func_850B016C,CreditsEndPicturesUpdate,lets them come and go
+func_850B02E0,CreditsSongStart,sets the words of the credits' song up
+func_850B0388,CreditsSongUpdate,writes the song's line and changes the colour of its letters in time
+D_820BACA4,rumble_patterns,a bit for each frame the motor runs in
+D_820BACBC,rumble_lengths,how many frames each pattern lasts
+D_820BACC8,rider_shades,the two lights on a rider by the shade of the ground
+D_820BAD28,spray_corners,the four corners of a board
+D_820BAD58,shadow_offsets,the nine points of a shadow round a rider
+D_820BADD0,computer_item_odds,"for each course, times in 256 an item is used at once"
+D_830B1160,character_places,where the riders to be chosen stand
+D_830B11A0,character_mark_places,where the players' marks are on the screen
+D_830B11C2,character_mark_pictures,"the picture of a mark by how many are at one rider, and the turn"
+D_840B09A0,count_number_frames,the pictures a number turns through
+D_840B09A8,count_corner_places,where the corners of the frame lie
+D_840B09B8,count_sign_places,where the sign for each number lies
+plBC1,shadow_is_new,the shadow's points were laid in this frame
+plBDF,rumble_pattern,the pattern asked for or -1
+plBE0,rumble_running,the pattern that runs or -1
+plBE1,rumble_length,how many frames it lasts
+plBE2,rumble_frame,its frame now
+plBE5,item_decided,the use of the item is settled

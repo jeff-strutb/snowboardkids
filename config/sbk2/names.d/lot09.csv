@@ -1,0 +1,193 @@
+token,name,meaning
+func_8003BD60,MarkTextDraw,draws a line of digits and marks with the pictures of a sheet
+func_8003C170,ChaseCameraInit,starts the camera behind a rider
+func_8003C2BC,ChaseCameraFollow,moves the camera behind a rider for a frame and looks through it
+func_8003CEC4,ChaseCameraMake,makes the camera behind a rider
+func_8003CF0C,StartCameraInit,starts the camera that turns round the start
+func_8003CF40,StartCameraTurn,"turns round the first rider before the start, and ends in a flash of white"
+func_8003D0C8,StartCameraMake,makes the camera that turns round the start
+func_8003D0F4,DemoShotInit,starts a shot of a demo
+func_8003D210,DemoShotMove,moves the camera of a demo's shot for a frame and looks through it
+func_8003D51C,DemoShotMake,makes the camera for a shot of a demo
+func_8003D560,RaceSceneInit,"sets up a race: the course, the mode, the laps, who rides and on what"
+func_8003E4F0,RaceSceneMakeViews,makes the race's views and divides the screen among the people playing
+func_8003EDA0,RaceSceneLoadGround,loads the course's ground
+func_8003EDF8,RaceSceneFindGround,finds the parts of the files just loaded
+func_8003EE50,RaceSceneLoadRiders,loads the riders and what all races use
+func_8003EEEC,RaceSceneMakeTasks,"makes the race's tasks: the riders, what stands on the course, the display"
+func_8003EFDC,RaceSceneShow,shows the race once everything is loaded
+func_8003F0AC,RaceSceneMakeSignals,makes the start's signal for each person once the camera is done
+func_8003F178,RaceSceneStart,starts the race and its music when nothing is waited for any more
+func_8003F1F0,RaceSceneTakeSnapshot,puts the intro's four riders where the next snapshot has them
+func_8003F368,RaceSceneRun,"the race itself: the pause and its menu, and the wait for the end each mode has"
+func_8003FA78,BossRaceEndCourse7,ends the race against the boss of course 7
+func_8003FB00,BossRaceEndOthers,ends the race against the bosses of courses 3 and 11
+func_8003FB90,BossRaceLeave,leaves a race against a boss after a while
+func_8003FBE0,CoinGameEnd,ends the game of course 12
+func_8003FCD8,CoinGameShowResults,shows the results of the game of course 12 after a while
+func_8003FD3C,CoinGameLeave,leaves the results of the game of course 12 when A is pressed
+func_8003FD84,CoinGameLeaveLost,leaves the game of course 12 when it is lost after a while
+func_8003FDD4,ShootingGameEnd,ends the game of shooting the targets
+func_8003FF14,ShootingGameShowResults,shows the results of the shooting game after a while
+func_8003FF78,ShootingGameLeave,leaves the results of the shooting game when A is pressed
+func_8003FFC0,ShootingGameLeaveLost,leaves the shooting game when it is lost after a while
+func_80040010,TrickGameEnd,ends the game of tricks
+func_8004013C,TrickGameShowResults,shows the results of the game of tricks after a while
+func_800401A0,TrickGameLeave,leaves the results of the game of tricks when A is pressed
+func_800401E8,TrickGameLeaveLost,leaves the game of tricks when it is lost after a while
+func_80040238,PlainRaceEnd,ends an ordinary race
+func_80040304,PlainRacePayPrize,pays the player of an ordinary race and shows the results
+func_80040420,PlainRaceLeave,leaves the results of an ordinary race when A is pressed
+func_80040468,VersusRaceEnd,ends a race between players
+func_800404A8,VersusRaceLeave,leaves the results of a race between players when one of the people presses A
+func_80040528,LessonRaceEnd,ends the race of course 15
+func_80040588,LessonRaceLeave,leaves the results of the race of course 15 when one of the people presses A
+func_80040608,RaceSceneTakeDown,takes the race down once the screen is dark
+func_800407B4,RaceSceneTellResult,tells the scene that made the race how it ended
+func_80040D80,PushStartInit,starts the words that ask for START
+func_80040E00,PushStartShowPlain,shows PUSH START BUTTON in the plain letters
+func_80040E4C,PushStartShowPulsing,"shows the words in the letters of the sheet, over a bar that pulses"
+func_80040F34,PushStartFree,gives the files of the words back when they end
+func_80040F6C,PushStartMake,makes the words that ask for START
+func_800407E0,OverheadMarkInit,starts the mark over a rider
+func_8004083C,OverheadMarkWait,waits until the rider is to be marked
+func_80040870,OverheadMarkShow,"shows the mark over the rider, in the rider's own view"
+func_80040948,OverheadMarkFree,gives the mark's sheet back when it ends
+func_80040974,OverheadMarkMake,makes the mark over a rider
+func_800409B4,StartGateInit,puts the gate up at the course's start
+func_80040B4C,StartGateRun,"opens the gate's bar when the race starts, closes it again and draws the gate"
+func_80040D48,StartGateFree,gives the gate's files back when it ends
+func_80041010,SnowfallInit,starts the snow of one view
+func_8004106C,SnowfallStrew,strews the flakes about
+func_8004119C,SnowfallRun,lets the snow of one view fall for a frame and draws it
+func_800413E0,SnowfallFree,gives the memory of a view's snow back when it ends
+func_80041418,SnowfallMakeForRace,"makes the snow of a race, one task for each view"
+func_80041518,SnowfallMakeForScene,makes the snow of a scene that is no race
+func_80041570,LyingModelInit,starts the model that lies on a rider while plB88 has 0x20
+func_800415E8,LyingModelFollow,keeps that model on the rider
+func_8004168C,LyingModelShrink,lets that model shrink into the ground
+func_80041724,LyingModelFree,gives the files of that model back when it ends
+func_8004175C,LyingModelMake,makes the model that lies on a rider while plB88 has 0x20
+func_8004179C,EnclosingModelInit,starts the model a rider is shut into while plB88 has 0x40
+func_80041810,EnclosingModelHold,keeps a rider shut into that model
+func_800419AC,EnclosingModelFree,gives the files of that model back when it ends
+func_800419E4,EnclosingModelMake,makes the model a rider is shut into while plB88 has 0x40
+func_80041A24,EnclosingModelDrawSolid,draws the solid pass of the model a rider is shut into
+func_80041A60,EnclosingModelDrawClear,draws the clear pass of the model a rider is shut into
+func_80041A9C,EnclosingModelDrawOverlay,draws the overlay pass of the model a rider is shut into
+func_80041AD8,BurstInit,starts a burst
+func_80041B18,BurstSetFlying,sets the six pieces of a burst flying
+func_80041C28,BurstRun,moves the pieces of a burst and draws them
+func_80041DE4,BurstFree,gives a burst's sheet back when it ends
+func_80041E10,BurstMakeBright,makes a burst of the pictures from 0x2B on
+func_80041EA4,BurstMakeSmoke,makes a burst of smoke
+func_80041F38,HeldModelInit,starts the model a rider wears while plB88 has 0x80
+func_80041FB4,HeldModelFollow,keeps that model on the rider's figure
+func_80042070,HeldModelFree,gives the files of that model back when it ends
+func_800420A8,HeldModelMake,makes the model a rider wears while plB88 has 0x80
+func_800420E8,BlastBoomInit,starts the boom of a blast
+func_80042160,BlastBoomGrow,lets the boom grow and hits who is in it
+func_80042254,BlastBoomFade,lets the boom fade
+func_80042308,BlastBoomFree,gives the files of the boom back when it ends
+func_80042340,BlastBoomMakeForAll,makes a boom that hits everybody
+func_800423A4,BlastBoomMakeForOwner,makes a boom that spares its owner
+func_80042410,WhirlingModelInit,starts the model that whirls about a rider while plB88 has 0x400
+func_8004247C,WhirlingModelFollow,keeps that model about the rider
+func_8004256C,WhirlingModelShrink,lets that model shrink away
+func_80042638,WhirlingModelFree,gives the files of that model back when it ends
+func_80042670,WhirlingModelMake,makes the model that whirls about a rider while plB88 has 0x400
+func_800426B0,FallingWeightInit,starts the weight that comes down on a rider
+func_8004273C,FallingWeightRise,lets the weight go up from the rider who sent it
+func_80042820,FallingWeightDrop,lets the weight fall on the target
+func_8004290C,FallingWeightBounceOff,lets the weight bounce off and fall through the ground
+func_800429C4,FallingWeightFree,gives the files of the weight back when it ends
+func_800429FC,FallingWeightMake,makes the weight that comes down on a rider
+func_80042A6C,HauntingGhostAnimate,"moves the ghost's picture on, and makes it fainter and clearer"
+func_80042B64,HauntingGhostInit,starts the ghost
+func_80042BA4,HauntingGhostAppear,"waits, then lets the ghost come up"
+func_80042C98,HauntingGhostRise,lets the ghost rise over its sender
+func_80042D54,HauntingGhostCrossOver,waits until the ghost is faint and moves it to the target
+func_80042E40,HauntingGhostCircle,lets the ghost circle round the target
+func_80042F2C,HauntingGhostFree,gives the ghost's sheet back when it ends
+func_80042F58,HauntingGhostSend,sends a ghost from one rider to another
+func_80042FC0,HauntingGhostSetOn,sets a ghost on a rider that nobody sent
+func_80043018,WornFanInit,starts the fan
+func_8004309C,WornFanCarry,keeps the fan on the rider's back
+func_8004320C,WornFanFallOff,lets the fan fall off
+func_800432D8,WornFanFree,gives the fan's files back when it ends
+func_80043310,WornFanMake,puts a fan on a rider's back
+func_80043374,WornRocketInit,starts the rocket
+func_800433EC,WornRocketCarry,keeps the rocket on the rider's back
+func_800435F0,WornRocketFallOff,lets the rocket fall off
+func_8004367C,WornRocketFree,gives the rocket's files back when it ends
+func_800436B4,WornRocketMake,puts a rocket on a rider's back
+func_80043718,CoinThiefAnimateOnce,"moves the thief's picture on, to the end of a list"
+func_800437C4,CoinThiefAnimateRound,"moves the thief's picture on, round and round a list"
+func_80043860,CoinThiefInit,starts the thief
+func_800438A0,CoinThiefWait,"waits, then lets the thief come up"
+func_8004393C,CoinThiefAppear,lets the thief appear over its sender
+func_800439F4,CoinThiefFlyUp,lets the thief fly up
+func_80043AB4,CoinThiefSwoop,lets the thief swoop down on the target and up again
+func_80043C00,CoinThiefLinger,lets the thief stay a moment over the target
+func_80043CA4,CoinThiefVanish,lets the thief vanish
+func_80043D30,CoinThiefFree,gives the thief's sheet back when it ends
+func_80043D5C,CoinThiefSend,sends a thief from one rider to another
+func_80043DC0,WornModelInit,starts the third thing that is worn
+func_80043E24,WornModelCarry,keeps the third thing on the rider's back
+func_80043F8C,WornModelFallOff,lets the third thing fall off
+func_80044018,WornModelFree,gives the third thing's files back when it ends
+func_80044050,WornModelMake,puts the third thing on a rider's back
+func_800440B4,RiddenSlabInit,puts a slab in its place
+func_800441A4,RiddenSlabCarry,"carries the riders on a slab, pushes them off its sides, and draws it"
+func_80044500,RiddenSlabFree,gives a slab's files back when it ends
+func_80044538,RiddenSlabMake,makes a slab
+func_80044578,FlappingWingsDraw,flaps the wings and draws the thing
+func_80044684,FlappingWingsInit,puts the thing with wings at the start
+D_8009A6B0,lying_model_lists,the model of 0x20 in plB88
+D_8009A6C0,enclosing_model_lists,the model of 0x40 in plB88
+D_8009A6D0,held_model_lists,the model of 0x80 in plB88
+D_8009A6E0,blast_boom_lists,the boom's model
+D_8009A6F0,whirling_model_lists,the model of 0x400 in plB88
+D_8009A700,falling_weight_lists,the weight's model
+D_8009A710,worn_fan_body_lists,the fan without its blades
+D_8009A720,worn_fan_blade_lists,the fan's blades
+D_8009A730,worn_rocket_lists,the rocket without its flame
+D_8009A740,worn_rocket_flame_odd,the flame in odd frames
+D_8009A750,worn_rocket_flame_even,the flame in even frames
+D_8009A760,worn_model_look_one,"the third worn thing, first look"
+D_8009A770,worn_model_look_two,"the third worn thing, second look"
+D_80090534,course_overlays,the code each course needs
+D_800901CC,demo_shots,the shots of the demos
+D_8009079C,intro_shot_cuts,when the intro cuts to its next shot
+D_80090780,intro_snapshot_cuts,when the intro cuts to its next snapshot
+D_80090980,ridden_slab_places,where the slabs stand and how large they are
+D_80090928,haunting_ghost_steps,the ghost's pictures
+D_8009093C,coin_thief_appear_steps,its pictures while it appears
+D_80090950,coin_thief_fly_steps,its pictures while it flies up
+D_80090958,coin_thief_swoop_steps,its pictures on the way down
+D_8009095C,coin_thief_carry_steps,its pictures with the coins
+D_80090964,coin_thief_linger_steps,its pictures over the target
+D_80090974,coin_thief_vanish_steps,its pictures while it vanishes
+D_8008FEB0,start_camera_aim_offset,how far the start's camera stands off the rider
+D_800907E0,overhead_mark_offset,where the mark stands over the rider
+D_800907EC,start_gate_offset,where the gate stands from the start
+D_800908A0,burst_piece_corners,the corners of a burst's piece
+D_800908E0,burst_piece_speeds,how a burst's pieces fly
+D_80090AA0,flapping_wings_offset,where the thing with wings stands from the start
+D_800907F8,push_start_letters,PUSH START BUTTON in the sheet's letters
+D_80090280,course_opponents,who rides against the player on a course
+D_800902C0,course_opponent_dress,what the computer riders wear on a course
+D_800902D0,course_opponent_boards,"board, colour and skill of each computer rider on a course"
+D_80090450,boss_race_boards,the first computer rider's board when the race has a boss
+D_80090520,board_ranks,how good each board is
+D_80090774,intro_light,the light of the intro
+D_8009077C,intro_shade,the light from all sides in the intro
+D_800A24A0,race_result,"how the race ended, for the scene that made it"
+D_0009FF70,race_code_rom,start of the race's code in the ROM
+D_0040E870,intro_snapshots_rom,start of the intro's snapshots in the ROM
+plBBC,board_colour,the colour of his board
+plBC3,camera_reset,puts the camera behind him at once
+plBCE,shell_touched,bit 0: the model round him touched something
+plBCF,ghost_count,how many ghosts haunt him
+plBB0,slab_pitch,the slope of the slab he is on
+plBB2,slab_turn,the way the slab he is on is turned

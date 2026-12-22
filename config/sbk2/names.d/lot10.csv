@@ -1,0 +1,162 @@
+token,name,meaning
+func_800447D4,LiftFlyerCarryLevel,the flying lift comes in level with its rider
+func_80044888,LiftFlyerClimb,the flying lift climbs away
+func_80044990,LiftFlyerToTop,moves the flying lift to the top of the course
+func_80044AB8,LiftFlyerArrive,the flying lift comes in at the top
+func_80044BBC,LiftFlyerHover,the flying lift hangs still while the rider lets go
+func_80044C38,LiftFlyerDrop,the empty flying lift falls out of sight
+func_80044CA4,LiftFlyerFree,gives back what the flying lift had loaded
+func_80044CDC,LiftFlyerMake,sends the flying lift for a rider
+func_80044D1C,LyingItemsLoad,loads the items that lie on a course
+func_80044DB0,LyingItemsSetOut,counts and places the lying items
+func_80044EC4,LyingItemsRun,gives a lying item to the rider who touches it
+func_80045010,LyingItemsFree,gives back the memory of the lying items
+func_80045054,LyingItemsDraw,draws the lying items one view can see
+func_80045434,LyingItemsMake,puts a set of lying items on the course
+func_80045480,TrackLoad,loads the course's model
+func_80045564,TrackChooseDraw,picks how the course is drawn
+func_800455BC,TrackDrawPlain,draws the course in all views
+func_8004562C,TrackDrawWithCave,draws the course that has a cave
+func_80045768,TrackFree,gives back the course's model
+func_800457A0,TrackMake,puts the course's model on the screen
+func_800457E0,GoalGateLoad,sets up the goal gate for one rider
+func_80045878,GoalGateReady,tells the race that the gate is loaded
+func_800458AC,GoalGateDraw,draws the gate and changes it for the last lap
+func_8004592C,GoalGateFree,gives back the goal gate's model
+func_80045964,GoalGateMake,puts up the goal gate for one rider
+func_800459A4,PictureBoardsLoad,loads a set of picture boards
+func_80045A28,PictureBoardsSetOut,counts and places the picture boards
+func_80045B3C,PictureBoardsRun,keeps riders out of the boards and has them drawn
+func_80045C84,PictureBoardsFree,gives back the memory of the picture boards
+func_80045CC8,PictureBoardsDraw,draws the picture boards one view can see
+func_80046244,PictureBoardsMake,puts a set of picture boards on the course
+func_80046298,LeapingSpriteLoad,loads the leaping sprite's pictures
+func_800462D8,LeapingSpritePlace,puts the sprite in its place on this course
+func_800463F4,LeapingSpriteDraw,moves the sprite in its place and draws it
+func_80046464,LeapingSpriteWait,waits for a rider to come near
+func_800464F4,LeapingSpriteLeap,the sprite leaps away
+func_8004657C,LeapingSpriteFree,gives back the sprite's pictures
+func_800465A8,ScrollingStripLoad,loads what a scrolling strip needs
+func_80046628,ScrollingStripRun,moves the strip's picture on and has it drawn
+func_80046708,ScrollingStripFree,gives back what a scrolling strip had loaded
+func_8004674C,ScrollingStripPicture,loads the strip's picture moved to where it is now
+func_80046CB4,ScrollingStripDrawSolid,draws the solid part of a strip
+func_80046CE0,ScrollingStripDrawCutOut,draws the cut out part of a strip
+func_80046D0C,ScrollingStripDrawClear,draws the see-through part of a strip
+func_80046D38,ScrollingStripMake,puts a scrolling strip on the course
+func_80046DCC,LiftGateLoad,sets up the lift's posts
+func_80046F44,LiftGateDraw,draws the lift's posts
+func_80046FEC,LiftGateFree,gives back the model of the lift's posts
+func_80047024,LiftSeatLoad,sets up the lift's seat at the goal
+func_8004711C,LiftSeatLeave,the seat leaves the goal along the ground
+func_800471D0,LiftSeatRise,the seat rises with its rider
+func_8004728C,LiftSeatToTop,puts the seat to the top of the course
+func_80047330,LiftSeatComeUp,the seat comes up to the top
+func_800473F4,LiftSeatPassTop,the seat goes level past the top
+func_800474B4,LiftSeatSwing,the seat swings round at the top
+func_80047590,LiftSeatGoBack,the empty seat goes back level
+func_80047660,LiftSeatSink,the empty seat sinks out of sight
+func_80047718,LiftSeatFree,gives back the seat's model
+func_80047750,PlacedCoinsLoad,loads the coins of a course
+func_800477E4,PlacedCoinsSetOut,counts and places the coins
+func_800478FC,PlacedCoinsRun,spins the coins and gives 100 to the rider who touches one
+func_80047A64,PlacedCoinsFree,gives back the memory of the coins
+func_80047AA8,PlacedCoinsDraw,draws the coins one view can see
+func_80047E7C,PlacedCoinsMake,puts a set of coins on the course
+func_80047EBC,OverheadSignLoad,loads the pictures of the sign over a rider
+func_80047EFC,OverheadSignBuild,puts the sign's three pieces together
+func_80047F90,OverheadSignLower,the sign comes down over the rider
+func_800480A8,OverheadSignHold,the sign stays over the rider's head
+func_800481A0,OverheadSignRaise,the sign goes up again and is gone
+func_800482A4,OverheadSignFree,gives back the sign's pictures
+func_800482D0,OverheadSignMake,hangs the sign over a rider
+func_80048310,StartSignalLoad,loads the start signal's pictures
+func_80048350,StartSignalBuild,puts the start signal together
+func_8004841C,StartSignalLower,the start signal comes down
+func_80048540,StartSignalCount,the start signal counts and starts the race
+func_80048720,StartSignalRaise,the start signal goes up again and is gone
+func_80048834,StartSignalFree,gives back the start signal's pictures
+func_80048860,StartSignalMake,sends down the start signal for a rider
+func_800488A0,ItemBoxPickShot,picks the shot a box gives
+func_8004899C,ItemBoxPickItem,picks the item a box gives
+func_80048AE8,ItemBoxRun,runs one item box
+func_80048E34,ItemBoxesLoad,loads the item boxes and sets up their luck
+func_80048F0C,ItemBoxPlaceOne,sets up one item box in its place
+func_80049104,ItemBoxesSetOut,counts and places the item boxes
+func_800491CC,ItemBoxesRun,runs all item boxes
+func_80049230,ItemBoxesFree,gives back the memory of the item boxes
+func_80049280,ItemBoxesMake,puts a set of item boxes on the course
+func_800492C0,BoxBurstLoad,loads the pictures of an item box's burst
+func_80049300,BoxBurstBegin,finds the burst's picture
+func_8004934C,BoxBurstRun,shows the burst's eight steps
+func_80049404,BoxBurstFree,gives back the burst's pictures
+func_80049430,BoxBurstDraw,draws the burst in one view
+func_80049794,BoxBurstMake,makes a burst where a box stands
+func_800497FC,CourseSceneryMake,puts up the scenery of a course
+func_80049BFC,CourseLeapingSpriteMake,puts the leaping sprite on the course in mode 0
+func_80049C38,CourseCoinsMake,puts the coins on the course unless there are to be none
+func_80049C70,CourseItemBoxesMake,puts the item boxes on the course unless there are to be none
+func_80049CA8,CourseThingsMake,puts everything on a course that acts by itself
+func_8004A5E0,DroppedCoinLoad,loads the pictures of a dropped coin
+func_8004A634,DroppedCoinThrow,throws a dropped coin up in a random direction
+func_8004A6D4,DroppedCoinFly,a dropped coin flies until it lands
+func_8004A850,DroppedCoinLie,a dropped coin lies on the snow until it is taken
+func_8004A96C,DroppedCoinEnd,gives back a dropped coin's place and pictures
+func_8004A9A8,DroppedCoinMake,drops a coin
+func_8004AA50,LaidRockLoad,loads the picture of a laid rock
+func_8004AA90,LaidRockBegin,the rock leaves the rider who lays it
+func_8004AB50,LaidRockFall,the rock falls until it lands or hits another rider
+func_8004AD18,LaidRockLie,the rock lies on the course and trips riders
+func_8004AE58,LaidRockEnd,gives back a rock's place and pictures
+func_8004AE94,LaidRockMake,a rider lays a rock
+func_8004AED8,DroppedItemLoad,loads the pictures of a dropped item
+func_8004AF2C,DroppedItemThrow,throws a dropped item up in a random direction
+func_8004AFF8,DroppedItemFly,a dropped item flies until it lands
+func_8004B130,DroppedItemLie,a dropped item lies on the snow until it is taken
+func_8004B264,DroppedItemEnd,gives back a dropped item's place and pictures
+func_8004B2A0,DroppedItemMake,drops a rider's shot or item
+func_8004B36C,BossBombLoad,loads the picture of the first boss's bombs
+func_8004B3B0,BossBombThrow,the first boss throws a bomb
+func_8004B4CC,BossBombFly,the bomb flies until it lands or hits
+func_8004B648,BossBombLie,the bomb lies on the course and trips riders
+func_8004B758,BossBombEnd,gives back a bomb's place and pictures
+func_8004B794,BossBombMake,makes a bomb of the first boss
+func_8004B7F4,BossPieceLoad,loads the pictures of the third boss's pieces
+func_8004B834,BossPieceThrow,a piece flies off the third boss
+func_8004B990,BossPieceFly,the piece flies until it lands or hits
+func_8004BB0C,BossPieceLie,the piece lies on the course and trips riders
+func_8004BC20,BossPieceEnd,gives back a piece's place and pictures
+func_8004BC5C,BossPieceMake,makes a piece of the third boss
+func_8004BCBC,BossRockLoad,loads the picture of the third boss's rocks
+func_8004BCFC,BossRockThrow,the third boss throws a rock
+func_8004BE40,BossRockFly,the rock flies until it lands or hits
+func_8004BFBC,BossRockLie,the rock lies on the course and trips riders
+func_8004C0D0,BossRockEnd,gives back a boss's rock's place and pictures
+func_8004C10C,BossRockMake,makes a rock of the third boss
+D_80090AAC,lift_flyer_speed,how far the flying lift goes in a frame
+D_80090AB8,lying_item_files,where the lists of lying items are in the cartridge
+D_80090AF0,picture_board_files,where the lists of picture boards are in the cartridge
+D_80090B80,lift_gate_offset,from the goal to the lift's post
+D_80090B8C,lift_seat_offset,from the goal to where the seat starts
+D_80090B98,lift_seat_level_speed,the seat's way in a frame when level
+D_80090BA4,lift_seat_rise_speed,the seat's way in a frame when rising
+D_80090BB0,lift_seat_swing_speed,the seat's way in a frame when swinging round
+D_80090BBC,lift_seat_sink_speed,the seat's way in a frame when sinking
+D_80090BC8,lift_seat_top_offset,from the top to where the seat comes in
+D_80090BD4,coin_files,where the lists of coins are in the cartridge
+D_80090C94,start_signal_steps,waits and lamp pictures of the start signal
+D_80090CA8,shot_chances,which shot a box gives by place in the race
+D_80090CBC,item_chances,which item a box gives by place in the race
+D_80090CE0,item_chances_special,which item for a rider with bit 24 of his flags
+D_80090CEC,item_box_files,where the lists of item boxes are in the cartridge
+D_80090DB0,box_burst_list,the display list of a box's burst
+D_80090E20,dropped_throw,how a dropped coin or item is thrown
+D_80090E2C,boss_bomb_throw,how the first boss throws his bombs
+D_80090E38,boss_piece_throw,how a piece flies off the third boss
+D_80090E44,boss_rock_throw,how the third boss throws a rock
+D_80090E50,boss_rock_offset,where on the third boss a rock starts
+D_80094DD0,cave_model,the model lists of the cave of course 1
+D_8009A670,shot_box_model,the model lists of a box of shots
+D_8009A680,item_box_model,the model lists of a box of items
+D_8009A690,shot_sign_model,the model lists of the sign over a box of shots
+D_8009A6A0,item_sign_model,the model lists of the sign over a box of items

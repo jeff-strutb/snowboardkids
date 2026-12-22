@@ -1,0 +1,353 @@
+token,name,meaning
+D_80088650,rocket_fan_body_lists,the lists that draw the fan's body
+D_80088660,rocket_fan_blade_lists,the lists that draw the fan's blades
+D_80089510,light_spot_lists,the lists that draw a light that stands
+D_80089520,light_spot_flat_lists,the lists that draw a light that lies flat
+D_8009A870,identity_matrix,no turn and no place
+D_8009ADE0,frame_counter,counts the frames
+D_800AB044,pads_stick_y,"the sticks of the controllers, up and down"
+D_800AB048,pads_stick_x,"the sticks of the controllers, left and right"
+D_800AB050,pads_held,the buttons held on each controller
+D_800AFF10,pads_pressed,the buttons just pressed on each controller
+func_850B0760,StaffRollInit,sets the staff roll up
+func_850B0930,StaffRollUpdate,runs the staff roll for a frame
+func_850B0DC0,SongWordsCount,how many lines the song has
+func_850B0DD0,SongWordsFrame,the frame a line of the song comes at
+func_850B0E24,SongWordsTimes,how the letters of a line are timed
+func_850B0E80,SongWordsLength,how many times a line has
+D_850B0EE0,staff_roll_cues,what happens at which frame of the staff roll
+D_850B0F8C,staff_roll_cue_count,how many cues there are
+D_850B0F90,staff_roll_picture_speeds,"how fast the picture fades, out and in"
+D_850B0F98,staff_roll_glow_speeds,"how fast the glow fades, out and in"
+D_850B0FA0,staff_roll_text_speeds,"how fast the names fade, out and in"
+func_860B00C0,CutsceneCommandFind,finds a command
+func_860B00F4,CutsceneCommandCode,the short name of a command
+func_860B0114,CutsceneCommandVersion,the version of a command
+func_860B0138,CutsceneCommandName,the full name of a command
+func_860B0184,CutsceneCommandNext,"the command after one, round in its group"
+func_860B01B4,CutsceneCommandPrevious,"the command before one, round in its group"
+func_860B01F0,CutsceneCommandLimit,keeps a command number within its group
+func_860B0228,CutsceneGroupNext,"the group after one, leaving a kind out"
+func_860B02B4,CutsceneGroupPrevious,"the group before one, leaving a kind out"
+func_860B0328,CutsceneEventSetCommand,gives an event its command and readies it
+func_860B043C,CutsceneEventEdit,lets the editor change an event
+func_860B0534,CutsceneEventStart,carries an event out
+func_860B0628,CutsceneActorStep,goes on with the command a track is busy with
+func_860B06FC,CutsceneEventLast,calls a command's fifth routine
+func_860B07BC,CutsceneCommandWindowClear,clears the editor's window for a command
+func_860B07F0,CutsceneGroupKind,the kind of a group
+func_860B0810,CutsceneBgmPlaySetup,readies a new event of the command: empty
+func_860B0818,CutsceneBgmPlayEdit,edits an event of the command: empty
+func_860B0820,CutsceneBgmPlayStart,starts a song
+func_860B0848,CutsceneBgmFadeOutSetup,readies a new event of the command: empty
+func_860B0850,CutsceneBgmFadeOutEdit,edits an event of the command: empty
+func_860B0858,CutsceneBgmFadeOutStart,fades the song out
+func_860B0884,CutsceneBgmVolumeSetup,readies a new event of the command: empty
+func_860B088C,CutsceneBgmVolumeEdit,edits an event of the command: empty
+func_860B0894,CutsceneBgmVolumeStart,changes the song's volume
+func_860B08C0,CutsceneCameraResetSetup,readies a new event of the command: empty
+func_860B08C8,CutsceneCameraResetEdit,edits an event of the command: empty
+func_860B08D0,CutsceneCameraResetStart,puts the camera somewhere at once
+func_860B0910,CutsceneCameraMoveSetup,readies a new event of the command: empty
+func_860B0918,CutsceneCameraMoveEdit,edits an event of the command: empty
+func_860B0920,CutsceneCameraMoveStart,starts moving the camera
+func_860B099C,CutsceneCameraMoveLast,fifth routine of the command: empty
+func_860B09A4,CutsceneCameraJishinSetup,readies a new event of the command: empty
+func_860B09AC,CutsceneCameraJishinEdit,edits an event of the command: empty
+func_860B09B4,CutsceneCameraJishinStart,shakes the camera
+func_860B09F4,CutsceneCameraRotateSetup,readies a new event of the command: empty
+func_860B09FC,CutsceneCameraRotateEdit,edits an event of the command: empty
+func_860B0A04,CutsceneCameraRotateStart,turns the camera round and round
+func_860B0A2C,CutsceneCameraRotateLast,fifth routine of the command: empty
+func_860B0A40,CutsceneChrPositionSetup,readies a new event of the command: empty
+func_860B0A48,CutsceneChrPositionEdit,edits an event of the command: empty
+func_860B0A50,CutsceneChrPositionStart,puts an actor somewhere
+func_860B0B08,CutsceneChrPositionLast,fifth routine of the command: empty
+func_860B0B10,CutsceneChrMoveSetup,readies a new event of the command: empty
+func_860B0B18,CutsceneChrMoveEdit,edits an event of the command: empty
+func_860B0B20,CutsceneChrMoveStart,starts an actor on its way
+func_860B0C38,CutsceneChrMoveLast,fifth routine of the command: empty
+func_860B0C40,CutsceneChrAnimeSetup,readies a new event of the command: empty
+func_860B0C48,CutsceneChrAnimeEdit,edits an event of the command: empty
+func_860B0C50,CutsceneChrAnimeStart,gives an actor a motion on the spot
+func_860B0CCC,CutsceneChrAnimeLast,fifth routine of the command: empty
+func_860B0CD4,CutsceneChrDispSetup,readies a new event of the command: empty
+func_860B0CDC,CutsceneChrDispEdit,edits an event of the command: empty
+func_860B0CE4,CutsceneChrDispStart,shows or hides an actor
+func_860B0D24,CutsceneChrItemSetup,readies a new event of the command: empty
+func_860B0D2C,CutsceneChrItemEdit,edits an event of the command: empty
+func_860B0D34,CutsceneChrItemStart,sets what an actor carries
+func_860B0D74,CutsceneChrTurnSetup,readies a new event of the command: empty
+func_860B0D7C,CutsceneChrTurnEdit,edits an event of the command: empty
+func_860B0D84,CutsceneChrTurnStart,turns an actor
+func_860B0E5C,CutsceneChrMove2Setup,readies a new event of the command: empty
+func_860B0E64,CutsceneChrMove2Edit,edits an event of the command: empty
+func_860B0E6C,CutsceneChrMove2Start,"starts an actor on its way, with a choice of how"
+func_860B0F88,CutsceneChrMove2Last,fifth routine of the command: empty
+func_860B0F90,CutsceneChrZoomSetup,readies a new event of the command: empty
+func_860B0F98,CutsceneChrZoomEdit,edits an event of the command: empty
+func_860B0FA0,CutsceneChrZoomStart,makes an actor grow or shrink
+func_860B1048,CutsceneChrZoomLast,fifth routine of the command: empty
+func_860B1050,CutsceneChrBoardMoveSetup,readies a new event of the command: empty
+func_860B1058,CutsceneChrBoardMoveEdit,edits an event of the command: empty
+func_860B1060,CutsceneChrBoardMoveStart,starts an actor off on its board
+func_860B111C,CutsceneChrBoardMoveLast,fifth routine of the command: empty
+func_860B1124,CutsceneChrTurn2Setup,readies a new event of the command: empty
+func_860B112C,CutsceneChrTurn2Edit,edits an event of the command: empty
+func_860B1134,CutsceneChrTurn2Start,"turns an actor, with two more settings"
+func_860B1218,CutsceneChrRotateSetup,readies a new event of the command: empty
+func_860B1220,CutsceneChrRotateEdit,edits an event of the command: empty
+func_860B1228,CutsceneChrRotateStart,takes an actor round the middle
+func_860B129C,CutsceneChrRotateLast,fifth routine of the command: empty
+func_860B12A4,CutsceneChrHopSetup,readies a new event of the command: empty
+func_860B12AC,CutsceneChrHopEdit,edits an event of the command: empty
+func_860B12B4,CutsceneChrHopStart,makes an actor hop
+func_860B1328,CutsceneChrBackSetup,readies a new event of the command: empty
+func_860B1330,CutsceneChrBackEdit,edits an event of the command: empty
+func_860B1338,CutsceneChrBackStart,takes an actor somewhere backwards
+func_860B13C8,CutsceneChrBackLast,fifth routine of the command: empty
+func_860B13D0,CutsceneChrZoom2Setup,readies a new event of the command: empty
+func_860B13D8,CutsceneChrZoom2Edit,edits an event of the command: empty
+func_860B13E0,CutsceneChrZoom2Start,stretches an actor
+func_860B14CC,CutsceneChrZoom2Last,fifth routine of the command: empty
+func_860B14D4,CutsceneChrUpdownSetup,readies a new event of the command: empty
+func_860B14DC,CutsceneChrUpdownEdit,edits an event of the command: empty
+func_860B14E4,CutsceneChrUpdownStart,takes an actor up or down
+func_860B1588,CutsceneChrUpdownLast,fifth routine of the command: empty
+func_860B1590,CutsceneChrFaceSetup,readies a new event of the command: empty
+func_860B1598,CutsceneChrFaceEdit,edits an event of the command: empty
+func_860B15A0,CutsceneChrFaceStart,gives an actor a face
+func_860B15E0,CutsceneChrAnime2Setup,readies a new event of the command: empty
+func_860B15E8,CutsceneChrAnime2Edit,edits an event of the command: empty
+func_860B15F0,CutsceneChrAnime2Start,gives an actor a motion while it goes on
+func_860B1670,CutsceneChrAnime2Last,fifth routine of the command: empty
+func_860B1678,CutsceneChrMove3Setup,readies a new event of the command: empty
+func_860B1680,CutsceneChrMove3Edit,edits an event of the command: empty
+func_860B1688,CutsceneChrMove3Start,starts an actor on its way without a turning motion
+func_860B1734,CutsceneChrMove3Last,fifth routine of the command: empty
+func_860B173C,CutsceneChrModelDispSetup,readies a new event of the command: empty
+func_860B1744,CutsceneChrModelDispEdit,edits an event of the command: empty
+func_860B174C,CutsceneChrModelDispStart,hides or shows a part of an actor
+func_860B17B0,CutsceneChrMoveSightSetup,readies a new event of the command: empty
+func_860B17B8,CutsceneChrMoveSightEdit,edits an event of the command: empty
+func_860B17C0,CutsceneChrMoveSightStart,moves an actor with its eyes on a place
+func_860B1860,CutsceneChrMoveSightLast,fifth routine of the command: empty
+func_860B1868,CutsceneChrAlphaSetup,readies a new event of the command: empty
+func_860B1870,CutsceneChrAlphaEdit,edits an event of the command: empty
+func_860B1878,CutsceneChrAlphaStart,starts an actor fading
+func_860B19B8,CutsceneChrAlphaStep,goes on with an actor's fading
+func_860B1A88,CutsceneChrAlphaLast,fifth routine of the command: empty
+func_860B1A90,CutsceneChrPosition2Setup,readies a new event of the command: empty
+func_860B1A98,CutsceneChrPosition2Edit,edits an event of the command: empty
+func_860B1AA0,CutsceneChrPosition2Start,"puts an actor somewhere, leaning"
+func_860B1B68,CutsceneChrPosition2Last,fifth routine of the command: empty
+func_860B1B70,CutsceneChrTurn3Setup,readies a new event of the command: empty
+func_860B1B78,CutsceneChrTurn3Edit,edits an event of the command: empty
+func_860B1B80,CutsceneChrTurn3Start,"turns an actor, with three more settings"
+func_860B1C10,CutsceneChrTurn3Last,fifth routine of the command: empty
+func_860B1C18,CutsceneChrKagedispSetup,readies a new event of the command: empty
+func_860B1C20,CutsceneChrKagedispEdit,edits an event of the command: empty
+func_860B1C28,CutsceneChrKagedispStart,switches an actor's shadow
+func_860B1C90,CutsceneEffectDispSetup,readies a new event of the command: empty
+func_860B1C98,CutsceneEffectDispEdit,edits an event of the command: empty
+func_860B1CA0,CutsceneEffectDispStart,shows an effect on an actor
+func_860B1D44,CutsceneEffectDispLast,fifth routine of the command: empty
+func_860B1D4C,CutsceneEffectFanSetup,readies a new event of the command: empty
+func_860B1D54,CutsceneEffectFanEdit,edits an event of the command: empty
+func_860B1D5C,CutsceneEffectFanStart,gives an actor a fan
+func_860B1D9C,CutsceneEffectFanLast,fifth routine of the command: empty
+func_860B1DA4,CutsceneEffectRocketSetup,readies a new event of the command: empty
+func_860B1DAC,CutsceneEffectRocketEdit,edits an event of the command: empty
+func_860B1DB4,CutsceneEffectRocketStart,gives an actor a rocket
+func_860B1DF4,CutsceneEffectRocketLast,fifth routine of the command: empty
+func_860B1DFC,CutsceneEffectMlightSetup,readies a new event of the command: empty
+func_860B1E04,CutsceneEffectMlightEdit,edits an event of the command: empty
+func_860B1E0C,CutsceneEffectMlightStart,puts a light at an actor
+func_860B1F9C,CutsceneEffectTrickSetup,readies a new event of the command: empty
+func_860B1FA4,CutsceneEffectTrickEdit,edits an event of the command: empty
+func_860B1FAC,CutsceneEffectTrickStart,starts the trail of a trick
+func_860B2010,CutsceneEffectTrickStep,goes on with the trail of a trick
+func_860B20A8,CutsceneEffectLast,fifth routine of two effects: empty
+func_860B20B0,CutsceneInitTrackSetup,readies a new event of the command: empty
+func_860B20B8,CutsceneInitTrackEdit,edits an event of the command: empty
+func_860B20C0,CutsceneInitTrackStart,starts a track: empty
+func_860B20D0,CutsceneSoundTry,plays or stops a sound from controller 4
+func_860B2118,CutsceneSePlaySetup,readies a new event of the command: empty
+func_860B2120,CutsceneSePlayEdit,edits an event of the command: empty
+func_860B2128,CutsceneSePlayStart,"plays a sound, once or several times"
+func_860B218C,CutsceneSe3dPlaySetup,readies a new event of the command: empty
+func_860B2194,CutsceneSe3dPlayEdit,edits an event of the command: empty
+func_860B219C,CutsceneSe3dPlayStart,plays a sound where an actor stands
+func_860B2220,CutsceneSeStopSetup,readies a new event of the command: empty
+func_860B2228,CutsceneSeStopEdit,edits an event of the command: empty
+func_860B2230,CutsceneSeStopStart,stops a sound
+func_860B2260,CutsceneSysDispSetup,readies a new event of the command: empty
+func_860B2268,CutsceneSysDispEdit,edits an event of the command: empty
+func_860B2270,CutsceneSysDispStart,sets the display switch of a cutscene
+func_860B227C,CutsceneSysFadeInSetup,readies a new event of the command: empty
+func_860B2284,CutsceneSysFadeInEdit,edits an event of the command: empty
+func_860B228C,CutsceneSysFadeInStart,fades the picture in
+func_860B22E8,CutsceneSysFadeInLast,fifth routine of the command: empty
+func_860B22F0,CutsceneSysFadeOutSetup,readies a new event of the command: empty
+func_860B22F8,CutsceneSysFadeOutEdit,edits an event of the command: empty
+func_860B2300,CutsceneSysFadeOutStart,fades the picture out
+func_860B235C,CutsceneSysFadeOutLast,fifth routine of the command: empty
+func_860B2364,CutsceneSysFlashSetup,readies a new event of the command: empty
+func_860B236C,CutsceneSysFlashEdit,edits an event of the command: empty
+func_860B2374,CutsceneSysFlashStart,starts a flash
+func_860B2404,CutsceneSysFlashStep,goes on with a flash
+func_860B24E0,CutsceneSysFlashLast,fifth routine of the command: empty
+func_860B24E8,CutsceneSysIntmodeSetup,readies a new event of the command: empty
+func_860B24F0,CutsceneSysIntmodeEdit,edits an event of the command: empty
+func_860B24F8,CutsceneSysIntmodeStart,sets a mode of the picture
+func_860B2514,CutsceneSysWipeColorSetup,readies a new event of the command: empty
+func_860B251C,CutsceneSysWipeColorEdit,edits an event of the command: empty
+func_860B2524,CutsceneSysWipeColorStart,sets the wipe's colour
+func_860B2550,CutsceneWaitForA,a task that waits for A
+func_860B2590,CutsceneSysWaitSetup,readies a new event of the command: empty
+func_860B2598,CutsceneSysWaitEdit,edits an event of the command: empty
+func_860B25A0,CutsceneSysWaitStart,stops a cutscene until its task lets go
+func_860B260C,CutsceneSysCurtainSetup,readies a new event of the command: empty
+func_860B2614,CutsceneSysCurtainEdit,edits an event of the command: empty
+func_860B261C,CutsceneSysCurtainStart,starts to open or close the curtain
+func_860B2700,CutsceneSysCurtainStep,goes on with the curtain
+func_860B2784,CutsceneSysCurtainLast,fifth routine of the command: empty
+func_860B278C,CutsceneSysFilterSetup,readies a new event of the command: empty
+func_860B2794,CutsceneSysFilterEdit,edits an event of the command: empty
+func_860B279C,CutsceneSysFilterStart,covers the picture with a colour
+func_860B27EC,CutsceneSysFilterLast,fifth routine of the command: empty
+func_860B2800,CutsceneSys2WipeSetup,readies a new event of the command: empty
+func_860B2808,CutsceneSys2WipeEdit,edits an event of the command: empty
+func_860B2810,CutsceneSys2WipeStart,starts a wipe round an actor
+func_860B292C,CutsceneSys2WipeLast,fifth routine of the command: empty
+func_860B2934,CutsceneSys2WaitSetup,readies a new event of the command: empty
+func_860B293C,CutsceneSys2WaitEdit,edits an event of the command: empty
+func_860B2944,CutsceneSys2WaitStart,stops a cutscene for a task at an actor
+func_860B29F0,CutscenePlayerWait,stops a cutscene's time
+func_860B29FC,CutscenePlayerGoOnWithA,lets a waiting cutscene go on when A is held
+func_860B2A24,CutsceneActorSetBusy,marks a track as busy
+func_860B2A50,CutsceneActorSetDone,marks a track as done
+func_860B2A78,CutsceneActorWork,the memory for a track's command
+func_860B2AA0,CutscenePlayerInit,makes what a cutscene needs
+func_860B2C78,CutscenePlayerFree,gives back what a cutscene needed
+func_860B2D04,CutsceneFiguresDisplayOff,clears the display switch of all figures
+func_860B2D68,CutsceneFiguresDisplayOn,sets the display switch of all figures
+func_860B2DCC,CutsceneFiguresReset,puts all figures in the middle
+func_860B2E48,CutsceneFiguresPlace,gives all figures their size and place
+func_860B2F2C,CutscenePlayerStart,sets the player to the start of a cutscene
+func_860B305C,CutscenePlayerUpdate,runs a cutscene for a frame
+func_860B3360,CutsceneScriptCount,how many scripts a list of a place has
+func_860B3420,CutsceneScriptMark,the script's mark
+func_860B3430,CutsceneScriptMarkVersion,the version in the script's mark
+func_860B3440,CutsceneScriptUsed,how many events are in use
+func_860B3450,CutsceneScriptDataSize,the size of an event's settings
+func_860B3460,CutsceneScriptTracks,how many tracks the script has
+func_860B3480,CutsceneScriptEvents,how many events there is room for
+func_860B3490,CutsceneScriptSet,the set a cutscene plays in
+func_860B34A0,CutsceneScriptSetPut,changes the set a cutscene plays in
+func_860B34B0,CutsceneTrackFind,finds a track of the script
+func_860B34D0,CutsceneScriptLength,how many frames a cutscene has
+func_860B34E0,CutsceneScriptLengthPut,changes how many frames a cutscene has
+func_860B34F0,CutsceneScriptTitle,which title a cutscene shows
+func_860B3500,CutsceneScriptTitlePut,changes which title a cutscene shows
+func_860B3570,CutsceneScriptLoad,loads a script from the ROM
+func_860B36C0,CutsceneScriptTake,makes a loaded file the script
+func_860B3734,CutsceneScriptSave,"saves the script, for the editor"
+func_860B3790,CutsceneScriptRestore,"loads a saved script, for the editor"
+func_860B384C,CutsceneEventTake,takes an event out of the free list
+func_860B386C,CutsceneEventClear,clears an event's settings
+func_860B388C,CutsceneEventReset,clears an event but for its links
+func_860B38E4,CutsceneScriptInit,makes an empty script
+func_860B3B40,CutsceneScriptFree,gives the script back
+func_860B3B68,CutsceneTrackSearch,finds the event of a track at or before a frame
+func_860B3C7C,CutsceneTrackEventAt,the event of a track at a frame
+func_860B3D24,CutsceneTrackInsert,puts a new event into a track
+func_860B3E58,CutsceneEventsMove,moves a run of events behind another event
+func_860B3F48,CutsceneEventFind,finds an event by its number
+func_860B3F64,CutsceneEditorTracksColor,colours the editor's rows of tracks
+func_860B3FFC,CutsceneEditorTracksPrint,prints the editor's table of tracks
+func_860B41E0,CutsceneScriptLastFrame,the frame of the last event of all
+func_860B4258,CutsceneTrackLastFrame,the frame of a track's last event
+func_860B4288,CutsceneScriptStart,where the script begins in memory
+func_860B4294,CutsceneScriptEnd,the last byte of the script
+func_860B42B0,CutsceneCutTrack,the track an event was cut from
+func_860B42E8,CutsceneCutFrame,the frame an event was cut from
+func_860B4320,CutsceneCutUndo,puts a cut event back
+func_860B4378,CutsceneEventCut,cuts an event out of a track
+func_860B44A8,CutsceneEventCopy,copies an event for pasting
+func_860B4534,CutsceneEventPaste,pastes the copied event
+func_860B462C,CutsceneEventShift,moves an event in time
+func_860B4680,CutsceneTitleLoad,loads the pictures of a title
+func_860B46E0,CutsceneTitleShow,shows a title
+func_860B477C,CutsceneTitleInit,sets a title up
+func_860B4914,CutsceneTitleUpdate,fades and draws a title
+func_860B4ACC,CutsceneTitleFree,gives a title's pictures back
+func_860B4AF0,CutsceneSoundCount,how many sounds the scripts can use
+func_860B4AFC,CutsceneSoundNumber,the game's number for a script's sound
+func_860B4B30,CutsceneSoundPlay,plays a sound of the scripts
+func_860B4BDC,CutsceneSoundPlayAt,plays a sound where a figure stands
+func_860B4C80,CutsceneSoundPreview,plays a sound for whoever makes a scene
+func_860B4CB0,CutsceneSoundStop,stops the sound at once
+func_860B4CD0,RocketFanInit,sets a fan up
+func_860B4D74,RocketFanCarried,a fan on an actor's back
+func_860B4E7C,RocketFanLoose,a fan that has let go
+func_860B4F28,RocketFanFree,gives a fan's memory back
+func_860B4F60,RocketFanMake,puts a fan on a figure
+func_860B4FC0,TrickTrailInit,sets a piece of a trail up
+func_860B50E4,TrickTrailUpdate,draws and fades a piece of a trail
+func_860B5210,TrickTrailFree,gives a trail's pictures back
+func_860B523C,TrickTrailMake,leaves a piece of a trail
+func_860B5290,LightSpotMake,makes a light
+func_860B5318,LightSpotInit,sets a light up
+func_860B5438,LightSpotUpdate,draws a light
+func_860B54B4,LightSpotFree,gives a light's memory back
+func_860B5500,GrowingLightMake,makes a light that grows
+func_860B5590,GrowingLightInit,sets a growing light up
+func_860B5660,GrowingLightUpdate,"grows, holds and fades a light"
+func_860B5794,GrowingLightFree,gives a growing light's memory back
+func_860B57E0,RepeatedSoundStopAll,stops all repeated sounds
+func_860B57F0,RepeatedSoundMake,plays a sound several times
+func_860B5898,RepeatedSoundInit,starts a repeated sound's task
+func_860B58D0,RepeatedSoundUpdate,plays a repeated sound when it is due
+func_860B5984,RepeatedSoundFree,ends a repeated sound: empty
+func_860B598C,RepeatedSoundMakeAt,plays a sound several times where a figure stands
+func_860B5A34,RepeatedSoundInitAt,starts the task of a repeated sound at a figure
+func_860B5A6C,RepeatedSoundUpdateAt,plays a repeated sound at a figure when it is due
+func_860B5B20,RepeatedSoundFreeAt,ends a repeated sound at a figure: empty
+func_860B5B30,CutsceneCameraLock,fixes the camera's height or lets it go
+func_860B5B38,CutsceneCameraMake,makes a camera
+func_860B5B7C,CutsceneCameraInit,clears a camera
+func_860B5BFC,CutsceneCameraFree,gives a camera back
+func_860B5C18,CutsceneCameraApply,gives the camera to its view
+func_860B5CFC,CutsceneCameraSteer,moves the camera with the controllers
+func_860B5E64,CutsceneCameraPlace,puts the camera somewhere but for its side
+func_860B5EC4,CutsceneCameraReset,puts the camera somewhere
+func_860B5F20,CutsceneCameraFollow,puts the camera level with a figure
+func_860B5F2C,CutsceneCameraTurn,starts turning the camera
+func_860B5FB0,CutsceneCameraTilt,starts tilting the camera
+func_860B6034,CutsceneCameraMoveX,starts moving the camera sideways
+func_860B6088,CutsceneCameraMoveY,starts moving the camera up or down
+func_860B60DC,CutsceneCameraMoveZ,starts moving the camera nearer or away
+func_860B6130,CutsceneCameraRotate,tilts the camera on at an even speed
+func_860B6180,CutsceneCameraShake,starts shaking the camera
+func_860B6190,CutsceneCameraMoveUpdate,moves the camera on
+func_860B6544,CutsceneCameraRotateUpdate,tilts the camera on at its even speed
+func_860B6590,CutsceneCameraUpdate,runs the camera for a frame
+D_860BA570,cutscene_groups,the groups of commands a script may use
+D_860BA5B8,cutscene_group_count,how many groups there are
+D_860BA5C0,cutscene_fade_levels,black and white: 0 and 0xFF
+D_860BA7BC,cutscene_places,"the scripts of the 16 places, three lists each"
+D_860BA93C,cutscene_file_request,what the editor asks the file routines for
+D_860BA960,cutscene_titles,the pictures of the 16 titles
+D_860BAA60,cutscene_sounds,the game's numbers for the sounds of the scripts
+D_860BAD0E,cutscene_sound_count,how many sounds the scripts can use
+D_860BAD10,trick_trail_corners,the four corners of a trail's picture
+D_860BAD68,trick_trail_ends,where the two ends of the board are
+D_860BAEB0,cutscene_copy_full,1 when an event was cut or copied
+D_860BAEB2,cutscene_cut_frame,the frame the cut event was at
+D_860BAEB4,cutscene_cut_undo,1 while a cut can be undone
+D_860BAEB8,cutscene_script_size,how many bytes the script takes
+D_860BAEBC,cutscene_script,the script of the running cutscene
+D_860BAEC0,cutscene_cut_track,the track the cut event was on
+D_860BAEC8,cutscene_copy,the event that was cut or copied
+D_860BAF08,repeated_sounds_stop,1 to stop all repeated sounds

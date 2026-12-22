@@ -1,0 +1,176 @@
+token,name,meaning
+func_80007070,CakeCandlesStart,makes a flame for each candle of the cake
+func_80007100,CakeCandlesWait,ends with the cake
+func_80007130,CakeCandlesEnd,gives the flame's sheet back
+func_8000714C,CandleFlameStart,starts one flame after a chance wait
+func_800071E4,CandleFlameBurn,draws one flame on the cake
+func_80007360,CandleFlameEnd,gives a flame's sheet back
+func_80007380,CrabTiltStart,starts the crab's rocking
+func_800073E0,CrabTiltUpdate,rocks or rolls the crab
+func_80007558,CrabTiltEnd,nothing to do
+func_80007560,TownBoxBurstDraw,draws one frame of the box's burst
+func_800078C4,TownBoxBurstLoad,loads the burst's files
+func_80007958,TownBoxBurstReady,finds the box's picture
+func_8000799C,TownBoxBurstUpdate,bursts the box when it is opened
+func_80007ABC,TownBoxBurstEnd,gives the burst's files back
+func_80007B00,RabbitHopStart,starts the rabbit's hopping
+func_80007B58,RabbitHopUpdate,hops as the rabbit's action says
+func_80007E30,RabbitHopEnd,nothing to do
+func_80007E40,HelicopterStart,loads the helicopter's rotor
+func_80007EC8,HelicopterUpdate,moves the helicopter and draws its rotor
+func_800080B8,HelicopterEnd,gives the rotor's files back
+func_800080F0,FigureLeanStart,starts a figure's leaning; not reached
+func_8000811C,FigureLeanUpdate,leans a figure forward
+func_800081B0,FigureLeanEnd,nothing to do
+func_800081C0,DishSwayStart,starts the dish's swaying
+func_800081EC,DishSwayUpdate,sways the dish round in the air
+func_80008308,DishSwayEnd,nothing to do
+func_80008310,PostPictureStart,loads the post's picture
+func_80008370,PostPictureUpdate,draws the post as its action says
+func_800084A8,PostPictureEnd,gives the post's sheet back
+func_800084D0,EmptyRoutine,nothing in it
+func_800084D8,EmptyResultFirst,"nothing in it, returns 0"
+func_800084E0,EmptyResultSecond,"nothing in it, returns 0"
+func_800084F0,SheetKindCount,how many kinds of sprite sheets there are
+func_800084F8,SheetAnimationCount,how many animations a kind of sheet has
+func_80008514,BillboardDraw,draws a picture that faces the viewer
+func_80008D18,BillboardDrawFaded,the same with alpha
+func_80009548,BillboardDrawTurned,the same on something turned
+func_80009D58,BillboardAdd,has a billboard drawn in this frame
+func_80009D94,BillboardAddFaded,has a faded billboard drawn
+func_80009DD0,BillboardAddTurned,has a turned billboard drawn
+func_80009E0C,SpriteSetFirstMark,sets a mark nothing looks at
+func_80009E1C,SpriteClearFirstMark,clears it
+func_80009E2C,SpriteHasFirstMark,tests it
+func_80009E38,SpriteSetSecondMark,sets another mark nothing looks at
+func_80009E48,SpriteClearSecondMark,clears it
+func_80009E58,SpriteHasSecondMark,tests it
+func_80009E68,SpriteOpen,makes a sprite and loads its sheet
+func_80009EF8,SpriteSheetLoad,loads a kind of sheet
+func_80009F5C,SpriteClose,gives a sprite's sheet back
+func_80009F90,SpritePlay,begins one of a sprite's animations
+func_8000A030,SpriteAdvance,moves a sprite's animation on by a frame
+func_8000A13C,SpriteDraw,draws a sprite in the world
+func_8000A190,SpriteDrawFaded,draws a sprite with alpha
+func_8000A1E4,SpriteDrawTinted,draws a sprite with alpha and another palette
+func_8000A410,SpriteWidth,how wide a sprite is
+func_8000A440,PuffMakePlain,makes a puff that is not rolled
+func_8000A49C,PuffMake,makes a puff where a figure stands
+func_8000A510,PuffMakeOn,makes a puff at a figure or its first bone
+func_8000A834,PuffBase,finds what a puff goes with
+func_8000A854,PuffStillStart,starts a puff that stays as it is
+func_8000A8B8,PuffStillUpdate,shows it for its time
+func_8000A988,PuffStillEnd,gives its sheet back
+func_8000A9A4,PuffGrowStart,starts a puff that springs up
+func_8000AA08,PuffGrowUpdate,"grows it, settles it, shrinks it"
+func_8000AD08,PuffGrowEnd,gives its sheet back
+func_8000AD24,PuffRingStart,starts one of four puffs in a ring
+func_8000AD88,PuffRingUpdate,moves it round the figure
+func_8000B028,PuffRingEnd,gives its sheet back
+func_8000B044,PuffSpinStart,starts a puff that spins
+func_8000B0A8,PuffSpinUpdate,spins it while it grows and shrinks
+func_8000B1B0,PuffSpinEnd,gives its sheet back
+func_8000B1CC,PuffSinkStart,starts a puff that sinks
+func_8000B230,PuffSinkUpdate,"sinks it, keeps it, shrinks it"
+func_8000B370,PuffSinkEnd,gives its sheet back
+func_8000B38C,PuffFadeStart,starts a puff that stretches and fades
+func_8000B400,PuffFadeUpdate,stretches it and fades it
+func_8000B510,PuffFadeEnd,gives its sheet back
+func_8000B52C,PuffSwingStart,starts a puff that swings up and down
+func_8000B598,PuffSwingUpdate,swings it
+func_8000B684,PuffSwingEnd,gives its sheet back
+func_8000B6A0,MessageFileTable,the table of the message files
+func_8000B6AC,MessageFileCount,how many message files there are
+func_8000B6B8,MessageFileLoad,loads a file of messages
+func_8000B714,MessageFind,finds a message in a file
+func_8000B770,MessageLongestLine,letters of a message's longest line
+func_8000B7FC,MessageWidth,dots of a message's widest line
+func_8000B8D8,MessageLineEnds,counts a message's line ends
+func_8000B934,MessageGroupCount,how many messages a group has
+func_8000B970,GrowingMarkLoad,loads the mark
+func_8000BA08,GrowingMarkUpdate,grows it at the figure's bone and keeps it
+func_8000BB48,GrowingMarkFall,lets it fly up and fall away
+func_8000BBA8,GrowingMarkEnd,gives its files back
+func_8000BBE0,GrowingMarkShow,shows the mark at a figure
+func_8000BC10,GrowingMarkShowAs,the same with the task's kind and priority
+func_8000BC70,PaletteTintOpen,finds a sheet's two palettes
+func_8000BCC4,PaletteTintReset,copies the first palette over the second
+func_8000BCEC,PaletteTintApply,tints the second palette
+func_8000BFA0,IrisShapeBegin,turns the drawing to the depth buffer
+func_8000BFD0,IrisBlackDraw,blackens what lies outside of the shape
+func_8000C208,IrisAddBlack,has the black drawn
+func_8000C238,IrisAddShape,has the shape drawn
+func_8000C268,IrisTurnOn,shows the iris
+func_8000C278,IrisTurnOff,hides the iris
+func_8000C28C,IrisSetPlace,puts the opening at a place
+func_8000C2AC,IrisSetSize,sets the opening's size
+func_8000C2B4,IrisSetShape,chooses the opening's shape
+func_8000C2BC,IrisSetColor,sets a colour nothing here uses
+func_8000C2CC,IrisSizeTo,lets the opening come to a size
+func_8000C334,IrisMoveTo,lets the opening come to a place
+func_8000C440,IrisOpen,opens the iris's view and task
+func_8000C590,IrisClose,closes its view
+func_8000C5AC,IrisLoad,loads the two shapes
+func_8000C7A4,IrisUpdate,draws the iris and moves it on
+func_8000CA80,IrisEnd,gives the shapes back
+func_8000CAF0,TwinFlashLoad,loads two short flashes
+func_8000CB94,TwinFlashUpdate,shows them for five frames
+func_8000CC84,TwinFlashEnd,gives their files back
+func_8000CCBC,TwinFlashMake,makes two short flashes
+func_8000CD88,FlashSheetLoad,loads the flashes' sheet ahead
+func_8000CDB4,FlashCornersLoad,loads the flashes' corners ahead
+func_8000CDE0,FlashSheetFree,gives the sheet back
+func_8000CDFC,FlashCornersFree,gives the corners back
+func_8000CE20,TwinGlowLoad,loads two slow flashes
+func_8000CEA4,TwinGlowUpdate,shows them for twenty frames
+func_8000CFA0,TwinGlowEnd,gives their sheet back
+func_8000CFCC,TwinGlowMake,makes two slow flashes
+func_8000D090,NoteWindowReady,makes the note's text ready
+func_8000D0BC,NoteWindowWiden,opens the window sideways
+func_8000D100,NoteWindowHeighten,opens the window down
+func_8000D144,NoteWindowRead,finds the message and waits for the button
+func_8000D1BC,NoteWindowLower,closes the window from below
+func_8000D200,NoteWindowNarrow,closes the window sideways
+func_8000D244,NoteWindowOpen,loads a note
+func_8000D2C8,NoteWindowUpdate,runs a note and draws it
+func_8000D448,NoteWindowEnd,gives back what the note loaded
+func_8000D490,LogoFadeOut,fades to black
+func_8000D4D4,LogoFadeIn,fades in from black
+func_8000D518,LogoReady,makes the logos and letters ready
+func_8000D5F0,LogoFirstBegin,begins the first logo
+func_8000D624,LogoFirstShow,shows it for its time
+func_8000D68C,LogoSecondBegin,begins the second logo
+func_8000D6C0,LogoSecondShow,shows it without its letters
+func_8000D6F8,LogoLettersCome,starts the letters one by one
+func_8000D750,LogoSecondEnd,shows it to its end
+func_8000D7A0,LogoSceneClose,ends the scene
+func_8000D7F8,LogoSceneStart,the scene's first frame
+func_8000D818,LogoSceneOpen,loads the logos
+func_8000D974,LogoSceneUpdate,runs and draws the logos
+func_8000DB4C,LogoSceneLeave,gives the scene before the result 1
+D_8008C190,candle_places,where the cake's candles stand
+D_8008C1F0,candle_count,how many candles burn
+D_8008C200,town_box_burst_list,the display list of the box's burst
+D_800882B0,rotor_lists,the display lists of the helicopter's rotor
+D_8008C920,sheet_kinds,"the sprite sheets: place in the ROM, size, animations"
+D_8008C9E8,corners_eight_square,corners of a picture 8 by 8
+D_8008CA28,corners_sixteen_square,corners of a picture 16 by 16
+D_8008CA68,corners_sixteen_tall,corners of a picture 16 by 32
+D_8008CAA8,corners_sixteen_wide,corners of a picture 32 by 16
+D_8008CAE8,corners_medium_square,corners of a picture 32 by 32
+D_8008CB28,corners_medium_wide,corners of a picture 64 by 32
+D_8008CB68,corners_medium_tall,corners of a picture 32 by 64
+D_8008CBA8,corners_large_square,corners of a picture 64 by 64
+D_8008CC40,billboard_setup_list,the set-up for billboards
+D_8008CC90,billboard_faded_setup_list,the set-up for billboards with alpha
+D_8009F1F0,billboard_loaded,the picture loaded last
+D_8008CC2C,message_files,the table of the message files
+D_8008CC30,message_file_count,how many there are
+D_80088670,growing_mark_lists,the mark's display lists
+D_80088680,mark_shine_lists_odd,"its shine, in odd frames"
+D_80088690,mark_shine_lists_even,"its shine, in even frames"
+D_8009A8B0,turn_scratch,a transform made as needed
+D_8008CD20,iris_black_setup_list,the set-up for the iris's black
+D_8008CD98,iris_files,the files of the iris's two shapes
+D_8008CDD0,twin_glow_corners,corners of the slow flashes
+D_8008CE10,logo_letter_places,where the second logo's letters stand
