@@ -443,6 +443,7 @@ void PlacedCoinsLoad(struct Coins *o);
 void PlacedCoinsSetOut(struct Coins *o);
 void PlacedCoinsRun(struct Coins *o);
 void PlacedCoinsFree(struct Coins *o);
+void PlacedCoinsLook(void *task);
 void PlacedCoinsDraw(struct Coins *o);
 void PlacedCoinsMake(s32 set);
 
@@ -786,6 +787,11 @@ void SheetSpriteDrawRow(ScaledSprite *s);
 void SheetSpriteLoadTexture(const struct SheetPicture *picture);
 void SheetSpriteMakeWhitePalette(void);
 
+/* draw/taps.c */
+void TapButton(u16 view, s32 x, s32 y, s32 width, s32 height, u16 buttons);
+void TapRow(u16 view, s32 x, s32 y, s32 width, s32 height, s32 row, s32 cursor, u16 buttons);
+void TapColumn(u16 view, s32 x, s32 y, s32 width, s32 height, s32 column, s32 cursor, u16 buttons);
+
 /* draw/tile_map.c */
 void TileMapDraw(TileMap *map);
 void TileMapInit(TileMap *map, const struct TileMapFile *file);
@@ -810,14 +816,11 @@ void TwinGlowMake(const Vec3i *first, const Vec3i *second, const Vec3i *speed);
 void ScreenShift(void);
 void ViewReset(void);
 void ViewPlaceAll(void);
+void ViewMiddle(u16 number, s32 *x, s32 *y);
 s32 ViewFromLeft(u16 number, s32 x);
 s32 ViewFromRight(u16 number, s32 x);
 s32 ViewFromTop(u16 number, s32 y);
 s32 ViewFromBottom(u16 number, s32 y);
-void ViewMiddle(u16 number, s32 *x, s32 *y);
-void TapButton(u16 view, s32 x, s32 y, s32 width, s32 height, u16 buttons);
-void TapRow(u16 view, s32 x, s32 y, s32 width, s32 height, s32 row, s32 cursor, u16 buttons);
-void TapColumn(u16 view, s32 x, s32 y, s32 width, s32 height, s32 column, s32 cursor, u16 buttons);
 void ViewSetPlace(View *view, s16 x, s16 y, s16 left, s16 top, s16 right, s16 bottom);
 void ViewSetScale(View *view, f32 width, f32 height);
 void ViewSetLens(View *view, f32 fov, f32 aspect, f32 near, f32 far);
@@ -838,6 +841,7 @@ void ViewKeepDepth(View *view);
 void ViewSetGroup(View *view, u16 group);
 void ViewRemove(View *view);
 void DrawAdd(u16 number, u8 layer, void (*draw)(void *), void *arg);
+void ViewLook(u16 number, void (*look)(void *), void *arg);
 void DrawAddToView(View *view, u8 layer, void (*draw)(void *), void *arg);
 void DrawAddToGroup(u16 group, u8 layer, void (*draw)(void *), void *arg);
 s32 PlaceTooFar(const Vec3i *place);
@@ -1290,6 +1294,10 @@ void ChoiceBoardSetLight(struct ShownBoard *w, u8 player);
 u8 BoardFirstQuality(u8 board);
 u8 BoardSecondQuality(u8 board);
 u8 BoardThirdQuality(u8 board);
+
+/* menu/controls.c */
+void ControlsOpen(void);
+s32 ControlsRun(const struct SpriteSheet *letters);
 
 /* menu/course_flyover.c */
 void CourseFlightInit(struct Flight *self);
@@ -1855,6 +1863,52 @@ void NamedPlaceUnusedInit(void);
 void NamedPlaceUnusedWait(void);
 void NamedPlaceUnusedReturn(void);
 
+/* menu/net_flow.c */
+s32 NetFlowBegin(void);
+void NetFlowInit(void);
+void NetFlowMenu(void);
+void NetFlowMenuDone(void);
+void NetFlowLobby(void);
+void NetFlowLobbyDone(void);
+void NetFlowCourse(void);
+void NetFlowCourseDone(void);
+void NetFlowRaceEnter(void);
+void NetFlowRaceSettle(void);
+void NetFlowRaceDone(void);
+void NetFlowRaceOver(void);
+void NetFlowLeave(void);
+
+/* menu/net_lobby.c */
+void NetLobbyInit(void);
+void NetLobbyComeUp(void);
+s32 LobbyMayStart(u8 there, u8 back, u8 seated);
+void NetLobbyRun(void);
+void NetLobbyClose(void);
+void NetLobbyTellRace(void);
+void NetLobbyTellCourses(void);
+void NetLobbyTellBack(void);
+
+/* menu/net_menu.c */
+void NetMenuSay(u8 why);
+void NetMenuInit(void);
+void NetMenuComeUp(void);
+void NetMenuRun(void);
+void NetMenuClose(void);
+void NetMenuTellOn(void);
+void NetMenuTellBack(void);
+
+/* menu/net_panels.c */
+s32 PanelTextWide(const char *text);
+void PanelWrite(const struct SpriteSheet *letters, const char *text, s32 x, s32 y, s32 most, u8 glow, u8 palette, u8 view, u8 layer);
+void PanelWriteMiddle(const struct SpriteSheet *letters, const char *text, s32 middle, s32 y, u8 glow, u8 palette, u8 view, u8 layer);
+void PanelWriteSmall(const char *text, s32 x, s32 y, s32 most, u16 palette, s32 view, s32 layer);
+void PanelWriteSmallMiddle(const char *text, s32 y, u16 palette, s32 view, s32 layer);
+void PanelPicture(const struct SpriteSheet *sheet, s32 frame, s32 x, s32 y, u8 flip, u8 bright, u8 view, u8 layer);
+void PanelPictureSized(const struct SpriteSheet *sheet, s32 frame, s32 x, s32 y, s32 size, u8 bright, u8 view, u8 layer);
+void PanelBox(const struct SpriteSheet *boxes, const struct SpriteSheet *letters, s32 box, s32 x, s32 y, u8 palette, const char *word, u8 glow, u8 view, u8 layer);
+void PanelFill(s32 x, s32 y, s32 width, s32 height, u32 colour, u8 view, u8 layer);
+u8 PanelGlow(s32 clock);
+
 /* menu/note_window.c */
 void NoteWindowReady(struct NoteWindow *work);
 void NoteWindowWiden(struct NoteWindow *work);
@@ -1866,10 +1920,6 @@ void NoteWindowOpen(struct NoteWindow *work);
 void NoteWindowUpdate(struct NoteWindow *work);
 void NoteWindowEnd(struct NoteWindow *work);
 
-/* menu/controls.c */
-void ControlsOpen(void);
-s32 ControlsRun(const struct SpriteSheet *letters);
-
 /* menu/options.c */
 u8 *OptionsRowGlow(struct OptionsScene *scene, s32 row);
 void OptionsInit(void);
@@ -1877,10 +1927,6 @@ void OptionsWaitFade(void);
 void OptionsRun(void);
 void OptionsClose(void);
 void OptionsTellOver(void);
-
-/* system/pad_notes.c */
-void PadNotesDraw(void);
-const u16 *TextWithButtons(const u16 *text);
 
 /* menu/options_panel.c */
 void OptionsTitleInit(struct OptionsTitle *title);
@@ -2207,6 +2253,7 @@ void TitleBackdropEnd(struct TitleBackdrop *backdrop);
 void TitleBackdropDraw(struct TitleBackdrop *backdrop);
 void TitleBackdropReady(struct TitleBackdrop *backdrop);
 void TitleBackdropStart(struct TitleBackdrop *backdrop);
+s32 TitleSecondLines(void);
 void TitleLinesStart(struct MenuLines *lines);
 void TitleLinesDraw(struct MenuLines *lines);
 void TitleLinesEnd(struct MenuLines *lines);
@@ -2506,6 +2553,8 @@ void RaceSceneShow(void);
 void RaceSceneMakeSignals(void);
 void RaceSceneStart(void);
 void RaceSceneTakeSnapshot(void);
+s32 RaceGoes(void);
+u32 RaceSum(u32 sum);
 void RaceSceneRun(void);
 void BossRaceEndCourse7(void);
 void BossRaceEndOthers(void);
@@ -3283,6 +3332,7 @@ s32 PakMeasureAnswer(void);
 s32 PakMeasure(u16 pad);
 
 /* system/controllers.c */
+void PadsRest(void);
 void PadsInit(void);
 void PadsTakeRead(void);
 
@@ -3347,6 +3397,23 @@ const void *RiderExtraFileLoad(s32 number);
 const ModelLists *FaceListsFind(s16 rider, s16 look);
 const void *FaceModelsLoad(s16 rider, s16 look);
 const void *FacePicturesLoad(s16 rider, s16 look);
+
+/* system/net_play.c */
+s32 NetRaceOn(void);
+s32 NetMe(void);
+s32 NetPlayerGone(s32 player);
+s32 NetRaceBroken(void);
+void NetRaceExit(void);
+void NetRaceSeed(void);
+void NetRaceWins(u8 *wins);
+s32 NetPauseLine(void);
+s32 NetTickReady(void);
+u8 NetPadsRead(OSContPad pads[4]);
+void NetTickDone(void);
+
+/* system/pad_notes.c */
+void PadNotesDraw(void);
+const u16 *TextWithButtons(const u16 *text);
 
 /* system/rumble_check.c */
 void RumbleCheckStart(void);

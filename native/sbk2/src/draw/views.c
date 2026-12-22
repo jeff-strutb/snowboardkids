@@ -454,6 +454,8 @@ void ViewAdd(View *view, View *parent, u16 number, u8 priority, u8 kind) {
     view->fade_steps = 0;
     view->fade_step = 0;
     view->height = 1.0f;
+    view->hidden = 0;
+    view->look = NULL;
     ViewEmpty(view);
     DrawCut(view);
 }
@@ -705,7 +707,7 @@ void DrawAdd(u16 number, u8 layer, void (*draw)(void *), void *arg) {
     DrawNode *node;
 
     view = view_by_id[number];
-    if (view != NULL) {
+    if (view != NULL && !view->hidden) {
         node = NodeAlloc(sizeof(DrawNode));
         if (node != NULL) {
             node->next = view->layers[layer].next;
@@ -714,6 +716,22 @@ void DrawAdd(u16 number, u8 layer, void (*draw)(void *), void *arg) {
             node->layer = layer;
             view->layers[layer].next = node;
         }
+    }
+}
+
+/*
+ * WHAT IT DOES: Has something asked of a view in this tick that the game itself goes by: what is in sight there.
+ * HOW: The routine is called before the views are drawn, with view_now set, also for a view that is hidden. One a tick
+ *   for each view.
+ * Entry: the view's number, the routine, its argument. Exit: nothing.
+ */
+void ViewLook(u16 number, void (*look)(void *), void *arg) {
+    View *view;
+
+    view = view_by_id[number];
+    if (view != NULL) {
+        view->look = look;
+        view->look_arg = arg;
     }
 }
 

@@ -191,6 +191,22 @@ static void ViewDraw(View *view) {
 }
 
 /*
+ * WHAT IT DOES: Has the views asked what they have in sight (ViewLook).
+ * Entry: nothing. Exit: nothing.
+ */
+static void ViewsLook(void) {
+    View *view;
+
+    for (view = view_screen.draw_next; view != NULL; view = view->draw_next) {
+        if (view->look != NULL) {
+            view_now = view;
+            view->look(view->look_arg);
+            view->look = NULL;
+        }
+    }
+}
+
+/*
  * @routine 8006E054 PictureBuild
  * WHAT IT DOES: Builds the picture from the lists of all views and hands it to the display.
  * HOW: First the fades go on. Then the views are drawn by priority into one list. The whole
@@ -207,13 +223,14 @@ void PictureBuild(void) {
     DrawListBegin(draw_list_now);
     ViewPlaceAll();
     gSPDisplayList(draw_list_end++, draw_list_first);
+    ViewsLook();
     first = view_screen.draw_next;
     if (first == NULL) {
         first = &view_screen;
     }
     for (view = first; view != NULL; view = view->draw_next) {
         view_now = view;
-        if (!DrawListFull() && view->clip_left < view->clip_right && view->clip_top < view->clip_bottom) {
+        if (!DrawListFull() && !view->hidden && view->clip_left < view->clip_right && view->clip_top < view->clip_bottom) {
             ViewDraw(view);
         }
         ViewEmpty(view);

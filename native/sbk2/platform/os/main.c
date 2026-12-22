@@ -13,6 +13,7 @@
 #include <string.h>
 #include "packrt.h"
 #include "host.h"
+#include "net.h"
 #include "plat.h"
 #include "sbk_touch.h"
 #include "../render/rdr.h"
@@ -46,6 +47,19 @@ static void usage(void)
     exit(2);
 }
 
+/* whether the game runs on while another window is in front: in a game over the network the others
+ * would wait for it. A phone puts the whole program to sleep, there is nothing to run on */
+static int goes_on_behind(void)
+{
+#ifdef SBK_PHONE
+    return 0;
+#else
+    NetView net;
+    NetLook(&net);
+    return net.phase == NET_IN;
+#endif
+}
+
 /* the window's events until the run ends */
 static void window_run(void)
 {
@@ -63,7 +77,7 @@ static void window_run(void)
             sbk_os_end();
             break;
         case HOST_EV_FOCUS:             /* in the background: paused, nothing held */
-            if (!sbk_scripted())        /* (a scripted run goes on there) */
+            if (!sbk_scripted() && (ev.down || !goes_on_behind()))      /* (a scripted run goes on there) */
                 sbk_os_pause(!ev.down);
             if (!ev.down)
                 sbk_input_release();

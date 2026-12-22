@@ -34,7 +34,7 @@ static s32 FlakeStart(Flake *flake) {
     s32 half;
 
     x = ((RandomNext() & 0xFF) - 0x80) * 16;
-    half = PanelHalfWide(flake->view) << (flake->is_small != 0);
+    half = NetRaceOn() ? 160 : PanelHalfWide(flake->view) << (flake->is_small != 0);
     if (half > 160) {
         x = x * half / 160;
     }
@@ -45,7 +45,7 @@ static s32 FlakeStart(Flake *flake) {
 static s32 FlakeHigh(Flake *flake, s32 own) {
     s32 high;
 
-    high = PanelHalfHigh(flake->view) << (flake->is_small != 0 ? 5 : 4);
+    high = NetRaceOn() ? TOP : PanelHalfHigh(flake->view) << (flake->is_small != 0 ? 5 : 4);
     return high > TOP ? own + high - TOP : own;
 }
 
@@ -179,6 +179,11 @@ void FallingPictureDrawFull(Flake *flake) {
     }
     flake->sprite.x = flake->x >> 4;
     flake->sprite.y = flake->y >> 4;
+    if (NetRaceOn()) {
+        /* it falls alike at every machine, on the console's screen, and is spread over the window here */
+        flake->sprite.x = flake->sprite.x * PanelHalfWide(flake->view) / 160;
+        flake->sprite.y = flake->sprite.y * PanelHalfHigh(flake->view) / 120;
+    }
     DrawAdd(flake->view + VIEW_PANELS, 0, SheetSpriteDrawPalette, &flake->sprite);
 }
 

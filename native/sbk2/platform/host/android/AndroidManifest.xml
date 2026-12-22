@@ -3,8 +3,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.strutb.snowboardkids2">
 
-    <!-- the phone's motor: the one thing asked for -->
+    <!-- the phone's motor, and the network for a game with others on it; the player is asked for neither -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <uses-feature android:name="android.hardware.vulkan.version" android:version="0x400003" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />

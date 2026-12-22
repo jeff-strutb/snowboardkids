@@ -227,7 +227,9 @@ void ChaseCameraFollow(Chase *cam) {
         CameraJump(cam->view);
     }
     ViewGroupSetCamera(cam->view + VIEW_GROUP, &cam->look);
-    if (race->riders[cam->view].in_tunnel == 0) {
+    if (NetRaceOn() && cam->view != NetMe()) {
+        /* he hears it at his own machine */
+    } else if (race->riders[cam->view].in_tunnel == 0) {
         SoundPutEar(&cam->look, cam->view);
     } else {
         SoundPutEarWithEcho(&cam->look, 0x30, cam->view);

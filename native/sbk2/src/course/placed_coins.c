@@ -100,6 +100,7 @@ void PlacedCoinsRun(Coins *o) {
     }
     for (i = 0; i < VIEWS; i++) {
         DrawAdd(i, 4, PlacedCoinsDraw, o);
+        ViewLook(i, PlacedCoinsLook, o);
     }
 }
 
@@ -117,10 +118,31 @@ void PlacedCoinsFree(Coins *o) {
 }
 
 /*
+ * WHAT IT DOES: Notes for each coin whether a view has it in sight, taken or not.
+ * HOW: What counts is how far the console showed things: whether a coin comes back must not hang on how far one sees
+ *   here. The console noted it while it drew them; here a view that is not drawn looks too (ViewLook).
+ * Entry: the task. Exit: nothing.
+ */
+void PlacedCoinsLook(void *task) {
+    Coins *o;
+    CoinPlace *coin;
+    s32 i;
+
+    o = task;
+    for (i = 0; i < o->count; i++) {
+        coin = &o->coins[i];
+        if (PlaceWasTooFar(&coin->at) == 0) {
+            coin->seen = 1;
+        } else {
+            coin->seen &= 1;
+        }
+    }
+}
+
+/*
  * @routine 80047AA8 PlacedCoinsDraw
  * WHAT IT DOES: Draws the coins one view can see.
- * HOW: All show the same picture, loaded once. Notes for each coin whether this view has it in sight, taken or not. For
- *   that counts how far the console showed things: whether a coin comes back must not hang on how far one sees here.
+ * HOW: All show the same picture, loaded once.
  * Entry: the task. Exit: nothing.
  */
 void PlacedCoinsDraw(Coins *o) {
@@ -135,11 +157,6 @@ void PlacedCoinsDraw(Coins *o) {
     gDPLoadTLUT_pal16(draw_list_end++, 0, image.palette);
     for (i = 0; i < o->count; i++) {
         coin = &o->coins[i];
-        if (PlaceWasTooFar(&coin->at) == 0) {
-            coin->seen = 1;
-        } else {
-            coin->seen &= 1;
-        }
         if (coin->shown != 0 && PlaceTooFar(&coin->at) == 0) {
             gSPMatrixOf(draw_list_end++, &o->matrices[i], G_MTX_LOAD, &o->matrices[i], 0);
             gSPMatrixFacing(draw_list_end++);

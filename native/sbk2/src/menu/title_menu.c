@@ -16,6 +16,8 @@ enum { SOUND_MOVE = 0x2B, SOUND_CHOOSE = 0x2C, SOUND_GO = 0x2D, SOUND_BACK = 0x2
 
 /* the lines of the first page */
 enum { LINE_STORY = 0, LINE_SECOND = 1, LINE_LAST = 3 };
+/* the third line of the second page: the port's own, the game over the network */
+enum { LINE_NET = 2 };
 
 #define IDLE_END 900        /* steps without a button until a demo is shown */
 #define IDLE_MOVED 720      /* moving the cursor puts the count back to here at most */
@@ -51,7 +53,7 @@ void TitleMenuLeave(void) {
         if (menu->cursor == LINE_LAST) {
             session->mode = PLAY_HIDDEN_LINE;
         } else if (menu->page == 1) {
-            session->mode = menu->cursor;
+            session->mode = menu->cursor == LINE_NET ? PLAY_NET : menu->cursor;
             session->course = 0;
         } else if (menu->cursor == LINE_SECOND) {
             title_choice = 2;
@@ -159,10 +161,10 @@ void TitleMenuUpdate(void) {
                 if (old != 0) {
                     menu->cursor = old - 1;
                 } else {
-                    menu->cursor = 1;
+                    menu->cursor = TitleSecondLines() - 1;
                 }
             } else if (pads_pressed[0] & PRESSED_DOWN) {
-                if (old < 1) {
+                if (old < TitleSecondLines() - 1) {
                     menu->cursor = old + 1;
                 } else {
                     menu->cursor = 0;

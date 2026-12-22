@@ -182,14 +182,14 @@ static void RiderTakeBlow(Player *p, const Race *race) {
     p->rider_flags &= ~(IN_TRICK | IN_FLIP | IN_GRAB);
 }
 
-/* What the first player has on a touch screen: the race's joystick and buttons while he rides, a tap for A once he
+/* What the first player, or the one who plays at this machine, has on a touch screen: the race's joystick and buttons while he rides, a tap for A once he
  * is through the goal. The pause and the windows of a lesson are menus, and so is a demo. */
 static void RaceTouchTell(const Race *race) {
     const Player *p;
     s32 shows;
 
-    p = race->riders;
-    if (race->mode >= MODE_DEMO || race->paused != 0) {
+    p = &race->riders[NetMe()];
+    if (race->mode >= MODE_DEMO || race->paused != 0 || NetPauseLine() >= 0) {
         MachineTouchScreen(TOUCH_MENU, TOUCH_NO_BACK);
         return;
     }
@@ -213,6 +213,34 @@ static void RaceTouchTell(const Race *race) {
     }
     MachineTouchHolds(p->weapon, p->item, p->weapon_shots);
     MachineTouchScreen(TOUCH_RACE, shows);
+}
+
+/*
+ * WHAT IT DOES: Hands the riders of those who have left a race over the network to the computer.
+ * HOW: He rides on as the computer's riders do, on the ways the course has for his number; the race does not wait for
+ *   him at the goal. All machines are told of it for the same tick.
+ * Entry: the race. Exit: nothing.
+ */
+static void LeaversTakeOver(Race *race) {
+    Player *p;
+    s32 i;
+
+    if (!NetRaceOn()) {
+        return;
+    }
+    for (i = 0; i < race->human_count; i++) {
+        p = &race->riders[i];
+        if (p->is_computer == 0 && NetPlayerGone(i)) {
+            p->is_computer = 1;
+            p->buttons_held = 0;
+            p->buttons_pressed = 0;
+            p->stick_across = 0;
+            p->stick_along = 0;
+            if (p->course_ways != NULL) {
+                p->ways = p->course_ways->riders[p->rider_number];
+            }
+        }
+    }
 }
 
 /*
@@ -240,6 +268,7 @@ void RidersRun(void *task) {
     if (race->paused != 0) {
         return;
     }
+    LeaversTakeOver(race);
     race->targets = NULL;
     end = CourseFactsFind(race->course);
     for (i = 0; i < race->rider_count; i++) {

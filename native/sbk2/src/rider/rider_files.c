@@ -10,7 +10,7 @@ enum { RIDERS_TO_CHOOSE = 6, BOARDS_WITH_COLORS = 9 };
  * @routine 820B99E0 RiderFilesLoad
  * WHAT IT DOES: Loads the files of a rider: his body, his board and their pictures.
  * HOW: By who he is, his clothes, his board and its colour; those who can be chosen have two more. A computer rider gets the lines he is to
- *   ride on this course, and one more file goes by replay_number when input_kind asks for it.
+ *   ride on this course, a player over the network too, for he may leave, and one more file goes by replay_number when input_kind asks for it.
  * Entry: the rider. Exit: nothing; the files in the rider.
  */
 void RiderFilesLoad(Player *p) {
@@ -32,7 +32,7 @@ void RiderFilesLoad(Player *p) {
         p->board_paint = NULL;
     }
     p->effect_pictures = EffectPicturesLoad();
-    if (p->by_computer != 0) {
+    if (p->by_computer != 0 || NetRaceOn()) {
         p->course_ways = CourseRiderFileLoad(race->course);
     }
     if (p->input_kind != 0) {

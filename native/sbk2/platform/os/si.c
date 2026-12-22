@@ -800,6 +800,17 @@ void MachinePadsRead(OSContPad pads[4])
 /* ---- the players' own controls ------------------------------------------------------ */
 s32 MachineControlsShown(void) { return !s_script_on || s_devices_on; }
 
+/* (SBK_LOCAL_PLAYERS=1: as on a phone, to try it elsewhere) */
+s32 MachineLocalPlayers(void)
+{
+#ifdef SBK_PHONE
+    return 1;
+#else
+    const char *e = getenv("SBK_LOCAL_PLAYERS");
+    return e && atoi(e) == 1 ? 1 : PADS;
+#endif
+}
+
 s32 MachinePadName(s32 pad, char *name, s32 size)
 {
     if (pad == 0 && sbk_touch_shown()) {

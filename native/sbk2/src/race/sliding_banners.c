@@ -194,7 +194,7 @@ void CoinBannerInit(CoinBanner *banner) {
     Race *race;
 
     race = SceneMemory();
-    if (race->human_count == 1) {
+    if (race->sharers == 1) {
         banner->is_small = 0;
     } else {
         banner->is_small = 1;

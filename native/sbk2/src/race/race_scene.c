@@ -34,6 +34,8 @@ extern u8 race_result;   /* how the race ended, for the scene that made it */
 extern u8 reset_seen;
 extern s32 pads_pressed[]; /* the buttons just pressed, for each controller */
 
+static const Race *race_now;    /* the race that is on, or NULL */
+
 /*
  * @routine 8003D560 RaceSceneInit
  * WHAT IT DOES: Sets up a race: the course, the mode, the laps, who rides and on what.
@@ -53,9 +55,11 @@ void RaceSceneInit(void) {
     u8 best;
 
     OverlayEnter(OVERLAY_RACE);
+    NetRaceSeed();
     SceneSetMark(0x37);
     race = SceneGetMemory(sizeof(Race));
     memset(race, 0, sizeof(Race));
+    race_now = race;
     race_result = RACE_GIVEN_UP;
     race->goal_rank = 0x7F;
     race->waiting = 2;
@@ -187,6 +191,8 @@ void RaceSceneInit(void) {
         break;
     }
     OverlayEnter(OverlayOfCourse(race->course));
+    race->sharers = NetRaceOn() ? 1 : race->human_count;
+    race->views_shown = NetRaceOn() ? 1 : race->view_count;
     race->screen = TaskGetBlock(sizeof(View));
     race->panels = TaskGetBlock(race->view_count * sizeof(View));
     race->worlds = TaskGetBlock(race->view_count * sizeof(View));
@@ -441,7 +447,7 @@ static void PlayerViewsPlace(Race *race, s32 number, s32 column, s32 columns, s3
         ViewSetScale(&race->worlds[number], 1.0f / columns, 0.5f);
         ViewSetScale(&race->skies[number], 1.0f / columns, 0.5f);
     }
-    far = race->view_count == 1 ? 3800.0f : 3000.0f;
+    far = race->views_shown == 1 ? 3800.0f : 3000.0f;
     if (race->course == COURSE_INTRO) {
         far = 2000.0f;
     }
@@ -456,7 +462,8 @@ static void PlayerViewsPlace(Race *race, s32 number, s32 column, s32 columns, s3
  * WHAT IT DOES: Makes the race's views and divides the screen among the people playing.
  * HOW: Each has three, one drawn over the other: the sky, the course, the display. Two players have halves, three and four quarters,
  *   the first two at the left. They fill the screen; the console left a border round quarters and halves.
- *   The course's record gives the light and the haze.
+ *   Over a network each machine has the views of all, for the game goes by some of what they do, every one as large
+ *   as the window, and draws only those of its own player. The course's record gives the light and the haze.
  * Entry: nothing. Exit: nothing.
  */
 void RaceSceneMakeViews(void) {
@@ -482,7 +489,10 @@ void RaceSceneMakeViews(void) {
         }
         ViewGroupSetFog(i + VIEW_GROUP, race->course == COURSE_INTRO ? 0x384 : 0x3E3, 0x3E7, course->fog_red, course->fog_green,
                         course->fog_blue);
-        if (race->view_count < 3) {
+        if (NetRaceOn()) {
+            PlayerViewsPlace(race, i, 0, 1, 0, 1);
+            race->skies[i].hidden = race->worlds[i].hidden = race->panels[i].hidden = i != NetMe();
+        } else if (race->view_count < 3) {
             PlayerViewsPlace(race, i, 0, 1, i, race->view_count);
         } else {
             PlayerViewsPlace(race, i, i >> 1, 2, i & 1, 2);
@@ -686,16 +696,82 @@ void RaceSceneTakeSnapshot(void) {
     }
 }
 
-/* Whether all people are through the goal. */
+/* Whether all people are through the goal. One who has left a race over the network is not waited for. */
 static s32 AllInGoal(const Race *race) {
     s32 i;
 
     for (i = 0; i < race->human_count; i++) {
-        if (!(race->riders[i].rider_flags & REACHED_GOAL)) {
+        if (!(race->riders[i].rider_flags & REACHED_GOAL) && race->riders[i].is_computer == 0) {
             return FALSE;
         }
     }
     return TRUE;
+}
+
+/*
+ * WHAT IT DOES: Ends a race over the network that cannot go on: the host is gone, or the machines do not agree any more.
+ * Entry: nothing. Exit: 1 when it does; the race is then on its way out.
+ */
+static s32 RaceBrokenOff(void) {
+    if (!NetRaceBroken()) {
+        return FALSE;
+    }
+    race_result = RACE_GIVEN_UP;
+    ViewFade(NULL, 0xFF, 0x10);
+    SongFadeOut(0x3C);
+    SceneSetStep(RaceSceneTakeDown);
+    return TRUE;
+}
+
+/*
+ * WHAT IT DOES: Tells whether a race goes on now.
+ * Entry: nothing. Exit: 1 or 0.
+ */
+s32 RaceGoes(void) {
+    return race_now != NULL;
+}
+
+/*
+ * WHAT IT DOES: Sums up the race as it stands, for the machines of a network to compare (system/net_play.c).
+ * HOW: Of what decides how it goes on: where the riders are, how fast they are, what they have, and the race's own
+ *   counts. Nothing that has to do with who looks on, and no address.
+ * Entry: the sum so far. Exit: the sum.
+ */
+u32 RaceSum(u32 sum) {
+    const Race *race;
+    const Player *p;
+    s32 i;
+
+    race = race_now;
+    if (race == NULL) {
+        return sum;
+    }
+#define ADD(value) (sum = (sum ^ (u32)(value)) * 0x01000193)
+    ADD(race->frame);
+    ADD(race->timer);
+    ADD(race->paused);
+    ADD(race->waiting);
+    for (i = 0; i < race->rider_count; i++) {
+        p = &race->riders[i];
+        ADD(race->order[i]);
+        ADD(p->place.x);
+        ADD(p->place.y);
+        ADD(p->place.z);
+        ADD(p->speed.x);
+        ADD(p->speed.y);
+        ADD(p->speed.z);
+        ADD(p->turn);
+        ADD(p->rider_flags);
+        ADD(p->rider_state);
+        ADD(p->lap);
+        ADD(p->course_left);
+        ADD(p->coins);
+        ADD(p->item);
+        ADD(p->weapon);
+        ADD(p->weapon_shots);
+    }
+#undef ADD
+    return sum;
 }
 
 /*
@@ -715,6 +791,9 @@ void RaceSceneRun(void) {
         return;
     }
     race = SceneMemory();
+    if (RaceBrokenOff()) {
+        return;
+    }
     switch (race->mode) {
     default:
         pressed = 0;
@@ -1412,6 +1491,9 @@ void VersusRaceEnd(void) {
         return;
     }
     race = SceneMemory();
+    if (RaceBrokenOff()) {
+        return;
+    }
     if (--race->timer == 0) {
         SongPlay(0xA);
         SceneSetStep(VersusRaceLeave);
@@ -1432,6 +1514,9 @@ void VersusRaceLeave(void) {
         return;
     }
     race = SceneMemory();
+    if (RaceBrokenOff()) {
+        return;
+    }
     for (i = 0; i < race->human_count; i++) {
         if (pads_pressed[i] & BUTTON_A) {
             ViewFade(NULL, 0xFF, 0x10);
@@ -1504,6 +1589,7 @@ void RaceSceneTakeDown(void) {
         return;
     }
     race = SceneMemory();
+    race_now = NULL;
     if (ViewFadeLeft(NULL) == 0) {
         ViewClearColour(NULL, 0, 0, 0);
         TaskEndAll();

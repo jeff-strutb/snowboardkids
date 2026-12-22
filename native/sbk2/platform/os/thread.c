@@ -263,12 +263,31 @@ void sbk_audio_start(void (*mixer)(void *))
 }
 
 /* ---- the game's thread ---------------------------------------------------------- */
+/* SBK_BEAT: a run without a window keeps to so many retraces a second too (60 when it is no
+ * number), for games over the network with each other or with one that has a window */
+static void beat_time(void)
+{
+    static uint64_t beat = 1, next;
+    uint64_t now;
+    if (beat == 1) {
+        const char *e = getenv("SBK_BEAT");
+        beat = !e ? 0 : NS / (uint64_t)(atoi(e) > 0 ? atoi(e) : RETRACE_HZ);
+    }
+    if (!beat)
+        return;
+    now = host_ticks_ns();
+    if (next > now)
+        host_sleep_ms((uint32_t)((next - now) / 1000000));
+    next = next + beat < now ? now : next + beat;
+}
+
 /* The game waits for the next retrace, its next tick. Up to two that came while it was busy are
  * waiting for it, more are gone. */
 void MachineTickWait(void)
 {
     if (sbk_config.headless) {
         int tries;
+        beat_time();
         retrace();
         host_mutex_lock(G);
         s_seen = s_frame;

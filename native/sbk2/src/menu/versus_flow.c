@@ -5,6 +5,8 @@
 #define WENT_BACK 0xFF
 #define LEFT_SLOTS 0xFE /* what the saved games tell when the player goes back */
 
+extern u8 default_riders_of_players[];
+
 typedef struct VersusFlow {
     /* 0x0 */ u16 unk0;
     /* 0x2 */ u8 unk2;
@@ -28,11 +30,18 @@ void VersusFlowInit(void) {
 /*
  * @routine 80021D50 VersusFlowPlayers
  * WHAT IT DOES: Asks how many players there are.
- * HOW: Starts that scene and waits for it.
+ * HOW: Starts that scene and waits for it. On a phone there is nothing to ask: one plays, with the whole screen, and more
+ *   play over the network (net_flow.c).
  * Entry: nothing. Exit: nothing.
  */
 void VersusFlowPlayers(void) {
     SongPlay(2);
+    if (MachineLocalPlayers() == 1) {
+        session->players = 1;
+        session->riders[0] = default_riders_of_players[0];
+        SceneSetStep(VersusFlowSaveSlots);
+        return;
+    }
     SceneStartChild(PlayerCountInit, 100);
     SceneSetStep(VersusFlowPlayersDone);
 }

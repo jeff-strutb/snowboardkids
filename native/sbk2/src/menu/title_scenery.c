@@ -12,7 +12,7 @@ typedef struct TitleBackdrop {
 TASK_FITS(TitleBackdrop);
 
 typedef struct MenuLines {
-    /* 0x00 */ LitSprite line[6];   /* four modes; new game and saved game */
+    /* 0x00 */ LitSprite line[7];   /* four modes; the story and the battle, and the game over the network */
     /* 0x60 */ Sprite rights[2];    /* the two lines under the menu */
 } MenuLines;
 TASK_FITS(MenuLines);
@@ -26,6 +26,13 @@ typedef struct Prompt {
 TASK_FITS(Prompt);
 
 TASK_FITS(Backdrop);                /* the scenery */
+
+/* The line of the game over the network, which the cartridge does not have: a picture made of letters of its other lines. */
+enum { NET_WIDE = 112, NET_HIGH = 16 };
+static u8 net_line_dots[(NET_HIGH + 1) * (NET_WIDE + 1)];
+static SbkImage net_line_image;
+static SheetPicture net_line_picture;
+static SpriteSheet net_line_sheet;
 
 enum { TAP_A = 0x8000, LINE_WIDTH = 112, LINE_HEIGHT = 16 };
 
@@ -77,9 +84,68 @@ void TitleBackdropStart(TitleBackdrop *backdrop) {
 }
 
 /*
+ * WHAT IT DOES: Puts the line NET PLAY together.
+ * HOW: Copies each letter from the line that has it. From left to right the letters go through seven colours, one every 16
+ *   dots; a copied one gets those of its new place.
+ * Entry: the sheet with the lines. Exit: a sheet of one picture, with the palettes of that one.
+ */
+static const SpriteSheet *NetLineMake(const SpriteSheet *sheet) {
+    enum { FIRST_COLOUR = 4, LAST_COLOUR = 10, COLOUR_WIDE = 16 };
+    static const struct {
+        u8 line;
+        u8 from;
+        u8 wide;
+        u8 to;
+    } letters[] = {
+        { 1, 56, 15, 1 }, { 4, 90, 13, 17 }, { 4, 42, 15, 30 },                         /* N E T */
+        { 2, 28, 14, 51 }, { 4, 75, 13, 65 }, { 4, 24, 16, 78 }, { 3, 81, 17, 94 }      /* P L A Y */
+    };
+    const SbkImage *from;
+    s32 i;
+    s32 x;
+    s32 y;
+    u8 dot;
+
+    memset(net_line_dots, 0, sizeof(net_line_dots));
+    for (i = 0; i < (s32)(sizeof(letters) / sizeof(letters[0])); i++) {
+        from = sheet->pictures[letters[i].line].image;
+        for (y = 0; y < NET_HIGH; y++) {
+            for (x = 0; x < letters[i].wide; x++) {
+                dot = from->idx[y * from->w + letters[i].from + x];
+                if (dot >= FIRST_COLOUR && dot <= LAST_COLOUR) {
+                    dot = FIRST_COLOUR + (letters[i].to + x) / COLOUR_WIDE;
+                }
+                net_line_dots[y * (NET_WIDE + 1) + letters[i].to + x] = dot;
+            }
+        }
+    }
+    net_line_image = *sheet->pictures[0].image;
+    net_line_image.w = NET_WIDE + 1;
+    net_line_image.h = NET_HIGH + 1;
+    net_line_image.idx = net_line_dots;
+    net_line_picture = sheet->pictures[0];
+    net_line_picture.image = &net_line_image;
+    net_line_picture.width = NET_WIDE;
+    net_line_picture.height = NET_HIGH;
+    net_line_sheet = *sheet;
+    net_line_sheet.count = 1;
+    net_line_sheet.pictures = &net_line_picture;
+    return &net_line_sheet;
+}
+
+/*
+ * WHAT IT DOES: Tells how many lines the second page has.
+ * HOW: Three with the port's own; in a scripted run only the cartridge's two.
+ * Entry: nothing. Exit: how many.
+ */
+s32 TitleSecondLines(void) {
+    return MachineControlsShown() ? 3 : 2;
+}
+
+/*
  * @routine 80016488 TitleLinesStart
  * WHAT IT DOES: Makes the lines of the title menu.
- * HOW: One for each mode there is, two for the second page and two below.
+ * HOW: One for each mode there is, two for the second page and two below. The port has a third there.
  * Entry: the task's work. Exit: nothing.
  */
 void TitleLinesStart(MenuLines *lines) {
@@ -98,15 +164,19 @@ void TitleLinesStart(MenuLines *lines) {
         lines->line[i].alpha = 0xF0;
         lines->line[i].flip = 0;
     }
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < TitleSecondLines(); i++) {
         lines->line[i + 4].x = -56;
-        lines->line[i + 4].y = i * 18 + 46;
+        lines->line[i + 4].y = TitleSecondLines() == 2 ? i * 18 + 46 : i * 16 + 38;
         lines->line[i + 4].palette = 0;
         lines->line[i + 4].sheet = sheet;
         lines->line[i + 4].frame = i + 3;
         lines->line[i + 4].bright = 0x80;
         lines->line[i + 4].alpha = 0xF0;
         lines->line[i + 4].flip = 0;
+    }
+    if (TitleSecondLines() == 3) {
+        lines->line[6].sheet = NetLineMake(sheet);
+        lines->line[6].frame = 0;
     }
     lines->rights[0].x = -72;
     lines->rights[0].y = 85;
@@ -138,7 +208,7 @@ void TitleLinesDraw(MenuLines *lines) {
         if (menu->page == 0) {
             count = menu->line_count;
         } else {
-            count = 2;
+            count = TitleSecondLines();
         }
         for (i = 0; i < count; i++) {
             if (i == menu->cursor) {

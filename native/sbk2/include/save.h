@@ -34,6 +34,7 @@ enum {
     PLAY_BATTLE = 1,
     PLAY_DEMO = 2,
     PLAY_FIRST_DEMO = 3,
+    PLAY_NET = 0xFD,            /* a game over the network; its races are PLAY_BATTLE */
     PLAY_OPTIONS = 0xFE,        /* the title's: back from the options, whose line it marks again */
     PLAY_HIDDEN_LINE = 0xFF     /* the title's fourth line, which is never shown */
 };

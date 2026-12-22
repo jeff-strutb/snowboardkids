@@ -12,6 +12,7 @@ extern u16 frame_counter;              /* rounds the scenes have run, 30 a secon
  *   window is closed.
  * HOW: 60 times a second the pads are read, the scenes run and the picture is built. Two such
  *   ticks make a round of the console's; when only one does, every second beat is left out.
+ *   In a race over the network a tick waits for the others' pads (net_play.c).
  *   At the end the sound fades and the pads' motors stop. What was saved is in its file already.
  * Entry: nothing. Exit: nothing; the run is over.
  */
@@ -36,6 +37,9 @@ void MainThread(void) {
             skip = FALSE;
             continue;
         }
+        if (!NetTickReady()) {
+            continue;
+        }
         TickNext();
         skip = tick_rate == 1;
         PadsTakeRead();
@@ -45,6 +49,7 @@ void MainThread(void) {
             FileSweep();
         }
         SceneRunAll();
+        NetTickDone();
         RumbleFrame();
         PictureBuild();
         MachineStateLog();

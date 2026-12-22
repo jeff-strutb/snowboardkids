@@ -233,7 +233,7 @@ void RiderBuildBody(Player *p) {
             SoundAtPitchedWithVolume(&p->place, SOUND_TUMBLE, 0.0f, 2, p->rider_number, PLAYING);
         } else {
             volume = SquareRootLong((s64)p->speed.x * p->speed.x + (s64)p->speed.y * p->speed.y + (s64)p->speed.z * p->speed.z);
-            if (race->human_count == 1) {
+            if (race->sharers == 1) {
                 volume >>= 12;
                 if (volume > 0x80) {
                     volume = 0x80;

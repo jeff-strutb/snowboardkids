@@ -74,6 +74,7 @@ cat > "$APP/Contents/Info.plist" <<EOF
     <key>LSApplicationCategoryType</key><string>public.app-category.racing-games</string>
     <key>LSMinimumSystemVersion</key><string>12.0</string>
     <key>NSHighResolutionCapable</key><true/>
+    <key>NSLocalNetworkUsageDescription</key><string>To find and play with other players on your network.</string>
     <key>NSPrincipalClass</key><string>NSApplication</string>
     <key>GCSupportsControllerUserInteraction</key><true/>
     $ICONKEY

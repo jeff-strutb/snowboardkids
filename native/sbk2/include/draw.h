@@ -108,6 +108,9 @@ typedef struct View {
     /* 0x1D0 */ f32 height;              /* 1 for as high as the screen */
     u8 goes_near;                        /* 1: in a window higher than wide it looks from nearer (ViewSetLens: 0) */
     f32 nearer;                          /* how much larger things are for that */
+    u8 hidden;                           /* 1: nothing of it is drawn: the view of a player at another machine */
+    void (*look)(void *look_arg);        /* asks in this tick what the view has in sight, drawn or not (ViewLook) */
+    void *look_arg;
 } View;
 
 /* The iris: a view that is black but for an opening (draw/iris.c). */

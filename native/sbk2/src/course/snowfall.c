@@ -139,7 +139,7 @@ void SnowfallMakeForRace(void) {
         if (snow != NULL) {
             snow->view_id = i;
             snow->view = &race->worlds[i];
-            snow->count = race->view_count == 1 ? 100 : race->view_count == 2 ? 50 : 25;
+            snow->count = race->views_shown == 1 ? 100 : race->views_shown == 2 ? 50 : 25;
             snow->pauses = 1;
         }
     }

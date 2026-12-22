@@ -44,6 +44,8 @@ void MachineRumbleSet(s32 pad, s32 on);
 enum { CONTROLS = 18 };                 /* A B Z START L R, the C buttons, the cross, the stick */
 enum { CONTROL_SET, CONTROL_WAITING, CONTROL_REFUSED };
 enum { PROMPT_NONE = -1, PROMPT_KEY, PROMPT_BUTTON };
+/* how many can play at this machine: four on a desktop; on a phone or a tablet one, and more over the network only */
+s32 MachineLocalPlayers(void);
 s32 MachineControlsShown(void);         /* 0 in a scripted run: only the cartridge's screens */
 void MachineControlKeys(s32 player, s32 input, char *text, s32 size);
 void MachineControlButtons(s32 player, s32 input, char *text, s32 size);

@@ -60,10 +60,16 @@ void RumblePadsRun(Rumble *rumble) {
 /*
  * @routine 8003AF38 RumbleAsk
  * WHAT IT DOES: Asks for a pad to rumble in this step.
- * HOW: Heeded when a Rumble Pak is in it.
+ * HOW: Heeded when a Rumble Pak is in it. Over a network the player at this machine has its first pad.
  * Entry: the pad. Exit: nothing.
  */
 void RumbleAsk(u16 pad) {
+    if (NetRaceOn()) {
+        if (pad != NetMe()) {
+            return;
+        }
+        pad = 0;
+    }
     if ((rumble_present >> pad) & 1) {
         rumble_state.wanted[pad] = 1;
     }

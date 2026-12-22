@@ -19,7 +19,7 @@ void PlacePanelInit(PlacePanel *panel) {
 
     race = SceneMemory();
     panel->rider = &race->riders[panel->who];
-    if (race->human_count < 3) {
+    if (race->sharers < 3) {
         panel->sign.sheet = LoadPacked(FILE_PLACE_LETTERS_LARGE);
     } else {
         panel->sign.sheet = LoadPacked(FILE_PLACE_LETTERS_SMALL);
@@ -38,7 +38,7 @@ void PlacePanelShow(PlacePanel *panel) {
     Race *race;
 
     race = SceneMemory();
-    switch (race->human_count) {
+    switch (race->sharers) {
     case 1:
         panel->sign.x = PanelX(panel->who, PANEL_LEFT, -0x88);
         panel->sign.y = PanelY(panel->who, PANEL_BOTTOM, 0x40);
@@ -77,7 +77,7 @@ void ItemPanelInit(ItemPanel *panel) {
 
     race = SceneMemory();
     panel->rider = &race->riders[panel->who];
-    if (race->human_count < 3) {
+    if (race->sharers < 3) {
         panel->shot.sheet = LoadPacked(FILE_ITEM_PICTURES_LARGE);
         panel->item.sheet = panel->shot.sheet;
         panel->count.sheet = LoadPacked(FILE_NUMBER_LETTERS);
@@ -104,7 +104,7 @@ void ItemPanelShowLarge(ItemPanel *panel) {
     Race *race;
 
     race = SceneMemory();
-    if (race->human_count == 1) {
+    if (race->sharers == 1) {
         panel->shot.x = -0x20;
         panel->item.x = 0;
         panel->shot.y = PanelY(panel->who, PANEL_TOP, -0x60);
@@ -189,7 +189,7 @@ void LapPanelInit(LapPanel *panel) {
     panel->rider = &race->riders[panel->who];
     panel->sign.frame = 0;
     TaskSetEnd(LapPanelEnd);
-    if (race->human_count == 1) {
+    if (race->sharers == 1) {
         panel->sign.sheet = LoadPacked(FILE_LAP_SIGN_LARGE);
         panel->lap.sheet = LoadPacked(FILE_NUMBER_LETTERS);
         panel->lap.palette = 1;
@@ -243,7 +243,7 @@ void LapPanelShowSmall(LapPanel *panel) {
 
     race = SceneMemory();
     panel->sign.y = PanelY(panel->who, PANEL_TOP, -0x30);
-    if (race->human_count == 2) {
+    if (race->sharers == 2) {
         panel->sign.x = -0x18;
         panel->line.x = 0;
         panel->line.y = panel->sign.y;
@@ -286,7 +286,7 @@ void CoinPanelInit(CoinPanel *panel) {
     panel->coin.sheet = LoadPacked(FILE_COIN_PICTURE);
     panel->step = 0;
     TaskSetEnd(CoinPanelEnd);
-    if (race->human_count < 3) {
+    if (race->sharers < 3) {
         panel->letters = LoadPacked(FILE_NUMBER_LETTERS);
         TaskRunStep(CoinPanelShowLarge);
     } else {
@@ -319,7 +319,7 @@ void CoinPanelShowLarge(CoinPanel *panel) {
 
     race = SceneMemory();
     panel->x = PanelX(panel->who, PANEL_RIGHT, 0x50);
-    if (race->human_count == 1) {
+    if (race->sharers == 1) {
         panel->y = PanelY(panel->who, PANEL_BOTTOM, 0x50);
     } else if (panel->who == 0) {
         panel->y = PanelY(panel->who, PANEL_TOP, -0x30);

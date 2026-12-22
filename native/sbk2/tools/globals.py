@@ -141,7 +141,7 @@ def parse(path, tgt):
     """a file as the target tgt sees it; the console's Gfx is two words"""
     args = ['-target', tgt, '-std=gnu17', '-w', '-ferror-limit=0', '-funsigned-char', '-nostdinc', '-DSBK_TOOLS',
             '-I' + os.path.join(HERE, 'include')]
-    args += ['-I' + os.path.join(PORT, d) for d in ('include', 'convert', 'platform/include', 'platform/os')]
+    args += ['-I' + os.path.join(PORT, d) for d in ('include', 'convert', 'platform/include', 'platform/os', 'platform/net')]
     unsaved = []
     if tgt == N64:
         gbi = os.path.join(PORT, 'include', 'gbi.h')

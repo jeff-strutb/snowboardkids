@@ -13,4 +13,4 @@ exec ${CC:-clang} -std=gnu17 -O2 ${GFLAG:--g} -fwrapv -ffp-contract=off -fno-str
   -Werror=incompatible-pointer-types -Werror=incompatible-function-pointer-types \
   -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=strict-prototypes \
   -Werror=return-type -Werror=uninitialized -Werror=array-bounds -Werror=format \
-  -I"$P/include" -I"$P/convert" -I"$P/platform/include" -I"$P/platform/os" "$@"
+  -I"$P/include" -I"$P/convert" -I"$P/platform/include" -I"$P/platform/os" -I"$P/platform/net" "$@"

@@ -235,12 +235,16 @@ void FrontFlowWaitOptions(void) {
 /*
  * @routine 80014900 FrontFlowLeave
  * WHAT IT DOES: Starts what comes after the front of the game.
- * HOW: By what was chosen: the story or the battle. (The original had a third way, for the title's hidden line; what it
+ * HOW: By what was chosen: the story, the battle or the game over the network, which is the port's own. (The original had a third way, for the title's hidden line; what it
  *   led to is gone from the program.)
  * Entry: nothing. Exit: nothing.
  */
 void FrontFlowLeave(void) {
-    SceneStart(session->mode == PLAY_STORY ? StoryFlowStart : VersusFlowInit, 200);
+    if (session->mode == PLAY_NET) {
+        SceneStart(NetFlowInit, 200);
+    } else {
+        SceneStart(session->mode == PLAY_STORY ? StoryFlowStart : VersusFlowInit, 200);
+    }
 }
 
 /*

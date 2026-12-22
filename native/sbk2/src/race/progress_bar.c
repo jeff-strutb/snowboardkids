@@ -87,7 +87,7 @@ void ProgressBarRun(ProgressBar *bar) {
     s32 i;
 
     race = SceneMemory();
-    if (race->human_count < 3) {
+    if (race->sharers < 3) {
         bar->bar.x = PanelX(PANEL_SCREEN, PANEL_RIGHT, 0x78);
     } else {
         bar->bar.x = -4;

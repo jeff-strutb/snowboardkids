@@ -181,6 +181,8 @@ typedef struct Race {
     /* 0x5D */ u8 view_count;
     /* 0x5E */ u8 rider_count;
     /* 0x5F */ u8 human_count;
+    u8 sharers;                          /* people who share the screen: as human_count, but 1 in a race over the network */
+    u8 views_shown;                      /* views on the screen: as view_count, but 1 there */
     /* 0x60 */ u8 gates_to_start;           /* goal gates that are not ready yet */
     /* 0x61 */ u8 demo_ends;
     /* 0x63 */ u8 lift;                     /* LIFT_ above */

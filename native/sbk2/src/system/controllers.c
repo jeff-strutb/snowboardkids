@@ -47,16 +47,12 @@ static void PadsLook(void) {
 }
 
 /*
- * @routine 800395F0 PadsInit
- * WHAT IT DOES: Sets the controllers up.
- * HOW: Looks which ports hold one, marks those up to the first empty one and clears the readings.
+ * WHAT IT DOES: Forgets what the pads did so far, as if nothing had been held.
  * Entry: nothing. Exit: nothing.
  */
-void PadsInit(void) {
+void PadsRest(void) {
     s32 i;
 
-    pads_present = 0;
-    PadsLook();
     for (i = 0; i < PADS; i++) {
         pads_stick_x[i] = 0;
         pads_stick_y[i] = 0;
@@ -67,6 +63,18 @@ void PadsInit(void) {
         pads_repeated[i] = 0;
         pads_hold_time[i] = 0;
     }
+}
+
+/*
+ * @routine 800395F0 PadsInit
+ * WHAT IT DOES: Sets the controllers up.
+ * HOW: Looks which ports hold one, marks those up to the first empty one and clears the readings.
+ * Entry: nothing. Exit: nothing.
+ */
+void PadsInit(void) {
+    pads_present = 0;
+    PadsLook();
+    PadsRest();
     RumbleClear();
     reset_seen = 1;
 }
@@ -105,8 +113,12 @@ void PadsTakeRead(void) {
     s32 held;
     s32 i;
 
-    PadsLook();
-    MachinePadsRead(pads);
+    if (NetRaceOn()) {
+        pads_connected = NetPadsRead(pads);
+    } else {
+        PadsLook();
+        MachinePadsRead(pads);
+    }
     for (i = 0; i < PADS; i++) {
         pads_held_before[i] = pads_held[i];
         if (((pads_connected >> i) & 1) && pads[i].errno_ == 0) {

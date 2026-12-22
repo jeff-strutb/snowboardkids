@@ -32,10 +32,10 @@ static const View *PanelView(s32 player, s32 *wide, s32 *high) {
         view = race->screen;
     } else {
         view = &race->panels[player];
-        if (race->view_count > 1) {
+        if (race->views_shown > 1) {
             *high = 52;
         }
-        if (race->view_count > 2) {
+        if (race->views_shown > 2) {
             *wide = 72;
         }
     }

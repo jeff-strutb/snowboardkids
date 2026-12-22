@@ -178,6 +178,38 @@ iOS and Android are two more hosts of the same game: `platform/host/ios` with th
 - A script's `touch RETRACE FINGER X Y` puts a finger down or moves it, `touch RETRACE FINGER -` lifts it, X and Y in
   thousandths of the window. That runs on every system, without a phone.
 
+## Playing over the network
+
+Up to four machines on one local network, of any of the five systems, each with its own whole screen. The title's second
+page has the line NET PLAY, which the cartridge has not; a scripted run of the cartridge's screens has not either.
+
+- `platform/net/net.h`, `net.c`: the network alone, with nothing of the game in it and the same for every system. One
+  machine is the host, the others talk to it only. Games are found by asking each address of the machine's own network, not by a
+  broadcast, for which a phone needs leave. It tells who is there, passes on what each player and the host say about
+  themselves, and hands out the pads of a race. All of it runs on a thread of its own.
+- `src/system/net_play.c`: a race in step. Only the pads go over the network: every machine runs the same race from the same
+  random numbers, and a tick is played when all pads for it are there (`NetTickReady`). A pad goes in some ticks ahead,
+  by how far the machines are apart. **So whatever decides anything in a race must come out alike on every machine**: nothing
+  there may ask the window's shape, the touch screen, the clock, the saved game, or `NetMe`, the player who sits here. What
+  is only seen or heard may. `RaceSum` is compared twice a second; machines that differ end the race.
+- In such a race each player has a view with the whole screen, on all machines, for the race goes by them in places; the
+  views of the others are not drawn (`View.hidden`). `race->sharers` is how many share this screen, `views_shown` how many
+  views are seen: 1 each.
+- One who leaves, or is lost for five seconds, is played on by the computer (`LeaversTakeOver`). START opens a pause window
+  on his machine alone, and the race goes on under it.
+- `src/menu/net_flow.c` leads through it: `net_menu.c` (host or join, the list of games), `net_lobby.c` (places, riders, the
+  course, start, leave), the game's own choice of a course for the host, the race, and the lobby again. The host gives out
+  the riders, nobody twice. All nine riders and every battle course can be chosen, whatever is saved.
+- **A change by which a race comes out differently needs a new `VERSION` in `net_flow.c`**: machines with
+  different ones see but do not join each other.
+- On a desktop the game runs on while another window is in front. A phone sleeps, and after five seconds has left the game.
+- A phone or a tablet has no other way for several players: `MachineLocalPlayers` is 1 there, the game does not ask how
+  many play, and the screen is never split.
+- Windows asks once whether the game may use the network; a host has to be allowed, a guest not. iOS and macOS ask too.
+- To try it on one machine: several runs with `--headless`, `SBK_BEAT=60` (so many retraces a second instead of as fast as it
+  can) and a script each. `SBK_NET_WORSE=5,30` loses 5 packets of a hundred and delays the others up to 30 ms.
+  `SBK_LOCAL_PLAYERS=1` has the menus of a phone. `tools/nettest.c` tries `net.c` alone.
+
 ## The C
 
 gnu17, 64-bit little-endian, `-fwrapv`. No pointer in a number, ever, and no cast that

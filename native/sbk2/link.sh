@@ -96,7 +96,7 @@ OSINC="-I$P/host -I$P/render"           # the system's side: the system's header
 LIBS=
 LD=$CC
 case $TOS in
-  Windows) OSSRC=$P/host/win32/host_win32.c; LD=${LD_WINDOWS:-x86_64-w64-mingw32-gcc}; OSLIBS="-static -lws2_32";;
+  Windows) OSSRC=$P/host/win32/host_win32.c; LD=${LD_WINDOWS:-x86_64-w64-mingw32-gcc}; OSLIBS="-static -lws2_32 -liphlpapi";;
   Linux)   OSSRC=$P/host/posix/host_posix.c; OSLIBS="-static-libgcc -lpthread -ldl -lm -lrt";;
   Android) OSSRC=$P/host/posix/host_posix.c
            OSLIBS="-shared -Wl,-soname,libsnowboardkids2.so -Wl,-z,max-page-size=16384 -Wl,--no-undefined -Wl,--gc-sections
@@ -146,7 +146,10 @@ case $HOST in ios|android) PHONE=-DSBK_PHONE;; esac
 line() { printf '%s' "$1"; shift; for f in "$@"; do printf '\t%s' "$f"; done; printf '\n'; }
 {
   for f in $P/os/*.c $P/gfx/*.c $P/audio/*.c $P/render/*.c; do
-    [ -f "$f" ] && line "$f" -I$P/host -I$P/render -I$P/gfx -I$P/audio -Wno-error=format $PHONE
+    [ -f "$f" ] && line "$f" -I$P/host -I$P/net -I$P/render -I$P/gfx -I$P/audio -Wno-error=format $PHONE
+  done
+  for f in $P/net/*.c; do
+    line "$f" -I$P/host -Wno-error=format $PHONE
   done
   for f in $OSSRC $RSRC; do
     X=; case "$f" in *.m) X=-fobjc-arc;; esac

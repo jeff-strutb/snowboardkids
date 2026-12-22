@@ -192,7 +192,7 @@ void RidersFinishFrame(void *task) {
                                 session->wins[p->rider_number] = WINS_MOST;
                             }
                             StillBannerMake(p->rider_number, SIGN_WIN);
-                            if (race->view_count == 1) {
+                            if (race->views_shown == 1) {
                                 FallingPictureMakerMake(p->rider_number, 0);
                             } else {
                                 FallingPictureMakerMake(p->rider_number, 1);
@@ -210,7 +210,7 @@ void RidersFinishFrame(void *task) {
                     if (p->by_computer == 0) {
                         if (p->rank == 0) {
                             StillBannerMake(p->rider_number, SIGN_WIN);
-                            if (race->view_count == 1) {
+                            if (race->views_shown == 1) {
                                 FallingPictureMakerMake(p->rider_number, 0);
                             } else {
                                 FallingPictureMakerMake(p->rider_number, 1);

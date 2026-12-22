@@ -71,10 +71,10 @@ static void WriteMiddle(s32 y, u16 palette, const char *text) {
 }
 
 /*
- * WHAT IT DOES: Tells whether a player has a row of his own to choose: the first two always, for they have keys.
+ * WHAT IT DOES: Tells whether a player has a row of his own to choose: the first two always, for they have keys. On a phone there is only one.
  */
 static s32 PlayerThere(s32 player) {
-    return player < KEY_PLAYERS || ((pads_connected >> player) & 1);
+    return player < MachineLocalPlayers() && (player < KEY_PLAYERS || ((pads_connected >> player) & 1));
 }
 
 /*
@@ -100,7 +100,7 @@ static void ControlsDraw(const SpriteSheet *letters, s32 waiting) {
     u16 palette;
 
     LettersWritePlain(letters, controls_word, -38, TITLE_Y, 0, 5, VIEW, LAYER);
-    sprintf(line, "< PLAYER %d >", (int)page.player + 1);
+    sprintf(line, MachineLocalPlayers() == 1 ? "PLAYER %d" : "< PLAYER %d >", (int)page.player + 1);
     WriteMiddle(PLAYER_Y, 2, line);
     if (MachinePadName(page.player, name, 37)) {
         for (i = 0; name[i] != 0; i++) {
