@@ -201,6 +201,10 @@ void RiderBoxDraw(Object *arg) {
         i = text;
         TextDrawColour(o->x, o->y, rider_box_texts[i], 0, o->bright, 0);
         if (o->state == BOX_IS_THIS_OK) {
+            if (o->bright == BRIGHT) {
+                TapRows(2, o->answer, o->x + 76, o->y + 16, 16, 0x40, TAP_TAKES);
+                MachineTapBack(1);
+            }
             if (o->bright != BRIGHT) {
                 bright = o->bright;
             } else if (o->answer != 0) {
@@ -225,7 +229,7 @@ void RiderBoxDraw(Object *arg) {
             SheetSpriteDrawLit(o->x + 76, o->y + o->answer * 16 + 16, MemoryAddress(loaded_blocks[SLOT_SPRITES]), SPRITE_HAND, FULL, FULL, 0, bright, 0);
         }
         if (o->state == BOX_CHOOSE) {
-            SheetSpriteDraw(o->x + 208, o->y + 32, MemoryAddress(loaded_blocks[SLOT_SPRITES]), (o->blink >= TICKS(8)) + SPRITE_BUTTON, FULL, FULL, 0, 0);
+            GoOnDraw(o->x + 208, o->y + 32, MemoryAddress(loaded_blocks[SLOT_SPRITES]), SPRITE_BUTTON, o->blink >= TICKS(8));
         }
     }
 }
@@ -540,6 +544,12 @@ void RiderHandsDraw(Object *arg) {
     s32 with_even;
     u16 bright;
 
+    if (o->state == 1 && riders[0].menu_stage == 0) {
+        i = rider_menu.first_open ? 0 : 1;
+        TapColumns(i, (rider_menu.last_open ? 7 : 6) - i, menu_places[0], i * 32 + o->first_x, o->y, 32, 0x38, TAP_TAKES);
+    } else if (o->state == 1) {
+        MachineTapBack(1);
+    }
     if (o->state != 0) {
         for (i = 0; i < player_count; i++) {
             with_odd = 0;

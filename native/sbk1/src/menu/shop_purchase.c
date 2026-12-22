@@ -292,6 +292,8 @@ void ShopConfirmDraw(BuyConfirm *o) {
     sheet = MemoryAddress(loaded_blocks[SHEET_CONFIRM]);
     SheetSpriteDraw(o->x + 0xB0, o->y, sheet, 2, 0x20, 0x20, 0, 0);
     TextDrawColour(o->x + 0x30, o->y + 4, shop_confirm_text, 0, FULL_BRIGHT, 0);
+    TapRows(2, o->answer, o->x + 0x50, o->y + 0x14, 16, 0x40, TAP_TAKES);
+    MachineTapBack(1);
     if (o->answer == 0) {
         bright = FULL_BRIGHT;
     } else {

@@ -1,0 +1,87 @@
+#!/bin/sh
+# package_android.sh: the native game for Android 9 or later on 64-bit ARM (link.sh, Android
+# host, Vulkan renderer). The game's data is made from your cartridge's ROM while it builds
+# and is part of the package.
+#
+#   build/native/sbk1/android-vulkan/Snowboard Kids.apk
+#
+# Saves (the Controller Paks) and keys.cfg are in the app's own folder.
+#
+# Usage: native/sbk1/package_android.sh [--rom FILE] [--icon FILE] [--no-build] [--debuggable]
+#                                       [--install [--device SERIAL]]
+#   --rom FILE    the ROM to build from (default: $SBK_ROM, else references/Snowboard Kids
+#                 (USA).z64)
+#   --icon FILE   the icon, .png, square (none is in the repository; default: $SBK_ICON)
+#   --no-build    package what link.sh built last
+#   --debuggable  for checks: the program's options come with the intent (host_android.c)
+#   --install     put it on the device adb finds, or on --device's
+#   VERSION=1.0 VERSION_CODE=1   the version the app says it is
+#   KEYSTORE, KEYSTORE_PASS, KEY_ALIAS   the key that signs it. Without one a key is made, once:
+#                 build/native/sbk1/android.keystore (keep it: Android replaces an app only by
+#                 one signed with the same key)
+#
+# Needs Android's SDK (ANDROID_HOME: build-tools, a platform, the NDK) and a JDK's keytool.
+set -e
+cd "$(dirname "$0")/../.."
+BUILD=1 DEBUGGABLE= INSTALL= DEVICE= ICON=$SBK_ICON
+while [ $# -gt 0 ]; do
+    case $1 in
+        --rom) SBK_ROM=${2:?package_android: --rom names no file}; export SBK_ROM; shift 2 ;;
+        --icon) ICON=${2:?package_android: --icon names no file}; shift 2 ;;
+        --no-build) BUILD=0; shift ;;
+        --debuggable) DEBUGGABLE=1; shift ;;
+        --install) INSTALL=1; shift ;;
+        --device) DEVICE=${2:?package_android: --device names none}; shift 2 ;;
+        *) echo "package_android: unknown argument $1" >&2; exit 2 ;;
+    esac
+done
+[ -z "$ICON" ] || [ -f "$ICON" ] || { echo "package_android: no icon at $ICON" >&2; exit 1; }
+SDK=${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Library/Android/sdk}}
+[ -d "$SDK" ] || SDK=$HOME/Android/Sdk
+BT=$(ls -d "$SDK"/build-tools/*/ 2>/dev/null | sort -V | tail -1)
+PLATFORM=$(ls -d "$SDK"/platforms/android-*/ 2>/dev/null | sort -V | tail -1)
+[ -x "${BT}aapt2" ] && [ -f "${PLATFORM}android.jar" ] || {
+    echo "package_android: no build-tools or platform in $SDK (ANDROID_HOME)" >&2; exit 1; }
+
+S=native/sbk1
+OUT=build/native/sbk1/android-vulkan
+APK="$OUT/Snowboard Kids.apk"
+if [ $BUILD = 1 ]; then
+    OUT=$OUT HOST=android RENDER=vulkan ROMDATA=embed GFLAG=-g0 $S/link.sh
+fi
+[ -f $OUT/libsnowboardkids.so ] || { echo "package_android: no build at $OUT/libsnowboardkids.so" >&2; exit 1; }
+
+W=$OUT/apk
+rm -rf $W "$APK"
+mkdir -p $W/lib/arm64-v8a $W/res
+cp $OUT/libsnowboardkids.so $W/lib/arm64-v8a/
+NDKBIN=$(dirname "$($S/tools/androidcc.sh -print-prog-name=clang)")
+[ -x "$NDKBIN/llvm-strip" ] || NDKBIN=$(ls -d "$SDK"/ndk/*/toolchains/llvm/prebuilt/*/bin | sort -V | tail -1)
+$S/tools/package_clean.sh "$NDKBIN/llvm-strip" $W/lib/arm64-v8a/libsnowboardkids.so
+
+cp -R $S/android/res/. $W/res/
+cp $S/android/AndroidManifest.xml $W/AndroidManifest.xml
+if [ -n "$ICON" ]; then
+    mkdir -p $W/res/mipmap-xxxhdpi
+    sips -s format png -z 192 192 "$ICON" --out $W/res/mipmap-xxxhdpi/icon.png >/dev/null 2>&1 || cp "$ICON" $W/res/mipmap-xxxhdpi/icon.png
+    sed -i.bak 's#android:label="Snowboard Kids"#& android:icon="@mipmap/icon"#' $W/AndroidManifest.xml
+fi
+"${BT}aapt2" compile --dir $W/res -o $W/res.zip
+"${BT}aapt2" link -o $W/base.apk -I "${PLATFORM}android.jar" --manifest $W/AndroidManifest.xml \
+    --min-sdk-version 28 --target-sdk-version 35 --version-name "${VERSION:-1.0}" --version-code "${VERSION_CODE:-1}" \
+    ${DEBUGGABLE:+--debug-mode} $W/res.zip
+(cd $W && zip -q -0 base.apk lib/arm64-v8a/libsnowboardkids.so)
+"${BT}zipalign" -f -P 16 4 $W/base.apk $W/aligned.apk
+if [ -z "$KEYSTORE" ]; then
+    KEYSTORE=build/native/sbk1/android.keystore KEYSTORE_PASS=android KEY_ALIAS=game
+    [ -f $KEYSTORE ] || keytool -genkeypair -keystore $KEYSTORE -storepass $KEYSTORE_PASS -keypass $KEYSTORE_PASS -alias $KEY_ALIAS \
+        -keyalg RSA -keysize 2048 -validity 20000 -dname "CN=Snowboard Kids" >/dev/null 2>&1
+fi
+KEYSTORE_PASS=${KEYSTORE_PASS:?package_android: KEYSTORE_PASS is not set}; export KEYSTORE_PASS
+"${BT}apksigner" sign --ks "$KEYSTORE" --ks-pass env:KEYSTORE_PASS ${KEY_ALIAS:+--ks-key-alias "$KEY_ALIAS"} --out "$APK" $W/aligned.apk
+rm -f "$APK.idsig"
+"${BT}apksigner" verify "$APK"
+rm -rf $W
+echo "packaged $APK"
+[ -n "$INSTALL" ] || exit 0
+"$SDK/platform-tools/adb" ${DEVICE:+-s "$DEVICE"} install -r "$APK"

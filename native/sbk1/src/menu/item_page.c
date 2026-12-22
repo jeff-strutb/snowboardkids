@@ -159,6 +159,7 @@ void ItemPageLeave(ItemPage *o) {
  * Entry: the page. Exit: menu_answer 1 when it was read to its end.
  */
 void ItemPageUpdate(ItemPage *o) {
+    TapScreen(TAP_TAKES);
     if (o->wait == 0) {
         if (o->status == STATUS_WRITING) {
             o->shown++;

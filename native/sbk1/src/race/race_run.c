@@ -53,11 +53,12 @@ void RaceWaitStart(void) {
 /*
  * @routine 80074864 RacePauseDraw
  * WHAT IT DOES: Draws the pause's window: a heading and three lines.
- * HOW: The chosen line has other colours.
+ * HOW: The chosen line has other colours. The lines are farther apart where they are tapped.
  * Entry: its word, unused. Exit: nothing.
  */
 void RacePauseDraw(void *unused) {
     s32 colours;
+    s32 pitch = MachineTouched() ? 22 : 10; /* (room for a finger) */
 
     SpriteDraw(-20, -16, MemoryAddress(loaded_blocks[31]), 87);
     colours = PLAIN;
@@ -69,12 +70,13 @@ void RacePauseDraw(void *unused) {
     if (pause_choice == LEAVE) {
         colours = CHOSEN;
     }
-    SpriteDrawRecoloured(-28, 10, MemoryAddress(loaded_blocks[31]), 89, colours);
+    SpriteDrawRecoloured(-28, pitch, MemoryAddress(loaded_blocks[31]), 89, colours);
     colours = PLAIN;
     if (pause_choice == AGAIN) {
         colours = CHOSEN;
     }
-    SpriteDrawRecoloured(-28, 20, MemoryAddress(loaded_blocks[31]), 90, colours);
+    SpriteDrawRecoloured(-28, 2 * pitch, MemoryAddress(loaded_blocks[31]), 90, colours);
+    TapRows(3, pause_choice, -40, 4 - pitch / 2, pitch, 80, START);
 }
 
 /*
@@ -109,6 +111,7 @@ void RaceRun(void) {
             RumbleFind(3);
         }
     }
+    MachineScene(race_paused != 0 ? SCENE_PAUSED : SCENE_RACE);
     if (race_paused != 0 && opened == 0) {
         for (i = 0; i < player_count; i++) {
             if (riders[i].is_ghost == 0) {

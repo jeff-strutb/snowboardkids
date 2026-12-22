@@ -76,6 +76,10 @@ void BoardLevelsDraw(Object *arg) {
                     } else {
                         n = 0x1B;
                     }
+                    if (player == 0) {
+                        TapRows(o->count[0], menu_question_step[0] - LEVELS_OPEN, o->x[0][0], o->y[0][0], o->pitch[0], player_count == 1 ? 0x68 : 0x48, TAP_TAKES);
+                        MachineTapBack(1);
+                    }
                     SheetSpriteDrawLit(o->x[player][0], o->y[player][0] + (menu_question_step[player] - LEVELS_OPEN) * o->pitch[player], MemoryAddress(loaded_blocks[SHEET_SELECT]), n, FULL_SIZE, FULL_SIZE, 0, o->glow[player], 0);
                 }
             }

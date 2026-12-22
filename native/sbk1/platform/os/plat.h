@@ -66,6 +66,7 @@ void sbk_gfx_delay(double *all, double *most);
  * has them, and a new state of it written there; nothing where the game keeps no settings */
 void sbk_gfx_window(int *w, int *h, int *full);
 void sbk_gfx_window_keep(int w, int h, int full);
+void sbk_gfx_size(int *w, int *h);          /* the pictures' window, pixels */
 void sbk_gfx_lock(void);                    /* the renderer: one frame or present at a time */
 void sbk_gfx_unlock(void);
 

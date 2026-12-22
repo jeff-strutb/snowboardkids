@@ -173,6 +173,12 @@ void sbk_gfx_init(const char *dir)
     s_win_h = h;
 }
 
+void sbk_gfx_size(int *w, int *h)
+{
+    *w = s_win_w;
+    *h = s_win_h;
+}
+
 void sbk_gfx_lock(void)   { host_mutex_lock(s_gfx); }
 void sbk_gfx_unlock(void) { host_mutex_unlock(s_gfx); }
 
@@ -613,6 +619,7 @@ void sbk_gfx_picture(void)
     display_wait();
     if (presents) {
         if (!rdr_wait(&w, &h)) {
+            shown_w = shown_h = 0;      /* (when there is one again it shows nothing yet) */
             host_sleep_ms(5);
             return;
         }

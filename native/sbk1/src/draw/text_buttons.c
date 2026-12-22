@@ -86,7 +86,7 @@ static s32 WordNext(const u16 *text, char *word) {
  * Entry: the word, the one before it and the one after. Exit: the button, or 0.
  */
 static s32 WordButton(const char *word, const char *before, const char *after) {
-    static const char *const doing[] = { "PRESS", "PRESSING", "HOLD", "DOWN", "RELEASE", "LET", "THE" };
+    static const char *const doing[] = { "PRESS", "PRESSING", "TAP", "TAPPING", "HOLD", "DOWN", "RELEASE", "LET", "THE" };
     s32 done = strcmp(after, "BUTTON") == 0;
     u32 i;
 
@@ -102,6 +102,88 @@ static s32 WordButton(const char *word, const char *before, const char *after) {
     if (strcmp(word, "Z") == 0) return 0x2000;
     if (strcmp(word, "START") == 0) return 0x1000;
     return 0;
+}
+
+#define SAID 6                  /* words of a rule at most */
+
+/* What is said to one who plays with his fingers: words of a text, and what stands for each
+ * of them; "" for none. The first that fits is taken. */
+static const struct { const char *is[SAID + 1], *becomes[SAID]; } finger_words[] = {
+    { { "PRESS", "START", "AND" }, { "TAP", "", "THEN" } },
+    { { "PRESS", "START" }, { "TAP", "" } },
+    { { "PRESSING", "START" }, { "TAPPING", "" } },
+    { { "PRESS", "BUTTON" }, { "TAP", "" } },
+    { { "PRESS", "THE", "A", "REPEATEDLY" }, { "TAP", "", "JUMP", "REPEATEDLY" } },
+    { { "SELECT", "ONE", "OF", "THE", "C", "BUTTONS" }, { "SWIPE", "ANY", "WAY", "ON THE", "RIGHT", "" } },
+    { { "USE", "B" }, { "TAP", "BLUE" } },
+    { { "IS", "PRESSED" }, { "IS", "HELD" } },
+    { { "PRESSING" }, { "TAPPING" } },
+    { { "PRESS" }, { "TAP" } },
+};
+
+/*
+ * WHAT IT DOES: Says a page of a text for one who has no buttons to press: "PRESS" is "TAP".
+ * HOW: By finger_words. What stands between the words stays, colours too; before a word that
+ *   goes, a space or new line goes with it.
+ * Entry: the text; the copy to make. Exit: TRUE when anything of it is another.
+ */
+static s32 FingerWordsSay(const u16 *text, Made *made) {
+    char word[WORD];
+    s32 found = FALSE;
+    s32 taken;
+    s32 fits;
+    s32 i = 0;
+    s32 k;
+    s32 at;
+    u32 rule;
+
+    made->length = 0;
+    made->failed = FALSE;
+    while (text[i] != TEXT_END && text[i] != TEXT_PAGE && !made->failed) {
+        taken = WordRead(&text[i], word);
+        if (taken == 0) {
+            Add(made, text[i]);
+            if (text[i++] == TEXT_COLOUR) {
+                Add(made, text[i++]);
+            }
+            continue;
+        }
+        fits = FALSE;
+        for (rule = 0; rule < sizeof(finger_words) / sizeof(finger_words[0]) && !fits; rule++) {
+            at = i;
+            fits = TRUE;
+            for (k = 0; finger_words[rule].is[k] != NULL && fits; k++) {
+                at += k > 0 ? WordNext(&text[at], word) : 0;
+                at += WordRead(&text[at], word);
+                fits = strcmp(word, finger_words[rule].is[k]) == 0;
+            }
+        }
+        if (!fits) {
+            while (taken-- > 0) {
+                Add(made, text[i++]);
+            }
+            continue;
+        }
+        found = TRUE;
+        rule--;
+        for (k = 0; finger_words[rule].is[k] != NULL; k++) {
+            while (k > 0 && text[i] >= LETTERS) {
+                if (text[i] == TEXT_COLOUR) {
+                    Add(made, text[i++]);
+                    Add(made, text[i++]);
+                } else {
+                    if (finger_words[rule].becomes[k][0] != 0) {
+                        Add(made, text[i]);
+                    }
+                    i++;
+                }
+            }
+            AddName(made, finger_words[rule].becomes[k]);
+            i += WordRead(&text[i], word);
+        }
+    }
+    made->text[made->length] = text[i];
+    return found && !made->failed;
 }
 
 /*
@@ -168,6 +250,8 @@ static void LinesLay(Made *made, s32 width) {
  */
 static const u16 *TextMake(const u16 *text, s32 width, s32 most, s32 brief) {
     static Made made;
+    static Made said;
+    const u16 *own = text;
     char before[WORD];
     char word[WORD];
     char after[WORD];
@@ -183,6 +267,10 @@ static const u16 *TextMake(const u16 *text, s32 width, s32 most, s32 brief) {
     made.failed = FALSE;
     before[0] = 0;
     found = FALSE;
+    if (MachineTouched() && FingerWordsSay(text, &said)) {
+        text = said.text;
+        found = TRUE;
+    }
     i = 0;
     while (text[i] != TEXT_END && text[i] != TEXT_PAGE && !made.failed) {
         taken = WordRead(&text[i], word);
@@ -226,7 +314,7 @@ static const u16 *TextMake(const u16 *text, s32 width, s32 most, s32 brief) {
         }
     }
     if (!found || made.failed) {
-        return text;
+        return own;
     }
     if (LongestLine(made.text, made.length, &lines) > width) {
         LinesLay(&made, width);
@@ -252,4 +340,45 @@ const u16 *TextWithButtons(const u16 *text, s32 width, s32 most) {
         made = TextMake(text, width, most, 1);
     }
     return made != NULL ? made : text;
+}
+
+/*
+ * WHAT IT DOES: Gives a text that tells what to press, in other words where the player uses his
+ *   fingers.
+ * Entry: the text; the other words, capitals, with a / where a new line begins; and as
+ *   TextWithButtons. Exit: as there.
+ */
+const u16 *TextForFingers(const u16 *text, const char *words, s32 width, s32 most) {
+    static Made made;
+    char part[2] = { 0, 0 };
+
+    if (!MachineTouched()) {
+        return TextWithButtons(text, width, most);
+    }
+    made.length = 0;
+    made.failed = FALSE;
+    for (; *words != 0; words++) {
+        if (*words == '/') {
+            Add(&made, TEXT_NEWLINE);
+        } else {
+            part[0] = *words;
+            AddName(&made, part);
+        }
+    }
+    made.text[made.length] = TEXT_END;
+    return made.text;
+}
+
+/*
+ * WHAT IT DOES: Draws the mark that a window waits: the A button going down and up, or, where
+ *   the player uses his fingers, a blinking word for that.
+ * Entry: where the button is, from the middle of the view; the sheet and the first of its two
+ *   pictures; whether the second is due. Exit: nothing.
+ */
+void GoOnDraw(s16 x, s16 y, const SpriteSheet *sheet, u16 button, s32 second) {
+    if (MachineTouched()) {
+        AsciiTextDraw(x - 9, y + 5, (const u8 *)"TAP", 0, second ? 0x60 : 0x100);
+    } else {
+        SheetSpriteDraw(x, y, sheet, button + (second != 0), 0x20, 0x20, 0, 0);
+    }
 }

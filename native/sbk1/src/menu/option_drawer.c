@@ -48,6 +48,8 @@ void OptionDrawerDraw(Object *arg) {
         }
         SheetSpriteDrawLit(o->x, o->upper_y, MemoryAddress(loaded_blocks[SHEET_WINDOW]), 0x17, FULL_SIZE, FULL_SIZE, 0, alpha, 0);
         if (menu_question_step[0] == DRAWER_OPEN || menu_question_step[0] == DRAWER_OPEN_LOW) {
+            TapRows(2, menu_question_step[0] - DRAWER_OPEN, o->x, o->upper_y, 16, 0x50, TAP_TAKES);
+            MachineTapBack(1);
             SheetSpriteDrawLit(o->x, o->upper_y + menu_question_step[0] * 0x10 - 0x30, MemoryAddress(loaded_blocks[SHEET_WINDOW]), 0x12, FULL_SIZE, FULL_SIZE, 0, o->glow, 0);
         }
     }

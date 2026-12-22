@@ -478,6 +478,14 @@ void AsciiTextDraw(s16 x, s16 y, const u8 *text, u16 palette, u16 bright);
 
 /* draw/text_buttons.c */
 const u16 *TextWithButtons(const u16 *text, s32 width, s32 most);
+const u16 *TextForFingers(const u16 *text, const char *words, s32 width, s32 most);
+void GoOnDraw(s16 x, s16 y, const SpriteSheet *sheet, u16 button, s32 second);
+
+/* menu/tap_rows.c */
+#define TAP_TAKES 0x8000        /* A */
+void TapRows(s32 count, s32 cursor, s32 x, s32 y, s32 pitch, s32 width, s32 press);
+void TapColumns(s32 first, s32 count, s32 cursor, s32 x, s32 y, s32 pitch, s32 height, s32 press);
+void TapScreen(s32 press);
 
 /* draw/tile_map.c */
 void MapViewerInit(struct MapViewer *o);

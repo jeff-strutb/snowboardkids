@@ -20,6 +20,22 @@ void MachineFrameDraw(const Gfx *list);
 void MachinePictureEdges(s32 *left, s32 *top, s32 *right, s32 *bottom);
 void MachineViewOpens(f32 *across, f32 *down);
 
+/* A screen that is touched (os/touch.c). What goes on, told every tick that it does: somebody
+ * rides, and has the controls over the picture; a race goes on, with nobody at them; it is
+ * paused. Anything else is a menu */
+enum { SCENE_MENU, SCENE_RIDES, SCENE_RACE, SCENE_PAUSED };
+void MachineScene(s32 scene);
+/* what he who rides has to use: something for the red button, and for the blue one */
+void MachineHolds(s32 red, s32 blue);
+/* What a menu has to tap, told every tick that it can be taken: its number in the menu; the
+ * button that moves the cursor a step closer, 0 when it is there; the buttons that take it
+ * then, 0 while the menu does not heed them yet; and where it is, from the middle of the
+ * screen. None of it does anything elsewhere */
+void MachineTap(s32 id, s32 way, s32 press, s32 x, s32 y, s32 w, s32 h);
+void MachineTapBack(s32 ready);             /* B is the way back from here; 0 not heeded yet */
+/* 1 where the player uses his fingers: texts and lines may be made for them */
+s32 MachineTouched(void);
+
 /* the controllers: a bit for each port that has one; all four as they are now */
 u8 MachinePadsPresent(void);
 void MachinePadsRead(OSContPad pads[4]);

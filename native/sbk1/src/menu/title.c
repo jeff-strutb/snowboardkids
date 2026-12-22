@@ -158,6 +158,7 @@ void TitleRun(void) {
                 SongPlay(0);
             }
         }
+        TapRows(3, current_task->cursor, -0x2C, 0x20, 16, 0x58, BTN_A);
         if ((buttons_pressed[0] & PRESS_UP) && current_task->cursor != 0) {
             current_task->cursor--;
             SoundPlay(SND_MOVE, VOLUME);
@@ -300,6 +301,8 @@ void TitleSecondMenuRun(void) {
     screen_dark -= TickStep(16);
     if (screen_dark < 0) {
         screen_dark = 0;
+        TapRows(3, scene_signal, -0x30, -0x20, 0x18, 0x60, BTN_A);
+        MachineTapBack(1);
         if ((buttons_pressed[0] & PRESS_UP) && scene_signal != 0) {
             SoundPlay(SND_MOVE, VOLUME);
             scene_signal--;
@@ -397,6 +400,29 @@ void OptionsSetup(void) {
 }
 
 /*
+ * WHAT IT DOES: Tells what of the menu of switches there is to tap.
+ * HOW: Each side of a switch goes to its line and then turns it that way; the line's name turns
+ *   it to the other side.
+ */
+static void OptionsTaps(void) {
+    s32 left[3];
+    s32 i;
+    s32 way;
+
+    left[0] = laps_choosable != 0;
+    left[1] = course_boxes_off == 0;
+    left[2] = course_coins_off == 0;
+    for (i = 0; i < 3; i++) {
+        way = i < scene_signal ? 0x0800 : i > scene_signal ? 0x0400 : 0;
+        MachineTap(i, way, left[i] ? 0x0100 : 0x0200, -0x78, i * 0x18 - 0x14, 0x84, 0x18);
+        MachineTap(i + 4, way, 0x0200, 0x0C, i * 0x18 - 0x14, 0x38, 0x18);
+        MachineTap(i + 8, way, 0x0100, 0x44, i * 0x18 - 0x14, 0x38, 0x18);
+    }
+    MachineTap(3, scene_signal != 3 ? 0x0400 : 0, BTN_A, -0x68, 0x44, 0xD0, 0x18);
+    MachineTapBack(1);
+}
+
+/*
  * @routine 80002A1C OptionsRun
  * WHAT IT DOES: Runs the menu of switches: three of them and the way back.
  * HOW: Up and down choose a line, right and left turn its switch; B goes to
@@ -408,6 +434,7 @@ void OptionsRun(void) {
     screen_dark -= TickStep(16);
     if (screen_dark < 0) {
         screen_dark = 0;
+        OptionsTaps();
         if ((buttons_pressed[0] & PRESS_UP) && scene_signal != 0) {
             scene_signal--;
             SoundPlay(SND_MOVE, VOLUME);

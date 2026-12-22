@@ -366,10 +366,14 @@ void PakWindowsDraw(Object *arg) {
                 AsciiTextDraw(o->x[i] + 2, o->y[i] + 16, pak_absent_text, 7, o->bright[i]);
             } else {
                 text = pak_window_texts[pak_findings[i]];
-                TextDrawColour(o->x[i] + 2, o->y[i] + 16, text, 1, o->bright[i], 0);
+                TextDrawColour(o->x[i] + 2, o->y[i] + 16, TextWithButtons(text, 14, 3), 1, o->bright[i], 0);
             }
             if (o->bright[i] == BRIGHT && box->state == TEXT_READY && (pak_findings[i] == PAK_ASK_AGAIN || (pak_findings[i] >= PAK_UNREADABLE && pak_findings[i] != PAK_DONE && menu_question_step[i] == 0))) {
-                SheetSpriteDraw(o->x[i] + 112, o->y[i] + 32, MemoryAddress(loaded_blocks[SLOT_SPRITES]), (o->blink >= TICKS(8)) + SPRITE_BUTTON, FULL, FULL, 0, 0);
+                if (i == 0) {
+                    GoOnDraw(o->x[i] + 112, o->y[i] + 32, MemoryAddress(loaded_blocks[SLOT_SPRITES]), SPRITE_BUTTON, o->blink >= TICKS(8));
+                } else {
+                    SheetSpriteDraw(o->x[i] + 112, o->y[i] + 32, MemoryAddress(loaded_blocks[SLOT_SPRITES]), (o->blink >= TICKS(8)) + SPRITE_BUTTON, FULL, FULL, 0, 0);
+                }
             }
         }
     }
@@ -490,6 +494,9 @@ void PakAnswersDraw(Object *arg) {
                     bright = BRIGHT;
                 }
                 SheetSpriteDrawLit(o->x[i], o->first_y[i], MemoryAddress(loaded_blocks[SLOT_SPRITES]), pak_answer_sprites[(pak_findings[i] - PAK_UNREADABLE) * 2], FULL, FULL, 0, bright, 0);
+                if (i == 0 && (menu_question_step[i] == ANSWER_1 || menu_question_step[i] == ANSWER_2)) {
+                    TapRows(2, menu_question_step[i] - ANSWER_1, o->x[i], o->first_y[i], 16, 0x60, TAP_TAKES);
+                }
                 if (menu_question_step[i] == ANSWER_1 || menu_question_step[i] == ANSWER_2) {
                     SheetSpriteDrawLit(o->x[i], o->first_y[i] + menu_question_step[i] * 16 - 48, MemoryAddress(loaded_blocks[SLOT_SPRITES]), SPRITE_HAND, FULL, FULL, 0, o->hand_bright[i], i + 7);
                 }

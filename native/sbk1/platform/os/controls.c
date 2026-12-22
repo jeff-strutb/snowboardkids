@@ -16,6 +16,7 @@
 #include "sbk.h"
 #include "plat.h"
 #include "controls.h"
+#include "touch.h"
 
 #define PADS 4
 #define SETTLES 120             /* retraces */
@@ -63,6 +64,14 @@ static void pad_name(int player, char *out, size_t n)
         else if (*c < ' ' || *c > '_')
             *c = ' ';
     }
+}
+
+/* what a player without a game controller has */
+static const char *without(int player)
+{
+    if (sbk_touch_there())
+        return player == 0 ? "TOUCH" : "NO CONTROLLER";
+    return player < SBK_KEY_PLAYERS ? "KEYBOARD" : "NO CONTROLLER";
 }
 
 /* how its buttons are marked: 0 as an Xbox pad's, 1 a PlayStation's, 2 a Nintendo's */
@@ -141,7 +150,7 @@ static void page_lines(void)
     line(-32, -100, CONTROLS_TITLE, "CONTROLS");
     pad_name(s_player, cell, 20);
     snprintf(text, sizeof text, "< PLAYER %d >  %s", s_player + 1,
-             cell[0] ? cell : s_player < SBK_KEY_PLAYERS ? "KEYBOARD" : "NO CONTROLLER");
+             cell[0] ? cell : without(s_player));
     line(-140, -89, s_row == ROW_PLAYER ? CONTROLS_CHOSEN : CONTROLS_PLAIN, text);
     for (in = 0; in < SBK_INPUTS; in++) {
         int row = ROW_INPUTS + in, on = s_row == row;
@@ -175,8 +184,16 @@ static void page_lines(void)
     }
     line(-140, 69, s_row == ROW_DEFAULTS ? CONTROLS_CHOSEN : CONTROLS_PLAIN, "DEFAULTS");
     line(-140, 77, s_row == ROW_BACK ? CONTROLS_CHOSEN : CONTROLS_PLAIN, "BACK TO THE GAME");
+    if (sbk_touch_shown() && !s_asks) {
+        for (in = 0; in < ROWS; in++)
+            MachineTap(in, in < s_row ? 0x0800 : in > s_row ? 0x0400 : 0, 0x8000, -140,
+                       in == ROW_PLAYER ? -89 : in == ROW_DEFAULTS ? 69 : in == ROW_BACK ? 77 : -78 + (in - ROW_INPUTS) * 8, 280, 8);
+        MachineTapBack(1);
+    }
     if (s_asks)
         snprintf(text, sizeof text, "%s: AS IT WAS", s_by_pad ? button_name(s_player, SBK_PAD_VIEW) : "ESC");
+    else if (sbk_touch_shown())
+        snprintf(text, sizeof text, "TAP: CHANGE   SWIPE: MOVE");
     else if (s_by_pad)
         snprintf(text, sizeof text, "%s: CHANGE   %s: BACK", button_name(s_player, SBK_PAD_A), button_name(s_player, SBK_PAD_B));
     else
@@ -216,11 +233,13 @@ static void news_lines(void)
             last = i;
     for (i = 0; i <= last; i++) {
         snprintf(text, sizeof text, "PLAYER %d: %s", i + 1,
-                 shown[i][0] ? shown[i] : i < SBK_KEY_PLAYERS ? "KEYBOARD" : "NO CONTROLLER");
+                 shown[i][0] ? shown[i] : without(i));
         line(-136, -100 + i * 8, CONTROLS_PLAIN, text);
     }
     if (shown[0][0] && sbk_button_free(0, SBK_PAD_VIEW))
         snprintf(text, sizeof text, "%s: CONTROLS", button_name(0, SBK_PAD_VIEW));
+    else if (sbk_touch_there())
+        return;
     else
         snprintf(text, sizeof text, "TAB: CONTROLS");
     line(-136, -100 + i * 8, CONTROLS_TITLE, text);
@@ -236,6 +255,14 @@ s32 MachineButtonName(s32 button, char *name, s32 size, s32 brief)
 {
     unsigned held;
     int pad = s_pad_last, in, n, code;
+    if (sbk_touch_shown()) {
+        const char *is = button == 0x8000 ? "JUMP" : button == 0x4000 ? "BLUE" : button == 0x2000 ? "RED"
+                         : button == 0x000F ? "SWIPE" : NULL;
+        if (!is)
+            return BUTTON_AS_IT_IS;
+        snprintf(name, (size_t)size, "%s", is);
+        return BUTTON_IS_PADS;
+    }
     if (!sbk_devices())
         return BUTTON_AS_IT_IS;
     if (pad < 0)
@@ -382,11 +409,17 @@ s32 MachineControlsRun(void)
     int i, vk, first = s_open;
     for (i = 0; i < PADS; i++) {
         sbk_controller(i, &held[i]);
+        if (held[i] & ~s_held[i] && i == 0)
+            sbk_touch_hide();
+        if (i == 0 && s_open)
+            held[i] |= sbk_touch_page(s_asks);
         pressed[i] = held[i] & ~s_held[i];
         s_held[i] = held[i];
         all |= held[i] & ways;
     }
     vk = sbk_key_pop();
+    if (vk)
+        sbk_touch_hide();
     if (pressed[0])
         s_pad_last = 1;
     else if (vk)

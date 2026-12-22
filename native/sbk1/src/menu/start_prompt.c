@@ -11,7 +11,7 @@ extern s16 frame_counter;        /* counts ticks */
  * @routine 8005408C StartPromptDraw
  * WHAT IT DOES: Writes the line, or that there is no controller.
  * HOW: The second has a palette of its own. The first names the player's own key or
- *   button.
+ *   button, or says where a finger will do.
  * Entry: nothing. Exit: nothing.
  */
 void StartPromptDraw(Object *o) {
@@ -22,6 +22,9 @@ void StartPromptDraw(Object *o) {
     if (controller_count != 0) {
         kind = MachineButtonName(START_BUTTON, name, sizeof(name), 0);
         snprintf(text, sizeof(text), "Push %s %s", kind == BUTTON_AS_IT_IS ? "Start" : name, kind == BUTTON_IS_KEY ? "Key" : "Button");
+        if (MachineTouched()) {
+            snprintf(text, sizeof(text), "Tap to Start");
+        }
         SmallLettersWrite(-(s32)strlen(text) * LETTER / 2, 0x38, text, 0);
     } else {
         SmallLettersWrite(-0x5C, 0x38, "No Control Pad detected", 1);

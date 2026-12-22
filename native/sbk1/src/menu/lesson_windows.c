@@ -188,6 +188,11 @@ void LessonAnswersUpdate(AnswerWindow *o) {
     u16 old;
 
     old = o->choice;
+    if (lesson_tried != LAST_LESSON) {
+        TapRows(ANSWERS, o->choice, o->x + 8, o->y + 0x18, TILE, 0x50, TAP_TAKES);
+    } else {
+        TapRows(ANSWERS - 1, o->choice - 1, o->x + 8, o->y + 0x20, TILE, 0x50, TAP_TAKES);
+    }
     if (buttons_pressed[0] & BUTTON_UP) {
         if (lesson_tried != LAST_LESSON) {
             if (o->choice != ANSWER_GO_ON) {
@@ -325,7 +330,7 @@ void LessonTextDraw(Object *arg) {
         }
     }
     if ((o->state == SAID_ALL || o->state == SAID_PAGE) && menu_answer == 0) {
-        SheetSpriteDraw(o->x + 0xF4, o->y + 0x48, SHEET, o->blink >= TICKS(8), FULL_SIZE, FULL_SIZE, 0, 0);
+        GoOnDraw(o->x + 0xF4, o->y + 0x48, SHEET, 0, o->blink >= TICKS(8));
     }
 }
 
@@ -358,6 +363,7 @@ void LessonTextUpdate(TextWindow *o) {
     const u16 *p;
     u16 c;
 
+    TapScreen(TAP_TAKES);
     switch (o->state) {
     case SAYING:
         if ((buttons_pressed[0] & BUTTON_A) || (buttons_pressed[0] & BUTTON_START)) {

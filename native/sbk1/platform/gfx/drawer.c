@@ -42,6 +42,7 @@
 #include "drawer.h"
 #include "frames.h"
 #include "sky.h"
+#include "touch.h"
 #include "../render/rdr.h"
 #include "../render/rdr_batch.h"
 #include "../render/png.h"
@@ -129,6 +130,10 @@ static float mixf(float a, float b) { return a + (b - a) * s_k; }
 /* What is seen of the plane the console's 320 by 240 lie in: left, top, right, bottom. The
  * console's own picture is all of that; one that fills the window is wider or higher. */
 static float s_seen[4] = { 0, 0, FRAME_W, FRAME_H };
+
+/* how much of it at each side is under a camera or a round corner: figures that keep to a side
+ * stay clear of it */
+static float s_safe[4];
 
 #define MID_X   160.0f
 #define MID_Y   120.0f
@@ -260,7 +265,8 @@ static void space_set(int kind, float open, const float at[4])
  *
  * What stays in the middle and slides out over an edge of the space goes as much farther as
  * the window's edge is farther, so that it is out of sight when it was out of sight there. */
-static void placed(int how, float *p0, float *p1, float b0, float b1, float at0, float at1, float to0, float to1, float d)
+static void placed(int how, float *p0, float *p1, float b0, float b1, float at0, float at1, float to0, float to1, float d,
+                   float safe0, float safe1)
 {
     float c = (at0 + at1) / 2, side = (at1 - at0) / 8, m;
     switch (how) {
@@ -272,9 +278,9 @@ static void placed(int how, float *p0, float *p1, float b0, float b1, float at0,
     case GX_PLACE_SIDE:
         m = how == GX_PLACE_EACH ? (*p0 + *p1) / 2 : (b0 + b1) / 2;
         if (m < c - side)
-            d = to0 - at0;
+            d = to0 - at0 + safe0;
         else if (m > c + side)
-            d = to1 - at1;
+            d = to1 - at1 - safe1;
         break;
     default:
         if (b0 < at0 && b1 <= at1 && b1 > b0)
@@ -305,9 +311,11 @@ static void rect_place(float r[4], const Frame *f, const Gfx *c, const FramePart
     if (s_page.line && s_kind == GX_SPACE_SCREEN)
         dy = b[1] + b[3] < 2 * s_page.line ? s_page.up : s_page.down;
     placed(s_place == GX_PLACE_SIDE_MIDDLE ? GX_PLACE_SIDE : s_place, &r[0], &r[2], b[0], b[2],
-           s_space.at[0], s_space.at[2], s_space.to[0], s_space.to[2], s_space.dx);
+           s_space.at[0], s_space.at[2], s_space.to[0], s_space.to[2], s_space.dx,
+           s_space.to[0] <= s_seen[0] ? s_safe[0] : 0, s_space.to[2] >= s_seen[2] ? s_safe[2] : 0);
     placed(s_place == GX_PLACE_SIDE_MIDDLE ? GX_PLACE_MIDDLE : s_place, &r[1], &r[3], b[1], b[3],
-           s_space.at[1], s_space.at[3], s_space.to[1], s_space.to[3], dy);
+           s_space.at[1], s_space.at[3], s_space.to[1], s_space.to[3], dy,
+           s_space.to[1] <= s_seen[1] ? s_safe[1] : 0, 0);
 }
 
 /* what is cut away around what is drawn: the scissor, in the picture's pixels */
@@ -1703,7 +1711,7 @@ int sbk_draw_start(void)
 
 void sbk_draw_frame(Frame *f, const Frame *older, float k, int w, int h)
 {
-    int fresh = !f->has_state;
+    int fresh = !f->has_state, ww = w, wh = h, i;
     if (older && fresh)                               /* (blended colours are not carried on) */
         sbk_frame_skip(f);
     else if (fresh)
@@ -1714,9 +1722,13 @@ void sbk_draw_frame(Frame *f, const Frame *older, float k, int w, int h)
     s_tris = 0;
     s_tri_old = 1;                                    /* (so that its textures count as used in this frame) */
     s_depth_used = 0;
-    if (gx_fills)
+    memset(s_safe, 0, sizeof s_safe);
+    if (gx_fills) {
         sbk_picture_seen(w, h, s_seen);
-    else
+        sbk_touch_safe(w, h, s_safe);
+        for (i = 0; i < 4; i++)
+            s_safe[i] *= (s_seen[2] - s_seen[0]) / (float)w;
+    } else
         rdr_target_size(w, h, FRAME_W, FRAME_H, &w, &h);
     page_set(f->page);
     port_set();
@@ -1726,6 +1738,7 @@ void sbk_draw_frame(Frame *f, const Frame *older, float k, int w, int h)
     run(f->list, 0);
     if (fresh && !older)
         s_carried = s_now;
+    sbk_touch_draw(s_seen[2] - s_seen[0], s_seen[3] - s_seen[1], w, h, ww, wh);
     textures_trim();
     rdr_frame_end();
 }

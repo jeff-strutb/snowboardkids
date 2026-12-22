@@ -1,0 +1,48 @@
+# The iPhone and iPad app (xcodegen): main.m over libsnowboardkids.a (link.sh, HOST=ios) and
+# the icon, when there is one. package_ios.sh writes it out with the values in ${...}, makes
+# the project in the build's folder from it and builds that.
+name: SnowboardKids
+options:
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: "${SBK_TEAM}"
+    CODE_SIGN_STYLE: Automatic
+targets:
+  SnowboardKids:
+    type: application
+    platform: iOS
+    sources:
+      - path: ${SBK_ROOT}/native/sbk1/ios/main.m
+      - path: Assets.xcassets
+        optional: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: "${SBK_BUNDLE_ID}"
+        PRODUCT_NAME: "Snowboard Kids"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: "${SBK_ICON_NAME}"
+        LIBRARY_SEARCH_PATHS: "$(SRCROOT)"
+        OTHER_LDFLAGS: "-lsnowboardkids -framework UIKit -framework Foundation -framework QuartzCore -framework Metal
+          -framework AudioToolbox -framework AVFoundation -framework GameController -framework CoreHaptics"
+        GENERATE_INFOPLIST_FILE: NO
+        DEAD_CODE_STRIPPING: YES
+        DEBUG_INFORMATION_FORMAT: dwarf
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: "Snowboard Kids"
+        CFBundleShortVersionString: "${SBK_VERSION}"
+        CFBundleVersion: "${SBK_VERSION}"
+        LSApplicationCategoryType: public.app-category.racing-games
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UIStatusBarHidden: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationLandscapeLeft]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationLandscapeRight, UIInterfaceOrientationLandscapeLeft]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UIRequiredDeviceCapabilities: [arm64, metal]
+        CADisableMinimumFrameDurationOnPhone: true
+        GCSupportsControllerUserInteraction: true

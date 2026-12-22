@@ -77,6 +77,7 @@ extern u16 three_player_text[];
 extern u16 four_player_text[];
 extern u8 choice_blink;           /* counts ticks once a line is chosen, from the first frame's end */
 extern u8 player_count;           /* how many play */
+extern u8 controller_count;       /* how many controllers there are: as many lines */
 extern s32 scene_signal;          /* 1 when the hand may go */
 extern MenuTask *current_task;        /* the task being run */
 
@@ -125,7 +126,7 @@ void QuestionBoxDraw(struct QuestionBox *o) {
     i = text;
     TextDrawColour(o->x, o->y, question_box_texts[i], 0, o->bright, 0);
     if (o->state == 1 || o->state == 6) {
-        SheetSpriteDraw(o->x + 208, o->y + 32, MemoryAddress(loaded_blocks[SLOT_SPRITES]), (o->blink >= TICKS(8)) + SPRITE_BUTTON, FULL, FULL, 0, 0);
+        GoOnDraw(o->x + 208, o->y + 32, MemoryAddress(loaded_blocks[SLOT_SPRITES]), SPRITE_BUTTON, o->blink >= TICKS(8));
     }
 }
 
@@ -617,6 +618,9 @@ void FourPlayerLineInit(PlayerLine *o) {
  * Entry: the object. Exit: nothing.
  */
 void PlayerHandDraw(PlayerHand *o) {
+    if (choice_blink == 0) {
+        TapRows(controller_count, player_count - 1, o->x, o->y, 32, 0xD8, TAP_TAKES);
+    }
     SheetSpriteDrawLit(o->x, o->y + player_count * 32 - 32, MemoryAddress(loaded_blocks[SLOT_SPRITES]), SPRITE_HAND, FULL, FULL, 0, o->bright, 0);
 }
 

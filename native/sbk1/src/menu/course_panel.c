@@ -53,6 +53,7 @@ extern u16 course_texts[][74];    /* the text about each */
 extern u8 skill_course_menu;           /* 1: the course menu of a skill game */
 extern u8 extra_courses;           /* how many courses are open beyond the six */
 extern u16 course_count;          /* how many courses the list has */
+extern s32 scene_signal;    /* how many pictures or panels are at rest this frame */
 extern s16 course;          /* the entry the cursor is on */
 extern u8 player_count;           /* how many play */
 
@@ -65,6 +66,10 @@ extern u8 player_count;           /* how many play */
 void CourseCursorDraw(CourseCursor *o) {
     if (o->state < 3) {
         SheetSpriteDrawLit(o->x, o->y + course * o->step, SPRITES, 0x12, 0x20, 0x20, 0, o->alpha, 0);
+        if (o->state == 1) {
+            TapRows(course_count + 1, course, o->x - 0x10, o->y, o->step, 0x78, scene_signal == course_count + 1 ? TAP_TAKES : 0);
+            MachineTapBack(scene_signal == course_count + 1);
+        }
     }
 }
 
@@ -576,7 +581,7 @@ void CourseTextDraw(CourseText *o) {
     text = course_texts[course];
     TextDrawColour(o->x, o->y, text, 1, o->alpha, 0);
     if (o->state == 2) {
-        SheetSpriteDraw(o->x + 0x60, o->y + 0x40, ICON_SPRITES, (o->phase >= TICKS(8)) + 5, 0x20, 0x20, 0, 0);
+        GoOnDraw(o->x + 0x60, o->y + 0x40, ICON_SPRITES, 5, o->phase >= TICKS(8));
     }
 }
 

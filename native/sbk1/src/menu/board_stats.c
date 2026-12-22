@@ -104,6 +104,11 @@ void BoardStatsDraw(Object *arg) {
                 } else {
                     i = 1;
                 }
+                if (player == 0 && MachineTouched()) {
+                    /* (the picture says to press B) */
+                    AsciiTextDraw(board_marks_number_places[i][0], board_marks_number_places[i][1], (u8 *)"TAP <\nTO CANCEL", 0, o->alpha);
+                    continue;
+                }
                 SheetSpriteDrawLit(board_marks_number_places[i][(player & 1) * 2] + (player >= 2) * HALF_WIDTH, board_marks_number_places[i][(player & 1) * 2 + 1], MemoryAddress(loaded_blocks[SHEET_SELECT]), 0x12, FULL_SIZE, FULL_SIZE, 0, o->alpha, 0);
             }
         }

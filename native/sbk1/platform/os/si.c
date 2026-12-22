@@ -28,6 +28,10 @@
  *     controller RETRACE N [NAME]  player N's game controller comes, of that name, or goes
  *     button RETRACE N NAME        and that button of it is pressed
  *
+ * and for the pad on a screen that is touched (touch.c), which makes the screen one:
+ *
+ *     touch RETRACE FINGER down|move|up [X Y]     where, 0 to 1 across and down the window
+ *
  * A scripted run's Controller Paks are empty ones in memory (main.c). */
 #include <math.h>
 #include <stdio.h>
@@ -38,6 +42,7 @@
 #include "plat.h"
 #include "sbk_keys.h"
 #include "controls.h"
+#include "touch.h"
 
 #define PADS 4
 #define NO_CONTROLLER 8             /* the error the console's library gives for an empty port */
@@ -452,6 +457,15 @@ static Press *s_press;
 static int s_presses, s_pressed;    /* how many there are; and that were done */
 static struct { int there; char name[32]; unsigned buttons; uint32_t until; } s_acted[PADS];
 
+/* and with the fingers */
+typedef struct Touch {
+    uint32_t retrace;
+    int finger, what;               /* HOST_TOUCH_* */
+    float x, y;
+} Touch;
+static Touch *s_touch;
+static int s_touches, s_touched;    /* how many there are; and that were done */
+
 int sbk_scripted(void) { return s_script_on; }
 
 static void script_wrong(const char *path, int line, const char *what)
@@ -528,6 +542,28 @@ void sbk_script_load(const char *path)
             s_press[s_presses++] = p;
             continue;
         }
+        if (!strcmp(w[0], "touch")) {
+            Touch t;
+            memset(&t, 0, sizeof t);
+            t.what = n < 4 ? -1 : !strcmp(w[3], "down") ? HOST_TOUCH_DOWN : !strcmp(w[3], "move") ? HOST_TOUCH_MOVED
+                     : !strcmp(w[3], "up") ? HOST_TOUCH_UP : -1;
+            if (t.what < 0 || (t.what != HOST_TOUCH_UP && n != 6))
+                script_wrong(path, at, "a finger's line is touch RETRACE FINGER down|move|up [X Y]");
+            t.retrace = (uint32_t)strtoul(w[1], NULL, 10);
+            t.finger = atoi(w[2]);
+            if (n == 6) {
+                t.x = (float)atof(w[4]);
+                t.y = (float)atof(w[5]);
+            }
+            if (s_touches && s_touch[s_touches - 1].retrace > t.retrace)
+                script_wrong(path, at, "the fingers' lines go from one retrace to a later one");
+            s_touch = (Touch *)realloc(s_touch, (size_t)(s_touches + 1) * sizeof(Touch));
+            if (!s_touch)
+                script_wrong(path, at, "no memory");
+            s_touch[s_touches++] = t;
+            sbk_touch_script();
+            continue;
+        }
         if ((w[0][0] == 'p' || w[0][0] == 'P') && w[0][1] >= '1' && w[0][1] < '1' + PADS && !w[0][2]) {
             player = w[0][1] - '1';
             first = 1;
@@ -564,10 +600,12 @@ void sbk_script_load(const char *path)
         s_event[player][s_events[player]++] = e;
     }
     fclose(f);
-    if (s_script_pads == 0)
+    if (s_script_pads == 0) {
+        s_script_pads = s_touches > 0;
         for (at = 0; at < PADS; at++)
             if (s_events[at])
                 s_script_pads = at + 1;
+    }
 }
 
 /* a player's line at this retrace, NULL before his first */
@@ -601,6 +639,16 @@ static void presses_do(void)
             s_acted[p->player].buttons |= 1u << p->code;
             s_acted[p->player].until = now + PRESS_LASTS;
         }
+    }
+}
+
+static void touches_do(void)
+{
+    int w, h;
+    sbk_gfx_size(&w, &h);
+    for (; s_touched < s_touches && s_touch[s_touched].retrace <= sbk_frame(); s_touched++) {
+        const Touch *t = &s_touch[s_touched];
+        sbk_touch_finger(t->finger, t->what, t->x * (float)w, t->y * (float)h);
     }
 }
 
@@ -667,7 +715,7 @@ u8 MachinePadsPresent(void)
         return there;
     }
     for (i = 0; i < PADS; i++)
-        if (i < 2 || host_pad_there(i))
+        if (i < (sbk_touch_there() ? 1 : 2) || host_pad_there(i))      /* (the keyboard's two, or the fingers' one) */
             there |= (u8)(1 << i);
     return there;
 }
@@ -675,7 +723,7 @@ u8 MachinePadsPresent(void)
 void MachinePadsRead(OSContPad pads[4])
 {
     u8 there = MachinePadsPresent();
-    State keys[SBK_KEY_PLAYERS];
+    State keys[SBK_KEY_PLAYERS], fingers = { 0, 0, 0 };
     int i;
     memset(pads, 0, PADS * sizeof pads[0]);
     sbk_os_lock();
@@ -684,6 +732,13 @@ void MachinePadsRead(OSContPad pads[4])
     for (i = 0; i < 256; i++)
         s_vk[i] &= (uint8_t)~KEY_FRESH;     /* (read) */
     sbk_os_unlock();
+    if (sbk_touch_there()) {
+        float x, y;
+        if (s_script_on)
+            touches_do();
+        sbk_touch_read(&fingers.buttons, &x, &y);
+        console_stick(x, -y, &fingers);
+    }
     for (i = 0; i < PADS; i++) {
         State s = { 0, 0, 0 };
         if (!(there >> i & 1)) {
@@ -709,6 +764,13 @@ void MachinePadsRead(OSContPad pads[4])
                     s.x = k.x;
                     s.y = k.y;
                 }
+            }
+        }
+        if (i == 0) {
+            s.buttons |= fingers.buttons;
+            if (fingers.x || fingers.y) {
+                s.x = fingers.x;
+                s.y = fingers.y;
             }
         }
         s_quiet[i] &= s.buttons;
@@ -744,6 +806,7 @@ void sbk_input_release(void)
     sbk_os_lock();
     memset(s_vk, 0, sizeof s_vk);
     sbk_os_unlock();
+    sbk_touch_release();
     for (i = 0; i < PADS; i++)
         MachineRumbleSet(i, 0);
 }

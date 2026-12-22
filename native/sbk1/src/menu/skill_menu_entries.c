@@ -33,6 +33,7 @@ enum { SHEET_MENU = 33 };
 extern u8 choice_blink;     /* ticks since the pick, 0 before it */
 extern u8 menu_cancelled;     /* the menu is being left without a pick */
 extern u8 skill_game;     /* the entry the cursor is on */
+extern s32 scene_signal;    /* how many pictures or panels are at rest this frame */
 
 /*
  * @routine 80029200 SkillMenuEntriesDraw
@@ -56,6 +57,10 @@ void SkillMenuEntriesDraw(MenuEntries *arg) {
         }
         sheet = MemoryAddress(loaded_blocks[SHEET_MENU]);
         SheetSpriteDraw(o->x[i], arg->y + i * 24, sheet, i + 13, 0x20, 0x20, 0, flash);
+    }
+    if (o->state == WAIT && choice_blink == 0) {
+        TapRows(o->count, skill_game, ENTRY_X, o->y, 24, 0x68, scene_signal == o->count ? TAP_TAKES : 0);
+        MachineTapBack(scene_signal == o->count);
     }
 }
 

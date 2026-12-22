@@ -392,6 +392,9 @@ void CourseSelectRun(void) {
  */
 void CourseSelectConfirm(void) {
     if (riders[0].menu_stage < 3) {
+        if (course_menu.confirm == 2) {
+            MachineTapBack(1);
+        }
         switch (course_menu.confirm) {
         case 2:
             if (buttons_pressed[0] & BTN_B) {

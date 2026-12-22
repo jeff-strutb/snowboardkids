@@ -10,6 +10,15 @@ OBJECT_FITS(StartSign);
 
 extern s32 scene_signal;       /* what the race waits for, one bit each */
 
+/* The controls on a screen that is touched are there from the first sign on, for one who rides
+ * himself; the first rider tells it once he is off (RiderInputRead). */
+static void ControlsShow(void) {
+    if (riders[0].run_playing == 0) {
+        MachineScene(SCENE_RIDES);
+        MachineHolds(riders[0].shot_count != 0 || riders[0].shots_left != 0, riders[0].item != 0);
+    }
+}
+
 /*
  * @routine 80069890 StartSignDrawFirst
  * WHAT IT DOES: Draws the first sign.
@@ -62,6 +71,7 @@ void StartSignCloseSecond(StartSign *o) {
  * Entry: the object. Exit: nothing.
  */
 void StartSignShowSecond(StartSign *o) {
+    ControlsShow();
     if (o->shrink != 0) {
         o->shrink--;
     }
@@ -83,6 +93,7 @@ void StartSignShowSecond(StartSign *o) {
  * Entry: the object. Exit: nothing.
  */
 void StartSignCloseFirst(StartSign *o) {
+    ControlsShow();
     o->shrink++;
     if (o->shrink == TICKS(4)) {
         SoundPlay(0x4C, 0x5A);
@@ -99,6 +110,7 @@ void StartSignCloseFirst(StartSign *o) {
  * Entry: the object. Exit: nothing.
  */
 void StartSignShowFirst(StartSign *o) {
+    ControlsShow();
     if (o->shrink != 0) {
         o->shrink--;
     }

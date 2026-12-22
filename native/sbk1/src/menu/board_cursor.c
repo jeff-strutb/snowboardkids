@@ -27,9 +27,27 @@ extern u8 menu_mode;
 extern s8 menu_places[PLAYERS];
 extern u8 has_special_board[PLAYERS];
 extern u8 board_menu_left;
+extern s32 board_list_offset[PLAYERS];     /* how far the boards have to move */
 extern u8 player_count;
+extern u8 shop_menu_choice;
 extern s32 scene_signal;                   /* not 0 once the menu is left */
 extern MenuFlow *current_task;
+
+/*
+ * WHAT IT DOES: Tells what of the first player's list there is to tap.
+ * HOW: Four entries, the way out among them, or five with a special board, which the shop does
+ *   not paint; with more players the way out is none of them.
+ */
+static void BoardListTaps(BoardCursor *o) {
+    s32 count = riders[0].chosen_character == CHARACTER_OWN_BOARDS || has_special_board[0] == 0 || shop_menu_choice == 1 ? 4 : 5;
+
+    if (player_count >= 2) {
+        count--;
+    }
+    TapRows(count, menu_places[0], o->x[0], o->y[0], o->pitch[0], player_count == 1 ? 0x68 : 0x48,
+            board_list_offset[0] == 0 ? TAP_TAKES : 0);
+    MachineTapBack(1);
+}
 
 /*
  * @routine 80025AA8 BoardCursorDraw
@@ -53,6 +71,9 @@ void BoardCursorDraw(Object *arg) {
                 } else {
                     n = 0x13;
                     sheet = SHEET_SELECT;
+                }
+                if (player == 0 && riders[0].menu_stage == 0) {
+                    BoardListTaps(o);
                 }
                 SheetSpriteDrawLit(o->x[player], o->y[player] + menu_places[player] * o->pitch[player], MemoryAddress(loaded_blocks[sheet]), n, FULL_SIZE, FULL_SIZE, 0, o->glow[player], 0);
             }

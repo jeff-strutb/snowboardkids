@@ -14,6 +14,7 @@
 #include "packrt.h"
 #include "host.h"
 #include "plat.h"
+#include "touch.h"
 #include "../render/rdr.h"
 
 #define END_MS 2000             /* how long the game may take to come to its end */
@@ -109,6 +110,12 @@ static void window_run(void)
             if (!ev.down)
                 sbk_input_release();
             break;
+        case HOST_EV_TOUCH:
+            sbk_touch_finger(ev.vk, ev.down, ev.x, ev.y);
+            break;
+        case HOST_EV_BACK:
+            sbk_touch_back();
+            break;
         case HOST_EV_KEY:
             sbk_os_lock();
             sbk_input_key(ev.vk, ev.down);
@@ -121,6 +128,8 @@ static void window_run(void)
     sbk_os_wait(END_MS);
 }
 
+/* (iOS and Android start their apps themselves, and this on a thread: link.sh, -Dmain) */
+int main(int argc, char **argv);
 int main(int argc, char **argv)
 {
     int i, keep;

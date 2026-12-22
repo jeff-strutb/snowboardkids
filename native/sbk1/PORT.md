@@ -4,8 +4,8 @@ The N64 game, decompiled byte exact in `src/sbk`, as a native 64-bit program. No
 of the console is emulated: there is no image of its memory, no model of its operating
 system, no display processor's commands, no sound processor. The game's own C runs on
 the host, on native records and pointers, and a thin platform layer gives it a window,
-controllers, sound and files. Metal on the Mac, Vulkan on Linux, Direct3D 12 on Windows
-with Direct3D 11 behind it.
+controllers, sound and files. Metal on the Mac, the iPhone and the iPad, Vulkan on Linux
+and Android, Direct3D 12 on Windows with Direct3D 11 behind it.
 
 1. **The original game first.** What it draws, plays and computes is what the cartridge
    does. The recorded demos and lessons replay the simulation, so its arithmetic is exact.
@@ -28,6 +28,7 @@ with Direct3D 11 behind it.
 | `platform/audio` | sound out |
 | `platform/host` | window, input, audio device, clock, files of each system |
 | `tools/` | `globals.py` (the game's data as native objects), `check.sh` (does it compile), build tools |
+| `ios/`, `android/` | what those apps need beside the C: the iOS app's entry and Xcode project (made by xcodegen), Android's manifest |
 | `tools/package_clean.sh` | what the package scripts put the program through: no function names, no folders of this machine; fails when one is left |
 | `tools/hidden_window.m` | put into the Mac program: its window is made but never shown, for a test of the window's own path |
 | `tools/box/` | `lockstep.py`: runs the original ROM and the port side by side on every script in `scripts/` and compares the game's state after each game frame, the menus' and rewards' figures with it (Python with numpy and libclang; build with `OUT=build/native/sbk1/lockstep` first). `play.py` records the scripts from `plans.py` |
@@ -152,6 +153,48 @@ As Top Gear Rally Remastered has them, for four players instead of two.
   (`src/draw/text_buttons.c`). Not in a script without `key`, `controller` or `button` lines.
 - **Motors.** On or off at full strength, the heavy one, as the Rumble Pak's.
 - A script can bring game controllers and press keys for the page (`platform/os/si.c`).
+
+## The touch screen
+
+As Top Gear Rally Remastered is played on a telephone (`platform/os/touch.c`; iOS and
+Android).
+
+- **Menus.** The picture itself is what is touched. Each menu says every tick what it has to
+  tap, where, which button moves its cursor closer and which takes the line (`MachineTap`,
+  `src/menu/tap_rows.c`), or that it does not heed that button yet, while its pictures slide
+  in. A tap moves the menu's own cursor there and takes the line, so the menu does all it does
+  for a pad. A swipe is one move, the list following the finger. Where there is nothing to
+  choose a tap goes on.
+- **The way back.** An arrow in the upper left corner is B, on every screen that B backs out
+  of (`MachineTapBack`). There is never one in a race. Android's own Back does the same, and
+  is START in a race.
+- **Races.** A stick under the left thumb, where it lands; under the right one the jump (held
+  the rider crouches, let go he jumps, pulled off it he takes hold of the board that way), the
+  red button and the blue one. Those two bear the letters of the boxes that weapons and
+  items come from, in white, their shapes out of the game's own sheet, and are faint while
+  there is nothing to use (`MachineHolds`). Two bars at the top, or a tap with two fingers, are the pause. All of it is
+  there from READY to the goal, and goes away while a game controller or a keyboard is used.
+- **Texts.** "PRESS A", "PRESS START" and the like speak of taps (`FingerWordsSay` in
+  `src/draw/text_buttons.c`); "PRESS B TO CANCEL", a picture, is a text for the first player.
+  The A button that goes down and up where a window waits is a blinking "TAP" (`GoOnDraw`).
+  The others play on game controllers, and theirs stay.
+- **For checks anywhere.** `SBK_TOUCH=1` makes any screen one that is touched, and so does a
+  script with `touch` lines (`platform/os/si.c`); `SBK_SAFE="59 0 59 21"` is what lies under
+  a camera or a bar, in units: left, top, right, bottom.
+
+## The iPhone, the iPad and Android
+
+`package_ios.sh` and `package_android.sh` build the apps; their heads say how.
+
+- **iOS** (`platform/host/ios`, `ios/`; what it shares with the Mac in `platform/host/apple`).
+  `--sim` is for the Simulator; `--team` signs for a device, and `--unsigned` leaves that to
+  others. `simctl launch DEVICE com.strutb.snowboardkids --script FILE` runs a script there.
+- **Android** (`platform/host/android`). The activity is native; there is no Java. The window
+  may go at any time (another app, the lock): the renderer lets go of it before the system
+  takes it away and goes on when the next one comes. `--debuggable` takes the program's options
+  with the intent, separated by `|`: `am start -n com.strutb.snowboardkids/android.app.NativeActivity
+  --es args "--script|FILE" --es env "SBK_STATS=1"`.
+- Both stand still, silent, while they are not in front.
 
 ## The display
 

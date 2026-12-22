@@ -164,6 +164,9 @@ void PakJobButtonsDraw(ButtonRow *self) {
     SheetSpriteDrawLit(self->x + 0x70, self->y, sheet, TILE_JOB_SECOND, FULL_SIZE, FULL_SIZE, 0, brightness, 0);
     sheet = MemoryAddress(loaded_blocks[SHEET_SCREEN]);
     SheetSpriteDrawLit(self->x + pak_screen.job * 0x70, self->y, sheet, TILE_BUTTON_CURSOR, FULL_SIZE, FULL_SIZE, 0, self->brightness, 0);
+    if (pak_screen.part <= PICK_JOB) {
+        TapColumns(0, 2, pak_screen.job, self->x, self->y, 0x70, 0x18, TAP_TAKES);
+    }
 }
 
 /*
@@ -237,6 +240,8 @@ void PakReplyButtonsDraw(ButtonRow *self) {
     if (pak_screen.part == PICK_REPLY) {
         sheet = MemoryAddress(loaded_blocks[SHEET_SCREEN]);
         SheetSpriteDrawLit(self->x + pak_screen.reply * 0x70, self->y, sheet, TILE_BUTTON_CURSOR, FULL_SIZE, FULL_SIZE, 0, self->brightness, 0);
+        TapColumns(0, 2, pak_screen.reply, self->x, self->y, 0x70, 0x18, TAP_TAKES);
+        MachineTapBack(1);
     }
 }
 
@@ -473,6 +478,10 @@ void PakNoteListDraw(NoteList *self) {
     if (pak_screen.part != PICK_JOB) {
         sheet = MemoryAddress(loaded_blocks[SHEET_SCREEN]);
         SheetSpriteDrawLit(self->cursor_x, self->cursor_y + pak_screen.row * 16, sheet, TILE_ROW_CURSOR, FULL_SIZE, FULL_SIZE, 0, self->brightness, 0);
+        if (pak_screen.part == PICK_NOTE) {
+            TapRows(NOTE_ROWS, pak_screen.row, self->cursor_x, self->cursor_y, 16, 0x108, TAP_TAKES);
+            MachineTapBack(1);
+        }
         sheet = MemoryAddress(loaded_blocks[SHEET_SCREEN]);
         SheetSpriteDrawLit(self->cursor_x + 0x80, self->cursor_y + pak_screen.row * 16, sheet, TILE_ROW_CURSOR + 1, FULL_SIZE, FULL_SIZE, 0, self->brightness, 0);
     }
@@ -615,7 +624,7 @@ void EraseFailedDraw(NoticeWindow *self) {
     TextDrawColour(self->x + 4, self->y + 4, text_could_not_erase, 0, self->brightness, 0);
     if (self->state == NOTICE_PROMPT) {
         sheet = MemoryAddress(loaded_blocks[SHEET_ANSWERS]);
-        SheetSpriteDraw(self->x + 0xD4, self->y + 0x24, sheet, (self->timer >= TICKS(8)) + TILE_PROMPT, FULL_SIZE, FULL_SIZE, 0, 0);
+        GoOnDraw(self->x + 0xD4, self->y + 0x24, sheet, TILE_PROMPT, self->timer >= TICKS(8));
     }
 }
 
@@ -715,6 +724,8 @@ void EraseSureDraw(SureWindow *self) {
         }
     }
     TextDrawColour(self->x + 0x1C, self->y + 4, text_are_you_sure, 1, BRIGHT, 0);
+    TapRows(2, self->cursor, self->x + 0x2C, self->y + 0x18, 16, 0x40, TAP_TAKES);
+    MachineTapBack(1);
     if (self->cursor == 0) {
         brightness = BRIGHT;
     } else {

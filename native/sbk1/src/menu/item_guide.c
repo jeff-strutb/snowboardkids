@@ -64,7 +64,7 @@ void ItemGuideDrawWindow(ItemGuide *o) {
             SheetSpriteDraw(i * 0x10 - 0x74, j * 0x10 - 0x54, MemoryAddress(loaded_blocks[FILE_WINDOW]), 0xB, 0x20, 0x20, 0, 0);
         }
     }
-    TextDrawAlphabetColour(-0x68, -0x58, TextWithButtons(item_guide_text, 14, 2), 0, 0x100, 5, FILE_LETTERS);
+    TextDrawAlphabetColour(-0x68, -0x58, TextForFingers(item_guide_text, "SWIPE OR TAP/AN ITEM", 14, 2), 0, 0x100, 5, FILE_LETTERS);
 }
 
 /*
@@ -80,6 +80,18 @@ void ItemGuideDrawItems(ItemGuide *o) {
     s32 x;
     s32 glow;
 
+    if (menu_answer == 0) {
+        s32 line = lesson_shown == GUIDE_EXIT ? 2 : lesson_shown > SHOTS;
+
+        for (i = 1; i <= GUIDE_EXIT; i++) {
+            s32 at = i == GUIDE_EXIT ? 2 : i > SHOTS;
+
+            MachineTap(i, at < line ? 0x0800 : at > line ? 0x0400 : i < lesson_shown ? 0x0200 : i > lesson_shown ? 0x0100 : 0, TAP_TAKES,
+                       at == 2 ? -0x30 : at == 1 ? -0x84 + (i - SHOTS - 1) * 0x2C : -0x6E + (i - 1) * 0x2C, at == 2 ? 0x4A : at == 1 ? 0x16 : -0x1E,
+                       at == 2 ? 0x60 : 0x2C, at == 2 ? 0x16 : 0x2C);
+        }
+        MachineTapBack(1);
+    }
     x = -0x6E;
     for (i = 0; i < SHOTS; i++) {
         glow = 0;

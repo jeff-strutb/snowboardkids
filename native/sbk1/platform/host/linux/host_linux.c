@@ -404,6 +404,8 @@ void host_window_pixels(int *w, int *h)
         *w = *h = 0;
 }
 
+int host_touch(float *scale, float safe[4]) { (void)scale; (void)safe; return 0; }
+
 int host_window_seen(void)
 {
     return s_win && !(SDL_GetWindowFlags(s_win) & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_HIDDEN | SDL_WINDOW_OCCLUDED));

@@ -33,6 +33,7 @@ enum { SHEET_FRAME = 37, SHEET_SHOP = 39 };
 extern u8 choice_blink;     /* ticks since the pick, 0 before it */
 extern u8 menu_cancelled;     /* the menu is being left without a pick */
 extern u8 shop_menu_choice;     /* the entry the cursor is on */
+extern s32 scene_signal;    /* how many pictures or panels are at rest this frame */
 
 /*
  * @routine 8002C4E0 ShopMenuEntriesDraw
@@ -56,6 +57,10 @@ void ShopMenuEntriesDraw(Object *arg) {
         }
         sheet = MemoryAddress(loaded_blocks[SHEET_SHOP]);
         SheetSpriteDraw(o->x[i], o->y + i * 28, sheet, i + 2, 0x20, 0x20, 0, flash);
+    }
+    if (o->state == WAIT && choice_blink == 0) {
+        TapRows(o->count, shop_menu_choice, ENTRY_X, o->y, 28, 0x68, scene_signal == 2 ? TAP_TAKES : 0);
+        MachineTapBack(scene_signal == 2);
     }
 }
 

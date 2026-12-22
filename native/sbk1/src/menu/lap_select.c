@@ -49,7 +49,7 @@ void LapSelectDraw(Object *o) {
             SheetSpriteDraw(i * 16 - 0x74, j * 16 + 0x2C, MemoryAddress(loaded_blocks[FILE_WINDOW]), 0xB, 0x20, 0x20, 0, 0);
         }
     }
-    TextDrawAlphabetColour(-0x76, 0x28, TextWithButtons(lap_select_text, 15, 3), 0, 0x100, 7, FILE_LETTERS);
+    TextDrawAlphabetColour(-0x76, 0x28, TextForFingers(lap_select_text, "SWIPE FOR THE/NUMBER OF LAPS/AND TAP IT", 15, 3), 0, 0x100, 7, FILE_LETTERS);
 
     SheetSpriteDraw(-0x40, -0x30, MemoryAddress(loaded_blocks[FILE_WINDOW]), 2, 0x20, 0x20, 0, 0);
     SheetSpriteDraw(0x30, -0x30, MemoryAddress(loaded_blocks[FILE_WINDOW]), 4, 0x20, 0x20, 0, 0);
@@ -70,6 +70,10 @@ void LapSelectDraw(Object *o) {
     SheetSpriteDraw(0x30, 0, MemoryAddress(loaded_blocks[FILE_WINDOW]), 9, 0x20, 0x20, 0, 0);
 
     if (scene_signal == 0) {
+        MachineTap(0, 0, TAP_TAKES, -0x3C, -0x18, 0x78, 0x14);
+        MachineTap(1, 0, 0x0800, -0x3C, -0x34, 0x78, 0x1C);
+        MachineTap(2, 0, 0x0400, -0x3C, -4, 0x78, 0x1C);
+        MachineTap(3, 0, TAP_TAKES, -0x84, 0x20, 0x108, 0x4C);
         if (lap_count != 1 && (FRAMES(frames_built) & 8)) {
             SpriteDraw(-0x30, -0x2A, MemoryAddress(loaded_blocks[FILE_LABELS]), LABEL_LESS);
         }

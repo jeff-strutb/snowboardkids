@@ -29,6 +29,9 @@
 #if defined(__APPLE__)
 #define VK_USE_PLATFORM_METAL_EXT
 #endif
+#if defined(__ANDROID__)
+#define VK_USE_PLATFORM_ANDROID_KHR
+#endif
 #if defined(__linux__)
 #define VK_NO_PROTOTYPES                              /* found when the renderer starts (functions_find) */
 #endif
@@ -68,6 +71,13 @@ float host_linux_refresh(void);
 void host_linux_fail(const char *text);
 #endif
 
+#if defined(__ANDROID__)
+#include "../../host/android/host_android.h"
+#define LOADER "libvulkan.so"
+#else
+#define LOADER "libvulkan.so.1"
+#endif
+
 #if defined(__linux__)
 #include <dlfcn.h>
 #define FUNCTIONS(F) \
@@ -84,7 +94,7 @@ void host_linux_fail(const char *text);
     F(vkDestroySurfaceKHR) F(vkDestroySwapchainKHR) F(vkDeviceWaitIdle) F(vkEndCommandBuffer) \
     F(vkEnumerateDeviceExtensionProperties) F(vkEnumerateInstanceExtensionProperties) \
     F(vkEnumeratePhysicalDevices) F(vkFreeCommandBuffers) F(vkFreeMemory) F(vkGetBufferMemoryRequirements) \
-    F(vkGetDeviceQueue) F(vkGetImageMemoryRequirements) F(vkGetPhysicalDeviceFeatures) \
+    F(vkGetDeviceQueue) F(vkGetImageMemoryRequirements) F(vkGetInstanceProcAddr) F(vkGetPhysicalDeviceFeatures) \
     F(vkGetPhysicalDeviceFormatProperties) F(vkGetPhysicalDeviceMemoryProperties) \
     F(vkGetPhysicalDeviceProperties) F(vkGetPhysicalDeviceQueueFamilyProperties) \
     F(vkGetPhysicalDeviceSurfaceCapabilitiesKHR) F(vkGetPhysicalDeviceSurfaceFormatsKHR) \
@@ -98,7 +108,7 @@ FUNCTIONS(F)
 /* the loader's library, which exports all of these: 1 when they are there */
 static int functions_find(void)
 {
-    void *lib = dlopen("libvulkan.so.1", RTLD_NOW | RTLD_LOCAL);
+    void *lib = dlopen(LOADER, RTLD_NOW | RTLD_LOCAL);
     if (!lib) {
         fprintf(stderr, "rdr_vulkan: %s\n", dlerror());
         return 0;
@@ -227,6 +237,8 @@ static void lost(VkResult r)
     fprintf(stderr, "rdr_vulkan: the device is lost\n");
 #ifdef HOST_LINUX_VULKAN
     host_linux_fail("The graphics driver has stopped. The game ends here; its saves are kept.");
+#elif defined(__ANDROID__)
+    host_android_fail("The graphics driver has stopped. The game ends here; its saves are kept.");
 #endif
 }
 
@@ -842,6 +854,11 @@ static int make_instance(void)
         want[nw++] = VK_KHR_SURFACE_EXTENSION_NAME;
         want[nw++] = SBK_KHR_WIN32_SURFACE_EXTENSION_NAME;
     }
+#elif defined(__ANDROID__)
+    if (has_ext(ext, n, VK_KHR_SURFACE_EXTENSION_NAME) && has_ext(ext, n, VK_KHR_ANDROID_SURFACE_EXTENSION_NAME)) {
+        want[nw++] = VK_KHR_SURFACE_EXTENSION_NAME;
+        want[nw++] = VK_KHR_ANDROID_SURFACE_EXTENSION_NAME;
+    }
 #elif defined(HOST_LINUX_VULKAN)
     if (s_window) {
         const char *const *hx;
@@ -869,6 +886,10 @@ static int make_instance(void)
     return VK_OK(vkCreateInstance(&ci, NULL, &s_inst));
 }
 
+#if defined(__ANDROID__)
+static unsigned s_win;                                /* the window the surface is on (host_android.h) */
+#endif
+
 static int make_surface(void)
 {
     if (!s_window)
@@ -889,6 +910,17 @@ static int make_surface(void)
         si.hinstance = GetModuleHandleA(NULL);
         si.hwnd = s_window;
         return fn && fn(s_inst, &si, NULL, &s_surface) == VK_SUCCESS;
+    }
+#elif defined(__ANDROID__)
+    {
+        VkAndroidSurfaceCreateInfoKHR si = { VK_STRUCTURE_TYPE_ANDROID_SURFACE_CREATE_INFO_KHR };
+        PFN_vkCreateAndroidSurfaceKHR fn = (PFN_vkCreateAndroidSurfaceKHR)vkGetInstanceProcAddr(s_inst, "vkCreateAndroidSurfaceKHR");
+        si.window = host_android_hold(&s_win);
+        if (si.window && fn && fn(s_inst, &si, NULL, &s_surface) == VK_SUCCESS)
+            return 1;
+        host_android_let_go();
+        s_win = 0;
+        return 0;
     }
 #elif defined(HOST_LINUX_VULKAN)
     return host_linux_vk_surface(s_window, s_inst, &s_surface);
@@ -1103,6 +1135,10 @@ static int start(void)
     int f;
     if (!make_instance())
         return 0;
+#if defined(__ANDROID__)
+    while (s_window && !host_android_window())        /* (it has gone again, or is not there yet) */
+        host_sleep_ms(10);
+#endif
     if (!make_surface()) {
         s_surface = VK_NULL_HANDLE;
         if (s_window)
@@ -1144,6 +1180,9 @@ int rdr_init(void)
 #ifdef HOST_LINUX_VULKAN
     if (s_window)                                     /* nothing can be shown: say so, and end */
         host_linux_fail("Snowboard Kids needs a graphics driver with Vulkan.");
+#elif defined(__ANDROID__)
+    if (s_window)
+        host_android_fail("Snowboard Kids needs a graphics driver with Vulkan.");
 #endif
     return 0;
 }
@@ -1225,8 +1264,13 @@ static int swap_make(void)
     ci.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
     ci.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
     ci.preTransform = caps.currentTransform;
+#if defined(__ANDROID__)
+    if (caps.supportedTransforms & VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR)
+        ci.preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;    /* (the system turns the picture with the screen) */
+#endif
     ci.compositeAlpha = (caps.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR)
-                            ? VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR : (VkCompositeAlphaFlagBitsKHR)caps.supportedCompositeAlpha;
+                            ? VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR
+                            : (VkCompositeAlphaFlagBitsKHR)(caps.supportedCompositeAlpha & (~caps.supportedCompositeAlpha + 1));
     ci.clipped = VK_TRUE;
     if (!make_blit_pass(ci.imageFormat) || !VK_OK(vkCreateSwapchainKHR(s_dev, &ci, NULL, &s_swap)))
         return 0;
@@ -1370,6 +1414,13 @@ static void pace(void)
 #endif
 }
 
+/* a "suboptimal" swap chain is made anew; Android's always is on a screen that is turned */
+#if defined(__ANDROID__)
+#define REMAKES 0
+#else
+#define REMAKES 1
+#endif
+
 /* the window system has let go of the surface: another for the same window */
 static void surface_again(void)
 {
@@ -1379,11 +1430,44 @@ static void surface_again(void)
         s_surface = VK_NULL_HANDLE;
 }
 
+#if defined(__ANDROID__)
+/* The app's window comes and goes, and the surface with it: what was on one that has gone is
+ * let go at once, for the system waits for that; one that has come gets its own. */
+static void window_follow(void)
+{
+    VkSemaphoreCreateInfo si = { VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO };
+    unsigned now = host_android_window();
+    if (now == s_win && s_surface)
+        return;
+    if (s_surface) {
+        vkDeviceWaitIdle(s_dev);
+        swap_destroy();
+        vkDestroySurfaceKHR(s_inst, s_surface, NULL);
+        s_surface = VK_NULL_HANDLE;
+        if (s_shows) {                                /* (an image taken and never shown: its semaphore is spent) */
+            s_shows = 0;
+            vkDestroySemaphore(s_dev, s_fr->acquire, NULL);
+            VK_OK(vkCreateSemaphore(s_dev, &si, NULL, &s_fr->acquire));
+        }
+    }
+    if (s_win) {
+        s_win = 0;
+        host_android_let_go();
+    }
+    if (now && !make_surface())
+        s_surface = VK_NULL_HANDLE;
+}
+#endif
+
 int rdr_wait(int *w, int *h)
 {
     uint32_t ww, wh;
     int tries;
     *w = *h = 0;
+#if defined(__ANDROID__)
+    if (s_dev && !s_lost)
+        window_follow();
+#endif
     if (!s_dev || !s_surface || s_lost)
         return 0;
     if (s_shows) {                                    /* (taken, and no picture drawn on it) */
@@ -1736,7 +1820,7 @@ void rdr_frame_end(void)
         r = vkQueuePresentKHR(s_queue, &pr);
         /* (another swap chain is no cure where each is "suboptimal": not made more than once a
          * second; one of another size is made at the next picture, by its size) */
-        if (r == VK_ERROR_OUT_OF_DATE_KHR || (r == VK_SUBOPTIMAL_KHR && host_ticks_ns() - s_swap_ns > 1000000000ull))
+        if (r == VK_ERROR_OUT_OF_DATE_KHR || (r == VK_SUBOPTIMAL_KHR && REMAKES && host_ticks_ns() - s_swap_ns > 1000000000ull))
             swap_destroy();
         else if (r == VK_ERROR_SURFACE_LOST_KHR)
             surface_again();

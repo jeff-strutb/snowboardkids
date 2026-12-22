@@ -20,6 +20,7 @@ enum { SLIDE_IN, WAIT, SLIDE_OUT, GONE };
 
 extern u8 choice_blink;       /* the blink after a choice, in ticks, for 7 frames */
 extern u8 menu_mode;       /* the mode the cursor is on */
+extern s32 scene_signal;    /* how many pictures or panels are at rest this frame */
 extern u8 menu_cancelled;       /* 1: the menu was left with B */
 
 /*
@@ -40,6 +41,10 @@ void ModeNamesDraw(Object *object) {
             colour = 0xFF;
         }
         SheetSpriteDraw(o->x[i], o->y + i * 20, SPRITES, i + 8, 0x20, 0x20, 0, colour);
+    }
+    if (o->state != SLIDE_IN && choice_blink == 0) {
+        TapRows(o->count, menu_mode, X_SHOWN, o->y, 20, 0x68, scene_signal == o->count ? TAP_TAKES : 0);
+        MachineTapBack(scene_signal == o->count);
     }
 }
 

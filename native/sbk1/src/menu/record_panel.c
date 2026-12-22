@@ -218,7 +218,7 @@ void StartSignDraw(Object *arg) {
     SheetSpriteDraw(o->x, o->y, MemoryAddress(loaded_blocks[SHEET_SELECT]), 0x28, FULL_SIZE, FULL_SIZE, 0, 0);
     if (o->state > SIGN_ENTER) {
         TextDrawColour(o->x + 4, o->y + 4, start_game_text, 1, OPAQUE, 0);
-        SheetSpriteDraw(o->x + 0x64, o->y + 4, MemoryAddress(loaded_blocks[SHEET_WINDOW]), (o->tick >= TICKS(8)) + 5, FULL_SIZE, FULL_SIZE, 0, 0);
+        GoOnDraw(o->x + 0x64, o->y + 4, MemoryAddress(loaded_blocks[SHEET_WINDOW]), 5, o->tick >= TICKS(8));
     }
 }
 

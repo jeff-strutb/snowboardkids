@@ -230,6 +230,10 @@ void RiderInputPlay(Player *p) {
  *   pressed, pad_before what was held the tick before.
  */
 void RiderInputRead(Player *p) {
+    if (p->number == 0 && p->run_playing == 0 && !(p->flags & 0x40) && !(scene_signal & 1)) {
+        MachineScene(SCENE_RIDES);
+        MachineHolds(p->shot_count != 0 || p->shots_left != 0, p->item != 0);
+    }
     if (!(scene_signal & 1) && !(p->flags & 0x40)) {
         p->pad_before = riders[p->number].pad_held;
         if (p->run_playing == 0) {

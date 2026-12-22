@@ -471,6 +471,9 @@ void BoardSelectRun(void) {
                     }
                 }
                 if (riders[i].menu_stage == READY) {
+                    if (i == 0 && player_count > 1) {
+                        MachineTapBack(1);       /* (while the others choose) */
+                    }
                     if (board_menu_left == 1) {
                         riders[i].menu_stage = LEFT;
                     } else if (buttons_pressed[i] & BTN_B) {

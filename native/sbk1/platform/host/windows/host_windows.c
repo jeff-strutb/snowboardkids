@@ -464,6 +464,8 @@ void host_window_pixels(int *w, int *h)
     }
 }
 
+int host_touch(float *scale, float safe[4]) { (void)scale; (void)safe; return 0; }
+
 int host_window_seen(void) { return s_win && IsWindowVisible(s_win) && !IsIconic(s_win); }
 
 /* a frame of ARGB pixels onto the window, as large as its shape lets it be */

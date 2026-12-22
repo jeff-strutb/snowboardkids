@@ -90,6 +90,10 @@ void ShopColorListDraw(Object *arg) {
         }
         sheet = MemoryAddress(loaded_blocks[SHEET_FRAME]);
         SheetSpriteDrawLit(x, o->y + shop_color_cursor * 19, sheet, 0x12, 0x20, 0x20, 0, o->bright, 0);
+        if (o->state < LIST_LEAVE) {
+            TapRows(ENTRIES, shop_color_cursor, x - 0x12, o->y, 19, 0x58, TAP_TAKES);
+            MachineTapBack(1);
+        }
     }
 }
 

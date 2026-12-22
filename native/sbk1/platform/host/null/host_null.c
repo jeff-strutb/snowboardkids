@@ -53,6 +53,7 @@ int host_window_open(int width, int height, const char *title)
 void host_window_close(void) {}
 void *host_window_handle(void) { return NULL; }
 void host_window_pixels(int *w, int *h) { *w = *h = 0; }
+int host_touch(float *scale, float safe[4]) { (void)scale; (void)safe; return 0; }
 int host_window_seen(void) { return 1; }       /* (so that the pace of the pictures can be checked) */
 
 #ifdef __linux__

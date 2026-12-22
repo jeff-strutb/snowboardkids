@@ -1,13 +1,16 @@
 /* host.h: what each operating system supplies under the platform layer (os, gfx,
  * audio, render).
  *
- *   host/posix    time, threads and files (macOS, Linux)
+ *   host/posix    time, threads and files (macOS, Linux, iOS, Android)
  *   host/win32    the same on Windows
  *   host/null     no window, no input, no sound (--headless runs, the conversion)
  *   host/macos    a Cocoa window, keyboard and game controllers, Core Audio
  *   host/windows  a Win32 window and keyboard, WASAPI
  *   host/linux    window, keyboard and sound over SDL 3
  *   host/sdl      game controllers through SDL 3 (host/windows, host/linux)
+ *   host/ios      the iPhone's and iPad's app: UIKit, fingers, Core Audio
+ *   host/apple    game controllers through GameController (host/macos, host/ios)
+ *   host/android  a native activity: fingers, keys, game controllers, AAudio
  *
  * Environment, for all of them:
  *   SBK_SAVEDIR     the save folder
@@ -51,7 +54,8 @@ int         host_mkdir(const char *path);     /* nonzero when it is there */
  * runtime's rename will not): nonzero when done */
 int         host_rename(const char *from, const char *to);
 /* the player's saves and settings: ~/Library/Application Support/Snowboard Kids,
- * $XDG_DATA_HOME/Snowboard Kids (~/.local/share), %APPDATA%\Snowboard Kids */
+ * $XDG_DATA_HOME/Snowboard Kids (~/.local/share), %APPDATA%\Snowboard Kids; the app's own
+ * folder on iOS and Android */
 const char *host_save_dir(void);
 /* where the program's own files are: a macOS app's Resources, else the executable's
  * folder */
@@ -62,11 +66,17 @@ enum {
     HOST_EV_NONE,
     HOST_EV_KEY,          /* vk (a Win32 virtual key), down */
     HOST_EV_FOCUS,        /* down: 1 gained, 0 lost */
-    HOST_EV_CLOSE         /* the window is to be closed, or the program to quit */
+    HOST_EV_CLOSE,        /* the window is to be closed, or the program to quit */
+    HOST_EV_TOUCH,        /* a finger: vk which one, the same until it is lifted; down: HOST_TOUCH_*;
+                             x, y: where, in the window's pixels */
+    HOST_EV_BACK          /* the system's Back (Android) */
 };
+enum { HOST_TOUCH_UP, HOST_TOUCH_DOWN, HOST_TOUCH_MOVED,
+       HOST_TOUCH_LOST };     /* the system has taken it for itself: it did nothing */
 typedef struct host_event {
     int type;
     int vk, down;
+    float x, y;
 } host_event;
 
 /* a window that opens at width x height points or up to twice that, and takes any size
@@ -83,11 +93,16 @@ void host_window_close(void);
 int  host_poll_event(host_event *ev, uint32_t wait_ms);
 void host_message_box(const char *text, const char *caption);
 /* what a GPU renderer draws into: the window's HWND on Windows, its CAMetalLayer on
- * macOS, its SDL_Window on Linux; NULL without a window */
+ * macOS and iOS, its SDL_Window on Linux; NULL without a window (Android's comes and goes:
+ * host/android/host_android.h) */
 void *host_window_handle(void);
 /* the window's drawing area in pixels, the layer kept to it on macOS (0 x 0 without a
  * window) */
 void host_window_pixels(int *w, int *h);
+/* 1 when the window is a screen that is played on with the fingers: how many of its pixels
+ * are a point (of which a finger's tip covers some 44), and how many at its left, top, right
+ * and bottom are under a camera, a round corner or the system's own marks */
+int  host_touch(float *scale, float safe[4]);
 /* 0: nothing of the window is on the screen (minimised, or all behind others) */
 int  host_window_seen(void);
 /* a finished frame of ARGB pixels (0xAARRGGBB), top row first, for the window */
@@ -115,7 +130,8 @@ typedef struct host_pad {
 } host_pad;
 int host_pad_there(int i);              /* 1 while the i-th place has one */
 int host_pad_read(int i, host_pad *p);  /* the same; its state, at rest when there is none */
-int host_pad_rumble(int i, int on);     /* its motor, held until changed; 1 when it has one */
+int host_pad_rumble(int i, int on);     /* its motor, held until changed; 1 when it has one. In the
+                                           first place without one: the telephone's own */
 int host_pad_name(int i, char *buf, int n);     /* its maker's name for it; 0 when there is none */
 
 /* ---- process ------------------------------------------------------------------------- */

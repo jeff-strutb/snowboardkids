@@ -287,10 +287,10 @@ void SaveWindowWordsDraw(SaveWords *o) {
 
     if (pak_findings[0] != SAYS_NOTHING) {
         text = save_window_texts[pak_findings[0]];
-        TextDrawColour(o->x, o->y, text, 1, o->bright, 0);
+        TextDrawColour(o->x, o->y, TextWithButtons(text, 14, 3), 1, o->bright, 0);
         if ((pak_findings[0] == SAYS_INSERT || pak_findings[0] >= SAYS_ERROR) && menu_question_step[0] == 0 && o->bright == FULL_BRIGHT) {
             sheet = MemoryAddress(loaded_blocks[SHEET_MENU]);
-            SheetSpriteDraw(o->x + 0x70, o->y + 0x10, sheet, (o->blink >= TICKS(8)) + 5, 0x20, 0x20, 0, 0);
+            GoOnDraw(o->x + 0x70, o->y + 0x10, sheet, 5, o->blink >= TICKS(8));
         }
     }
 }
@@ -401,6 +401,7 @@ void SaveWindowChoicesDraw(Object *arg) {
         sheet = MemoryAddress(loaded_blocks[SHEET_MENU]);
         SheetSpriteDrawLit(o->x, o->y, sheet, save_window_choice_pictures[pak_findings[0]][0], 0x20, 0x20, 0, bright, 0);
         if (menu_question_step[0] == 3 || menu_question_step[0] == 4) {
+            TapRows(2, menu_question_step[0] - 3, o->x, o->y, 16, 0x60, TAP_TAKES);
             sheet = MemoryAddress(loaded_blocks[SHEET_MENU]);
             SheetSpriteDrawLit(o->x, menu_question_step[0] * 16 + o->y - 0x30, sheet, 0x12, 0x20, 0x20, 0, o->bright, 7);
         }

@@ -96,6 +96,9 @@ void ContinueWindowDraw(ContinueWindow *self) {
         }
     }
     TextDrawColour(self->x + 0x30, self->y, text_continue, 0, BRIGHT, 0);
+    if (self->state == WINDOW_ASKING) {
+        TapRows(2, self->cursor, self->x + 0x4C, self->y + 0x10, 16, 0x40, TAP_TAKES);
+    }
     if (self->cursor == 0) {
         brightness = BRIGHT;
     } else {
