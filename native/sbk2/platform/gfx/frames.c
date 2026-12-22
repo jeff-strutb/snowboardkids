@@ -49,6 +49,7 @@ static size_t copied(const Gfx *c)
     case GX_LIGHT:
     case GX_LOOKAT:   return LIGHT_BYTES;
     case GX_VTX:      return c->x * sizeof(Vtx);
+    case GX_SHADES:   return (size_t)c->x * c->y * sizeof(Vtx);
     case GX_PALETTE:  return sizeof(SbkPalette) + (size_t)((const SbkPalette *)c->p)->n * sizeof(uint32_t);
     default:          return 0;
     }

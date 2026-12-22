@@ -1388,6 +1388,41 @@ static void clear_colour(const Gfx *c)
     rect_colour(r, colour, 0);
 }
 
+/* a net of coloured points */
+static void shades(const Gfx *c)
+{
+    const Vtx *net = (const Vtx *)c->p;
+    RdrState st;
+    int i, k, column, row;
+    memset(&st, 0, sizeof st);
+    st.cycle = 1;
+    for (i = 0; i < 2; i++) {
+        st.cc.rgb[i][0] = st.cc.rgb[i][1] = st.cc.rgb[i][2] = RDR_CC_ZERO;
+        st.cc.a[i][0] = st.cc.a[i][1] = st.cc.a[i][2] = RDR_CC_ZERO;
+        st.cc.rgb[i][3] = st.cc.a[i][3] = RDR_CC_SHADE;
+    }
+    st.blend_mode = RDR_BLEND_ALPHA;
+    st.force_bl = 1;
+    cut(st.scissor);
+    for (row = 0; row + 1 < c->y; row++) {
+        for (column = 0; column + 1 < c->x; column++) {
+            RdrVtx v[4];
+            for (k = 0; k < 4; k++) {   /* round the field */
+                const Vtx_t *p = &net[(row + (k >> 1)) * c->x + column + (k == 1 || k == 2)].v;
+                memset(&v[k], 0, sizeof v[k]);
+                v[k].x = (float)p->ob[0] - s_seen[0];
+                v[k].y = (float)p->ob[1] - s_seen[1];
+                v[k].w = 1;
+                v[k].r = p->cn[0] / 255.0f;
+                v[k].g = p->cn[1] / 255.0f;
+                v[k].b = p->cn[2] / 255.0f;
+                v[k].a = p->cn[3] / 255.0f;
+            }
+            polygon(&st, v, 4);
+        }
+    }
+}
+
 /* ---- the list ---------------------------------------------------------------------- */
 static void viewport(const Vp_t *v, const Vp_t *o)
 {
@@ -1517,6 +1552,9 @@ static void run(const Gfx *g)
             continue;
         case GX_CLEAR_COLOUR:
             clear_colour(c);
+            continue;
+        case GX_SHADES:
+            shades(c);
             continue;
 
         /* whose it is (frames.c has looked at that) */

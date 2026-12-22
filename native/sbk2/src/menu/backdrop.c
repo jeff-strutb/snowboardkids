@@ -794,18 +794,166 @@ static s32 WindowReachesFurther(void) {
     return clip_edges.left < 0 || clip_edges.top < 0 || clip_edges.right > 320 || clip_edges.bottom > 240;
 }
 
+#define NET_COLUMNS 21          /* a point every 16 dots */
+#define NET_INSIDE 6            /* the rows before the one at the edge, */
+#define NET_OUTSIDE 8           /* those after it until all is one colour, */
+#define NET_ROWS (NET_INSIDE + 1 + NET_OUTSIDE + 1) /* and the last at the window's end */
+#define NET_AROUND 64           /* a point's colour is the picture's this far to both sides, */
+#define NET_DEPTH 16            /* and this far in from the edge */
+#define NET_INTO 36             /* so far into the picture it is seen */
+#define NET_EVEN 70             /* so far out it has become one colour */
+
+/* From 0 to 1 without a corner at either end. */
+static f32 Eased(f32 part) {
+    return part * part * (3.0f - 2.0f * part);
+}
+
+/* The colours of the picture near its upper or lower edge, about a column of dots, added up. */
+static void EdgeColour(const TileMap *map, s32 middle, s32 around, s32 from, u8 *colour) {
+    const TileMapFile *file;
+    const Tile *tile;
+    const SbkImage *image;
+    const SbkPalette *palette;
+    u32 sum[3];
+    u32 count;
+    u32 seen;
+    s32 x;
+    s32 y;
+    s32 s;
+    s32 t;
+
+    file = map->file;
+    sum[0] = sum[1] = sum[2] = count = 0;
+    for (y = from; y < from + NET_DEPTH; y += 2) {
+        for (x = middle > around ? middle - around : 0; x < middle + around && x < map->window_width; x += 2) {
+            tile = &file->tiles[file->map[x / map->tile_width + y / map->tile_height * map->columns]];
+            if (tile->picture == 0) {
+                continue;
+            }
+            s = x % map->tile_width;
+            t = y % map->tile_height;
+            if (sprite_ways[tile->turn & 3][0] < 0) {
+                s = map->tile_width - 1 - s;
+            }
+            if (sprite_ways[tile->turn & 3][1] < 0) {
+                t = map->tile_height - 1 - t;
+            }
+            image = file->pictures[tile->picture - 1];
+            palette = &file->palettes[tile->palette];
+            if (image->idx[t * image->w + s] >= palette->n) {
+                continue;
+            }
+            seen = palette->c[image->idx[t * image->w + s]];
+            sum[0] += sbk_rgba_r(seen);
+            sum[1] += sbk_rgba_g(seen);
+            sum[2] += sbk_rgba_b(seen);
+            count++;
+        }
+    }
+    for (s = 0; s < 3; s++) {
+        colour[s] = count != 0 ? sum[s] / count : 0;
+    }
+}
+
+/* The colour of the edge as a whole: the one that half the columns are brighter than. A cabin or a tree in a corner
+ * does not count so, as it would in what they are together. */
+static void EvenColour(const u8 (*own)[3], u8 *colour) {
+    s32 light[NET_COLUMNS];
+    s32 below;
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < NET_COLUMNS; i++) {
+        light[i] = (own[i][0] * 2 + own[i][1] * 5 + own[i][2]) * NET_COLUMNS + i;     /* (no two are the same) */
+    }
+    for (i = 0; i < NET_COLUMNS; i++) {
+        below = 0;
+        for (j = 0; j < NET_COLUMNS; j++) {
+            below += light[j] < light[i];
+        }
+        if (below == NET_COLUMNS / 2) {
+            memcpy(colour, own[i], 3);
+        }
+    }
+}
+
+/*
+ * WHAT IT DOES: Lets the picture go on softly past its upper or its lower edge.
+ * HOW: By a net of points in the colours the picture has at that edge. It begins see-through a little inside, is
+ *   solid from the edge on and runs out into the one colour of the whole edge.
+ * Entry: the map, 1 for the lower edge. Exit: nothing.
+ */
+static void PictureRunOut(const TileMap *map, s32 lower) {
+    Vtx *net;
+    Vtx_t *point;
+    u8 even[3];
+    u8 own[NET_COLUMNS][3];
+    f32 part;
+    s32 reach;
+    s32 y;
+    s32 edge;
+    s32 end;
+    s32 way;
+    s32 from;
+    s32 row;
+    s32 column;
+    s32 i;
+
+    net = PictureAlloc(NET_COLUMNS * NET_ROWS * sizeof(Vtx));
+    if (net == NULL) {
+        return;
+    }
+    edge = lower ? map->window_y + map->window_height : map->window_y;
+    end = lower ? clip_edges.bottom + 1 : clip_edges.top;
+    way = lower ? 1 : -1;
+    from = lower ? map->window_height - NET_DEPTH : 0;
+    reach = (end - edge) * way;
+    for (column = 0; column < NET_COLUMNS; column++) {
+        EdgeColour(map, column * map->window_width / (NET_COLUMNS - 1), NET_AROUND, from, own[column]);
+    }
+    EvenColour(own, even);
+    memset(net, 0, NET_COLUMNS * NET_ROWS * sizeof(Vtx));
+    for (column = 0; column < NET_COLUMNS; column++) {
+        for (row = 0; row < NET_ROWS; row++) {
+            point = &net[row * NET_COLUMNS + column].v;
+            point->cn[3] = 0xFF;
+            if (row <= NET_INSIDE) {
+                y = (row - NET_INSIDE) * NET_INTO / NET_INSIDE;
+                point->cn[3] = 255.0f * Eased((f32)row / NET_INSIDE);
+                part = 0.0f;
+            } else {
+                part = row == NET_ROWS - 1 ? 1.0f : Eased((f32)(row - NET_INSIDE) / NET_OUTSIDE);
+                y = row == NET_ROWS - 1 ? reach : (row - NET_INSIDE) * NET_EVEN / NET_OUTSIDE;
+                y = y < reach ? y : reach;
+            }
+            point->ob[0] = map->window_x + column * map->window_width / (NET_COLUMNS - 1);
+            point->ob[1] = edge + way * y;
+            for (i = 0; i < 3; i++) {
+                point->cn[i] = own[column][i] + (even[i] - own[column][i]) * part;
+            }
+        }
+    }
+    gxShades(draw_list_end++, net, NET_COLUMNS, NET_ROWS);
+}
+
 /*
  * WHAT IT DOES: Draws a tiled picture that fills the screen, a room or a sky, so that it fills a window of any shape.
- * HOW: The middle of the window shows it as the console did. Past its edges it goes on mirrored, which leaves no seam.
+ * HOW: The middle of the window shows it as the console did. Past its sides it goes on mirrored, which leaves no seam.
+ *   Above and below it does not, for a room or a hill upside down is none: there its colours run out.
  *   The last rows of its tiles that lie below the screen are no part of it.
  * Entry: the map, from TileMapInit, not moved. Exit: nothing.
  */
 void BackdropPictureDraw(TileMap *map) {
-    if (WindowReachesFurther()) {
+    if (clip_edges.top < 0 || clip_edges.bottom > 240) {
+        TileMapDraw(map);
+        PictureRunOut(map, 0);
+        PictureRunOut(map, 1);
+    } else if (WindowReachesFurther()) {
         TilesCover(map, map->window_width, map->window_height, 1);
     } else {
         TileMapDraw(map);
     }
+    drawn_last = -1;
 }
 
 /*

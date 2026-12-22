@@ -88,6 +88,8 @@ enum {
                            still as it was cleared */
     GX_CLEAR_DEPTH,     /* a: x0 | y0 << 16; b: x1 | y1 << 16 (signed quarter dots): the depth to the farthest */
     GX_CLEAR_COLOUR,    /* the same; x, y, z: the colour */
+    GX_SHADES,          /* p: x columns by y rows of Vtx, whose places are dots: the colours and alphas run over
+                           from each to the next (gxShades) */
     GX_OPS
 };
 
@@ -390,6 +392,11 @@ typedef union {
     GX_CMD(pkt, GX_CLEAR_DEPTH, 0, 0, 0, GX_PAIR((x0) * 4, (y0) * 4), GX_PAIR((x1) * 4, (y1) * 4), NULL)
 #define gxClearColour(pkt, x0, y0, x1, y1, r, g, b) \
     GX_CMD(pkt, GX_CLEAR_COLOUR, r, g, b, GX_PAIR((x0) * 4, (y0) * 4), GX_PAIR((x1) * 4, (y1) * 4), NULL)
+
+/* a net of coloured points, row after row, places in dots: between them the colours and the alphas
+ * run over into each other. It lies over what is there */
+#define gxShades(pkt, points, columns, rows) \
+    GX_CMD(pkt, GX_SHADES, columns, rows, 0, 0, 0, GX_PTR(points))
 
 /* A shape cut out of a colour (the iris): clear the depth, say gxDepthOnly(pkt, 1), draw the shape
  * as any model, say gxDepthOnly(pkt, 0), set the combiner and its colour, then gxFillRest: it fills

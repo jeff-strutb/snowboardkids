@@ -29,6 +29,8 @@ the first game's can be merged.
   (`PlaceTooFar` and the far plane), and what the original never showed at that distance
   fades in. Race displays keep their shape and stand at the window's edges they stood at.
   Menus stand in the middle at 4:3, their backdrops cover the whole window.
+  To the sides a backdrop's picture goes on mirrored; above and below, in an upright window, its colours run out
+  softly instead (`src/menu/backdrop.c`), for a room upside down is none.
 - **The window's own resolution.** Drawing goes straight to a target of the window's true
   pixels (high density screens too), made anew when it changes. No picture of 320 by 240
   exists anywhere. Virtual coordinates are floats at the drawer; text and sprites are
