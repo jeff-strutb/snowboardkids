@@ -1,5 +1,7 @@
 /* The race itself, frame by frame: the start's light, the pause and its three
- * choices, and the end, with who won when the screen is split. */
+ * choices, and the end, with who won when the screen is split. The pause here is the
+ * cartridge's, for scripts of its own inputs; a player gets the pause menu instead
+ * (platform/os/controls.c). */
 #include "sbk.h"
 
 #define START 0x1000
@@ -84,7 +86,9 @@ void RacePauseDraw(void *unused) {
  * @routine 80074960 RaceRun
  * WHAT IT DOES: Runs the race and its pause.
  * HOW: Any player still riding can pause it, and any can then choose; a network race
- *   cannot be paused (net_race.c). The tick
+ *   cannot be paused (net_race.c). Where there is the pause menu START opens that one, on the
+ *   controls of the player who pressed it, and the game stands still from the next tick on.
+ *   Else the tick
  *   that pauses it does not look at the choice. A pause begins and ends only
  *   with one of the console's frames (a START in the second half of one waits
  *   for the next tick), so that a recorded run's inputs are always read in the
@@ -98,6 +102,10 @@ void RaceRun(void) {
     opened = 0;
     for (i = 0; i < player_count; i++) {
         if (riders[i].is_ghost == 0 && race_paused == 0 && net_race == 0 && ((buttons_pressed[i] & START) || start_waits != 0)) {
+            if (MachinePauseThere()) {
+                MachinePauseOpen(i);
+                break;
+            }
             if (!TICK_WHOLE) {
                 start_waits = 1;
                 continue;

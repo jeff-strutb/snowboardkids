@@ -12,6 +12,7 @@
  * Settings: display.cfg in the save folder, or the environment, which goes before it:
  *   original 1   SBK_ORIGINAL=1   the console's picture, 4 to 3 with its border, in any window
  *   tween 0      SBK_TWEEN=0      each of the game's frames shown as it is, nothing between
+ *   fps 1                           the pictures drawn a second are told (the pause menu's)
  *   window 1280 720, fullscreen 0   as the window was last (written by the game)
  * For checks without a window: SBK_SIZE=1920x1080 (pixels) or SBK_SCALE=3 (times 320 by 240),
  * SBK_TWEEN=1 with SBK_TWEEN_K=0.5 (pictures that far from the frame before to the last).
@@ -56,6 +57,8 @@ static const char *s_hash;
 
 static char s_path[1100];           /* display.cfg; empty: no settings are kept */
 static int s_was_w, s_was_h, s_was_full;    /* the window as it has it */
+static int s_fps;                   /* the pictures a second are shown */
+static host_mutex *s_file;          /* display.cfg while it is written: two threads do */
 
 /* display.cfg: lines of a name and a number, the window's of two */
 static void settings_read(const char *dir)
@@ -87,6 +90,8 @@ static void settings_read(const char *dir)
             s_tween = v != 0;
         else if (!strcmp(name, "fullscreen"))
             s_was_full = v != 0;
+        else if (!strcmp(name, "fps"))
+            s_fps = v != 0;
         else if (!strcmp(name, "window") && n == 3) {
             if (v >= 64 && h >= 64 && v <= 16384 && h <= 16384) {
                 s_was_w = v;
@@ -110,14 +115,15 @@ void sbk_gfx_window(int *w, int *h, int *full)
     *full = kept && s_was_full;
 }
 
-void sbk_gfx_window_keep(int w, int h, int full)
+/* what the game itself sets written anew; what else display.cfg says stays */
+static void settings_write(void)
 {
+    static const char *const own[] = { "window ", "fullscreen ", "fps ", "# window", "# fps" };
     char text[8192], *line, *end;
-    size_t n;
+    size_t n = 0, i;
     FILE *f;
-    if (!window_kept())
+    if (!s_path[0])
         return;
-    n = 0;
     if ((f = fopen(s_path, "r")) != NULL) {
         n = fread(text, 1, sizeof text - 1, f);
         fclose(f);
@@ -127,20 +133,67 @@ void sbk_gfx_window_keep(int w, int h, int full)
     text[n] = 0;
     if (!(f = fopen(s_path, "w")))
         return;
-    for (line = text; *line; line = end) {          /* what else it says stays */
+    for (line = text; *line; line = end) {
         end = strchr(line, '\n');
         end = end ? end + 1 : line + strlen(line);
-        if (strncmp(line, "window ", 7) && strncmp(line, "fullscreen ", 11) && strncmp(line, "# window", 8)) {
+        for (i = 0; i < sizeof own / sizeof own[0] && strncmp(line, own[i], strlen(own[i])); i++)
+            ;
+        if (i == sizeof own / sizeof own[0]) {
             fwrite(line, 1, (size_t)(end - line), f);
             if (end[-1] != '\n')
                 fputc('\n', f);
         }
     }
     fputs("# window: its width and height when it was last open; fullscreen 1: it filled the screen\n", f);
-    if (w > 0 && h > 0)
-        fprintf(f, "window %d %d\n", w, h);
-    fprintf(f, "fullscreen %d\n", full);
+    if (s_was_w > 0 && s_was_h > 0)
+        fprintf(f, "window %d %d\n", s_was_w, s_was_h);
+    fprintf(f, "fullscreen %d\n", s_was_full);
+    fprintf(f, "# fps 1: the pictures drawn a second are shown\nfps %d\n", s_fps);
     fclose(f);
+}
+
+void sbk_gfx_window_keep(int w, int h, int full)
+{
+    if (!window_kept())
+        return;
+    host_mutex_lock(s_file);
+    s_was_w = w;
+    s_was_h = h;
+    s_was_full = full;
+    settings_write();
+    host_mutex_unlock(s_file);
+}
+
+int sbk_gfx_fps(void) { return s_fps; }
+
+void sbk_gfx_fps_set(int on)
+{
+    host_mutex_lock(s_file);
+    s_fps = on;
+    settings_write();
+    host_mutex_unlock(s_file);
+}
+
+/* counted over half a second at a time */
+s32 MachineFps(void)
+{
+    static uint64_t since;
+    static uint32_t before;
+    static int fps;
+    uint64_t now = sbk_count();
+    uint32_t pictures;
+    if (!s_fps)
+        return -1;
+    host_mutex_lock(s_ring);
+    pictures = s_pictures;
+    host_mutex_unlock(s_ring);
+    if (now - since >= SBK_TICKS_HZ / 2) {
+        if (now - since < 2 * (uint64_t)SBK_TICKS_HZ)      /* (else it was not shown until now) */
+            fps = (int)(((uint64_t)(pictures - before) * SBK_TICKS_HZ + (now - since) / 2) / (now - since));
+        since = now;
+        before = pictures;
+    }
+    return fps;
 }
 
 /* the pictures' size without a window */
@@ -158,6 +211,7 @@ void sbk_gfx_init(const char *dir)
     int w, h;
     s_gfx = host_mutex_new();
     s_ring = host_mutex_new();
+    s_file = host_mutex_new();
     s_hash = getenv("SBK_FRAMEHASH");
     if (s_hash && !*s_hash)
         s_hash = NULL;

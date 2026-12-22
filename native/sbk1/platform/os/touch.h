@@ -16,9 +16,14 @@ void sbk_touch_script(void);                /* a script has fingers */
 
 /* the game's side, once a tick: the console's buttons, and the stick, -1..1, y down */
 void sbk_touch_read(uint16_t *buttons, float *x, float *y);
-/* for the controls page: what that gave last, as a game controller's buttons (SBK_PAD_*, a bit each);
- * asks: the page waits for a button, and only B, which calls that off, counts (as View) */
+/* for the pause menu, every tick it is open: what that gave last, as a game controller's buttons
+ * (SBK_PAD_*, a bit each); asks: it waits for a button, and only B, which calls that off,
+ * counts (as View) */
 unsigned sbk_touch_page(int asks);
+/* a tap on it, or a click of the pointer (the host's side: at x, y of the window's pixels): 1 when
+ * there was one, and where, from the middle of the game's screen */
+void sbk_touch_click(float x, float y);
+int  sbk_touch_point(float *x, float *y);
 
 /* the picture's side. How much of a picture w by h pixels large is under a camera or a round
  * corner: left, top, right, bottom, pixels */

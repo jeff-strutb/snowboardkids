@@ -64,6 +64,7 @@ int rdr_texture(const uint8_t *rgba, int w, int h) { return s_api && w > 0 && h 
 void rdr_texture_free(int tex) { if (s_api && tex > 0) s_api->texture_free(tex); }
 void rdr_triangles(const RdrState *st, const RdrVtx *v, int n) { if (s_api) s_api->draw(st, v, n, 1); }
 void rdr_clear_depth(void) { if (s_api) s_api->clear_depth(); }
+int rdr_picture(void) { return s_api ? s_api->picture() : 0; }
 void rdr_frame_end(void) { if (s_api) s_api->frame_end(); }
 
 const uint32_t *rdr_frame_pixels(int *w, int *h)

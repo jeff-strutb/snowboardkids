@@ -48,17 +48,38 @@ void MachinePadsRead(OSContPad pads[4]);
 s32 MachineRumblePresent(s32 pad);
 void MachineRumbleSet(s32 pad, s32 on);
 
-/* The controls page and the lines about the game controllers (os/controls.c), a tick of them:
- * 1 while the page is open; and what they say, in the small letters, places from the middle
- * of the screen. The page has all of the screen, the lines its upper left. */
+/* The pause menu (os/controls.c), a tick of it. The game says whether it is at its title, and
+ * is told whether the menu is open and the game to stand still, or to go to its title. What is
+ * on the menu: places from the middle of the screen, in the order it is drawn. */
+enum { PAUSE_SHUT, PAUSE_OPEN, PAUSE_TO_TITLE };
+enum { PAUSE_HEADING, PAUSE_PLAYER, PAUSE_CONTROL, PAUSE_BUTTON };
+#define PAUSE_ITEMS 24
+typedef struct PauseItem {
+    u8 kind;                    /* PAUSE_HEADING..: the heading, a player, a control, a button */
+    u8 number;                  /* the player, 0 to 3 */
+    u8 chosen;                  /* the cursor is on it */
+    u8 on;                      /* the player: his controls are shown; a control: it waits */
+    u8 faint;                   /* there is no controller for it */
+    s16 x, y, w, h;
+    char name[20];              /* (the heading's is what the player plays with) */
+    char value[16];             /* the key or button; ON or OFF */
+} PauseItem;
+s32 MachinePauseRun(s32 at_title);
+s32 MachinePauseItems(const PauseItem **items, const char **hint);
+/* 1 where START in a race opens it, 0 in a script of the console's pads alone, which has the
+ * cartridge's own pause; and START was pressed by that player */
+s32 MachinePauseThere(void);
+void MachinePauseOpen(s32 player);
+s32 MachineFps(void);           /* the pictures drawn a second; -1 when they are not to be shown */
+
+/* The lines about the game controllers, in the small letters at the screen's upper left */
 #define CONTROLS_TEXT 40
-enum { CONTROLS_PLAIN, CONTROLS_TITLE, CONTROLS_CHOSEN };
+enum { CONTROLS_PLAIN, CONTROLS_TITLE };
 typedef struct ControlsLine {
     s16 x, y;
     u8 look;                    /* CONTROLS_* */
     u8 text[CONTROLS_TEXT];
 } ControlsLine;
-s32 MachineControlsRun(void);
 /* What the first player presses for one of the console's buttons, by what he used last: the
  * name in capitals, a shorter one when brief. 0x000F: all four C buttons */
 enum { BUTTON_AS_IT_IS, BUTTON_IS_KEY, BUTTON_IS_PADS };

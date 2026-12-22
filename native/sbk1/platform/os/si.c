@@ -21,16 +21,20 @@
  *     frames N     the run ends after N retraces (--frames goes before it)
  *     # ...        a comment, also after a line
  *
- * and for the controls page (controls.c), which looks at the keys and game controllers
- * themselves, each in the order of its retraces:
+ * and for the pause menu (controls.c), which looks at the keys, the game controllers and the
+ * pointer themselves, each in the order of its retraces:
  *
  *     key RETRACE NAME             the key, as keys.cfg calls it, is pressed
  *     controller RETRACE N [NAME]  player N's game controller comes, of that name, or goes
  *     button RETRACE N NAME        and that button of it is pressed
+ *     click RETRACE X Y            the pointer is clicked there, 0 to 1 across and down the window
  *
  * and for the pad on a screen that is touched (touch.c), which makes the screen one:
  *
  *     touch RETRACE FINGER down|move|up [X Y]     where, 0 to 1 across and down the window
+ *
+ * With any of these START in a race opens the pause menu, as it does for a player. A script
+ * that has only the console's pads gets the cartridge's own pause, as its recordings had it.
  *
  * A scripted run's Controller Paks are empty ones in memory (main.c). */
 #include <math.h>
@@ -59,7 +63,7 @@ const SbkInput sbk_inputs[SBK_INPUTS] = {
     { "A",          0x8000, { { 'X', 0 },                      { 'K', SBK_NUM(0) } },             { SBK_PAD_A, N } },
     { "B",          0x4000, { { 'Z', 0 },                      { 'J', SBK_KEY_NUMPOINT } },       { SBK_PAD_X, SBK_PAD_B } },
     { "Z",          0x2000, { { SBK_KEY_SPACE, 'C' },          { 'L', SBK_KEY_NUMPLUS } },        { SBK_PAD_LT, SBK_PAD_RT } },
-    { "START",      0x1000, { { SBK_KEY_RETURN, SBK_KEY_ESCAPE }, { 'P', SBK_KEY_NUMTIMES } },    { SBK_PAD_MENU, N } },
+    { "START",      0x1000, { { SBK_KEY_RETURN, 0 },           { 'P', SBK_KEY_NUMTIMES } },       { SBK_PAD_MENU, N } },
     { "L",          0x0020, { { 'Q', 0 },                      { 'Y', SBK_KEY_NUMSLASH } },       { SBK_PAD_LB, N } },
     { "R",          0x0010, { { 'E', 0 },                      { SBK_KEY_SEMICOLON, SBK_KEY_NUMMINUS } }, { SBK_PAD_RB, N } },
     { "CU",         0x0008, { { 'W', 0 },                      { 'I', SBK_NUM(9) } },             { SBK_PAD_Y, N } },
@@ -168,8 +172,9 @@ static void keys_write(void)
                "# KEYS1 is player 1's keys, KEYS2 player 2's while there is no second game controller,\n"
                "# PAD1 to PAD4 the buttons of each player's (PAD alone: of all four). Each line names an\n"
                "# input and one or two keys or buttons for it. A game controller's left stick is always\n"
-               "# the stick and its right stick the C buttons. The game's controls page (Tab, or View on\n"
-               "# a game controller) sets them too. Delete this file to have the defaults again.\n"
+               "# the stick and its right stick the C buttons. The pause menu (Escape, or View on a game\n"
+               "# controller) sets them too. Escape is that menu's own. Delete this file to have the\n"
+               "# defaults again.\n"
                "# Keys: letters, digits, NUM0 to NUM9, F1 to F12, NONE");
     for (in = 0; in < (int)(sizeof k_keys / sizeof k_keys[0]); in++)
         fprintf(f, "%s%s", in % 12 ? " " : "\n#   ", k_keys[in].name);
@@ -206,6 +211,33 @@ static void defaults(int player)
                 s_key[player][in][n] = sbk_inputs[in].key[player][n];
             s_button[player][in][n] = sbk_inputs[in].pad[n];
         }
+}
+
+/* taken out of an input's two, and another put there; none goes last */
+static void bind_change(int two[2], int code, int other, int none)
+{
+    if (two[0] == code)
+        two[0] = other;
+    else if (two[1] == code)
+        two[1] = other;
+    if (two[0] == none) {
+        two[0] = two[1];
+        two[1] = none;
+    }
+}
+
+/* Escape is the pause menu's: a keys.cfg from before that gave it to START, which has Return
+ * then, unless that is another's */
+static void menu_key_free(void)
+{
+    int set, in;
+    for (set = 0; set < SBK_KEY_PLAYERS; set++)
+        for (in = 0; in < SBK_INPUTS; in++) {
+            bind_change(s_key[set][in], SBK_KEY_ESCAPE, 0, 0);
+            bind_change(s_key[set][in], SBK_KEY_ESCAPE, 0, 0);
+        }
+    if (!s_key[0][SBK_IN_START][0] && sbk_key_free(SBK_KEY_RETURN))
+        s_key[0][SBK_IN_START][0] = SBK_KEY_RETURN;
 }
 
 /* the defaults, and over them keys.cfg in the folder dir (NULL: the defaults alone) */
@@ -260,6 +292,7 @@ void sbk_keys_load(const char *dir)
                     s_key[set][in][n] = v[n];
     }
     fclose(f);
+    menu_key_free();
 }
 
 int sbk_bind(int player, int in, int kind, int n)
@@ -270,19 +303,6 @@ int sbk_bind(int player, int in, int kind, int n)
 }
 
 static int *bound(int player, int in, int kind) { return kind == SBK_BIND_KEY ? s_key[player][in] : s_button[player][in]; }
-
-/* taken out of an input's two, and another put there; none goes last */
-static void bind_change(int two[2], int code, int other, int none)
-{
-    if (two[0] == code)
-        two[0] = other;
-    else if (two[1] == code)
-        two[1] = other;
-    if (two[0] == none) {
-        two[0] = two[1];
-        two[1] = none;
-    }
-}
 
 /* without these nobody comes through the menus */
 static int needed(int in) { return in == SBK_IN_A || in == SBK_IN_B || in == SBK_IN_START; }
@@ -310,6 +330,12 @@ int sbk_bind_set(int player, int in, int kind, int code)
     mine[1] = none;
     keys_write();
     return 1;
+}
+
+void sbk_bind_stick(int player, int in)
+{
+    s_button[player][in][0] = s_button[player][in][1] = -1;
+    keys_write();
 }
 
 void sbk_bind_defaults(int player)
@@ -445,13 +471,14 @@ static Event *s_event[PADS];
 static int s_events[PADS];
 static int s_script_pads;
 
-/* what a script does with keys and game controllers, for the controls page */
+/* what a script does with keys, game controllers and the pointer, for the pause menu */
 typedef struct Press {
     uint32_t retrace;
-    int player, code;               /* -1 a key; the key or button; PRESS_COMES, PRESS_GOES */
+    int player, code;               /* -1 a key; the key or button; PRESS_COMES, PRESS_GOES, PRESS_POINTS */
+    float x, y;                     /* where the pointer is */
     char name[32];
 } Press;
-enum { PRESS_COMES = 1000, PRESS_GOES };
+enum { PRESS_COMES = 1000, PRESS_GOES, PRESS_POINTS };
 #define PRESS_LASTS 4               /* retraces a button is held */
 static Press *s_press;
 static int s_presses, s_pressed;    /* how many there are; and that were done */
@@ -511,19 +538,26 @@ void sbk_script_load(const char *path)
                 script_wrong(path, at, "there are 0 to 4 pads");
             continue;
         }
-        if (!strcmp(w[0], "key") || !strcmp(w[0], "button") || !strcmp(w[0], "controller")) {
+        if (!strcmp(w[0], "key") || !strcmp(w[0], "button") || !strcmp(w[0], "controller") || !strcmp(w[0], "click")) {
             Press p;
             memset(&p, 0, sizeof p);
             p.player = -1;
             if (n < 3)
                 script_wrong(path, at, "something is missing");
             p.retrace = (uint32_t)strtoul(w[1], NULL, 10);
-            if (w[0][0] != 'k') {
+            if (w[0][0] == 'c' && w[0][1] == 'l') {
+                if (n != 4)
+                    script_wrong(path, at, "a click's line is click RETRACE X Y");
+                p.x = (float)atof(w[2]);
+                p.y = (float)atof(w[3]);
+            } else if (w[0][0] != 'k') {
                 p.player = atoi(w[2]) - 1;
                 if (p.player < 0 || p.player >= PADS)
                     script_wrong(path, at, "there are 4 players");
             }
-            if (w[0][0] == 'c') {
+            if (w[0][0] == 'c' && w[0][1] == 'l') {
+                p.code = PRESS_POINTS;
+            } else if (w[0][0] == 'c') {
                 p.code = n > 3 ? PRESS_COMES : PRESS_GOES;
                 for (in = 3; in < n; in++)
                     snprintf(p.name + strlen(p.name), sizeof p.name - strlen(p.name), "%s%s", in > 3 ? " " : "", w[in]);
@@ -630,7 +664,11 @@ static void presses_do(void)
             s_acted[i].buttons = 0;
     for (; s_pressed < s_presses && s_press[s_pressed].retrace <= now; s_pressed++) {
         const Press *p = &s_press[s_pressed];
-        if (p->player < 0) {
+        if (p->code == PRESS_POINTS) {
+            int w, h;
+            sbk_gfx_size(&w, &h);
+            sbk_touch_click(p->x * (float)w, p->y * (float)h);
+        } else if (p->player < 0) {
             key_down(p->code);
         } else if (p->code >= PRESS_COMES) {
             s_acted[p->player].there = p->code == PRESS_COMES;
@@ -652,8 +690,8 @@ static void touches_do(void)
     }
 }
 
-/* ---- for the controls page (controls.h) --------------------------------------------- */
-int sbk_devices(void) { return !s_script_on || s_presses > 0; }
+/* ---- for the pause menu (controls.h) ------------------------------------------------ */
+int sbk_devices(void) { return !s_script_on || s_presses > 0 || s_touches > 0; }
 
 int sbk_key_pop(void)
 {
@@ -667,11 +705,12 @@ int sbk_key_pop(void)
     return vk;
 }
 
-int sbk_controller(int player, unsigned *buttons)
+int sbk_controller(int player, unsigned *buttons, int *stick)
 {
     const float far = 0.6f;
     host_pad p;
     *buttons = 0;
+    *stick = 0;
     if (s_script_on) {
         presses_do();
         *buttons = s_acted[player].buttons;
@@ -684,6 +723,10 @@ int sbk_controller(int player, unsigned *buttons)
     if (p.y > far)  *buttons |= 1u << SBK_PAD_DOWN;
     if (p.x < -far) *buttons |= 1u << SBK_PAD_LEFT;
     if (p.x > far)  *buttons |= 1u << SBK_PAD_RIGHT;
+    if (*buttons != p.buttons)
+        *stick = SBK_LEFT_STICK;
+    else if (fabsf(p.rx) > far || fabsf(p.ry) > far)
+        *stick = SBK_RIGHT_STICK;
     return 1;
 }
 

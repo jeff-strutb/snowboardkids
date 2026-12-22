@@ -237,6 +237,22 @@ static void fullscreen_toggle(void)
     }
 }
 
+void host_window_full(int on)
+{
+    if (s_win && s_full != (on != 0))
+        fullscreen_toggle();
+}
+
+static int s_pointer;                /* the pointer is seen */
+
+void host_window_pointer(int on)
+{
+    POINT p;
+    s_pointer = on;
+    if (s_win && GetCursorPos(&p))
+        SetCursorPos(p.x, p.y);      /* (has WM_SETCURSOR sent, though it did not move) */
+}
+
 static LRESULT CALLBACK wnd_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
 {
     switch (m) {
@@ -280,11 +296,21 @@ static LRESULT CALLBACK wnd_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         qpush(HOST_EV_CLOSE, 0, 0);
         return 0;                     /* host_shutdown closes it, when the run has ended */
     case WM_SETCURSOR:
-        if (LOWORD(lp) == HTCLIENT) { /* the game has no use for it */
-            SetCursor(NULL);
+        if (LOWORD(lp) == HTCLIENT) { /* the game has no use for it but in its pause menu */
+            SetCursor(s_pointer ? LoadCursor(NULL, IDC_ARROW) : NULL);
             return TRUE;
         }
         break;
+    case WM_LBUTTONDOWN:
+        if (s_pointer) {
+            int at = s_qt;
+            qpush(HOST_EV_CLICK, 0, 1);
+            if (s_qt != at) {
+                s_q[at].x = (float)(short)LOWORD(lp);
+                s_q[at].y = (float)(short)HIWORD(lp);
+            }
+        }
+        return 0;
     }
     return DefWindowProcA(h, m, wp, lp);
 }

@@ -47,6 +47,16 @@ static void qpush(int type, int vk, int down)
     }
 }
 
+static void click_push(double x, double y)
+{
+    int at = s_qt;
+    qpush(HOST_EV_CLICK, 0, 1);
+    if (s_qt != at) {
+        s_q[at].x = (float)x;
+        s_q[at].y = (float)y;
+    }
+}
+
 /* ---- process -------------------------------------------------------------------- */
 @interface SbkAppDelegate : NSObject <NSApplicationDelegate>
 @end
@@ -229,6 +239,8 @@ static void window_note(void)
 static SbkWindowDelegate *s_delegate;
 static CGColorSpaceRef s_rgb;
 
+static int s_pointer;                   /* the pointer is seen */
+
 @implementation SbkView
 - (void)setFrameSize:(NSSize)size
 {
@@ -242,15 +254,26 @@ static CGColorSpaceRef s_rgb;
 }
 - (BOOL)acceptsFirstResponder { return YES; }
 - (BOOL)wantsUpdateLayer { return YES; }
-/* the game has no use for the pointer: it is hidden over the view */
+/* the game has no use for the pointer but in its pause menu: it is hidden over the view */
 - (void)resetCursorRects
 {
     static NSCursor *blank;
+    if (s_pointer) {
+        [self addCursorRect:[self bounds] cursor:[NSCursor arrowCursor]];
+        return;
+    }
     if (!blank) {
         NSImage *img = [[NSImage alloc] initWithSize:NSMakeSize(1, 1)];
         blank = [[NSCursor alloc] initWithImage:img hotSpot:NSZeroPoint];
     }
     [self addCursorRect:[self bounds] cursor:blank];
+}
+- (void)mouseDown:(NSEvent *)ev
+{
+    NSPoint p = [self convertPoint:[ev locationInWindow] fromView:nil];
+    CGFloat sc = [[self window] backingScaleFactor];
+    if (s_pointer)
+        click_push(p.x * sc, ([self bounds].size.height - p.y) * sc);
 }
 - (void)keyDown:(NSEvent *)ev
 {
@@ -325,6 +348,19 @@ int host_window_state(int *width, int *height, int *full)
     *height = (int)s.height;
     *full = ([s_win styleMask] & NSWindowStyleMaskFullScreen) != 0;
     return 1;
+}
+
+void host_window_full(int on)
+{
+    if (s_win && (([s_win styleMask] & NSWindowStyleMaskFullScreen) != 0) != (on != 0))
+        [s_win toggleFullScreen:nil];
+}
+
+void host_window_pointer(int on)
+{
+    s_pointer = on;
+    if (s_win)
+        [s_win invalidateCursorRectsForView:s_view];
 }
 
 int host_window_open(int width, int height, const char *title)

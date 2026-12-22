@@ -102,9 +102,11 @@ in recorded runs, which step 30 times a second as the original does.*
   player until it is unplugged. When one comes or goes, the screen says whose is
   whose for three seconds. The keyboard is player 1, and player 2 while there is
   no second controller.
-- **A controls page,** opened anywhere with Tab or a controller's View button,
-  changes every key and button. The game's own texts then name them: "PUSH ENTER
-  KEY" where the cartridge says "PUSH START BUTTON".
+- **A pause menu,** opened with Start in a race, and anywhere with Escape or a
+  controller's View button. It changes the keys and buttons of each of the four
+  players, named by what they do, and has the default controls, full screen, an FPS
+  counter, and the ways to the title and out of the game. The game's own texts then
+  name what was set: "PUSH ENTER KEY" where the cartridge says "PUSH START BUTTON".
 - **Rumble and Controller Paks for everyone.** Each player has both at once, with
   nothing to swap.
 - **macOS (Metal), Windows (Direct3D 12, or Direct3D 11 without it) and Linux
@@ -151,10 +153,10 @@ checkout beside this one, or where `SBK_TOOLCHAINS` says; the `setup.sh` in its
 | A | A | X |
 | B | X or B | Z |
 | Z | either trigger | Space or C |
-| Start | menu | Return or Escape |
+| Start | menu | Return |
 | L, R | bumpers | Q, E |
 | C buttons | right stick, Y | W, A, S, D |
-| Controls page | View | Tab |
+| Pause menu | View | Escape |
 
 ### Checks
 

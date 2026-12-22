@@ -268,10 +268,13 @@ static void begin_pass(MTLLoadAction color, MTLLoadAction depth)
     memset(s_bound.tex, -1, sizeof s_bound.tex);
 }
 
-/* the pass ended: the samples kept for another of this frame, or resolved into the frame */
-static void end_pass(int last)
+/* the pass ended: the samples kept for another of this frame, or resolved into the frame; or
+ * both */
+enum { PASS_KEPT, PASS_LAST, PASS_SEEN };
+static void end_pass(int how)
 {
-    [s_enc setColorStoreAction:last ? MTLStoreActionMultisampleResolve : MTLStoreActionStore atIndex:0];
+    [s_enc setColorStoreAction:how == PASS_LAST ? MTLStoreActionMultisampleResolve
+                                : how == PASS_SEEN ? MTLStoreActionStoreAndMultisampleResolve : MTLStoreActionStore atIndex:0];
     [s_enc endEncoding];
     s_enc = nil;
 }
@@ -334,7 +337,7 @@ void rdr_frame_begin(float fb_w, float fb_h, int tw, int th)
         s_scale = s_sy;
         if (s_cb) {                                   /* (a frame never ended: as it is) */
             flush();
-            end_pass(1);
+            end_pass(PASS_LAST);
             [s_cb commit];
         }
         dispatch_semaphore_wait(s_inflight, DISPATCH_TIME_FOREVER);
@@ -350,6 +353,19 @@ void rdr_frame_begin(float fb_w, float fb_h, int tw, int th)
     }
 }
 
+/* a texture's handle */
+static int tex_put(id<MTLTexture> t)
+{
+    NSUInteger i;
+    for (i = 1; i < [s_tex count]; i++)
+        if (s_tex[i] == [NSNull null]) {
+            s_tex[i] = t;
+            return (int)i;
+        }
+    [s_tex addObject:t];
+    return (int)[s_tex count] - 1;
+}
+
 int rdr_texture(const uint8_t *rgba, int w, int h)
 {
     @autoreleasepool {
@@ -357,15 +373,8 @@ int rdr_texture(const uint8_t *rgba, int w, int h)
             [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatRGBA8Unorm width:w height:h
                                                            mipmapped:NO];
         id<MTLTexture> t = [s_dev newTextureWithDescriptor:td];
-        NSUInteger i;
         [t replaceRegion:MTLRegionMake2D(0, 0, w, h) mipmapLevel:0 withBytes:rgba bytesPerRow:(NSUInteger)w * 4];
-        for (i = 1; i < [s_tex count]; i++)
-            if (s_tex[i] == [NSNull null]) {
-                s_tex[i] = t;
-                return (int)i;
-            }
-        [s_tex addObject:t];
-        return (int)[s_tex count] - 1;
+        return tex_put(t);
     }
 }
 
@@ -519,8 +528,41 @@ void rdr_clear_depth(void)
     if (!s_enc)
         return;
     flush();
-    end_pass(0);
+    end_pass(PASS_KEPT);
     begin_pass(MTLLoadActionLoad, MTLLoadActionClear);
+}
+
+/* (a copy: a pass cannot read what it will be resolved into) */
+int rdr_picture(void)
+{
+    static id<MTLTexture> copy;
+    static int tex;
+    @autoreleasepool {
+        id<MTLBlitCommandEncoder> bl;
+        if (!s_enc)
+            return 0;
+        flush();
+        end_pass(PASS_SEEN);
+        if (!copy || (int)copy.width != s_tw || (int)copy.height != s_th) {
+            MTLTextureDescriptor *td =
+                [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm width:(NSUInteger)s_tw
+                                                                  height:(NSUInteger)s_th mipmapped:NO];
+            td.usage = MTLTextureUsageShaderRead;
+            td.storageMode = MTLStorageModePrivate;
+            copy = [s_dev newTextureWithDescriptor:td];
+            if (tex)
+                s_tex[(NSUInteger)tex] = copy;
+            else
+                tex = tex_put(copy);
+        }
+        bl = [s_cb blitCommandEncoder];
+        [bl copyFromTexture:s_color sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0, 0, 0)
+                 sourceSize:MTLSizeMake((NSUInteger)s_tw, (NSUInteger)s_th, 1) toTexture:copy destinationSlice:0
+           destinationLevel:0 destinationOrigin:MTLOriginMake(0, 0, 0)];
+        [bl endEncoding];
+        begin_pass(MTLLoadActionLoad, MTLLoadActionClear);
+    }
+    return tex;
 }
 
 void rdr_frame_end(void)
@@ -530,7 +572,7 @@ void rdr_frame_end(void)
         if (!s_enc)
             return;
         flush();
-        end_pass(1);
+        end_pass(PASS_LAST);
         s_next = nil;
         if (dr) {
             MTLRenderPassDescriptor *p = [MTLRenderPassDescriptor renderPassDescriptor];

@@ -292,6 +292,23 @@ void host_window_was(int width, int height, int full)
     s_was_full = full;
 }
 
+static int s_pointer;                  /* the pointer is seen */
+
+void host_window_full(int on)
+{
+    if (s_win)
+        SDL_SetWindowFullscreen(s_win, on != 0);
+}
+
+void host_window_pointer(int on)
+{
+    s_pointer = on;
+    if (on)
+        SDL_ShowCursor();
+    else
+        SDL_HideCursor();
+}
+
 int host_window_state(int *width, int *height, int *full)
 {
     if (!s_win || !SDL_GetWindowSize(s_win, width, height))
@@ -379,7 +396,7 @@ int host_window_open(int width, int height, const char *title)
         SDL_SetWindowIcon(s_win, icon);
         SDL_DestroySurface(icon);
     }
-    SDL_HideCursor();                  /* the game has no use for it */
+    SDL_HideCursor();                  /* the game has no use for it but in its pause menu */
     if (!env_is_1("SBK_NOACTIVATE"))
         SDL_RaiseWindow(s_win);
     refresh_look();
@@ -478,6 +495,17 @@ static void translate(const SDL_Event *ev)
         break;
     case SDL_EVENT_KEY_UP:
         key_event(ev->key.scancode, 0);
+        break;
+    case SDL_EVENT_MOUSE_BUTTON_DOWN:
+        if (s_pointer && ev->button.button == SDL_BUTTON_LEFT) {
+            int at = s_qt;
+            float k = SDL_GetWindowPixelDensity(s_win);
+            qpush(HOST_EV_CLICK, 0, 1);
+            if (s_qt != at) {
+                s_q[at].x = ev->button.x * (k > 0 ? k : 1);
+                s_q[at].y = ev->button.y * (k > 0 ? k : 1);
+            }
+        }
         break;
     case SDL_EVENT_WINDOW_FOCUS_GAINED:
         qpush(HOST_EV_FOCUS, 0, 1);

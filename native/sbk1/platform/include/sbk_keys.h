@@ -4,7 +4,8 @@
  * has a set of keys, player 2 another while no second game controller is there; the
  * buttons are the same for every game controller. Each has up to two keys and two
  * buttons. They are kept in the save folder, in keys.cfg, which is written with these
- * defaults when it is missing; a line that is left out keeps its default. */
+ * defaults when it is missing; a line that is left out keeps its default. Escape is nobody's:
+ * it opens and shuts the pause menu (os/controls.c). */
 #ifndef SBK_KEYS_H
 #define SBK_KEYS_H
 #include <stdint.h>

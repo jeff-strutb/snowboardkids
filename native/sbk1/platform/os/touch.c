@@ -120,6 +120,11 @@ static uint32_t s_scene_at;
 static int s_red, s_blue;       /* what these buttons use: its picture in the panel's sheet, 0 nothing */
 static int s_air;               /* he is in the air */
 static int s_pic[4];            /* the last picture's size, and its window's */
+#define PAGE_LASTS 4            /* retraces after which a pause menu that asks no more is shut */
+static int s_page;              /* the pause menu is open, */
+static uint32_t s_page_at;      /* as it was here */
+static int s_points;            /* and something on it was tapped or clicked, there */
+static float s_point[2];
 
 static Tap s_new[TAPS], s_tap[TAPS];    /* told in this tick; and what there is */
 static int s_news, s_taps, s_new_back, s_back;
@@ -202,11 +207,13 @@ static int scene_now(void)
     return s_scene != SCENE_MENU && sbk_frame() - s_scene_at < SCENE_LASTS ? s_scene : SCENE_MENU;
 }
 
+static int page_now(void) { return s_page && sbk_frame() - s_page_at < PAGE_LASTS; }
+
 /* the controls are there: somebody rides, and no window with something to tap is open */
-static int rides_now(void) { return scene_now() == SCENE_RIDES && !s_taps; }
+static int rides_now(void) { return scene_now() == SCENE_RIDES && !s_taps && !page_now(); }
 
 /* the arrow back is there: in menus only, never in a race, whatever asks for it */
-static int back_now(void) { return s_back && scene_now() == SCENE_MENU; }
+static int back_now(void) { return s_back && scene_now() == SCENE_MENU && !page_now(); }
 
 /* ---- what the menus have to tap ------------------------------------------------------------ */
 void MachineTap(s32 id, s32 way, s32 press, s32 x, s32 y, s32 w, s32 h)
@@ -307,12 +314,29 @@ static uint16_t play(void)
     return s_play.now;
 }
 
+/* a place of the picture, 0 to 1 across and down, on the game's screen from its middle */
+static void on_screen(float x, float y, float *gx, float *gy)
+{
+    float seen[4] = { 0, 0, 320, 240 };
+    if (gx_fills)
+        sbk_picture_seen(s_pic[0], s_pic[1], seen);
+    *gx = seen[0] + x * (seen[2] - seen[0]) - 160;
+    *gy = seen[1] + y * (seen[3] - seen[1]) - 120;
+}
+
 static void tapped(const Pad *p, float x, float y)
 {
     const Tap *best = NULL;
-    float seen[4], least = 1e9f, gx, gy;
+    float least = 1e9f, gx, gy;
     int i;
     s_play.seeks = s_play.back = 0;
+    on_screen(x / p->w, y / p->h, &gx, &gy);
+    if (page_now()) {
+        s_points = 1;
+        s_point[0] = gx;
+        s_point[1] = gy;
+        return;
+    }
     if (back_now() && hypotf(x - (p->edge[0] + BACK_AT), y - (p->edge[1] + BACK_AT)) < BACK_R * 1.6f) {
         s_play.back = 1;
         s_play.waits = 0;
@@ -322,15 +346,6 @@ static void tapped(const Pad *p, float x, float y)
         press_later(scene_now() == SCENE_RACE ? A : A | START);
         return;
     }
-    if (gx_fills) {
-        sbk_picture_seen(s_pic[0], s_pic[1], seen);
-    } else {
-        seen[0] = seen[1] = 0;
-        seen[2] = 320;
-        seen[3] = 240;
-    }
-    gx = seen[0] + x / p->w * (seen[2] - seen[0]) - 160;
-    gy = seen[1] + y / p->h * (seen[3] - seen[1]) - 120;
     for (i = 0; i < s_taps; i++) {      /* the smallest it is in; else the nearest */
         const Tap *t = &s_tap[i];
         float dx = fmaxf(fmaxf(t->x - gx, gx - (t->x + t->w)), 0), dy = fmaxf(fmaxf(t->y - gy, gy - (t->y + t->h)), 0);
@@ -600,11 +615,38 @@ void sbk_touch_read(uint16_t *buttons, float *x, float *y)
     sbk_os_unlock();
 }
 
+void sbk_touch_click(float x, float y)
+{
+    sbk_os_lock();
+    if (page_now() && s_pic[0] > 0 && s_pic[1] > 0) {
+        s_points = 1;
+        on_screen((x - (float)(s_pic[2] - s_pic[0]) / 2) / (float)s_pic[0], (y - (float)(s_pic[3] - s_pic[1]) / 2) / (float)s_pic[1],
+                  &s_point[0], &s_point[1]);
+    }
+    sbk_os_unlock();
+}
+
+int sbk_touch_point(float *x, float *y)
+{
+    int points;
+    sbk_os_lock();
+    points = s_points;
+    s_points = 0;
+    *x = s_point[0];
+    *y = s_point[1];
+    sbk_os_unlock();
+    return points;
+}
+
 unsigned sbk_touch_page(int asks)
 {
     unsigned r = 0;
     uint16_t b;
     sbk_os_lock();
+    if (!page_now())
+        s_points = 0;           /* (it was opened just now) */
+    s_page = 1;
+    s_page_at = sbk_frame();
     b = s_out;
     sbk_os_unlock();
     if (asks)

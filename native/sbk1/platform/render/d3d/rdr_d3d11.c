@@ -70,6 +70,7 @@ static int                      s_vdiscard = 1, s_cdiscard = 1;
 
 static tex11                   *s_tex;                /* handle -> texture; [0]: the empty 1x1 */
 static int                      s_ntex, s_captex;
+static int                      s_pic;                /* the handle of the frame, s_color (d11_picture); 0: none */
 
 static ID3D11Texture2D         *s_ms, *s_dep, *s_color, *s_stage;
 static ID3D11RenderTargetView  *s_ms_rtv;
@@ -135,11 +136,10 @@ static int tex_make(tex11 *t, const uint8_t *rgba, int w, int h)
 
 static void flush(void);
 
-static int d11_texture(const uint8_t *rgba, int w, int h)
+/* an empty place for a texture: its handle */
+static int tex_slot(void)
 {
     int i;
-    if (!s_dev)
-        return 0;
     for (i = 1; i < s_ntex; i++)
         if (!s_tex[i].t)
             break;
@@ -150,6 +150,15 @@ static int d11_texture(const uint8_t *rgba, int w, int h)
         }
         memset(&s_tex[s_ntex++], 0, sizeof *s_tex);
     }
+    return i;
+}
+
+static int d11_texture(const uint8_t *rgba, int w, int h)
+{
+    int i;
+    if (!s_dev)
+        return 0;
+    i = tex_slot();
     return tex_make(&s_tex[i], rgba, w, h) ? i : 0;
 }
 
@@ -166,6 +175,9 @@ static void d11_texture_free(int tex)
 /* ---- targets ------------------------------------------------------------------------ */
 static void targets_destroy(void)
 {
+    if (s_pic)
+        memset(&s_tex[s_pic], 0, sizeof *s_tex);
+    s_pic = 0;
     REL(s_ms_rtv);
     REL(s_dsv);
     REL(s_color_srv);
@@ -795,14 +807,38 @@ static void present(void)
     }
 }
 
+/* what is drawn so far into the frame, which nothing may be reading */
+static void resolve(void)
+{
+    static ID3D11ShaderResourceView *const unbound[NTEX] = { NULL };
+    flush();
+    if (s_pic) {
+        ID3D11DeviceContext_PSSetShaderResources(s_ctx, 0, NTEX, unbound);
+        s_tab_ok = 0;
+    }
+    ID3D11DeviceContext_ResolveSubresource(s_ctx, (ID3D11Resource *)s_color, 0, (ID3D11Resource *)s_ms, 0, FMT);
+}
+
+static int d11_picture(void)
+{
+    if (!s_rec)
+        return 0;
+    resolve();
+    if (!s_pic) {
+        s_pic = tex_slot();
+        s_tex[s_pic].t = s_color;                     /* (the targets' own: targets_destroy) */
+        s_tex[s_pic].v = s_color_srv;
+    }
+    return s_pic;
+}
+
 static void d11_frame_end(void)
 {
     int show;
     if (!s_rec)
         return;
-    flush();
+    resolve();
     s_rec = 0;
-    ID3D11DeviceContext_ResolveSubresource(s_ctx, (ID3D11Resource *)s_color, 0, (ID3D11Resource *)s_ms, 0, FMT);
     show = s_shows && s_swap;
     s_shows = 0;
     if (show) {
@@ -855,5 +891,5 @@ static const uint32_t *d11_frame_pixels(int *w, int *h)
 
 const rdr_d3d_api rdr_d3d11_api = {
     "direct3d 11", d11_init, d11_wait, d11_frame_begin, d11_texture, d11_texture_free, d11_draw, d11_clear_depth,
-    d11_frame_end, d11_frame_pixels,
+    d11_picture, d11_frame_end, d11_frame_pixels,
 };

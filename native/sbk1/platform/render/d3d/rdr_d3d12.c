@@ -117,6 +117,7 @@ static D3D12_CPU_DESCRIPTOR_HANDLE s_rtv0, s_dsv;
 
 static tex12                 *s_tex;                  /* handle -> texture; [0]: the empty 1x1 */
 static int                    s_ntex, s_captex;
+static int                    s_pic;                  /* the handle of the frame, s_color (d12_picture); 0: none */
 static tpool                  s_pool[NCLS];
 
 /* the targets: s_ms (multisampled colour) and s_dep, resolved into s_color */
@@ -457,11 +458,10 @@ static int tex_make(int idx, const uint8_t *rgba, int w, int h)
 
 static void flush(void);
 
-static int d12_texture(const uint8_t *rgba, int w, int h)
+/* an empty place for a texture: its handle */
+static int tex_slot(void)
 {
     int i;
-    if (!s_dev)
-        return 0;
     for (i = 1; i < s_ntex; i++)
         if (!s_tex[i].res)
             break;
@@ -472,6 +472,15 @@ static int d12_texture(const uint8_t *rgba, int w, int h)
         }
         memset(&s_tex[s_ntex++], 0, sizeof *s_tex);
     }
+    return i;
+}
+
+static int d12_texture(const uint8_t *rgba, int w, int h)
+{
+    int i;
+    if (!s_dev)
+        return 0;
+    i = tex_slot();
     return tex_make(i, rgba, w, h) ? i : 0;
 }
 
@@ -495,6 +504,9 @@ static void d12_texture_free(int tex)
 /* ---- targets ------------------------------------------------------------------------- */
 static void targets_destroy(void)
 {
+    if (s_pic)
+        memset(&s_tex[s_pic], 0, sizeof *s_tex);
+    s_pic = 0;
     if (!s_color && !s_ms && !s_dep)
         return;
     gpu_idle();
@@ -1226,12 +1238,10 @@ static void present(void)
     }
 }
 
-static void d12_frame_end(void)
+/* what is drawn so far into the frame */
+static void resolve(void)
 {
     D3D12_RESOURCE_BARRIER b[2];
-    int show;
-    if (!s_rec)
-        return;
     flush();
     transition(NULL, s_ms, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_RESOLVE_SOURCE, &b[0]);
     transition(NULL, s_color, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RESOLVE_DEST, &b[1]);
@@ -1240,6 +1250,37 @@ static void d12_frame_end(void)
     transition(NULL, s_ms, D3D12_RESOURCE_STATE_RESOLVE_SOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET, &b[0]);
     transition(NULL, s_color, D3D12_RESOURCE_STATE_RESOLVE_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, &b[1]);
     ID3D12GraphicsCommandList_ResourceBarrier(s_list, 2, b);
+}
+
+static int d12_picture(void)
+{
+    if (!s_rec)
+        return 0;
+    if (!s_pic) {
+        D3D12_SHADER_RESOURCE_VIEW_DESC sd;
+        int i = tex_slot();
+        if (!srv_room(i))
+            return 0;
+        memset(&sd, 0, sizeof sd);
+        sd.Format = FMT;
+        sd.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+        sd.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+        sd.Texture2D.MipLevels = 1;
+        ID3D12Device_CreateShaderResourceView(s_dev, s_color, &sd, cpu_at(s_srv_cpu, (UINT)i, s_inc));
+        s_tex[i].res = s_color;                       /* (the targets' own: targets_destroy) */
+        s_tex[i].cls = -1;
+        s_pic = i;
+    }
+    resolve();
+    return s_pic;
+}
+
+static void d12_frame_end(void)
+{
+    int show;
+    if (!s_rec)
+        return;
+    resolve();
     show = s_shows && s_swap;
     s_shows = 0;
     if (show)
@@ -1317,5 +1358,5 @@ static const uint32_t *d12_frame_pixels(int *w, int *h)
 
 const rdr_d3d_api rdr_d3d12_api = {
     "direct3d 12", d12_init, d12_wait, d12_frame_begin, d12_texture, d12_texture_free, d12_draw, d12_clear_depth,
-    d12_frame_end, d12_frame_pixels,
+    d12_picture, d12_frame_end, d12_frame_pixels,
 };

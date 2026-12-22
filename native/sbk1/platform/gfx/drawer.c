@@ -1341,6 +1341,68 @@ static void clear_colour(const Gfx *c)
         rect_colour((float)(c->a & 0xFFFF), (float)(c->a >> 16), (float)(c->b & 0xFFFF), (float)(c->b >> 16), colour);
 }
 
+/* ---- out of focus ------------------------------------------------------------------- *
+ * The picture so far is drawn small into its own corner, a pixel there for BLUR_STEP of the
+ * console's each way, each the mean of BLUR_TAPS by BLUR_TAPS places around it, the near ones
+ * counting most; and the corner is drawn over all of it, evenly from pixel to pixel. */
+#define BLUR_STEP 5
+#define BLUR_TAPS 8                                 /* even; two to a pixel of the small picture */
+
+static int s_out_w, s_out_h;                        /* the output's pixels */
+
+static void blur_tile(RdrTile *t, int tex, int w, int h, float ds, float dt)
+{
+    memset(t, 0, sizeof *t);
+    t->tex = tex;
+    t->w = w;
+    t->h = h;
+    t->s0 = -ds;
+    t->t0 = -dt;
+    t->sscale = t->tscale = 1;
+    t->clamp_s = t->clamp_t = 1;
+}
+
+static void blur(void)
+{
+    float w = s_seen[2] - s_seen[0], h = s_seen[3] - s_seen[1], kx = (float)s_out_w / w, ky = (float)s_out_h / h;
+    float step = fmaxf(2, floorf(BLUR_STEP * ky + 0.5f)), sum = 0;
+    int sw = (int)ceilf((float)s_out_w / step), sh = (int)ceilf((float)s_out_h / step), tex = rdr_picture(), i, j;
+    RdrState st;
+    if (!tex)
+        return;
+    memset(&st, 0, sizeof st);
+    st.cycle = 1;
+    st.filter = RDR_BILINEAR;
+    st.scissor[2] = w;
+    st.scissor[3] = h;
+    for (i = 0; i < 3; i++)
+        st.cc.a[0][i] = RDR_CC_ZERO;
+    st.cc.a[0][3] = RDR_CC_PRIM;
+    st.cc.rgb[0][0] = RDR_CC_TEXEL0;                /* the mean of two places, opposite each other */
+    st.cc.rgb[0][1] = st.cc.rgb[0][3] = RDR_CC_TEXEL1;
+    st.cc.rgb[0][2] = RDR_CC_PRIM_LOD_FRAC;
+    st.prim_lod_frac = 0.5f;
+    st.blend_mode = RDR_BLEND_ALPHA;
+    for (j = 0; j < BLUR_TAPS / 2; j++)
+        for (i = 0; i < BLUR_TAPS; i++) {
+            const float mid = (BLUR_TAPS - 1) / 2.0f;
+            float x = (float)i - mid, y = (float)j - mid, weight = (mid + 0.5f - fabsf(x)) * (mid + 0.5f - fabsf(y));
+            sum += weight;
+            st.prim[3] = weight / sum;              /* (so what is there is the mean of all so far) */
+            blur_tile(&st.tile[0], tex, s_out_w, s_out_h, x * step / 2, y * step / 2);
+            blur_tile(&st.tile[1], tex, s_out_w, s_out_h, -x * step / 2, -y * step / 2);
+            rdr_rect(&st, 0, 0, (float)sw / kx, (float)sh / ky, step * kx / 2 - 0.5f, step * ky / 2 - 0.5f, step * kx, step * ky, 0, NULL);
+        }
+    tex = rdr_picture();
+    st.blend_mode = RDR_BLEND_OPAQUE;
+    st.cc.rgb[0][0] = st.cc.rgb[0][1] = st.cc.rgb[0][2] = RDR_CC_ZERO;
+    st.cc.rgb[0][3] = RDR_CC_TEXEL0;
+    st.prim[3] = 1;
+    blur_tile(&st.tile[0], tex, sw, sh, 0, 0);
+    memset(&st.tile[1], 0, sizeof st.tile[1]);
+    rdr_rect(&st, 0, 0, w, h, kx / step / 2 - 0.5f, ky / step / 2 - 0.5f, kx / step, ky / step, 0, NULL);
+}
+
 /* ---- the list ---------------------------------------------------------------------- */
 static void viewport(const Vp_t *v, const Vp_t *a)
 {
@@ -1484,7 +1546,7 @@ static void run(const Gfx *g, int dry)
                 o = &s_older->list[m - 1];
         }
         if (dry && (c->op == GX_VTX || c->op == GX_TRI1 || c->op == GX_TRI2 || c->op == GX_FILLRECT ||
-                    c->op == GX_CLEAR_DEPTH || c->op == GX_CLEAR_COLOUR || c->op == GX_CULL || c->op == GX_MODVTX))
+                    c->op == GX_CLEAR_DEPTH || c->op == GX_CLEAR_COLOUR || c->op == GX_BLUR || c->op == GX_CULL || c->op == GX_MODVTX))
             continue;
         switch (c->op) {
         /* what is drawn */
@@ -1518,6 +1580,10 @@ static void run(const Gfx *g, int dry)
             continue;
         case GX_CLEAR_COLOUR:
             clear_colour(c);
+            continue;
+        case GX_BLUR:
+            blur();
+            s_tri_old = 1;
             continue;
 
         /* whose it is, and where in the window it goes */
@@ -1734,6 +1800,8 @@ void sbk_draw_frame(Frame *f, const Frame *older, float k, int w, int h)
     port_set();
     if (s_log)
         fprintf(stderr, "frame %u\n", (unsigned)sbk_frame());
+    s_out_w = w;
+    s_out_h = h;
     rdr_frame_begin(s_seen[2] - s_seen[0], s_seen[3] - s_seen[1], w, h);
     run(f->list, 0);
     if (fresh && !older)

@@ -86,6 +86,7 @@ enum {
     GX_SCROLL,          /* the rectangles up to the next mark are tiles of a map that starts over:
                            a: its place, x | y << 16; b: what it starts over at, the same (quarter
                            pixels, as the rectangles') */
+    GX_BLUR,            /* all that is drawn so far, out of focus */
     GX_NOPS
 };
 
@@ -413,6 +414,7 @@ typedef union {
 /* a sky: its sphere's list, which a filled window shows with even colours */
 #define gxSkyList(pkt, dl)          GX_CMD(pkt, GX_CALL, 1, 0, 0, 0, 0, GX_LIST(dl))
 #define gxPlace(pkt, how)           GX_CMD(pkt, GX_PLACE, how, 0, 0, 0, 0, NULL)
+#define gxBlur(pkt)                 GX_CMD(pkt, GX_BLUR, 0, 0, 0, 0, 0, NULL)
 #define gxScroll(pkt, x, y, width, height) \
     GX_CMD(pkt, GX_SCROLL, 0, 0, 0, _SHIFTL(x, 0, 16) | _SHIFTL(y, 16, 16), \
            _SHIFTL(width, 0, 16) | _SHIFTL(height, 16, 16), NULL)

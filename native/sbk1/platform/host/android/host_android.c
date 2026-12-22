@@ -568,6 +568,8 @@ int host_window_open(int width, int height, const char *title)
 }
 void host_window_was(int width, int height, int full) { (void)width; (void)height; (void)full; }
 int  host_window_state(int *width, int *height, int *full) { (void)width; (void)height; (void)full; return 0; }
+void host_window_full(int on) { (void)on; }
+void host_window_pointer(int on) { (void)on; }
 void host_window_close(void) { }
 void *host_window_handle(void) { return s_act; }        /* (the renderer asks for the window itself) */
 void host_present(const uint32_t *argb, int w, int h) { (void)argb; (void)w; (void)h; }

@@ -56,7 +56,7 @@ void TickSet(s32 hz) {
  * HOW: The tick runs the tasks, which draw the frame, then the sound, and
  *   reads the controllers for the next. The motors run once for each of the
  *   console's frames, which is what their patterns count. At 30 ticks a second
- *   every other retrace is let go by. While the controls page is open none is run, nor in a
+ *   every other retrace is let go by. While the pause menu is open none is run, nor in a
  *   network race before all the controllers for it have come. A change of the rate waits for the end of
  *   one of the console's frames. At the end the sound is faded out and the
  *   motors are stopped. What was saved is in its file already.
@@ -82,7 +82,7 @@ void GameRun(void) {
             continue;
         }
         if (ControlsPageRun()) {
-            /* the game stands still under the page; its music goes on */
+            /* the game stands still under the menu; its music goes on */
             SoundUpdate();
             ControllersRead();
             continue;

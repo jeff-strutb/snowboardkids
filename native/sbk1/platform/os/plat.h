@@ -42,6 +42,12 @@ void sbk_os_unlock(void);                   /* the game's thread reads */
 extern volatile int sbk_frames_shown;       /* frames the screen showed, counted by a renderer that
                                                is told (render/metal); -1 by one that is not */
 
+/* ---- the window (os/main.c) -------------------------------------------------- */
+/* The host's own thread has it: what the game's asks for is done there at the next chance. */
+int  sbk_window_full(void);                 /* it fills the screen, or is about to */
+void sbk_window_full_set(int on);
+void sbk_window_pointer(int on);            /* the pointer is seen over it */
+
 /* ---- the controllers (os/si.c) ---------------------------------------------- */
 void sbk_script_load(const char *path);     /* the controllers from a script from here on */
 int  sbk_scripted(void);
@@ -70,6 +76,8 @@ void sbk_gfx_delay(double *all, double *most);
  * has them, and a new state of it written there; nothing where the game keeps no settings */
 void sbk_gfx_window(int *w, int *h, int *full);
 void sbk_gfx_window_keep(int w, int h, int full);
+int  sbk_gfx_fps(void);                     /* the pictures a second are shown (MachineFps) */
+void sbk_gfx_fps_set(int on);               /* and kept in display.cfg */
 void sbk_gfx_size(int *w, int *h);          /* the pictures' window, pixels */
 void sbk_gfx_lock(void);                    /* the renderer: one frame or present at a time */
 void sbk_gfx_unlock(void);

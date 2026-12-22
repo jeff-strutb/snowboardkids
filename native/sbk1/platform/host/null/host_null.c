@@ -42,6 +42,9 @@ int host_window_state(int *width, int *height, int *full)
     return 0;
 }
 
+void host_window_full(int on) { (void)on; }
+void host_window_pointer(int on) { (void)on; }
+
 int host_window_open(int width, int height, const char *title)
 {
     (void)width;

@@ -5,8 +5,9 @@
  * state (NetRaceBegin), and what is another on each, whose view it is and what is heard, may
  * only be looked at by what draws, sounds and shakes.
  *
- * It cannot be paused. START opens a window for him alone who pressed it, from which he can
- * leave; his rider rides on meanwhile. The rider of one who has left is ridden by the
+ * It cannot be paused. START opens the pause menu for him alone who pressed it, from which he
+ * can leave; his rider rides on meanwhile. (In a script of the console's pads it is a window of
+ * this file's.) The rider of one who has left is ridden by the
  * computer from the same tick on everywhere. */
 #include "sbk.h"
 
@@ -231,7 +232,9 @@ static void WindowRun(OSContPad *mine) {
     net_held = held;
     /* (before the race and at its results START is nothing) */
     if (net_window == 0) {
-        if ((pressed & START) && !(scene_signal & 3)) {
+        if ((pressed & START) && !(scene_signal & 3) && MachinePauseThere()) {
+            MachinePauseOpen(0);
+        } else if ((pressed & START) && !(scene_signal & 3)) {
             net_window = 1;
             net_choice = GO_ON;
             SoundPlay(1, 50);
@@ -364,6 +367,30 @@ void NetRaceWatch(void) {
 }
 
 /*
+ * WHAT IT DOES: Gives this machine its own settings back after a network race.
+ */
+static void OwnSettings(void) {
+    net_race = 0;
+    net_window = 0;
+    course_boxes_off = own_boxes_off;
+    course_coins_off = own_coins_off;
+    rumble_pads = own_rumble_pads;
+}
+
+/*
+ * WHAT IT DOES: Leaves a game over the network at once, wherever it is (ReturnToTitle).
+ * Entry: nothing. Exit: nothing.
+ */
+void NetRaceDrop(void) {
+    if (MachineNetState() != NET_OFF) {
+        MachineNetLeave();
+    }
+    if (net_race != 0) {
+        OwnSettings();
+    }
+}
+
+/*
  * WHAT IT DOES: Ends a network race once its memory is free (RaceEnd).
  * HOW: The host counts who won.
  * Entry: nothing. Exit: nothing.
@@ -380,11 +407,7 @@ void NetRaceEnd(void) {
         }
     }
     MachineNetRaceEnd(winner);
-    net_race = 0;
-    net_window = 0;
-    course_boxes_off = own_boxes_off;
-    course_coins_off = own_coins_off;
-    rumble_pads = own_rumble_pads;
+    OwnSettings();
     TaskClearStep(1);
     TaskSetStep(NetFlowAfterRace, 0);
 }

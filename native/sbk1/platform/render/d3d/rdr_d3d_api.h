@@ -44,6 +44,7 @@ typedef struct rdr_d3d_api {
     /* depth 0: a screen rectangle (no depth test or write) */
     void (*draw)(const RdrState *st, const RdrVtx *v, int n, int depth);
     void (*clear_depth)(void);
+    int  (*picture)(void);
     void (*frame_end)(void);
     const uint32_t *(*frame_pixels)(int *w, int *h);
 } rdr_d3d_api;

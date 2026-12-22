@@ -1778,6 +1778,7 @@ void NetRaceBegin(void);
 s32 NetRaceTick(void);
 void NetRaceWatch(void);
 void NetRaceEnd(void);
+void NetRaceDrop(void);
 
 /* race/place_picture.c */
 void PlacePictureDraw(struct PlacePicture *o);
@@ -2430,6 +2431,11 @@ s32 MemoryHold(const void *record);
 s32 MemoryGive(s32 number);
 void *MemoryAddress(s32 number);
 const void *MemoryBlockTaken(s32 number, u32 *size);
+
+/* system/return_to_title.c */
+s32 AtTitle(void);
+void TitleAgain(void);
+void ReturnToTitle(void);
 
 /* weapon/bomb_blast.c */
 void BombBlastDraw(struct Blast *o);

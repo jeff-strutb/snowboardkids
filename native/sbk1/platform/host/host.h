@@ -70,7 +70,9 @@ enum {
     HOST_EV_CLOSE,        /* the window is to be closed, or the program to quit */
     HOST_EV_TOUCH,        /* a finger: vk which one, the same until it is lifted; down: HOST_TOUCH_*;
                              x, y: where, in the window's pixels */
-    HOST_EV_BACK          /* the system's Back (Android) */
+    HOST_EV_BACK,         /* the system's Back (Android) */
+    HOST_EV_CLICK         /* the pointer's first button: x, y, in the window's pixels. Only while
+                             the pointer is seen (host_window_pointer) */
 };
 enum { HOST_TOUCH_UP, HOST_TOUCH_DOWN, HOST_TOUCH_MOVED,
        HOST_TOUCH_LOST };     /* the system has taken it for itself: it did nothing */
@@ -89,6 +91,10 @@ int  host_window_open(int width, int height, const char *title);
 void host_window_was(int width, int height, int full);
 /* the window's size in points and whether it fills the screen; 0 without a window */
 int  host_window_state(int *width, int *height, int *full);
+/* it is to fill the screen, or not to */
+void host_window_full(int on);
+/* the pointer is seen over the window, or not, as when it opens */
+void host_window_pointer(int on);
 void host_window_close(void);
 /* the next event, waiting up to wait_ms for one; 1 if *ev was filled */
 int  host_poll_event(host_event *ev, uint32_t wait_ms);

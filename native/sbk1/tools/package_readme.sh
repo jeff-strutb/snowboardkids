@@ -12,12 +12,15 @@ keyboard is player 1 as well, and player 2 while there is no second game control
   A           A                     X                   K               (0)
   B           X or B                Z                   J               (.)
   Z           either trigger        Space or C          L               (+)
-  START       menu                  Return or Escape    P               (*)
+  START       menu                  Return              P               (*)
   L, R        the bumpers           Q, E                Y, ;            (/ -)
   C up        Y, right stick up     W                   I               (9)
   C down      right stick down      S                   M               (3)
   C left      right stick left      A                   U               (7)
   C right     right stick right     D                   O               (1)
+
+Escape, or View on a game controller, opens the pause menu, and so does START in a race. There
+each player's keys and buttons can be changed.
 
 Full screen: $2. The game stands still while its window is in the background.
 

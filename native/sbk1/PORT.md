@@ -142,18 +142,30 @@ As Top Gear Rally Remastered has them, for four players instead of two.
   is player 1 too, and player 2 while there is no second game controller.
 - **On the screen.** For three seconds after one comes or goes, each player's is named at the
   top left (`platform/os/controls.c`, drawn by `src/draw/controls_page.c`).
-- **The controls page.** Tab, or View on a game controller, opens and shuts it, anywhere. A
-  player's inputs, each with its keys and buttons; one that another input had is exchanged,
-  and A, B and START are never left without. It is worked by keys and buttons that are never set there. The game
-  stands still under it to the tick, its last frame drawn again, and what is held when it
-  shuts reaches the game only when it was let go. Buttons are called what they are marked with
-  on an Xbox, a PlayStation or a Nintendo controller. Kept in `keys.cfg` (`KEYS1`, `KEYS2`,
-  `PAD1` to `PAD4`).
+- **The pause menu** (`platform/os/controls.c`, drawn by `src/draw/controls_page.c`). Escape,
+  or View on a game controller, opens and shuts it, anywhere; START opens it in a race, on the
+  controls of the player who pressed it. Laid out as that of Snowboard Kids 2, in this game's
+  own pictures, over the game out of focus. It shows one of the four players at a time: what
+  he does (turn, jump, shoot, grab), each with his key or button. One that another control had
+  is exchanged, and A, B and START are never left without. Under them are Resume, Default
+  Controls (the shown player's), Full Screen or Windowed, FPS Counter, Quit to Title (not at
+  the title) and Quit Game; the last two ask first. The keys, the buttons, the mouse and a
+  finger work it, and none of them can be set to anything that would shut one out: Escape
+  belongs to the menu. A telephone has no window and no Quit Game, and nothing to set unless a
+  game controller is connected: only Resume, FPS Counter and Quit to Title. The game stands
+  still under it to the tick, its last frame drawn again, and what is held when it shuts
+  reaches the game only when it was let go; a race over the network goes on. Buttons are
+  called what they are marked with on an Xbox, a PlayStation or a Nintendo controller. Kept in
+  `keys.cfg` (`KEYS1`, `KEYS2`, `PAD1` to `PAD4`), which has the console pad's other inputs
+  too. A script of console pads alone gets the cartridge's own pause, so that it can be
+  compared with the original.
+- **To the title** (`src/system/return_to_title.c`) from anywhere: what runs is stopped and
+  the title begins as after the demo.
 - **Texts.** Where the game's texts name a button ("PRESS A", "THE C BUTTONS"), they name what
   player 1 presses for it, a key or his controller's button by what he used last
   (`src/draw/text_buttons.c`). Not in a script without `key`, `controller` or `button` lines.
 - **Motors.** On or off at full strength, the heavy one, as the Rumble Pak's.
-- A script can bring game controllers and press keys for the page (`platform/os/si.c`).
+- A script can bring game controllers, press keys and click for the menu (`platform/os/si.c`).
 
 ## The touch screen
 
@@ -253,6 +265,8 @@ window of any shape. A new size counts from the next picture on.
   the screen that follows, and what kind it is), `GX_PLACE` (to a side, in the middle, over
   everything), `GX_SCROLL` (a background that goes on past its edges; its place is in quarter
   pixels, so that one that moves a pixel every 30th of a second goes half of one each tick).
+  `GX_BLUR` puts all that is drawn so far out of focus, on the graphics card, for the pause
+  menu.
   `gx_fills` is 0 when the console's picture is wanted, and then none of this has an effect.
 - **Skies.** They are spheres of some hundred triangles with colours at their corners, which
   show as creases and points where more of them is seen. A list called with `gxSkyList` is
@@ -278,7 +292,7 @@ window of any shape. A new size counts from the next picture on.
 border and bars; `tween 0` for each game frame as it is, with nothing between. The game
 writes the window's size there (`window 1280 720`, in points) and whether it filled the screen
 (`fullscreen 1`) when they have changed, and opens like that again; a scripted or headless
-run neither reads nor writes them. (`host_window_was` and `host_window_state` in
+run neither reads nor writes them. `fps 1` shows the pictures drawn a second. (`host_window_was` and `host_window_state` in
 `platform/host/host.h`.) The environment goes before it:
 
 | | |

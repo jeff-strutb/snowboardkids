@@ -84,6 +84,7 @@ void host_linux_fail(const char *text);
     F(vkAcquireNextImageKHR) F(vkAllocateCommandBuffers) F(vkAllocateDescriptorSets) F(vkAllocateMemory) \
     F(vkBeginCommandBuffer) F(vkBindBufferMemory) F(vkBindImageMemory) F(vkCmdBeginRenderPass) \
     F(vkCmdBindDescriptorSets) F(vkCmdBindPipeline) F(vkCmdBindVertexBuffers) F(vkCmdCopyBufferToImage) \
+    F(vkCmdCopyImage) \
     F(vkCmdCopyImageToBuffer) F(vkCmdDraw) F(vkCmdEndRenderPass) F(vkCmdPipelineBarrier) F(vkCmdPushConstants) \
     F(vkCmdSetScissor) F(vkCmdSetViewport) F(vkCreateBuffer) F(vkCreateCommandPool) F(vkCreateDescriptorPool) \
     F(vkCreateDescriptorSetLayout) F(vkCreateDevice) F(vkCreateFence) F(vkCreateFramebuffer) \
@@ -474,11 +475,10 @@ static int tex_make(vtex *t, const uint8_t *rgba, int w, int h)
     return t->view != VK_NULL_HANDLE;
 }
 
-int rdr_texture(const uint8_t *rgba, int w, int h)
+/* an empty place for a texture: its handle */
+static int tex_slot(void)
 {
     int i;
-    if (!s_dev || w <= 0 || h <= 0)
-        return 0;
     for (i = 1; i < s_ntex; i++)
         if (!s_tex[i].image)
             break;
@@ -489,9 +489,16 @@ int rdr_texture(const uint8_t *rgba, int w, int h)
         }
         memset(&s_tex[s_ntex++], 0, sizeof *s_tex);
     }
-    if (!tex_make(&s_tex[i], rgba, w, h))
-        return 0;
     return i;
+}
+
+int rdr_texture(const uint8_t *rgba, int w, int h)
+{
+    int i;
+    if (!s_dev || w <= 0 || h <= 0)
+        return 0;
+    i = tex_slot();
+    return tex_make(&s_tex[i], rgba, w, h) ? i : 0;
 }
 
 static void flush(void);
@@ -1732,6 +1739,52 @@ void rdr_clear_depth(void)
     flush();
     vkCmdEndRenderPass(s_fr->cmd);
     pass_begin(1);
+}
+
+/* (a copy: a pass cannot read what it will be resolved into) */
+int rdr_picture(void)
+{
+    static int tex;
+    VkCommandBuffer c = s_fr->cmd;
+    VkImageCopy cp;
+    vtex *t;
+    if (!s_in_pass)
+        return 0;
+    flush();
+    if (!tex || s_tex[tex].w != s_tw || s_tex[tex].h != s_th) {
+        rdr_texture_free(tex);                        /* (once the frames that read it have finished) */
+        tex = tex_slot();
+        t = &s_tex[tex];
+        if (!make_image(s_tw, s_th, FMT, VK_SAMPLE_COUNT_1_BIT,
+                        VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT, &t->image, &t->mem) ||
+            !(t->view = make_view(t->image, FMT, VK_IMAGE_ASPECT_COLOR_BIT))) {
+            tex_destroy(t);
+            tex = 0;
+            return 0;
+        }
+        t->w = s_tw;
+        t->h = s_th;
+    }
+    t = &s_tex[tex];
+    vkCmdEndRenderPass(c);                            /* (which resolves it) */
+    barrier(c, s_color, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+            VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT, VK_ACCESS_TRANSFER_READ_BIT,
+            VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT);
+    barrier(c, t->image, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+            VK_ACCESS_SHADER_READ_BIT, VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
+            VK_PIPELINE_STAGE_TRANSFER_BIT);
+    memset(&cp, 0, sizeof cp);
+    cp.srcSubresource.aspectMask = cp.dstSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    cp.srcSubresource.layerCount = cp.dstSubresource.layerCount = 1;
+    cp.extent.width = (uint32_t)s_tw;
+    cp.extent.height = (uint32_t)s_th;
+    cp.extent.depth = 1;
+    vkCmdCopyImage(c, s_color, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, t->image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &cp);
+    barrier(c, t->image, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+            VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_ACCESS_TRANSFER_WRITE_BIT, VK_ACCESS_SHADER_READ_BIT,
+            VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT);
+    pass_begin(1);
+    return tex;
 }
 
 void rdr_frame_end(void)

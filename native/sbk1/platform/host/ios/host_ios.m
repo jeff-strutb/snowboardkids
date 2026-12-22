@@ -383,6 +383,8 @@ int host_window_state(int *width, int *height, int *full)       /* (nothing of i
     *width = *height = *full = 0;
     return 0;
 }
+void host_window_full(int on) { (void)on; }
+void host_window_pointer(int on) { (void)on; }
 void *host_window_handle(void) { return (__bridge void *)s_layer; }
 int host_window_seen(void) { return atomic_load(&s_front); }
 

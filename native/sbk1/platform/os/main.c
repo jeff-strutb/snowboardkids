@@ -92,6 +92,37 @@ static void window_watch(int last)
     sbk_gfx_window_keep(now[0], now[1], now[2]);
 }
 
+/* what the pause menu asks of the window; -1: nothing */
+static volatile int s_full, s_full_asked = -1, s_pointer_asked = -1;
+static volatile uint64_t s_full_at;     /* when it was asked: the system takes its time over it */
+
+int sbk_window_full(void) { return s_full; }
+
+void sbk_window_full_set(int on)
+{
+    s_full_at = host_ticks_ns();
+    s_full = on;
+    s_full_asked = on;
+}
+
+void sbk_window_pointer(int on) { s_pointer_asked = on; }
+
+static void window_asked(void)
+{
+    int w, h, full, on = s_full_asked;
+    if (on >= 0) {
+        s_full_asked = -1;
+        host_window_full(on);
+    } else if (host_ticks_ns() - s_full_at > 2 * STEADY_NS && host_window_state(&w, &h, &full)) {
+        s_full = full;
+    }
+    on = s_pointer_asked;
+    if (on >= 0) {
+        s_pointer_asked = -1;
+        host_window_pointer(on);
+    }
+}
+
 /* the window's events until the run ends */
 static void window_run(void)
 {
@@ -99,6 +130,7 @@ static void window_run(void)
     float scale, safe[4];
     while (!sbk_os_finished() && !sbk_os_ending()) {
         window_watch(0);
+        window_asked();
         if (!host_poll_event(&ev, 10))
             continue;
         switch (ev.type) {
@@ -115,6 +147,9 @@ static void window_run(void)
             break;
         case HOST_EV_TOUCH:
             sbk_touch_finger(ev.vk, ev.down, ev.x, ev.y);
+            break;
+        case HOST_EV_CLICK:
+            sbk_touch_click(ev.x, ev.y);
             break;
         case HOST_EV_BACK:
             sbk_touch_back();
