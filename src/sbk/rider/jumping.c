@@ -677,7 +677,10 @@ void RiderJumpHoldAndSpring(Player *p) {
             p->state = 0x39;
             p->trick_kind = 13;
             p->flags |= BUSY;
-            break;
+            /* Always true for an address. The compiler needs both tests to give the original's words: see COMPILER.md. */
+            if (p >= (Player *)NULL || p < (Player *)NULL) {
+                break;
+            }
         case 0:
         default:
             p->state = 1;

@@ -77,3 +77,14 @@ multiplication. No other function changes with it, and none is lost.
 - **Literals are pooled by file.** Strings, floats and jump tables have no
   name in the object file, so `grade.py` compares them by what they hold at
   the original's address.
+- **A test the assembler folds still shapes the code.** For an unsigned value
+  or an address, `as1` turns `x >= 0` into a plain branch and `x < 0` into
+  nothing, so the pair costs no word, but it leaves an empty block nothing
+  reaches. That matters because `as1`, looking for an instruction to move
+  ahead of a branch, tries at most 11 of the blocks reached only through that
+  branch, and what an unreachable block runs into no longer counts as one. In
+  `RiderJumpHoldAndSpring` the original has `move $a0, $s0` moved up like that
+  before the test of `turn_round_steps`, which needs such an unreachable block
+  late in the routine. The always true test at the end of case 34 makes one.
+  That some unreachable code stood there is what the words show; this spelling
+  of it is ours.

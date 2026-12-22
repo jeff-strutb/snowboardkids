@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="812" viewBox="0 0 1200 812" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
 <rect width="1200" height="812" fill="#ffffff"/>
-<text x="16" y="22" font-size="16" fill="#24292f" font-weight="600">Snowboard Kids: M1 100.0%, M2 99.4%. Every routine, sized by its code bytes</text>
+<text x="16" y="22" font-size="16" fill="#24292f" font-weight="600">Snowboard Kids: M1 100.0%, M2 100.0%. Every routine, sized by its code bytes</text>
 <rect x="16" y="32" width="12" height="12" fill="#1f6feb"/>
 <text x="32" y="42" font-size="11" fill="#57606a">M2: byte exact and fully named</text>
 <rect x="224" y="32" width="12" height="12" fill="#8cb4f5"/>
@@ -894,7 +894,7 @@
 <text x="463.1" y="63" font-size="10" fill="#24292f">Rider</text>
 <rect x="461.6" y="67.5" width="67.0" height="108.3" fill="#1f6feb"><title>RiderGroundSettle  80089374  5,580 B  M2  [src/sbk/rider/ground_contact.c]</title></rect>
 <rect x="461.6" y="176.3" width="67.0" height="102.0" fill="#1f6feb"><title>RiderBodyBuild  80086170  5,256 B  M2  [src/sbk/rider/skeleton.c]</title></rect>
-<rect x="461.6" y="278.9" width="67.0" height="71.4" fill="#6fc3a5"><title>RiderJumpHoldAndSpring  8008E350  3,684 B  behaviour exact  [src/sbk/rider/jumping.c]</title></rect>
+<rect x="461.6" y="278.9" width="67.0" height="71.4" fill="#1f6feb"><title>RiderJumpHoldAndSpring  8008E350  3,684 B  M2  [src/sbk/rider/jumping.c]</title></rect>
 <rect x="461.6" y="350.7" width="67.0" height="53.3" fill="#1f6feb"><title>RiderStandOnSlope  8008A940  2,760 B  M2  [src/sbk/rider/slope_pose.c]</title></rect>
 <rect x="529.1" y="67.5" width="48.3" height="70.8" fill="#1f6feb"><title>RiderRide  8008D09C  2,644 B  M2  [src/sbk/rider/riding.c]</title></rect>
 <rect x="529.1" y="138.8" width="48.3" height="70.2" fill="#1f6feb"><title>HitsSettle  80085664  2,620 B  M2  [src/sbk/rider/hits_taken.c]</title></rect>

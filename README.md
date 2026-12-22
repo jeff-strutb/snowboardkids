@@ -10,7 +10,7 @@ again. This repository shows the ground such a return is built on: I take
 a shipped cartridge back to readable, commented source that rebuilds the
 original ROM byte for byte. Here the C goes further: fed to the compiler the
 game was made with, it gives back the original's own machine code, for every
-routine but one. From there that source can run natively on today's
+routine. From there that source can run natively on today's
 hardware, with no emulation of any processor, as my Aladdin, Stunt Race FX
 and Top Gear Rally remasters do, all without losing the game your players
 remember.
@@ -31,10 +31,8 @@ If you have a game you would like to see again, write to me at
 
 **Started December 21, 2026; every routine decompiled and certified December
 22, 2026.** Every routine the code map finds in *Snowboard Kids* (USA) is
-filed as assembly and typed C. M1 stands at 100% and M2 at 99.4%: all
-routines but one are byte exact. The last, `RiderJumpHoldAndSpring`, does what
-the original does but compiles to one instruction more. The game is decompiled
-twice, to one standard:
+filed as assembly and typed C. M1 and M2 both stand at 100%: all 1,890
+routines are byte exact. The game is decompiled twice, to one standard:
 
 | | Decompilation | Exact when |
 |---|---|---|
@@ -119,8 +117,7 @@ Data stays in your ROM: the build takes it from there.
 
 This game was compiled from C, so the right C fed to the original compiler
 gives back the original bytes, and one source carries both proofs. The
-assembly holds the whole ROM's code all the same, Nintendo's library and the
-one routine whose C is not byte exact included:
+assembly holds the whole ROM's code all the same, Nintendo's library included:
 
 - **ASM, byte exact.** Symbolic, commented assembly that rebuilds the ROM byte
   for byte: every address a name, every routine with the same header as its C.
@@ -128,16 +125,16 @@ one routine whose C is not byte exact included:
 - **C, byte exact.** Compiled with IDO 5.3 and the game's flags, every word is
   the original's, and every call, address and literal is the original's too.
 - **C, behaviour exact.** Where the words differ, the compiled C is run against
-  the original's code from the same states and must do the same.
+  the original's code from the same states and must do the same. No routine
+  rests on this any more.
 
 ## Timing: behaviour exact
 
 **Behaviour exact does not mean cycle exact.** The C states no instruction
 time: how long the original's instructions took is an emulator's bookkeeping,
 never part of the original source. Where the C is byte exact the question does
-not arise, since the compiler gives back the very same instructions. The one
-routine that is only behaviour exact runs at most one instruction more than
-the original. The assembly rebuilds the original's own bytes, so its timing is the
+not arise, since the compiler gives back the very same instructions, and here
+that is every routine. The assembly rebuilds the original's own bytes, so its timing is the
 original's.
 
 ## Current Status
@@ -151,15 +148,15 @@ December 22, 2026; regenerate them in one step with
 `python3 tools/sbk/progress.py`: do not hand-edit them.
 
 <!-- progress:start -->
-**M1 100.0%, M2 99.4%** of 654,412 B of the game's code, code nothing reaches included; byte exact alone, named or not: 99.4%.
+**M1 100.0%, M2 100.0%** of 654,412 B of the game's code, code nothing reaches included; byte exact alone, named or not: 100.0%.
 
 ```
 M1          C certified, byte exact or behaviour exact
     ████████████████████████████████████████  100.0%   654,412 / 654,412 B, 1,890 of 1,890 routines
 Byte exact  the compiler gives back the original's words
-    ███████████████████████████████████████░   99.4%   650,728 / 654,412 B, 1,889 of 1,890 routines
+    ████████████████████████████████████████  100.0%   654,412 / 654,412 B, 1,890 of 1,890 routines
 M2          byte exact, every name in place, assembly in the build
-    ███████████████████████████████████████░   99.4%   650,728 / 654,412 B, 1,889 of 1,890 routines
+    ████████████████████████████████████████  100.0%   654,412 / 654,412 B, 1,890 of 1,890 routines
 ```
 
 ![Progress of the whole game and by area](docs/sbk/progress.svg)
@@ -173,8 +170,8 @@ Every box is one routine, sized by its code bytes and grouped by area: blue M2, 
 | ROM image rebuilt from the assembly | 0 differing bytes |
 | Bytes of it that came from assembled code | 725,856; the other 7,662,752 are data, from your ROM |
 | Instructions the assembler could not spell, kept as `.word` | 0 |
-| Routines byte exact | 1,889 of 1,890 |
-| Routines behaviour exact, not byte exact | 1: `RiderJumpHoldAndSpring` |
+| Routines byte exact | 1,890 of 1,890 |
+| Routines behaviour exact, not byte exact | 0 |
 | C written, neither proof yet | 0 routines, 0 B |
 | Instructions the behaviour check ran, of those it certified | 3,819 of 3,819 |
 
@@ -202,7 +199,7 @@ known to reach. The areas are the directories under `src/sbk`.
 | Area | Routines | Code | Written, not certified | Behaviour exact | Byte exact | M1 | M2 |
 |---|--:|--:|--:|--:|--:|---|---|
 | Menu | 877 | 250,900 B | 0.0%: 0 B | 0.0%: 0 B | 100.0%: 250,900 B | `████████████` 100.0%: 250,900 B | `████████████` 100.0%: 250,900 B |
-| Rider | 227 | 105,616 B | 0.0%: 0 B | 3.4%: 3,684 B | 96.5%: 101,932 B | `████████████` 100.0%: 105,616 B | `███████████░` 96.5%: 101,932 B |
+| Rider | 227 | 105,616 B | 0.0%: 0 B | 0.0%: 0 B | 100.0%: 105,616 B | `████████████` 100.0%: 105,616 B | `████████████` 100.0%: 105,616 B |
 | Race | 237 | 82,368 B | 0.0%: 0 B | 0.0%: 0 B | 100.0%: 82,368 B | `████████████` 100.0%: 82,368 B | `████████████` 100.0%: 82,368 B |
 | Course | 152 | 77,212 B | 0.0%: 0 B | 0.0%: 0 B | 100.0%: 77,212 B | `████████████` 100.0%: 77,212 B | `████████████` 100.0%: 77,212 B |
 | Draw | 84 | 50,088 B | 0.0%: 0 B | 0.0%: 0 B | 100.0%: 50,088 B | `████████████` 100.0%: 50,088 B | `████████████` 100.0%: 50,088 B |
@@ -212,14 +209,14 @@ known to reach. The areas are the directories under `src/sbk`.
 | Math | 28 | 6,024 B | 0.0%: 0 B | 0.0%: 0 B | 100.0%: 6,024 B | `████████████` 100.0%: 6,024 B | `████████████` 100.0%: 6,024 B |
 | Save | 4 | 5,060 B | 0.0%: 0 B | 0.0%: 0 B | 100.0%: 5,060 B | `████████████` 100.0%: 5,060 B | `████████████` 100.0%: 5,060 B |
 | Object | 11 | 2,412 B | 0.0%: 0 B | 0.0%: 0 B | 100.0%: 2,412 B | `████████████` 100.0%: 2,412 B | `████████████` 100.0%: 2,412 B |
-| **All** | 1,890 | 654,412 B | 0.0%: 0 B | 0.5%: 3,684 B | 99.4%: 650,728 B | `████████████` 100.0%: 654,412 B | `███████████░` 99.4%: 650,728 B |
+| **All** | 1,890 | 654,412 B | 0.0%: 0 B | 0.0%: 0 B | 100.0%: 654,412 B | `████████████` 100.0%: 654,412 B | `████████████` 100.0%: 654,412 B |
 <!-- progress-detail:end -->
 
 ### Commands
 
 ```bash
 python3 tools/sbk/grade.py          # the C compiled and compared with the original, word for word
-python3 tools/sbk/equiv.py --seed 2 # the C that is not byte exact, run against the original
+python3 tools/sbk/equiv.py          # the C that is not byte exact, if any, run against the original
 python3 tools/sbk/equiv.py --plant 600 --self  # 600 routines broken on purpose; how many are noticed
 python3 tools/sbk/asmgen.py         # the assembly written anew from the ROM, the names and the C's headers
 python3 tools/sbk/build.py          # the ROM rebuilt from the assembly and compared
@@ -247,9 +244,8 @@ states, many for each routine, and compares:
 Any difference fails the routine. It is a test over many states, not a proof
 over all of them, and of the faults planted by `--plant` about 3% go unnoticed.
 A routine is certified only when every instruction of it ran, or was proven
-impossible to reach. `RiderJumpHoldAndSpring` picks a computer rider's trick at
-random, and the usual states miss one of them; those of `--seed 2` run them all.
-[The standard](docs/sbk/STANDARD.md), section 6, has the whole of it.
+impossible to reach. Every routine is byte exact today, so this is for C that
+is changed later. [The standard](docs/sbk/STANDARD.md), section 6, has the whole of it.
 
 ### Keeping it that way
 
