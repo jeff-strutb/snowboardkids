@@ -1,0 +1,86 @@
+#!/bin/sh
+# package_linux.sh: the native game for 64-bit Linux and the Steam Deck (link.sh, Linux
+# host, Vulkan renderer) in a folder with all it needs. The game's data is made from your
+# cartridge's ROM while it builds and is part of the executable.
+#
+#   build/native/sbk2/linux-vulkan/Snowboard Kids 2/
+#     snowboardkids2             the game, its data and SDL 3 inside
+#     snowboard-kids-2.desktop  a desktop entry; install.sh puts it in the menu
+#     install.sh                writes the entry for where the folder is
+#     icon.png                  the icon, when one is given
+#     README.txt                the controls, and where the saves are
+#
+# Saves (the Controller Paks) and keys.cfg are in ~/.local/share/Snowboard Kids 2
+# ($XDG_DATA_HOME).
+#
+# Usage: native/sbk2/package_linux.sh [--rom FILE] [--icon FILE] [--no-build]
+#   --rom FILE   the ROM to build from (default: $SBK_ROM, else references/Snowboard Kids 2
+#                (USA).z64)
+#   --icon FILE  the icon, .png (none is in the repository; default: $SBK_ICON)
+#   --no-build   package what link.sh built last
+set -e
+cd "$(dirname "$0")/../.."
+BUILD=1
+ICON=$SBK_ICON
+while [ $# -gt 0 ]; do
+    case $1 in
+        --rom) SBK_ROM=${2:?package_linux: --rom names no file}; export SBK_ROM; shift 2 ;;
+        --icon) ICON=${2:?package_linux: --icon names no file}; shift 2 ;;
+        --no-build) BUILD=0; shift ;;
+        *) echo "package_linux: unknown argument $1" >&2; exit 2 ;;
+    esac
+done
+[ -z "$ICON" ] || [ -f "$ICON" ] || { echo "package_linux: no icon at $ICON" >&2; exit 1; }
+
+OUT=build/native/sbk2/linux-vulkan
+DIR="$OUT/Snowboard Kids 2"
+if [ $BUILD = 1 ]; then
+    OUT=$OUT HOST=linux RENDER=vulkan ROMDATA=embed GFLAG=-g0 native/sbk2/link.sh
+fi
+[ -f $OUT/snowboardkids2 ] || { echo "package_linux: no build at $OUT/snowboardkids2" >&2; exit 1; }
+
+rm -rf "$DIR"
+mkdir -p "$DIR"
+cp $OUT/snowboardkids2 "$DIR/snowboardkids2"
+# without the names of the game's functions, and without the folder on this machine that SDL
+# was built in, which one of its messages has: what follows it stays, as long as it was
+STRIP=${STRIP:-$(command -v llvm-strip || ls /opt/homebrew/opt/llvm/bin/llvm-strip 2>/dev/null || echo strip)}
+"$STRIP" "$DIR/snowboardkids2"
+perl -0777 -pi -e 's{/[^\0]{1,300}/sysroot/usr/include/([^\0]{1,200})\0}{$1 . "\0" x (length($&) - length($1))}ge' "$DIR/snowboardkids2"
+chmod 755 "$DIR/snowboardkids2"
+# a game built with ROMDATA=file has its data beside it, not inside
+if ! nm $OUT/snowboardkids2 2>/dev/null | grep -q ' sbk_pack_blob$'; then
+    cp $OUT/sbkdata.bin "$DIR/sbkdata.bin"
+fi
+[ -z "$ICON" ] || cp "$ICON" "$DIR/icon.png"
+cat > "$DIR/snowboard-kids-2.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Snowboard Kids 2
+Exec=snowboardkids2
+Icon=applications-games
+Categories=Game;SportsGame;
+StartupWMClass=snowboard-kids-2
+Terminal=false
+EOF
+cat > "$DIR/install.sh" <<'EOF'
+#!/bin/sh
+# Puts Snowboard Kids 2 in the desktop's menu, run from where this folder is now.
+set -e
+D=$(cd "$(dirname "$0")" && pwd)
+A=${XDG_DATA_HOME:-$HOME/.local/share}/applications
+mkdir -p "$A"
+I=applications-games
+[ ! -f "$D/icon.png" ] || I=$D/icon.png
+while IFS= read -r line; do
+    case $line in
+        Exec=*) printf 'Exec="%s"\n' "$D/snowboardkids2" ;;
+        Icon=*) printf 'Icon=%s\n' "$I" ;;
+        *) printf '%s\n' "$line" ;;
+    esac
+done < "$D/snowboard-kids-2.desktop" > "$A/snowboard-kids-2.desktop"
+echo "installed $A/snowboard-kids-2.desktop"
+EOF
+chmod 755 "$DIR/install.sh"
+sh native/sbk2/tools/package_readme.sh '~/.local/share/Snowboard Kids 2' 'F11 or Alt+Enter' > "$DIR/README.txt"
+echo "packaged $DIR"

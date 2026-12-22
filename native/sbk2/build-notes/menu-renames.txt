@@ -1,0 +1,95 @@
+menu-renames.txt: records and fields of src/menu that got one name, for whoever ports the
+files. `Record: old -> new`. "Record" is what the file called it. The records named here
+stand in menu.h, town.h, actor.h, shop.h, cutscene.h: a file that has its own version
+drops it. sbk2.h includes actor.h (and draw.h, save.h); a file includes the others it needs.
+Fields that are not named here kept their name. session and saved_game: see system.md.
+
+== records that everything uses
+Camera, View (0x1D8): -> View (draw.h); id, light (at 0xDA) -> group
+Model, ModelPart, Part, Scenery (0x3C, one drawn model): -> Model (draw.h); place, m -> at; list -> lists; points, vertices, display -> shapes; texture, picture -> pictures; palette, palettes, colors, unk2C -> paint; dark -> shade
+Light, SceneLight: -> LightSource (draw.h); color -> colour; dir -> direction
+Sprite, GlowPicture (0x10): -> LitSprite (draw.h); picture -> frame; alpha or shade at 0x0A -> bright; color, glow -> palette; unk0C -> flip
+Picture, Glyph, Mark, Sprite (0x0C): -> Sprite (draw.h); picture -> frame; shade at 0x0A -> palette
+ScaledSprite, Design, Corner, Sprite (0x18, or 0x14 without its end): -> ScaledSprite (draw.h); picture -> frame; alpha, shade, light at 0x10 -> bright; color, flip_y -> palette; flip_x, unk12 -> flip; mirrored at 0x14 -> alpha
+BarPicture: -> PartSprite (draw.h); turned -> flip
+Letters, Words, TextBox, Caption, Writing: -> Letters (draw.h); letters, font -> sheet; shade, light, unk0C -> bright; color -> palette; shown -> limit
+Label, SmallText, TextLine, Line, HouseName: -> Label (draw.h); color, unk04 -> palette
+the 0x2C bytes in front of a file in Room, Background, Pattern: -> TileMap (draw.h)
+
+== actor.h
+Figure (every file), Model in actor_motion.c and album.c, Actor in credits.c and rider/actor*.c: -> Actor
+Actor: place, m -> at; action, form -> signal; drawn -> shown; shown (at 0x88) -> visible; turn (at 0xF0) -> tilt; unk14 -> last_motion; unk16, pose -> motion; next_pose -> next_motion; next_frames -> way_motion; next_repeat -> times; leaves_marks -> shown; pose_ended -> rounds; flags (at 0x110) -> parts_shown; board -> parts[PART_BOARD].at; unk114 -> flash_sheet; unk118 -> flash_corners
+Actor.sprite: is a WorldSprite, Actor.shadow a Billboard (draw.h)
+Motion in actor_motion.c, Mover in the cutscene files: -> ActorMover; kind -> state; m -> shape; blend -> lean
+Mover in helicopter_flight.c: -> a record of that file, it is another thing
+void *model in a task (what ActorMake gives): -> Actor *
+
+== town.h
+Town, TownScene (town_people*.c), MenuScene (duo_*.c): -> Town
+Town: unk3E4 -> paths; unk418 -> person_radius; unk420 -> person; unk421 -> heedless; stop_talk -> person_gone; unk42A -> talk; pair -> duo; line -> person_act; unk42E -> mark_ends
+TownScene: player_x -> x; player_z -> z; person_place.x -> person_x[0]; person_place.y -> person_x[1]; person_place.z -> person_z[0]; person_radius -> person_radius[0]; person_here -> person_count; waiting -> wait
+MenuScene: look_x -> x; look_z -> z; count -> person_count; plain_first -> heedless; hold -> wait; speaker -> talks_to; look -> mark_ends
+TownDoor: unk08 -> color (x to name are a Label's fields: fill one to draw it)
+TownWalk: the one of town_obstacles.c is the same record
+DoorPlace in door_signs.c and in town_walk.c: -> two records; they stay in their files (SignPlace, DoorPlace)
+Walker.path: -> const s16 *, as it was; Town.paths -> const TownPaths *: paths->paths[n] is one
+Walker in credits.c: -> CreditsWalker, another thing
+Actor in duo_*.c: -> Townsperson
+Actor (duo): place -> walk.at; facing -> walk.angle; rest -> walk.heading; turn -> walk.talk_angle; goal -> walk.talk_target; backward -> walk.turns_down; done -> walk.moved_through; spot -> mark_place; script -> movements; act -> movement; shown_act -> shown; kept_act -> before_talk; rider -> who; step -> state; loops -> rounds
+Duo: actors -> riders
+the town's Place: -> Backdrop (cutscene.h)
+
+Town: unk3E8 -> cleared_half; unk428 -> cleared_byte
+
+== shop.h
+Shop: said -> rows_open; unk5D8 -> greeting; files[n] -> files[SHOP_...]
+BoardShop (board_shop.c), PaintShop: -> PaintShop
+BoardShop: camera -> views; file_760 -> letters; file_764 -> picture; file_768 -> design_sheet; file_76C -> frames; file_770 -> number_letters; file_778 -> coin; saying -> talk; shown -> rows; stock -> designs; stock_count, PaintShop.designs[16] -> design_count; cursor -> row; way -> scroll; sliding -> moving; place_new -> coming; slot -> level; unk7A3 -> interrupt; unk7A4 -> words
+BoardShop (crossed names, take care): leaving -> gone; place_old -> leaving; gone -> dropped
+Board, BoardTask: -> ShopBoard; place, list, points, picture, colors -> model.at, model.lists, model.shapes, model.pictures, model.paint
+BoardTask: board -> index; place -> spot
+Arrows: -> ShopArrows
+Money: -> ShopMoney
+Room: -> ShopRoom; header -> map
+
+== cutscene.h
+Place in backdrop.c, title_scenery.c, town_scene.c, cutscene.c, picture_row.c: -> Backdrop
+Place in choice_panels.c: -> PanelPlace, a record of that file
+Backdrop in title_scenery.c: -> TitleBackdrop, a record of that file
+Stage (cutscene.c, picture_row.c), NoteScene, Story: -> CutscenePlayer
+Stage: place -> set; shown -> display
+NoteScene: note_open -> waiting
+Story: speaking -> waiting
+CutscenePlayer: unk4 -> lights; unk8 -> ambient; set -> a Backdrop; wipe -> an Iris
+Camera in the cutscene files: -> CutsceneCamera; turn (at 0x34, picture_row.c) -> x
+Actor in the cutscene files: -> CutsceneActor; figure -> actor; work -> work.alpha, work.trick, work.flash, work.curtain
+Script, Track, Event: -> CutsceneScript, CutsceneTrack, CutsceneEvent (files_records.h)
+Event.data: -> a CutsceneData (cutscene_data.h), a member for each kind of command
+Command, CommandGroup: -> CutsceneCommand, CutsceneCommandGroup
+Balloon, ActorWaitTask: -> SpeechBalloon
+ActorWaitTask: player -> story; figure -> speaker; unk10 -> x; unk12 -> y; unk86 -> speech
+Note, WaitTask: -> NoteWindow
+WaitTask: player -> scene; text -> group
+Note: x, y, text, text_font, text_light, text_alpha, text_palette -> words
+Row in fading_row.c: -> FadingRow
+Row in picture_row.c: -> PictureRow, a record of that file
+
+== menu.h
+Players in arrays (PLAYERS, PLAYERS_MOST): -> MENU_PLAYERS
+ChoiceScene in choice_models.c, choice_panels.c: -> RiderSelect
+ChoiceScene (models, panels): views[0..3] -> riders; views[4..7] -> signs; views[8..11] -> grounds; views[12] -> whole; stage -> turned; angle -> turn; turn -> spin; kind -> rider; old_kind -> old_rider; item -> board; old_item -> old_board; side -> direction; shade -> flash; choices -> entries; choice -> menu
+TASK_PLAYER(task, at): -> task->player, the task being the ShownRider, ShownBoard, EntryList, QualityMarks, QualityNumbers, QualityBars or HelpWindow it starts
+ShownBoard in choice_panels.c: -> ShownBoard; light -> part.light; dark -> part.shade
+ChoiceScene in character_marks.c: -> RiderChoice
+ChoiceScene (marks): pointed -> at; rank -> same; unk5AD -> open[3]; unk5AE -> open[4]; unk5B2 -> open[8]
+RiderChoice: file_588 -> files[0]; file_58C -> files[1]
+RiderFace: -> CharacterModel; rider -> character
+CountScene: blink -> timer; pointed -> count
+FigureTask: -> CountNumber; which -> number
+SlotScene, SaveSlots: -> SaveSlots
+SaveSlots: before -> slots[SAVE_SLOTS]; was_used -> used[SAVE_SLOTS]; unkABE -> name_x
+SlotScene: slide_x -> slide; field_x, window_x -> name_x; field_y, window_y -> name_y; moved_y -> name_rest; frame -> timer; title_on -> saving; title -> message; failure -> tries; unkAD2 -> target; columns -> window_size; rows -> window_step; question -> window; answer -> choice
+Slot: -> SaveData (save.h)
+SlotTask: mark_slot -> SlotRow.slot; panel_slot -> SlotLabel.slot; face_slot -> SlotNumbers.slot; side -> SlotArrows.right
+Credits: unkDEC -> sheet; unk95C -> words; unk960 -> font; unk964, texts -> song_texts; unk968, text (staff roll) -> staff_texts; whole -> views[2]; uncovered -> views[3]
+StaffRoll: -> Credits; sheets -> pictures; sheet -> picture_shown; sheet_waits -> picture_waits

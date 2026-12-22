@@ -59,8 +59,11 @@ void SlidingDoorsMake(void);
 void BobbingSpritesMake(s32 number);
 void HoppersMake(void);
 void SnatchersAndGunMake(void);
-void ClingingGhostDraw();
+void PassingCarLoad();
 void LeapingModelLoad();
+void SwingingBellLoad();
+void BlinkingPairSetUp();
+void WheelModelLoad();
 void LiftGateLoad();
 void StartGateInit();
 void ThrownThingMakerStart();
@@ -228,7 +231,7 @@ void CourseThingsMake(s32 course, s32 rider_count) {
             GoalGateMake(i);
         }
         CourseLeapingSpriteMake();
-        TaskStart(ClingingGhostDraw, 0, 0, 0xD3);
+        TaskStart(PassingCarLoad, 0, 0, 0xD3);
         TaskStart(LeapingModelLoad, 0, 0, 0xD3);
         TaskStart(LiftGateLoad, 0, 0, 0xD3);
         TaskStart(StartGateInit, 0, 0, 0xD3);
@@ -281,7 +284,7 @@ void CourseThingsMake(s32 course, s32 rider_count) {
             race->gates_to_start++;
             GoalGateMake(i);
         }
-        TaskStart(ClingingGhostDraw, 0, 0, 0x32);
+        TaskStart(SwingingBellLoad, 0, 0, 0x32);
         TaskStart(LiftGateLoad, 0, 0, 0xD3);
         TaskStart(ThrownThingMakerStart, 0, 0, 0x5E);
         CourseCoinsMake(course);
@@ -336,7 +339,7 @@ void CourseThingsMake(s32 course, s32 rider_count) {
         CourseCoinsMake(course);
         CourseItemBoxesMake(course);
         TaskStart(StartGateInit, 0, 0, 0xD3);
-        TaskStart(ClingingGhostDraw, 0, 0, 0xD3);
+        TaskStart(BlinkingPairSetUp, 0, 0, 0xD3);
         SpringPostsMake();
         TaskStart(TumblingFlyerMakerSetUp, 0, 0, 0xC7);
         SlidingDoorsMake();
@@ -406,7 +409,7 @@ void CourseThingsMake(s32 course, s32 rider_count) {
         }
         TaskStart(LiftGateLoad, 0, 0, 0xD3);
         TaskStart(StartGateInit, 0, 0, 0xD3);
-        TaskStart(ClingingGhostDraw, 0, 0, 0xD3);
+        TaskStart(WheelModelLoad, 0, 0, 0xD3);
         break;
     case 13:
         for (i = 0; i < rider_count; i++) {

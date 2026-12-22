@@ -197,7 +197,7 @@ void RiderFilesLoad();
 void RiderFilesFree();
 void RidersRun();
 void RidersFinishFrame();
-void RollerDraw();
+void LessonsLoad();
 void PauseWindowInit();
 void CourseSceneryMake();
 void CourseThingsMake();
@@ -801,7 +801,7 @@ void RaceSceneMakeTasks(void) {
     CourseThingsMake(race->course, race->human_count);
     RacePanelsMake();
     if (race->mode == MODE_LESSON) {
-        TaskStart(RollerDraw, 0, 0, 0xC8);
+        TaskStart(LessonsLoad, 0, 0, 0xC8);
     }
     if (race->mode >= MODE_DEMO) {
         PushStartMake(0, 0x28, 0, 0, 0xC, 6);

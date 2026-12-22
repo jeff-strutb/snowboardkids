@@ -1,0 +1,181 @@
+# Record: old -> new. What stands under Player was done in all of src by script; the rest each file
+# does for itself when its own version of the record goes. "in FILES" where a name meant another thing there.
+
+Race: players -> riders
+Race: unk24 -> boards
+Race: unk2C -> targets
+Race: shot_model -> corners in weapon/arcing_shot.c weapon/course_gun_shot.c weapon/course_shot.c weapon/random_shot.c weapon/seeking_shots.c weapon/target_shot.c
+Race: unk44 -> corners
+Race: data -> spots in rider/hurt_states.c rider/lift_approach.c rider/past_goal.c rider/riders_run.c rider/riding.c rider/state_change.c rider/tricks.c
+Race: unk48 -> spots
+Race: frames -> frame in rider/course_boss.c rider/turret_boss.c rider/two_form_boss.c
+Race: unk54 -> time
+Race: unk58 -> places_left
+Race: boards_hit -> targets_hit in course/target_boards.c
+Race: hits -> targets_hit in race/bonus_panel.c race/prize_panels.c race/shooting_counts.c race/time_left.c
+Race: unk5B -> free_slots
+Race: rider_count -> human_count in course/leaping_sprite.c course/line_sound.c course/track_draw.c
+Race: views -> human_count in race/progress_bar.c race/race_panels.c race/rider_panels.c race/sliding_banners.c
+Race: unk60 -> gates_to_start
+Race: goal_state -> lift in rider/boss_stance.c rider/goal_reach.c rider/ground_contact.c
+Race: unk63 -> lift
+Race: laps -> last_lap in course/goal_gate.c race/rider_panels.c
+Race: unk75 -> goal_rank
+Race: unk77 -> choice in rider/rider_frame.c
+Race: unk78 -> message
+Race: signals -> waiting in race/start_signal.c weapon/item_box.c
+Race: unk79 -> waiting in race/clock_panels.c race/shooting_counts.c race/time_left.c
+Race: course -> mode in rider/body_moves.c system/model_files.c
+Race: unk7B -> over in rider/rider_frame.c
+Race: time_is_up -> lost in race/clock_panels.c race/shooting_counts.c race/time_left.c
+Race: unk7E -> in_time
+Race: blinks -> spinning_up in course/blinking_pair.c
+Race: unk83 -> no_coins
+Race: unk84 -> no_boxes
+Race: boss -> again
+Race: hard -> again in rider/course_boss.c rider/turret_boss.c rider/two_form_boss.c
+Race: sharp_turns -> again in weapon/arcing_shot.c weapon/course_shot.c weapon/random_shot.c weapon/target_shot.c
+Race: ground[0], (void *) -> ground.file; race->ground given to a routine -> &race->ground
+Race: unk18, unk1C, unk20, unk28 -> panel_sheet, things_shapes, things_pictures, corners_file (held by the scene; others load the files as before)
+Race: unk44 + 0xF00 (bytes) -> &corners[0xF0]: a Vtx is 16 of those bytes
+Race: data->push[n] -> spots[SPOT_PUSH + n]
+Race: data->in_front -> spots[SPOT_STARS]
+Race: data->ground_push[n] -> spots[SPOT_PUSH_ON_GROUND_3 + n]
+RaceScene, RaceMemory: the record -> Race
+RaceData: the record -> Race.spots
+Boards in course/target_boards.c: Race.boards points to it by its tag
+Course, CoursePlace, CourseFacts, CourseEnds, Place in rider/lift_approach.c and rider/riders_run.c: the record -> CourseFacts
+CourseFacts: goal_x, lift_x, start_x, gate_x, x -> end_x
+CourseFacts: goal_z, lift_z, start_z, gate_z, z -> end_z
+CourseFacts: lift_turn, start_turn, gate_turn, heading -> end_turn
+CourseFacts: light (8 bytes) -> light, a LightSource
+CourseFacts: red, green, blue -> fog_red, fog_green, fog_blue
+Cell, Segment: the record -> GroundCell
+GroundCell: Segment.next -> next[0]
+GroundCell: Segment.next_right -> next[2]
+GroundCell: Segment.next_left -> next[3]
+GroundCell: Cell.next -> next[0]
+GroundCell: unk0A, number -> left
+GroundCell: end_low, end_middle, end_high, start_low, start_middle, start_high -> a, middle_0, b, c, middle_1, d
+GroundCell: corner_from, corner_to -> middle_0, middle_1
+Ground: data -> file
+Ground: segments -> cells
+Ground: corners in rider/boss_stance.c, rider/goal_reach.c, rider/ground_contact.c -> points
+Settings, GameState: the record -> GameInfo (save.h, build-notes/system.md)
+Shot: model -> picture.corners
+Shot: at -> picture.at
+Shot: picture (the address of the shot as a picture too) -> picture
+Shot: unk3C -> length
+Shot in race/race_cameras.c: the record -> DemoShot
+ItemBox in race/clock_panels.c, race/race_panels.c: the record -> GoodsPanel
+FloorSpot, HitTarget: in race.h and player.h, as they were
+Input: the record -> RecordedInput; Player.replay_input is the row of them: replay_input[frame]
+Player: pl01C[rider_number] -> course_ways->riders[rider_number]
+Player: RiderBody, Body, BossRecord, BossParts, RiderShadow: these records are the Player itself:
+Player: RiderBody.parts, Body.parts, BossRecord.limbs -> parts (Model: place, turn -> at; vertices -> shapes; textures -> pictures; unk2C -> paint; dark -> shade)
+Player: RiderBody.joints, .bones, Body.motions, BossRecord.bones -> bones (BoneMotion: turn, place -> now)
+Player: RiderBody.root, BossRecord.whole -> whole
+Player: RiderBody.turn, Body.heading, BossRecord.heading, offset 0x970 -> heading
+Player: RiderBody.tilt, Body.tilt, BossRecord.slope, offset 0x990 -> slope
+Player: RiderBody.lean, Body.pitch, BossRecord.roll, offset 0x9B0 -> lean
+Player: RiderBody.roll, Body.flip, offset 0x9D0 -> flip
+Player: RiderBody.turned, Body.whole, BossRecord.stance, offset 0x9F0 -> stance
+Player: offset 0x38 + 0x3C * n -> parts[n].at (0x74 -> parts[1].at)
+Player: offset 0x950 -> whole
+Player: Body.middle, .size, BossParts.at, .radius -> body_middle, ball_radius, ball_middles, ball_radii
+Player: Body.target, .target_at, .target_middle, .target_size, BossRecord.touch, .touch_at -> target, target.at, target.offset, target.radius
+Player: ((Model *)pad038)[n] -> parts[n]
+
+# done by script in src
+Player: place_x, place_y, place_z -> place.x, place.y, place.z; so with last_place, speed, ground_normal, aim, asked_push, body_middle
+Player: drawn_place_x, _y, _z -> heading.t.x, .y, .z
+Player: body_sway -> slope.t.x
+Player: padB96, padBD8, pad46C[4] -> cell_along, goods_new, step_place
+Player: pl000 -> motions
+Player: pl004 -> body_shapes
+Player: pl008 -> body_pictures
+Player: pl00C -> board_shapes
+Player: pl010 -> board_pictures
+Player: pl014 -> board_paint
+Player: pl018 -> effect_pictures
+Player: pl01C -> course_ways
+Player: pl020 -> face_shapes
+Player: pl024 -> face_pictures
+Player: pl028 -> ways
+Player: pl030 -> shadow_corners
+Player: pl034 -> shadow_matrix
+Player: pl468 -> step_speed.y
+Player: pl474 -> step_place.y
+Player: pl480 -> step_offset.y
+Player: pl956 -> whole.m[1][0]
+Player: pl958 -> whole.m[1][1]
+Player: pl95A -> whole.m[1][2]
+Player: plA9A -> spare_angle
+Player: plA9C -> turret_pitch
+Player: plA9E -> turret_turn
+Player: plAC0 -> stat_steer
+Player: plAC1 -> stat_grip
+Player: plAE4 -> ball_middles[0].x
+Player: plAE8 -> ball_middles[0].y
+Player: plAEC -> ball_middles[0].z
+Player: plAF0 -> ball_middles[1].x
+Player: plAF4 -> ball_middles[1].y
+Player: plAF8 -> ball_middles[1].z
+Player: plAFC -> ball_middles[2].x
+Player: plB00 -> ball_middles[2].y
+Player: plB04 -> ball_middles[2].z
+Player: plB08 -> ball_middles[3].x
+Player: plB0C -> ball_middles[3].y
+Player: plB10 -> ball_middles[3].z
+Player: plB14 -> ball_middles[4].x
+Player: plB18 -> ball_middles[4].y
+Player: plB1C -> ball_middles[4].z
+Player: plB20 -> ball_middles[5].x
+Player: plB24 -> ball_middles[5].y
+Player: plB28 -> ball_middles[5].z
+Player: plB2C -> ball_radii[0]
+Player: plB30 -> ball_radii[1]
+Player: plB34 -> ball_radii[2]
+Player: plB38 -> ball_radii[3]
+Player: plB3C -> ball_radii[4]
+Player: plB40 -> ball_radii[5]
+Player: plB44 -> lift_place.x
+Player: plB48 -> lift_place.y
+Player: plB4C -> lift_place.z
+Player: plB54 -> target.at
+Player: plB64 -> target.radius
+Player: plB68 -> target.rider
+Player: plB74 -> lift_pitch
+Player: plB90 -> boss_time
+Player: plB9C -> arrival
+Player: plBA0 -> stretch_width
+Player: plBA2 -> stretch_height
+Player: plBCA -> in_tunnel
+Player: plBCB -> ground_1_steps
+Player: plBDB -> boss_health
+Player: plBE6 -> face
+Player: plBE7 -> face_time
+Player: pl06C -> parts[0].light[0]
+Player: pl06D -> parts[0].light[1]
+Player: pl06E -> parts[0].light[2]
+Player: pl070 -> parts[0].shade[0]
+Player: pl071 -> parts[0].shade[1]
+Player: pl072 -> parts[0].shade[2]
+Player: pl0A8 -> parts[1].light[0]
+Player: pl0A9 -> parts[1].light[1]
+Player: pl0AA -> parts[1].light[2]
+Player: pl0AC -> parts[1].shade[0]
+Player: pl0AD -> parts[1].shade[1]
+Player: pl0AE -> parts[1].shade[2]
+Player: pl1F0 -> parts[7].at.t.x
+Player: pl1F4 -> parts[7].at.t.y
+Player: pl1F8 -> parts[7].at.t.z
+Player: pl238 -> parts[8].lists
+Player: pl23C -> parts[8].shapes
+Player: pl240 -> parts[8].pictures
+Player: pl42C -> parts[16].light[0]
+Player: pl42D -> parts[16].light[1]
+Player: pl42E -> parts[16].light[2]
+Player: pl430 -> parts[16].shade[0]
+Player: pl431 -> parts[16].shade[1]
+Player: pl432 -> parts[16].shade[2]

@@ -12,9 +12,10 @@ original ROM byte for byte. Here the C goes further: fed to the compiler the
 game was made with, it gives back the original's own machine code, for every
 routine of both games. From there that source can run natively on today's
 hardware, with no emulation of any processor, as my Aladdin, Stunt Race FX
-and Top Gear Rally remasters do, and as the first of these two games
-[now does here](#the-native-game-snowboard-kids-remastered), all without losing
-the game your players remember.
+and Top Gear Rally remasters do, and as
+[the first](#the-native-game-snowboard-kids-remastered) and
+[the second](#the-native-game-snowboard-kids-2-remastered) of these games now do
+here, all without losing the game your players remember.
 
 - **Preserve** it: source you own and can read, maintain and build on,
   recovered from the code that shipped, checked against the original at
@@ -160,6 +161,10 @@ How the port is made, and its switches for testing:
 
 ## Snowboard Kids 2
 
+The native game, **Snowboard Kids 2 Remastered**, is made from its C and runs on
+macOS, Windows and Linux with no emulation
+([below](#the-native-game-snowboard-kids-2-remastered)).
+
 **Started and finished December 22, 2026.** The sequel is decompiled the same
 way, to [the same standard](docs/sbk2/STANDARD.md), beside the first game.
 Every routine of the game's own code is filed as assembly and as typed C. M1
@@ -228,6 +233,114 @@ nearly exact. [docs/sbk2/WRITING.md](docs/sbk2/WRITING.md) lists what each kind 
 difference from the original turned out to mean. The ROM goes to `references/Snowboard Kids 2 (USA).z64`
 (16,777,216 bytes, SHA-1 `5ce896fd64276948bc2b8cccd8cd51c25a9f32aa`).
 `./setup.sh rom2` and `./setup.sh compiler2` check the ROM and the compiler.
+
+## The native game: Snowboard Kids 2 Remastered
+
+[`native/sbk2`](native/sbk2/PORT.md) is the whole second game as a native 64-bit
+program: the story, the town, races, bosses, battles for up to four players, the
+shops, the lesson, saves and sound, in about 85,000 lines of C ported by hand from
+the decompiled source. No processor instructions run, and there is no imitated
+memory, display processor, sound processor or operating system. The game's own
+logic is the original's; everything below is added round it.
+
+| ![The title, with the riders in the snow](docs/sbk2/native/shots/title.png)<br>The title | ![The town square with its school and shops](docs/sbk2/native/shots/town.png)<br>The town |
+|---|---|
+| ![A rider crossing the sea floor between corals](docs/sbk2/native/shots/turtle-island.png)<br>Turtle Island, under water | ![Four riders at the start line in a giant room](docs/sbk2/native/shots/wendys-house.png)<br>Wendy's House |
+| ![The start of a race against a dinosaur at night](docs/sbk2/native/shots/dinosaur.png)<br>A boss: the dinosaur of Crazy Jungle | ![Four views of a race in one window](docs/sbk2/native/shots/four-players.png)<br>Four players: Linda's Castle |
+
+The window's shape sets how much of the game is seen. This is 21:9:
+
+![The beach of Turtle Island in a very wide window, green cliffs ahead](docs/sbk2/native/shots/ultrawide.png)
+
+*Pictures the native game drew on Metal, run without a window on December 22,
+2026: 16:9 at 1280 x 720, the last at 2560 x 1080 and scaled down. But for the
+title they were taken in recorded runs, which step 30 times a second as the
+original does.*
+
+### What it adds
+
+- **A true 60 Hz tick.** The original steps 30 times a second. Its counts, speeds
+  and decays were gone through so that the game keeps its pace at 60.
+- **Pictures at the display's refresh rate.** Each is blended between the last
+  two ticks. There is no other limit.
+- **The window's own pixels.** Everything is drawn at the window's resolution,
+  not at the console's.
+- **Any window, any shape.** A wider or taller window shows more of the course,
+  never a stretched one, and the whole course is seen into the distance. The race
+  display moves out with the window's edges, for one to four players.
+- **Controllers.** Up to four, in the order they were connected; each keeps its
+  player until it is unplugged. When one comes or goes, the screen says whose is
+  whose for three seconds. The keyboard is player 1 too, and player 2 while there
+  is no second controller.
+- **A Controls page** in the options changes each player's keys and buttons. Where
+  the game's texts name A, B, Z or R, they name your own key or button for it.
+- **Rumble and Controller Paks for everyone.** Each player has both at once, with
+  nothing to swap.
+- **macOS (Metal), Windows (Direct3D 12, or Direct3D 11 without it) and Linux
+  (Vulkan)** from one source.
+
+### Not done
+
+- **Testing by hand.** The game has been run and compared by machine, not played
+  through. Winning the story's race on six of the courses, the title's codes and
+  the retry after a failed save have not been reached.
+- **The comparison with the original** is not finished; what is through is under
+  Checks, below.
+- **Controllers and rumble** have been tried with virtual controllers, not yet
+  with a real one.
+- **Sound** has been checked in recordings, not by ear in play.
+- **Platforms:** Linux has been run in a virtual machine whose Vulkan is passed on
+  to Direct3D, and on a software driver, not yet on a Linux graphics driver.
+- **Known faults:** upright seams show in the night sky of Crazy Jungle. In very
+  wide windows some scenery ends in view, such as one side of the room in Wendy's
+  House and the ground of the town.
+- **There is no builder or download yet:** the game is built from source.
+
+### Building it from source
+
+The build takes the game's data from your own ROM of Snowboard Kids 2 (USA) and
+puts it inside the program. The ROM is not needed after that, and none of its data
+is ever committed.
+
+```sh
+native/sbk2/package_app.sh --rom "your ROM.z64"        # build/native/sbk2/macos-metal/Snowboard Kids 2.app
+native/sbk2/package_linux.sh --rom "your ROM.z64"      # build/native/sbk2/linux-vulkan/Snowboard Kids 2/
+native/sbk2/package_windows.sh --rom "your ROM.z64"    # build/native/sbk2/windows-d3d/Snowboard Kids 2/
+```
+
+It needs the same tools as the first game's build, looked for in the same places: `clang`, a
+Python 3 with `libclang`, mingw-w64 for Windows, SDL 3 for Windows and Linux, and
+a sysroot for Linux built on another system.
+
+| | Controller | Keyboard, player 1 |
+|---|---|---|
+| Steer | left stick | arrows |
+| A: jump, choose | A | X |
+| B: use an item, go back | X or B | Z |
+| Z: shoot | either trigger | Space or C |
+| R: look back | right bumper | E |
+| Start: pause | menu | Return or Escape |
+| C buttons: tricks in the air | right stick, Y | W, A, S, D |
+| Full screen | | F11 or Alt+Enter; Control-Command-F on a Mac |
+
+### Checks
+
+- **Against the original.** The port, set to the original's 30 steps a second, is
+  run in step with the ROM on recorded runs, and the game's state is compared after
+  every step. These are the same all the way through: two of the story's
+  races (20,850 steps, and 20,027 in Linda's Castle), the lesson (7,390), the race
+  against the giant snowman (6,726), the trick game (4,856), one of the town's
+  houses (3,384), the title's demo races (3,300) and the options (2,446). The other
+  recorded runs have not been compared to their end since the last changes.
+- **Sound.** All 33 songs and 312 effects send the synthesizer what the original's
+  player sends, and the macOS, Windows and Linux builds give the same sound.
+- **Between renderers.** Pictures drawn on Direct3D 12, Direct3D 11 and Vulkan are
+  within 0.13% of Metal's.
+- **For bad memory use.** All 16 courses, all 38 cutscenes, the shops, battles and
+  saves were run in a build that checks each memory access and undefined operation.
+
+How the port is made, and its switches for testing:
+[native/sbk2/PORT.md](native/sbk2/PORT.md).
 
 ## License, and no claim to the game
 
@@ -390,6 +503,7 @@ Query the tree; do not trust a number in this file.
 
 - [native/sbk1/PORT.md](native/sbk1/PORT.md): the native game: how it is made,
   its rules, and its switches for testing.
+- [native/sbk2/PORT.md](native/sbk2/PORT.md): the same for the second native game.
 - [docs/sbk/STANDARD.md](docs/sbk/STANDARD.md): the standard: what each
   decompilation must do, and how it is certified.
 - [docs/sbk/WRITING.md](docs/sbk/WRITING.md): how a routine is read, written,
@@ -472,7 +586,7 @@ check.
     config/sbk/             the code map, names, the library's names, the compiler's checksums
     tools/sbk/              ROM reader, code map, type inference, grading, build, names, progress
     native/sbk1/            the native game: Snowboard Kids Remastered
-    */sbk2/                 the same five places for the second game
+    */sbk2/                 the same places for the second game
     tools/common/           the commit checks
     .githooks/              the hooks that run them
     docs/sbk/               the standard, the compiler, the pictures

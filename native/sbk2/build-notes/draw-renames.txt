@@ -1,0 +1,272 @@
+Every record of include/draw.h that had other names or other fields in the fork.
+  Record: old -> new                 a field of that name, by the console's offset
+  Record -> Record                   the record itself
+  [files]                            only there; without it in every file that had the name
+A field that was a padding or stood for part of a wider one is not listed: go by the
+offsets in the comments of draw.h.
+
+What is new
+  View                 where a view lies on the window is worked out by the views' own code. DrawAdd's number is number,
+                       the views lit together are group; no field is called id any more.
+  Model.lists          const ModelLists *; its lists are pass[0] to pass[2].
+  Model.shapes, pictures, paint   the native files of the lists' segments 1, 2 and 3 (gxModelFiles).
+  FoundPicture         what SheetFindPicture fills: an image and a palette, no texels.
+  Billboard, WorldSprite   a Billboard is one picture in the world, a WorldSprite the animated thing round it.
+  WorldPicture.width, height, alpha   were size[0], size[1], size[2] in some files.
+  LitSprite.bright     was called alpha in many files, but it is a brightness (0xFF as it is); the
+                       alpha is the byte at 0xE.
+  TileMap.file         is set by TileMapInit(map, file). A task that kept the loaded file at 0x2C wants
+                       a record { TileMap map; const TileMapFile *file; }.
+  clip_edges.left .. bottom, clip_middle.x, .y   were clip_edges, clip_top, clip_right, clip_bottom, clip_middle_x, clip_middle_y.
+  menu/actor_motion.c  its Model is an Actor, its ModelParts a row of Model (board is parts[PART_BOARD].at), its
+                       View the cutscene's own record.
+  menu/album.c         its small Model (0x18) is an Actor.
+
+Billboard: picture -> frame    [draw/billboard.c]
+Billboard: place -> at    [draw/billboard.c]
+GroundPicture -> Billboard
+GroundPicture: deep -> scale_y
+GroundPicture: picture -> frame
+GroundPicture: pictures -> sheet
+GroundPicture: unk17 -> flip
+GroundPicture: unk30 -> roll
+GroundPicture: unk32 -> palette
+GroundPicture: wide -> scale_x
+Bar -> FillRect
+Image -> FoundPicture
+Picture -> FoundPicture    [course/fading_sheet.c course/target_boards.c draw/billboard.c draw/palette_tint.c menu/box_burst.c menu/course_picture.c rider/rider_shadow.c]
+Picture: colors -> palette    [rider/rider_shadow.c]
+Picture: dots -> image    [course/fading_sheet.c course/target_boards.c rider/rider_shadow.c]
+Picture: pixels -> image    [menu/course_picture.c]
+PictureInfo -> FoundPicture    [race/sliding_banners.c]
+PictureInfo: picture -> image    [race/sliding_banners.c]
+SheetFrame -> FoundPicture
+SheetFrame: colors -> palette
+SheetFrame: pixels -> image
+SheetPicture -> FoundPicture
+SheetPicture: dots -> image    [draw/sprite_sheet.c]
+SheetPicture: texels -> image    [draw/small_letters.c draw/world_pictures.c]
+Texture -> FoundPicture
+HouseName -> Label
+HouseName: name -> text
+HouseName: unk04 -> palette
+Label: color -> palette    [menu/cutscene_actor_commands.c menu/cutscene_camera_commands.c menu/cutscene_commands.c menu/cutscene_effect_commands.c menu/cutscene_player.c menu/cutscene_screen_commands.c menu/cutscene_script.c menu/cutscene_sound_commands.c menu/cutscene_system_commands.c]
+Line -> Label
+LitText -> Label
+SmallText -> Label
+SmallText: color -> palette    [menu/slot_panels.c menu/slot_rows.c]
+SmallText: shade -> bright    [menu/slot_panels.c menu/slot_rows.c]
+TextLine -> Label
+TextLine: color -> palette    [menu/board_shop_camera_test.c menu/board_shop_windows.c menu/paint_shop_list.c race/rider_panels.c race/sliding_banners.c]
+TextLine: unk04 -> palette    [menu/choice_panels.c]
+Caption -> Letters
+Caption: font -> sheet
+Caption: shade -> bright
+Letters: shade -> bright
+TextBox -> Letters
+TextBox: letters -> sheet
+TextBox: light -> bright
+Words -> Letters
+Words: color -> palette
+Words: font -> sheet
+Words: unk0C -> bright
+Writing -> Letters
+Writing: letters -> sheet
+Writing: light -> bright
+Writing: shown -> limit
+Light -> LightSource    [draw/iris.c menu/album.c menu/backdrop.c menu/credits.c menu/cutscene.c menu/menu_views.c]
+Light: blue -> colour[2]    [draw/iris.c menu/album.c]
+Light: color -> colour    [menu/backdrop.c menu/credits.c menu/cutscene.c menu/menu_views.c]
+Light: dir -> direction    [menu/backdrop.c menu/credits.c menu/cutscene.c]
+Light: from -> direction    [menu/menu_views.c]
+Light: green -> colour[1]    [draw/iris.c menu/album.c]
+Light: red -> colour    [draw/iris.c menu/album.c]
+Light: unk3 -> pad3    [menu/album.c]
+Light: unk7 -> pad7    [menu/album.c]
+Light: x -> direction    [draw/iris.c menu/album.c]
+Light: y -> direction[1]    [draw/iris.c menu/album.c]
+Light: z -> direction[2]    [draw/iris.c menu/album.c]
+SceneLight -> LightSource
+SceneLight: color -> colour
+FadedPicture -> LitSprite
+FadedPicture: tint -> bright
+FadedPicture: unkC -> flip
+FadedSprite -> LitSprite
+FadedSprite: alpha -> bright
+FadedSprite: unkC -> flip
+FadedSprite: unkD -> palette
+GlowPicture -> LitSprite
+GlowPicture: alpha -> bright
+GlowPicture: glow -> palette
+GlowPicture: unk0C -> flip
+LetterSprite -> LitSprite
+LetterSprite: color -> palette
+LetterSprite: picture -> frame
+LetterSprite: shade -> bright
+MenuLine -> LitSprite
+MenuLine: light -> bright
+MenuLine: unk0C -> flip
+MenuLine: unk0D -> palette
+MenuLine: unk0E -> alpha
+Sprite -> LitSprite    [menu/board_shop_labels.c menu/character_marks.c menu/credits_end.c menu/door_signs.c menu/options_panel.c menu/paint_shop_labels.c menu/paint_shop_words.c menu/player_count.c menu/slot_panels.c menu/slot_rows.c]
+Sprite: alpha -> bright    [menu/board_shop_labels.c menu/character_marks.c menu/credits_end.c menu/paint_shop_labels.c menu/paint_shop_words.c menu/player_count.c]
+Sprite: color -> palette    [menu/door_signs.c menu/options_panel.c menu/slot_panels.c menu/slot_rows.c]
+Sprite: picture -> frame    [menu/character_marks.c menu/credits_end.c menu/door_signs.c menu/options_panel.c menu/player_count.c menu/slot_panels.c menu/slot_rows.c]
+Sprite: shade -> bright    [menu/door_signs.c menu/options_panel.c menu/slot_panels.c menu/slot_rows.c]
+FarModel -> Model
+FarModel: model -> lists
+FarModel: place -> at
+Limb -> Model
+Limb: dark -> shade
+Limb: model -> lists
+Limb: place -> at
+Limb: unk2C -> paint
+Model: colors -> paint    [menu/paint_shop_reveal.c]
+Model: file -> lists    [draw/camera_model.c]
+Model: list -> lists    [menu/paint_shop_reveal.c]
+Model: lists -> shapes    [course/flapping_wings.c course/ridden_slabs.c course/start_gate.c weapon/rider_effects.c weapon/worn_engines.c weapon/worn_model.c]
+Model: mtx -> matrix    [course/goal_gate.c course/lift_flyer.c course/lift_gate.c course/lift_seat.c course/scrolling_strip.c course/swinging_thrower.c course/track_draw.c draw/iris.c menu/helicopter_flight.c rider/growing_mark.c weapon/boss_bombs.c weapon/boss_pieces.c weapon/boss_rocks.c weapon/item_box.c weapon/laid_rock.c]
+Model: palettes -> paint    [draw/iris.c menu/helicopter_flight.c rider/growing_mark.c]
+Model: parts -> lists    [course/course_gun.c course/flapping_wings.c course/goal_gate.c course/hoppers.c course/leaping_model.c course/lift_flyer.c course/lift_gate.c course/lift_seat.c course/passing_car.c course/path_flyer.c course/ridden_slabs.c course/scrolling_strip.c course/snatching_arms.c course/start_gate.c course/swinging_bell.c course/swinging_thrower.c course/thrown_things.c course/track_draw.c course/wheel_model.c weapon/boss_bombs.c weapon/boss_pieces.c weapon/boss_rocks.c weapon/item_box.c weapon/laid_rock.c weapon/rider_effects.c weapon/worn_engines.c weapon/worn_model.c]
+Model: picture -> pictures    [menu/paint_shop_reveal.c]
+Model: place -> at    [course/course_gun.c course/flapping_wings.c course/hoppers.c course/leaping_model.c course/passing_car.c course/path_flyer.c course/ridden_slabs.c course/snatching_arms.c course/start_gate.c course/swinging_bell.c course/thrown_things.c course/wheel_model.c draw/iris.c menu/helicopter_flight.c menu/paint_shop_reveal.c rider/growing_mark.c weapon/rider_effects.c weapon/worn_engines.c weapon/worn_model.c]
+Model: points -> shapes    [menu/paint_shop_reveal.c]
+Model: segment1 -> shapes    [draw/camera_model.c draw/model_draw.c]
+Model: segment2 -> pictures    [draw/camera_model.c draw/model_draw.c]
+Model: segment3 -> paint    [draw/camera_model.c draw/model_draw.c]
+Model: textures -> pictures    [course/flapping_wings.c course/ridden_slabs.c course/start_gate.c weapon/rider_effects.c weapon/worn_engines.c weapon/worn_model.c]
+Model: unk2C -> paint    [course/course_gun.c course/flapping_wings.c course/goal_gate.c course/hoppers.c course/leaping_model.c course/lift_flyer.c course/lift_gate.c course/lift_seat.c course/passing_car.c course/path_flyer.c course/ridden_slabs.c course/scrolling_strip.c course/snatching_arms.c course/start_gate.c course/swinging_bell.c course/swinging_thrower.c course/thrown_things.c course/track_draw.c course/wheel_model.c weapon/boss_bombs.c weapon/boss_pieces.c weapon/boss_rocks.c weapon/item_box.c weapon/laid_rock.c weapon/rider_effects.c weapon/worn_engines.c weapon/worn_model.c]
+Model: unk30 -> matrix    [course/flapping_wings.c course/ridden_slabs.c course/start_gate.c weapon/rider_effects.c weapon/worn_engines.c weapon/worn_model.c]
+Model: unk34 -> light    [course/course_gun.c course/flapping_wings.c course/hoppers.c course/leaping_model.c course/passing_car.c course/path_flyer.c course/ridden_slabs.c course/snatching_arms.c course/start_gate.c course/swinging_bell.c course/thrown_things.c course/wheel_model.c draw/iris.c menu/helicopter_flight.c rider/growing_mark.c weapon/rider_effects.c weapon/worn_engines.c weapon/worn_model.c]
+Model: unk38 -> shade    [course/course_gun.c course/hoppers.c course/leaping_model.c course/passing_car.c course/path_flyer.c course/snatching_arms.c course/swinging_bell.c course/thrown_things.c course/wheel_model.c]
+Model: vertices -> shapes    [draw/iris.c menu/helicopter_flight.c rider/growing_mark.c]
+ModelPart -> Model
+ModelPart: ambient -> shade    [draw/lit_models.c]
+ModelPart: colors -> paint    [menu/choice_models.c]
+ModelPart: dark -> shade    [menu/choice_models.c]
+ModelPart: display -> shapes    [draw/sliding_texture.c menu/actor_bus.c menu/actor_ghost_box.c menu/actor_ufo.c menu/backdrop.c rider/actor.c rider/actor_shadow.c]
+ModelPart: file -> lists    [draw/lit_models.c]
+ModelPart: palette -> paint    [draw/sliding_texture.c menu/actor_bus.c menu/actor_ghost_box.c menu/actor_ufo.c menu/backdrop.c rider/actor.c rider/actor_shadow.c]
+ModelPart: segment1 -> shapes    [draw/lit_models.c]
+ModelPart: segment2 -> pictures    [draw/lit_models.c]
+ModelPart: segment3 -> paint    [draw/lit_models.c]
+ModelPart: texture -> pictures    [draw/sliding_texture.c menu/actor_bus.c menu/actor_ghost_box.c menu/actor_ufo.c menu/backdrop.c rider/actor.c rider/actor_shadow.c]
+ModelPart: turn -> at    [rider/body_moves.c]
+ModelPart: unk24 -> shapes    [rider/body_moves.c]
+ModelPart: unk30 -> matrix    [menu/choice_models.c]
+ModelPart: unk34 -> light    [draw/sliding_texture.c menu/actor_bus.c menu/actor_ghost_box.c menu/actor_ufo.c menu/backdrop.c rider/actor.c rider/actor_shadow.c]
+Part -> Model
+Part: m -> at    [menu/growing_light.c menu/light_spot.c menu/rocket_fan.c menu/trick_trail.c]
+Part: model -> lists    [rider/riders_run.c]
+Part: textures -> pictures    [rider/riders_run.c]
+Part: turn -> at    [rider/riders_run.c]
+Part: unk2C -> paint
+Part: unk30 -> matrix    [rider/riders_run.c]
+Part: vertices -> shapes    [rider/riders_run.c]
+Scenery -> Model
+Scenery: colors -> paint
+Scenery: place -> at
+Scenery: points -> shapes
+ModelFile -> ModelLists
+ModelFile: first -> pass[0]
+ModelFile: second -> pass[1]
+ModelFile: third -> pass[2]
+ModelLists: clear -> pass[1]    [draw/sliding_texture.c menu/actor_bus.c menu/actor_ghost_box.c menu/actor_ufo.c menu/backdrop.c rider/actor.c rider/actor_shadow.c]
+ModelLists: clear -> pass[2]    [course/fading_sheet.c]
+ModelLists: edges -> pass[1]    [course/fading_sheet.c]
+ModelLists: over -> pass[2]    [draw/sliding_texture.c menu/actor_bus.c menu/actor_ghost_box.c menu/actor_ufo.c menu/backdrop.c rider/actor.c rider/actor_shadow.c]
+ModelLists: pass -> pass[0]    [draw/model_draw.c rider/body_moves.c]
+ModelLists: solid -> pass[0]    [course/fading_sheet.c draw/sliding_texture.c menu/actor_bus.c menu/actor_ghost_box.c menu/actor_ufo.c menu/backdrop.c rider/actor.c rider/actor_shadow.c]
+ModelLists: unk0 -> flags    [course/fading_sheet.c draw/sliding_texture.c menu/actor_bus.c menu/actor_ghost_box.c menu/actor_ufo.c menu/backdrop.c rider/actor.c rider/actor_shadow.c]
+ModelParts -> ModelLists
+ModelParts: clear -> pass[1]    [course/flapping_wings.c course/ridden_slabs.c course/start_gate.c weapon/rider_effects.c weapon/worn_engines.c weapon/worn_model.c]
+ModelParts: clear -> pass[2]    [course/course_setup.c course/goal_gate.c course/lift_flyer.c course/lift_gate.c course/lift_seat.c course/scrolling_strip.c course/swinging_thrower.c course/track_draw.c weapon/boss_bombs.c weapon/boss_pieces.c weapon/boss_rocks.c weapon/item_box.c weapon/laid_rock.c]
+ModelParts: cut_out -> pass[1]    [course/course_setup.c course/goal_gate.c course/lift_flyer.c course/lift_gate.c course/lift_seat.c course/scrolling_strip.c course/swinging_thrower.c course/track_draw.c weapon/boss_bombs.c weapon/boss_pieces.c weapon/boss_rocks.c weapon/item_box.c weapon/laid_rock.c]
+ModelParts: overlay -> pass[2]    [course/flapping_wings.c course/ridden_slabs.c course/start_gate.c weapon/rider_effects.c weapon/worn_engines.c weapon/worn_model.c]
+ModelParts: solid -> pass[0]
+ModelParts: unk0 -> flags    [course/flapping_wings.c course/ridden_slabs.c course/start_gate.c weapon/rider_effects.c weapon/worn_engines.c weapon/worn_model.c]
+ModelParts: unk00 -> flags    [course/course_setup.c course/goal_gate.c course/lift_flyer.c course/lift_gate.c course/lift_seat.c course/scrolling_strip.c course/swinging_thrower.c course/track_draw.c weapon/boss_bombs.c weapon/boss_pieces.c weapon/boss_rocks.c weapon/item_box.c weapon/laid_rock.c]
+BarPicture -> PartSprite
+BarPicture: turned -> flip
+Corner -> ScaledSprite
+Corner: flip_x -> flip
+Corner: flip_y -> palette
+Corner: light -> bright
+Corner: picture -> frame
+Letter -> ScaledSprite
+Letter: alpha -> bright
+Letter: angle -> turn
+Letter: light -> alpha
+Letter: picture -> frame
+Letter: unk12 -> flip
+Letter: unk13 -> palette
+ScaledSprite: alpha -> bright    [menu/player_count.c]
+ScaledSprite: color -> palette    [menu/door_signs.c menu/slot_panels.c]
+ScaledSprite: picture -> frame    [menu/door_signs.c menu/player_count.c menu/slot_panels.c]
+ScaledSprite: shade -> bright    [menu/door_signs.c menu/slot_panels.c]
+ScaledSprite: unkE -> turn    [draw/sprites.c menu/album.c]
+Sprite -> ScaledSprite    [menu/cutscene_title.c menu/fading_row.c menu/staff_roll.c]
+Sprite: flip_x -> flip    [menu/fading_row.c]
+Sprite: flip_y -> palette    [menu/fading_row.c]
+Sprite: light -> bright    [menu/fading_row.c]
+Sprite: picture -> frame    [menu/cutscene_title.c menu/fading_row.c menu/staff_roll.c]
+Sprite: unk10 -> bright    [menu/cutscene_title.c menu/staff_roll.c]
+Sprite: unk12 -> flip    [menu/cutscene_title.c menu/staff_roll.c]
+Sprite: unk13 -> palette    [menu/cutscene_title.c menu/staff_roll.c]
+Glyph -> Sprite
+Mark -> Sprite
+Mark: picture -> frame
+Picture -> Sprite    [draw/mark_text.c menu/choice_panels.c menu/slot_panels.c menu/slot_rows.c]
+Picture: picture -> frame    [menu/slot_panels.c menu/slot_rows.c]
+Picture: shade -> palette    [menu/slot_panels.c menu/slot_rows.c]
+Sprite: shade -> palette    [race/bonus_panel.c race/boss_gauge.c race/clock_panels.c race/falling_pictures.c race/pause_window.c race/prize_panels.c race/progress_bar.c race/rider_panels.c race/shooting_counts.c race/sliding_banners.c race/time_left.c race/trick_banner.c race/trick_points.c rider/puffs.c]
+Background -> TileMap
+Background: map -> x    [menu/character_marks.c]
+Background: unk04 -> tile_width    [menu/choice_panels.c]
+TileMap: texels -> file    [draw/tile_map.c]
+TileMap: unk0 -> x    [menu/album.c]
+TileMap: unk00 -> x    [menu/logo_screens.c]
+TileMap: unk14 -> window_width    [menu/logo_screens.c]
+TileMap: x -> window_x    [menu/logo_screens.c]
+TileMap: y -> window_y    [menu/logo_screens.c]
+PictureInfo -> TurnedPicture    [rider/actor.c]
+PictureInfo: unk0 -> corners    [rider/actor.c]
+Camera -> View
+Camera: id -> group
+Camera: unk00 -> parent
+View: eye -> camera    [draw/camera_model.c draw/lit_models.c draw/model_draw.c draw/world_pictures.c]
+View: eye -> camera.t    [course/snowfall.c]
+View: id -> group    [menu/album.c menu/backdrop.c menu/board_shop_boards.c menu/board_shop_camera_test.c menu/board_shop_keeper.c menu/board_shop_labels.c menu/board_shop_prices.c menu/board_shop_scene.c menu/board_shop_windows.c menu/choice_models.c menu/course_flyover.c menu/course_intro_text.c menu/course_laps.c menu/course_picture.c menu/course_rider.c menu/course_select.c menu/course_signs.c menu/credits.c menu/cutscene.c menu/logo_screens.c menu/menu_views.c menu/named_place.c menu/named_place_unused.c menu/paint_shop_boards.c menu/paint_shop_keeper.c menu/paint_shop_labels.c menu/paint_shop_list.c menu/paint_shop_reveal.c menu/paint_shop_words.c menu/rider_select.c menu/save_slots.c rider/actor.c rider/actor_shadow.c]
+View: id -> number    [draw/frame_build.c draw/views.c]
+View: light -> group    [menu/cutscene_actor_commands.c menu/cutscene_camera.c menu/cutscene_camera_commands.c menu/cutscene_commands.c menu/cutscene_effect_commands.c menu/cutscene_player.c menu/cutscene_screen_commands.c menu/cutscene_script.c menu/cutscene_sound.c menu/cutscene_sound_commands.c menu/cutscene_system_commands.c menu/repeated_sound.c menu/rocket_fan.c menu/trick_trail.c]
+View: light -> lights[0].colour    [draw/model_draw.c]
+View: lights -> lights[0].colour    [draw/frame_build.c draw/lit_models.c draw/views.c]
+View: shade -> lights[1].colour    [draw/model_draw.c]
+View: unk0 -> parent    [menu/album.c]
+View: unk000 -> parent    [course/flapping_wings.c course/ridden_slabs.c course/snowfall.c course/start_gate.c draw/model_draw.c menu/credits_song.c menu/options.c race/race_cameras.c race/race_scene.c rider/overhead_mark.c weapon/coin_thief.c weapon/haunting_ghost.c weapon/rider_effects.c weapon/worn_engines.c weapon/worn_model.c]
+View: unk140 -> light_count    [course/snowfall.c draw/model_draw.c]
+View: x -> left    [draw/letter_window.c draw/window_border.c]
+View: y -> top    [draw/letter_window.c draw/window_border.c]
+Billboard -> WorldPicture    [rider/puffs.c rider/rider_lights.c]
+Billboard: picture -> image    [rider/puffs.c rider/rider_lights.c]
+Billboard: pos -> at    [rider/puffs.c rider/rider_lights.c]
+Billboard: unk1C -> matrix    [rider/puffs.c rider/rider_lights.c]
+Flash -> WorldPicture
+Flash: mtx -> matrix
+Flash: place -> at
+Flat -> WorldPicture
+Flat: colors -> palette
+Flat: picture -> image
+Picture -> WorldPicture    [draw/world_pictures.c]
+Picture: texels -> image    [draw/world_pictures.c]
+Sprite -> WorldPicture    [course/clinging_ghosts.c course/drifting_sprites.c course/leaping_sprite.c course/snowfall.c race/start_signal.c rider/overhead_mark.c rider/overhead_sign.c weapon/boss_bombs.c weapon/boss_pieces.c weapon/boss_rocks.c weapon/coin_thief.c weapon/dropped_coins.c weapon/dropped_items.c weapon/haunting_ghost.c weapon/laid_rock.c weapon/rider_effects.c]
+Sprite: quad -> corners    [course/snowfall.c rider/overhead_mark.c weapon/coin_thief.c weapon/haunting_ghost.c weapon/rider_effects.c]
+Sprite: size -> width    [course/clinging_ghosts.c course/drifting_sprites.c course/leaping_sprite.c race/start_signal.c rider/overhead_sign.c weapon/boss_bombs.c weapon/boss_pieces.c weapon/boss_rocks.c weapon/dropped_coins.c weapon/dropped_items.c weapon/laid_rock.c]
+Sprite: unk10 -> image    [course/snowfall.c rider/overhead_mark.c weapon/coin_thief.c weapon/haunting_ghost.c weapon/rider_effects.c]
+Sprite: unk14 -> palette    [course/snowfall.c rider/overhead_mark.c weapon/coin_thief.c weapon/haunting_ghost.c weapon/rider_effects.c]
+Sprite: unk18 -> width    [course/snowfall.c rider/overhead_mark.c weapon/coin_thief.c weapon/haunting_ghost.c weapon/rider_effects.c]
+Sprite: unk19 -> height    [course/snowfall.c rider/overhead_mark.c weapon/coin_thief.c weapon/haunting_ghost.c weapon/rider_effects.c]
+Sprite -> WorldSprite    [draw/puffs.c menu/actor_ghost_box.c menu/actor_sprites.c menu/backdrop.c menu/cake_candles.c menu/post_picture.c rider/actor.c rider/actor_shadow.c]
+Sprite: bytes -> sheet    [draw/puffs.c menu/cake_candles.c menu/post_picture.c]
+Sprite: pictures -> sheet    [menu/actor_ghost_box.c menu/actor_sprites.c menu/backdrop.c rider/actor.c rider/actor_shadow.c]
+Sprite: unk6 -> flags    [menu/actor_ghost_box.c menu/actor_sprites.c menu/backdrop.c rider/actor.c rider/actor_shadow.c]

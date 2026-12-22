@@ -1,0 +1,31 @@
+#!/bin/sh
+# package_readme.sh SAVES FULLSCREEN: README.txt of a packaged game (package_windows.sh,
+# package_linux.sh), to stdout.
+cat <<EOF
+SNOWBOARD KIDS 2
+
+Every game controller is a player, in the order they are connected; up to four. The
+keyboard is player 1 as well, and player 2 while there is no second game controller.
+
+              Game controller       Player 1's keys     Player 2's keys (number pad)
+  Stick       left stick            arrow keys          T G F H         (8 5 4 6)
+  A           A                     X                   K               (0)
+  B           X or B                Z                   J               (.)
+  Z           either trigger        Space or C          L               (+)
+  START       menu                  Return or Escape    P               (*)
+  L, R        the bumpers           Q, E                Y, ;            (/ -)
+  C up        Y, right stick up     W                   I               (9)
+  C down      right stick down      S                   M               (3)
+  C left      right stick left      A                   U               (7)
+  C right     right stick right     D                   O               (1)
+
+Every key and button can be changed in the game: OPTION in the title's menu, then Controls.
+
+Full screen: $2. The game stands still while its window is in the background.
+
+Saves and settings are in $1:
+  snowboardkids2.eep               the saved games, as the cartridge holds them
+  controller-pak-1.mpk to -4.mpk   each player's Controller Pak, as a real one holds it
+  keys.cfg                         the keys and buttons, as Controls has set them; delete it
+                                   to have the first ones again
+EOF
