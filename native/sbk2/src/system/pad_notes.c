@@ -70,6 +70,8 @@ void PadNotesDraw(void) {
     s32 top;
     s32 right;
     s32 bottom;
+    s32 over;
+    s32 under;
     s32 i;
 
     if (!MachineControlsShown()) {
@@ -84,6 +86,7 @@ void PadNotesDraw(void) {
     }
     notes.left--;
     MachinePictureEdges(&left, &top, &right, &bottom);
+    MachinePictureHidden(&over, &under);
     gSPDisplayList(draw_list_end++, draw_list_start);
     gDPSetScissor(draw_list_end++, G_SC_NON_INTERLACE, left, top, right, bottom);
     gxSpriteOf(draw_list_end++, &notes, 0);
@@ -97,7 +100,7 @@ void PadNotesDraw(void) {
     drawn_last = -1;
     for (i = 0; i < notes.count; i++) {
         label.x = left + MARGIN;
-        label.y = top + MARGIN + i * (LETTER + 2);
+        label.y = top + over + MARGIN + i * (LETTER + 2);
         gxClearColour(draw_list_end++, label.x - 2, label.y - 1, label.x + (s32)strlen(notes.lines[i]) * LETTER + 1,
                       label.y + LETTER + 1, 0, 0, 0);
         label.palette = 0;

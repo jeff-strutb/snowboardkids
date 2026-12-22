@@ -164,8 +164,10 @@ iOS and Android are two more hosts of the same game: `platform/host/ios` with th
     the game says nothing, as when a race loads, none comes up. With `SBK_LOG=1` each change is logged, also in a
     recording.
   - The game asks for no text anywhere, so the phone's keyboard is never opened.
-- The window is the whole screen, in either landscape way, and its shape is the game's as everywhere. Only the
-  buttons keep clear of cameras and rounded corners.
+- The window is the whole screen, upright or on its side, and turns with the phone unless its own lock is on; its
+  shape is the game's as everywhere. The buttons keep clear of cameras and rounded corners. Upright (higher than wide)
+  they stand above the race's lower panels, those panels keep clear of the camera and the bar too (`PanelY`), and the
+  race is seen from nearer, up to 1.45 times (`goes_near` in `draw/views.c`), for else the rider is small under much sky.
 - The game stands still in the background and goes on where it was. Nothing it has saved waits for its end: a phone
   ends programs without telling them.
 - A script's `touch RETRACE FINGER X Y` puts a finger down or moves it, `touch RETRACE FINGER -` lifts it, X and Y in

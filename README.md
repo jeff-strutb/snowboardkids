@@ -252,13 +252,15 @@ The window's shape sets how much of the game is seen. This is 21:9:
 
 ![The beach of Turtle Island in a very wide window, green cliffs ahead](docs/sbk2/native/shots/ultrawide.png)
 
-And this is a phone's, with its touch controls:
+And this is a phone's, with its touch controls, on its side and upright:
 
 ![A race on a phone: a joystick at the left, at the right a green button with an arrow and a red and a blue one with the shopkeeper's face](docs/sbk2/native/shots/phone.png)
 
+<img src="docs/sbk2/native/shots/phone-upright.png" width="300" alt="The same course on a phone held upright, the rider in the air and a hand on the green button">
+
 *Pictures the native game drew on Metal, run without a window on December 22,
-2026: 16:9 at 1280 x 720, the wide one at 2560 x 1080 and scaled down, the phone's at 1278 x 590,
-with an item and shots put in the rider's hands for it. But for the
+2026: 16:9 at 1280 x 720, the wide one at 2560 x 1080 and scaled down, the phone's at 1278 x 590 and 590 x 1278,
+with an item and shots put in the rider's hands for the first. But for the
 title and the phone they were taken in recorded runs, which step 30 times a second as the
 original does.*
 
@@ -281,6 +283,8 @@ original does.*
   the game's texts name A, B, Z or R, they name your own key or button for it.
 - **Rumble and Controller Paks for everyone.** Each player has both at once, with
   nothing to swap.
+- **Upright or on its side.** A phone or a tablet can be held either way and turned while
+  you play. Upright the race is seen from a little nearer and its buttons have places of their own.
 - **Touch.** On a phone or a tablet you tap what you want in the menus, or swipe, and a
   button in the corner goes back. In a race there is a joystick and three buttons: hold
   the green one to crouch and let go to jump, the red one shoots and the blue one uses

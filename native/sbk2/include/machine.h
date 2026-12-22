@@ -24,6 +24,9 @@ void MachineStateLog(void);
 void MachineFrameDraw(const Gfx *list);
 /* what the window shows, in the console's dots, rounded outwards: 0, 0, 320, 240 at 4 by 3 */
 void MachinePictureEdges(s32 *left, s32 *top, s32 *right, s32 *bottom);
+/* how many dots at the top and at the bottom lie under a phone's camera and its bar, while it is
+ * held upright; else 0 */
+void MachinePictureHidden(s32 *top, s32 *bottom);
 
 /* ---- the controllers (platform/os/si.c) ----
  * a bit for each port that has one; all four as they are now */

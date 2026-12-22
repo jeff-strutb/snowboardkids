@@ -293,7 +293,7 @@ static NSSet<UIPress *> *keys_note(NSSet<UIPress *> *presses, int down)
         g.delaysTouchesEnded = NO;
     }
 }
-- (UIInterfaceOrientationMask)supportedInterfaceOrientations { return UIInterfaceOrientationMaskLandscape; }
+- (UIInterfaceOrientationMask)supportedInterfaceOrientations { return UIInterfaceOrientationMaskAll; }
 - (BOOL)prefersStatusBarHidden { return YES; }
 /* The bar at the bottom is dimmed, and a gesture from an edge has to be made twice. (Were it
  * hidden altogether, the first would do.) */

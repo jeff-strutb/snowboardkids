@@ -9,6 +9,9 @@
 void screen_seen(int w, int h, float seen[4]);
 /* the window's size, from the thread that draws; the game has it from its next tick on */
 void screen_window(int w, int h);
+/* what of its height is under a camera or a bar, pixels at the top and at the bottom; it counts
+ * while the window is higher than wide */
+void screen_hidden(int top, int bottom);
 /* the game's thread, between two ticks: the size that ScreenLeft and the others go by now */
 void screen_tick(void);
 /* what the tick before that went by, for its list */

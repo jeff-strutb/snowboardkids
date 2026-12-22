@@ -110,6 +110,11 @@ void sbk_gfx_init(const char *dir)
         size_asked(&w, &h);
         screen_window(w, h);
         sbk_touch_size(w, h);
+        if ((e = getenv("SBK_UNSAFE")) != NULL) {       /* a phone's edges, for a test: left,top,right,bottom */
+            int at[4] = { 0, 0, 0, 0 };
+            sscanf(e, "%d,%d,%d,%d", &at[0], &at[1], &at[2], &at[3]);
+            sbk_touch_window(at, 0);
+        }
     }
 }
 

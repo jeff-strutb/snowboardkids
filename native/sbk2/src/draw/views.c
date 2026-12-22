@@ -78,6 +78,8 @@ void ViewReset(void) {
 /* The window's edges in whole dots, begun ones with them. */
 static Edges window_edges = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT };
 
+#define NEAREST 1.45f       /* the most a view goes near */
+
 /*
  * WHAT IT DOES: Gives a view what the window shows beyond the edges it reached on the
  *   console's screen.
@@ -90,6 +92,7 @@ static Edges window_edges = { 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT };
  * Entry: the view, placed on the console's screen. Exit: its place in the window.
  */
 static void ViewReach(View *view) {
+    f32 shape;
     s32 more_left;
     s32 more_top;
     s32 more_right;
@@ -124,6 +127,7 @@ static void ViewReach(View *view) {
     view->center_y = view->own_center_y;
     view->wide = 1.0f;
     view->tall = 1.0f;
+    view->nearer = 1.0f;
     view->viewport.vp.vtrans[0] = view->own_center_x * 4;
     view->viewport.vp.vtrans[1] = view->own_center_y * 4;
     if (view->kind == FLAT) {
@@ -158,6 +162,12 @@ static void ViewReach(View *view) {
     after = LARGER(view->center_y - view->clip_top, view->clip_bottom - view->center_y);
     if (after > before && before > 0) {
         view->tall = (f32)after / before;
+    }
+    if (view->goes_near) {      /* an upright phone would show a small rider under much sky */
+        shape = (f32)(window_edges.bottom - window_edges.top) / (window_edges.right - window_edges.left);
+        if (shape > 1.0f) {
+            view->nearer = shape < NEAREST ? shape : NEAREST;
+        }
     }
 }
 
@@ -337,7 +347,8 @@ void ViewSetScale(View *view, f32 width, f32 height) {
 /*
  * @routine 8006FA0C ViewSetLens
  * WHAT IT DOES: Gives a view its lens.
- * HOW: Notes it; PictureBuild makes the matrix, for the window's shape goes into it.
+ * HOW: Notes it; PictureBuild makes the matrix, for the window's shape goes into it. It does not go near
+ *   in a high window: who wants that sets goes_near after this.
  * Entry: the view, the angle from top to bottom in degrees, the width by the
  *   height, the near and the far end of what is seen. Exit: nothing.
  */
@@ -346,6 +357,7 @@ void ViewSetLens(View *view, f32 fov, f32 aspect, f32 near, f32 far) {
     view->aspect = aspect;
     view->near = near;
     view->far = far;
+    view->goes_near = 0;
 }
 
 /*

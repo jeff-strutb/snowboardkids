@@ -1,6 +1,7 @@
 /* Where the race's panels stand: the console's places, moved out to the real edges of the
  * view they belong to. */
 #include "panels.h"
+#include "machine.h"
 
 /*
  * WHAT IT DOES: Tells where a view ends at the right, and below.
@@ -69,23 +70,37 @@ s16 PanelX(s32 player, s32 side, s32 x) {
 
 /*
  * WHAT IT DOES: Gives a panel's place from top to bottom.
- * HOW: As PanelX.
+ * HOW: As PanelX; and at the window's own edge it keeps clear of what covers that.
  * Entry: the player, the side, the console's place, from the view's middle. Exit: the place.
  */
 s16 PanelY(s32 player, s32 side, s32 y) {
     const View *view;
     s32 wide;
     s32 high;
+    s32 left;
+    s32 top;
+    s32 right;
+    s32 bottom;
+    s32 over;
+    s32 under;
 
 #ifdef CONSOLE_VIEWS        /* (as in draw/views.c) */
     return y;
 #endif
     view = PanelView(player, &wide, &high);
+    MachinePictureEdges(&left, &top, &right, &bottom);
+    MachinePictureHidden(&over, &under);
     if (view != NULL && side == PANEL_TOP) {
         y += view->clip_top - view->center_y + high;
+        if (view->clip_top <= top) {
+            y += over;
+        }
     }
     if (view != NULL && side == PANEL_BOTTOM) {
         y += LowerEnd(view) - view->center_y - high;
+        if (LowerEnd(view) >= bottom) {
+            y -= under;
+        }
     }
     return y;
 }

@@ -16,6 +16,8 @@
 #define PI 3.14159265358979323846
 
 static _Atomic uint64_t s_window;           /* width << 32 | height, pixels; 0: not known yet */
+static _Atomic uint64_t s_covers;           /* what of it is hidden: top << 32 | bottom, pixels */
+static int s_hidden[2];                     /* the same in dots, for the running tick */
 static uint64_t s_taken;                    /* the one the running tick goes by */
 static float s_seen[4] = { 0, 0, SCREEN_W, SCREEN_H };
 static float s_running[4] = { 0, 0, SCREEN_W, SCREEN_H };
@@ -46,12 +48,24 @@ void screen_window(int w, int h)
         atomic_store(&s_window, (uint64_t)(uint32_t)w << 32 | (uint32_t)h);
 }
 
+void screen_hidden(int top, int bottom)
+{
+    atomic_store(&s_covers, (uint64_t)(uint32_t)top << 32 | (uint32_t)bottom);
+}
+
 void screen_tick(void)
 {
-    uint64_t now = atomic_load(&s_window);
+    uint64_t now = atomic_load(&s_window), covers = atomic_load(&s_covers);
+    int w = (int)(now >> 32), h = (int)(uint32_t)now;
     if (now != s_taken) {
         s_taken = now;
         screen_seen((int)(now >> 32), (int)(uint32_t)now, s_seen);
+    }
+    s_hidden[0] = s_hidden[1] = 0;
+    if (h > w && w > 0) {
+        float dots = (s_seen[2] - s_seen[0]) / (float)w;
+        s_hidden[0] = (int)ceilf((float)(covers >> 32) * dots);
+        s_hidden[1] = (int)ceilf((float)(uint32_t)covers * dots);
     }
     memcpy(s_running, s_seen, sizeof s_running);
     s_started = 1;
@@ -105,4 +119,11 @@ void MachinePictureEdges(s32 *left, s32 *top, s32 *right, s32 *bottom)
     *top = (s32)floorf(s_seen[1]);
     *right = (s32)ceilf(s_seen[2]);
     *bottom = (s32)ceilf(s_seen[3]);
+}
+
+void MachinePictureHidden(s32 *top, s32 *bottom)
+{
+    running();
+    *top = s_hidden[0];
+    *bottom = s_hidden[1];
 }

@@ -132,6 +132,8 @@ package() {
     <array>
         <string>UIInterfaceOrientationLandscapeRight</string>
         <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationPortraitUpsideDown</string>
     </array>
     <key>CADisableMinimumFrameDurationOnPhone</key><true/>
     <key>GCSupportsControllerUserInteraction</key><true/>

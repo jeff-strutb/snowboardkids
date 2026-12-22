@@ -128,7 +128,8 @@ static s32 ViewSetUpDepth(const View *view) {
     *viewport = view->viewport;
     viewport->vp.vscale[0] = (s16)(s32)(view->viewport.vp.vscale[0] * view->wide + 0.5f);
     viewport->vp.vscale[1] = (s16)(s32)(view->viewport.vp.vscale[1] * view->tall + 0.5f);
-    PerspectiveMake(lens, view->fov, view->aspect, view->near, view->far, view->wide, view->tall);
+    PerspectiveMake(lens, view->fov, view->aspect, view->near, view->far, view->wide / view->nearer,
+                    view->tall / view->nearer);
     memset(turn, 0, 3 * sizeof(Mtx));
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {

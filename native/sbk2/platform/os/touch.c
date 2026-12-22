@@ -103,16 +103,21 @@ static float s_dpi;
 
 /* the points the joystick's place and the race's buttons need beside each other */
 #define ACROSS (104 + 2 * STICK_R + 12 + 258 + 35)
+#define ACROSS_UPRIGHT (24 + 2 * STICK_R + 12 + 164 + 35)
+
+/* the phone is held upright: the buttons stand above the race's panels, not beside them */
+static int upright(void) { return s_h > s_w; }
 
 /* pixels to a point; less in a window too narrow for all of them */
 static float point(void)
 {
     float low = (float)(s_w < s_h ? s_w : s_h), p = s_dpi > 0 ? s_dpi / 163 : low / 430;
-    return fminf(fminf(fmaxf(p, low / 900), low / 360), (float)(s_w - s_unsafe[0] - s_unsafe[2]) / ACROSS);
+    return fminf(fminf(fmaxf(p, low / 900), low / 360), 
+                 (float)(s_w - s_unsafe[0] - s_unsafe[2]) / (upright() ? ACROSS_UPRIGHT : ACROSS));
 }
 
 /* the round buttons at the top: the pause (or the end of a scene) in the middle, the look back
- * beside it, B at the left */
+ * beside it, B at the left. Upright the pause is at the right, for shots and item are in the middle */
 enum { TOP_START, TOP_LOOK, TOP_BACK, TOPS };
 static const uint16_t k_top[TOPS] = { PAD_START, PAD_R, PAD_B };
 #define TOP_R 18.0f
@@ -129,7 +134,12 @@ static int top_there(int i)
 static void top_place(int i, float *x, float *y)
 {
     float p = point();
-    *x = i == TOP_BACK ? (float)s_unsafe[0] + 34 * p : (float)s_w / 2 + (i == TOP_LOOK ? 54 * p : 0);
+    if (i == TOP_BACK)
+        *x = (float)s_unsafe[0] + 34 * p;
+    else if (upright())
+        *x = (float)(s_w - s_unsafe[2]) - (i == TOP_LOOK ? 80 : 30) * p;
+    else
+        *x = (float)s_w / 2 + (i == TOP_LOOK ? 54 * p : 0);
     *y = fmaxf((float)s_unsafe[1], 4 * p) + 20 * p;
 }
 
@@ -139,12 +149,14 @@ static const uint16_t k_button[BUTTONS] = { PAD_A, PAD_Z, PAD_B };
 
 static void button_place(int i, float *x, float *y, float *r)
 {
-    static const float k_at[BUTTONS][3] = { { 160, 72, 50 }, { 258, 92, 35 }, { 202, 170, 35 } };     /* from the right and the bottom,
-                                           clear of the progress bar and the coins */
+    /* from the right and the bottom, clear of the progress bar and the coins */
+    static const float k_at[BUTTONS][3] = { { 160, 72, 50 }, { 258, 92, 35 }, { 202, 170, 35 } };
+    static const float k_upright[BUTTONS][3] = { { 66, 136, 50 }, { 164, 128, 35 }, { 112, 224, 35 } };
+    const float *at = upright() ? k_upright[i] : k_at[i];
     float p = point();
-    *x = (float)(s_w - s_unsafe[2]) - k_at[i][0] * p;
-    *y = (float)(s_h - s_unsafe[3]) - k_at[i][1] * p;
-    *r = k_at[i][2] * p;
+    *x = (float)(s_w - s_unsafe[2]) - at[0] * p;
+    *y = (float)(s_h - s_unsafe[3]) - at[1] * p;
+    *r = at[2] * p;
 }
 
 static float zone(void) { return (float)s_unsafe[0] + (float)(s_w - s_unsafe[0] - s_unsafe[2]) * LEFT_ZONE; }
@@ -512,6 +524,7 @@ void sbk_touch_window(const int unsafe[4], float dpi)
     memcpy(s_unsafe, unsafe, sizeof s_unsafe);
     s_dpi = dpi;
     sbk_os_unlock();
+    screen_hidden(unsafe[1], unsafe[3]);
 }
 
 /* ---- the drawing (the pictures' thread) ------------------------------------------------ */
@@ -855,8 +868,8 @@ void sbk_touch_draw(int w, int h, float fb_w, float fb_h)
         if (s_finger[i].there && s_finger[i].does == HOLDS)
             held |= s_finger[i].holds;
     hand = does_now(STICK);
-    mx = hand ? s_middle[0] : (float)s_unsafe[0] + (STICK_R + 104) * p;        /* (beside the place) */
-    my = hand ? s_middle[1] : (float)(s_h - s_unsafe[3]) - (STICK_R + 34) * p;
+    mx = hand ? s_middle[0] : (float)s_unsafe[0] + (STICK_R + (upright() ? 24 : 104)) * p;        /* (beside the place) */
+    my = hand ? s_middle[1] : (float)(s_h - s_unsafe[3]) - (STICK_R + (upright() ? 78 : 34)) * p;
     stick_now(&kx, &ky);
     sbk_os_unlock();
     if (!on || w <= 0 || h <= 0)

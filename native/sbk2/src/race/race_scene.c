@@ -447,6 +447,8 @@ static void PlayerViewsPlace(Race *race, s32 number, s32 column, s32 columns, s3
     }
     ViewSetLens(&race->worlds[number], 70.0f, 1.3333334f * rows / columns, 20.0f, far);
     ViewSetLens(&race->skies[number], 70.0f, 1.3333334f * rows / columns, 20.0f, 10000.0f);
+    race->worlds[number].goes_near = 1;
+    race->skies[number].goes_near = 1;
 }
 
 /*

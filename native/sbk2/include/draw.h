@@ -106,6 +106,8 @@ typedef struct View {
     /* 0x1CE */ u8 fog_blue;
     /* 0x1CF */ u8 fog_alpha;
     /* 0x1D0 */ f32 height;              /* 1 for as high as the screen */
+    u8 goes_near;                        /* 1: in a window higher than wide it looks from nearer (ViewSetLens: 0) */
+    f32 nearer;                          /* how much larger things are for that */
 } View;
 
 /* The iris: a view that is black but for an opening (draw/iris.c). */
