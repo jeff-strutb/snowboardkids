@@ -1,0 +1,13 @@
+.DS_Store
+__pycache__/
+*.pyc
+build/
+
+# the compiler is staged by setup.sh
+tools/toolchains/
+
+# the ROMs are yours to supply; no byte of them is ever committed
+references/
+*.z64
+*.n64
+*.v64

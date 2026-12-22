@@ -1,0 +1,116 @@
+token,name,meaning
+func_800813F8,SegmentAlongGet,how far along a segment a point lies
+func_80081508,SegmentCornerGet,a segment's first corner and the way it faces
+func_800815D4,SegmentAimFind,the point ahead a computer rider steers for
+func_80081C44,SegmentEntryFind,where a racing line enters a segment
+func_80081E1C,SegmentNextGet,the segment after a segment
+func_80081E40,RiderMotionStart,starts an animation
+func_80081EF4,RiderMotionFrameNext,the next frame on all joints
+func_80082070,RiderMotionUpperFrameNext,the next frame on the upper joints
+func_80082184,RiderMotionBlend,all joints between two frames
+func_80082664,RiderMotionLowerBlend,the first five joints between two frames
+func_80082B58,RiderMotionUpperBlend,the upper joints between two frames
+func_80082DD0,RiderMotionLoop,runs an animation over and over
+func_80082E48,RiderMotionUpperLoop,the same for the upper joints
+func_80082EC0,RiderMotionOnce,runs an animation once
+func_80082F44,RiderMotionUpperOnce,the same for the upper joints
+func_80082FC8,RiderJointsInit,puts the joints together by the character
+func_800830C0,RiderRumbleStep,shakes the controller in the pattern asked for
+func_800831C0,TrickRunFollow,follows one run of turns of the stick
+func_80083298,TrickRunsClear,forgets every run begun
+func_800832CC,TrickInputRead,which trick a rider asks for
+func_800837D0,FanDraw,draws a rider's fan
+func_8008393C,FanStep,runs a rider's fan
+func_80083CFC,FanGive,gives a rider a fan
+func_80083D80,RiderDemoRecord,records a frame of a demo
+func_8008409C,RiderDemoPlay,plays back a frame of a demo
+func_8008431C,RiderInputRecord,records a frame of a demo or a run
+func_80084510,RiderInputPlay,plays back a frame of a demo or a run
+func_80084730,RiderInputRead,reads a rider's controls for the frame
+func_80084958,RiderStruggleCount,counts what is newly pressed
+func_800849E0,RiderShotFire,fires the shot carried
+func_80084D74,RiderItemUse,uses the item carried
+func_80084F50,HitAsk5,hit 5: bumped hard from behind
+func_80085010,HitAsk6,hit 6
+func_800850D0,HitAsk7,hit 7
+func_80085118,HitAsk11,hit 11: a shot
+func_80085160,HitAsk10,hit 10
+func_800851A8,HitAsk12,hit 12: a shot
+func_800851F0,HitAsk13,hit 13: a shot
+func_80085238,HitAsk8,hit 8
+func_80085290,HitAsk9,hit 9
+func_800852E8,HitAsk2,hit 2: pushed from the front or the back
+func_800853A0,HitAsk1,"hit 1, the lightest"
+func_800853E4,HitAsk14,hit 14: by the ground
+func_8008542C,HitAsk15,hit 15: a shot
+func_80085474,HitAsk16,hit 16
+func_800854E8,HitAsk17,hit 17
+func_80085544,HitAsk3,hit 3: a shot
+func_8008558C,HitAsk4,hit 4
+func_800855D4,HitAsk18,hit 18: by the ground
+func_8008561C,HitAsk19,hit 19: by the ground
+func_80085664,HitsSettle,settles what a frame's touches do to a rider
+func_800860A0,RiderGroundIsSafe,whether he can be set down where he is
+func_80086170,RiderBodyBuild,a turn and a place for each joint
+func_80087600,RaceAlongGet,how far down the course a rider is
+func_80087AFC,RaceOrderSort,puts the riders in order
+func_80087E14,RaceFinishCheck,ends the race for a rider on his last lap
+func_80087EFC,RidersPushApart,pushes riders apart who touch
+func_80088294,TouchPushRiders,a thing pushes every rider away and throws him back
+func_80088664,TouchPushRider,the same for one rider
+func_80088A1C,TouchPushSlowRiders,pushes slow riders and marks fast ones
+func_80088C80,TouchPushRiderOnly,pushes one rider and no more
+func_80088E98,TouchTestRider,whether a rider touches a thing
+func_80089000,TouchBallRiders,marks every rider inside a ball
+func_800891B8,TouchBallRider,marks one rider inside a ball and says so
+func_80089374,RiderGroundSettle,keeps a rider out of the walls and on the snow
+D_800B9540,course_info,"a record for each course: length, lap length, last cell"
+D_80121B50,course,the course being raced
+D_80121B52,lap_count,laps of the race
+D_80121B54,rider_count,riders in the race
+D_80121B90,ground_points,the points of the ground
+D_80121B98,ground_cells,the cells of the ground
+D_80121B9C,segment_sine,sine of the segment looked at
+D_80121BA0,segment_cosine,cosine of the segment looked at
+D_80121BD0,blend_places,the places of the two frames being blended
+D_80121C00,blend_turns,the turns of the two frames being blended
+D_80121D50,hit_asked,the hit that wins this frame or 0
+D_80121D54,hit_way,the way the rider was pushed
+D_80121D58,hit_force,half of how hard he was pushed
+D_80121D5C,hit_push_x,the push itself
+D_80121D60,hit_push_z,the push itself
+D_80121D70,race_order,the riders from first to last
+D_80112186,run_tape,the memory of the run being recorded
+D_8011213E,pak_run_tape,the memory of the run read from a pak
+D_80112144,fan_shape_file,the file with the fan's shape
+D_80112146,fan_picture_file,the file with the fan's pictures
+D_8011215C,rider_motion_files,each rider's animation file
+D_80123758,buttons_held,by controller
+D_800DE380,joint_counts,each character's count of joints
+D_800DE3A8,joint_parents,what each joint hangs on
+D_800DE3C4,joint_mirrors,each joint's twin on the other side
+D_800DE530,joint_places,where each joint sits
+D_800DE7B0,board_points,points of the board that are tried against the ground
+pl015,run_recording,his run is being recorded
+pl016,run_playing,he rides a recorded run
+pl084,pad_held,buttons that are down
+pl088,pad_pressed,buttons that went down this frame
+pl08C,pad_before,buttons that were down the frame before
+pl090,stick_x,the stick
+pl091,stick_y,the stick
+pl094,part_places,turn and place of each part of the body
+pl280,width,how near things may come before they touch him
+pl284,height,how high he reaches
+pl2C6,touches,a bit for each thing that touched him this frame
+pl2DA,fan_time,how long the fan still runs
+pl450,part_count,how many joints he has
+pl452,motion,the motion being played
+pl508,lap,laps done
+pl509,place,the place in the race from 0
+pl512,shot,the kind of shot held
+pl514,shot_count,how many of the shot are held
+pl515,item,the item held
+pl604,rumble_time,how long the controller still shakes
+pl606,rumble_at,the place in the pattern
+pl608,rumble_pattern,which pattern shakes it
+pl60A,demo_frame,the frame of the demo to read or write

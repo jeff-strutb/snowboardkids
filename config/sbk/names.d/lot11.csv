@@ -1,0 +1,156 @@
+token,name,meaning
+func_8004DB60,GroundSprayKind,tells what kind of ground a number of the course's map stands for
+func_8004DB8C,SnowTrackUpdate,hands a track's strips to the drawing for five frames
+func_8004DC6C,SnowTrackInit,starts a track
+func_8004DCA0,SnowTrackMake,marks the ground between a board edge's last place and its present one
+func_8004E02C,HitBurstDraw,draws the burst where a shot strikes
+func_8004E3BC,HitBurstUpdate,runs a burst for eight frames
+func_8004E438,HitBurstInit,"starts a burst, at a place or beside its rider"
+func_8004E518,HitBurstMakeAtRider,makes a burst beside a rider
+func_8004E594,HitBurstMakeAtPlace,makes a burst at a place
+func_8004E604,ShotTrailDraw,draws a puff behind a shot
+func_8004E960,ShotTrailUpdate,grows and fades a puff
+func_8004E9D0,ShotTrailInit,starts a puff
+func_8004EA34,ShotTrailMake,makes a puff at a place
+func_8004EAA8,MuzzleFlashDraw,draws the flash of a shot being fired
+func_8004EE0C,MuzzleFlashUpdate,keeps the flash with its rider for six frames
+func_8004EF24,MuzzleFlashInit,starts the flash and the sound of the shot
+func_8004EFF8,LandingSpeckDraw,draws a speck thrown up by a landing
+func_8004F33C,LandingSpeckUpdate,flies and fades a speck
+func_8004F3FC,LandingSpeckInit,starts a speck in its own direction
+func_8004F55C,LandingSprayMake,makes the sixteen specks and the sound of a landing
+func_8004F68C,RiderSmokeDraw,draws a puff of smoke at a rider
+func_8004F9CC,RiderSmokeUpdate,runs a puff of smoke for twelve frames
+func_8004FA44,RiderSmokeInit,starts a puff of smoke near the rider's body
+func_8004FB44,TrickGlintsDraw,draws two glints at the ends of the board's edge
+func_8004FF34,TrickGlintsUpdate,moves the glints with the rider for 24 frames
+func_80050030,TrickGlintsInit,puts the glints on the board's edge
+func_8005019C,ItemFlashDraw,draws the flash over an item's box
+func_80050340,ItemFlashUpdate,runs the flash for sixteen frames
+func_80050398,ItemFlashInit,starts the flash
+func_800503D0,ItemFlashMake,makes a flash over an item's box
+func_80050458,SnowTracksDraw,"draws every track of the frame, sorted by image"
+func_80050888,SnowTracksUpdate,empties the lists of tracks and asks to be drawn
+func_800508D0,SnowTracksInit,looks up the images of the tracks
+func_8005098C,SecondGlintsDraw,draws the glints in their second colour
+func_80050D84,SecondGlintsUpdate,moves the second glints with the rider for 24 frames
+func_80050E80,SecondGlintsInit,puts the second glints on the board's edge
+func_80050FF0,ItemGuideDrawWindow,draws the guide's window with what to do
+func_80051308,ItemGuideDrawItems,draws the shots and items to choose from
+func_800515F0,ItemGuideUpdate,moves and takes the choice
+func_80051854,ItemGuideInit,starts the guide's page of all items
+func_80051878,ItemPageDraw,draws the text about one item as far as it is written
+func_80051E80,ItemPageLeave,moves the page off the screen
+func_80051ED4,ItemPageUpdate,writes the text on and turns pages
+func_80051FDC,ItemPageInit,starts the page of the chosen item
+func_80052034,ThreeChoiceDraw,"draws a menu of three lines, the chosen one lit"
+func_80052364,ThreeChoiceUpdate,has the three lines drawn
+func_80052394,ThreeChoiceInit,starts the picture of the three lines
+func_800523B8,CornerMarksDraw,draws the four corners around the item page
+func_80052464,CornerMarksUpdate,keeps the corners until the page is closed
+func_800524B0,CornerMarksInit,starts the corners
+func_800524D4,GhostNoticeDraw,writes that the race cannot be made into a ghost
+func_80052520,GhostNoticeUpdate,has the notice drawn
+func_80052550,VersusSettingsDrawWindow,draws the window with what to do
+func_80052868,VersusSettingsDrawLines,draws the three settings and the way out
+func_80052E00,VersusSettingsUpdate,has the window and the settings drawn
+func_80052E4C,VersusSettingsInit,starts the picture of the settings
+func_80052E70,LapSelectDraw,"draws the screen where the laps are chosen"
+func_80053604,LapSelectUpdate,has the screen drawn
+func_80053634,LapSelectInit,starts the picture of the screen
+func_80053660,MenuSnowDraw,draws a large snowflake in its view
+func_800536F4,MenuSnowDrift,runs a flake that drifts at random
+func_80053858,MenuSnowSwing,runs a flake that swings evenly
+func_8005393C,MenuSnowInit,starts a flake above the screen
+func_80053B28,EndingSceneryDrawStand,draws one of three models in the ending
+func_80053C90,EndingSceneryDrawBack,draws the background of the ending
+func_80053D8C,EndingSceneryUpdate,has the model and the background drawn
+func_80053DD8,EndingSceneryInit,starts the ending's scenery
+func_80053DFC,EndingFrontRiderUpdate,moves the front rider on
+func_80053E28,EndingFrontRiderAwaitLight,keeps the front rider still until the screen is bright
+func_80053EBC,EndingFrontRiderInit,starts the front rider
+func_80053F50,EndingRowRiderUpdate,"moves a rider of the row, after a wait of its own"
+func_80053FA0,EndingRowRiderInit,places a rider of the row
+func_80054044,EndingRowRiderMake,makes a rider of the row
+func_8005408C,StartPromptDraw,"asks for the start button, or says no controller is there"
+func_800540EC,StartPromptUpdate,blinks the line
+func_80054130,OverheadMarkDraw,draws the mark over a rider
+func_80054460,OverheadMarkUpdate,opens the mark and keeps it over the rider
+func_800545D0,OverheadMarkAwait,waits until the rider gets the mark
+func_80054644,TitleTwinkleDraw,draws the twinkle on the title
+func_800546E4,TitleTwinkleUpdate,has the twinkle drawn
+func_80054714,TitleTwinkleInit,places the twinkle
+func_8005475C,CourseSignDraw,draws the sign with the course's name at a race's start
+func_800548F4,CourseSignUpdate,shows the sign and fades it
+func_80054968,CourseSignInit,starts the sign
+func_8005499C,LastLapSignDraw,draws the sign of the last lap in its rider's view
+func_80054A04,LastLapSignLeave,slides the sign out
+func_80054A64,LastLapSignStay,holds the sign in the middle
+func_80054AC0,LastLapSignEnter,slides the sign in
+func_80054B2C,LastLapSignInit,starts the sign if the rider's view is shown
+func_80054B98,EndingTitleDraw,"draws the swinging title, or a fading copy of it"
+func_80054E70,EndingTitleCopyUpdate,fades a copy the title left behind
+func_80054EC4,EndingTitleSwing,swings the title into place
+func_8005502C,EndingTitleInit,starts the title's swing
+func_80055074,EndingTitleShineDraw,draws the title in its place with the shine
+func_800550E0,EndingTitleShineUpdate,runs the shine about once a second
+func_80055148,EndingLineDraw,draws the line below the title
+func_8005537C,EndingLineUpdate,fades the line in
+func_800553E0,EndingLineInit,starts the line
+func_80055410,MenuSceneryDrawNear,draws the nearer model behind the menus
+func_80055530,MenuSceneryDrawBack,draws the model at the back
+func_8005562C,MenuSceneryUpdate,has both models drawn
+func_80055678,MenuSceneryInit,starts the scenery behind the menus
+D_800D46D0,course_ground_kinds,"per course, a ground's number to what it is"
+D_800D46F8,ground_images,the picture of each kind of ground's snow or dirt
+D_800D4708,track_shapes,"four flat squares, each larger"
+D_800D4808,track_growth_slow,"which shape a track has at each step, laid at low speed"
+D_800D4814,track_growth_middle,the same at middle speed
+D_800D4820,track_growth_fast,the same at high speed
+D_800D4870,burst_images,the first picture of each kind of burst
+D_800D4928,speck_directions,the sixteen directions a landing's specks take
+D_800D4968,speck_start,from the rider to where a speck starts
+D_800D4974,speck_speed,a speck's speed before it is turned
+D_800D4A40,item_guide_text,Use the stick and press A
+D_800D54E8,shot_icons,the pictures of the five shots
+D_800D54F0,item_icons,the pictures of the six items
+D_800D54F8,item_guide_above,for each choice the one above it
+D_800D5508,item_guide_below,for each choice the one below it
+D_800D5518,item_guide_left,for each choice the one to its left
+D_800D5528,item_guide_right,for each choice the one to its right
+D_800D5538,item_descriptions,what each shot and item does
+D_800D5568,item_titles,the names of the shots and items
+D_800D5598,ghost_notice_text,Unable to make this data into a ghost
+D_800D55E8,versus_settings_text,Change the settings in multiplayer
+D_800D5630,lap_select_text,Select number of laps and press A
+D_800D5704,lap_texts,"1 lap, 2 laps and on, by number"
+D_800D5730,ending_front_motions,"per character, how the front rider moves"
+D_800D5738,ending_front_voices,"per character, the sound of its voice"
+D_800D5744,ending_row_motions,"per character, how a rider of the row moves"
+D_800D5748,ending_row_places,how far to the side each rider of the row stands
+D_800D57A0,twinkle_images,the pictures of the title's twinkle in their order
+D_800D57B0,twinkle_places,where the twinkle stands
+D_800D57B4,course_name_images,"per course, the first of the two halves of its name"
+D_800D5808,title_shine_palettes,the palettes that run through the ending's title
+D_800D581C,ending_line_palettes,the palettes the end of the line flickers in
+D_800DEE50,mtx_identity,a matrix that changes nothing
+D_800DEF14,screen_dark,"how dark the screen is, 0 to 255"
+D_800E29C0,controller_count,how many controllers there are
+D_8010B1F0,menu_choice_made,something was chosen and the menu is about to go
+D_801121D0,track_lists,"per picture, the strips of tracks to draw this frame"
+D_80112130,loaded_sheets,"the pictures' sheets as loaded, by number"
+D_80121B50,course,the course ridden
+D_80121B52,lap_count,how many laps the race has
+D_80121B56,race_paused,the race is paused
+D_80121B5B,guide_choice,"what is chosen in the item guide: 1 to 5 a shot, 6 to 11 an item, 12 the way out"
+D_801235B0,frame_count,counts frames
+D_80123778,buttons_pressed,by controller
+D_80124830,gfx_next,where the next drawing command goes
+D_80156608,view_number,whose part of the screen is drawn
+D_80156609,first_view_of_frame,the frame's matrices have to be made
+D_80156614,view_mtx,the current view's matrix
+pl01C,x,place
+pl094,part_places,turn and place of the board and each part of the body
+pl2EA,pitch,the board's pitch
+pl2EC,heading,which way it faces
+pl2FC,flags,what the rider is in the middle of

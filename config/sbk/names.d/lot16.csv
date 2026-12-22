@@ -1,0 +1,119 @@
+token,name,meaning
+func_80078250,MotionViewerInit,puts the rider at the origin for the motion viewer
+func_800782B4,MotionViewerTextDraw,writes the number of the motion shown
+func_800782FC,MotionViewerStep,one frame of the motion viewer
+func_80078430,PanelInit,loads the race panel and chooses its kind
+func_80078568,PanelTrickGameDraw,the trick game's panel
+func_80078974,PanelTrickGameWords,the trick game's words
+func_800789C0,PanelShotGameDraw,the shot game's panel
+func_80078D3C,PanelShotGameWords,the shot game's words
+func_80078D9C,PanelSpeedGameDraw,the speed game's panel
+func_80079068,PanelSpeedGameWords,the speed game's words and target time
+func_80079154,PanelTimeAttackDraw,the time attack's panel
+func_80079394,PanelTimeAttackWords,the time attack's words and best lap
+func_80079438,PanelOneDraw,the panel of a race with one player
+func_80079750,PanelOneWords,nothing: one player's panel has no words
+func_80079758,PanelShortDraw,"coins, shot and item only"
+func_800799DC,PanelHalfDraw,half a screen's panel
+func_80079E48,PanelHalfWords,the lap on half a screen
+func_80079F04,PanelQuarterDraw,a quarter screen's panel
+func_8007A108,PanelQuarterWords,coins and lap on a quarter screen
+func_8007A278,PanelEmptyQuarterDraw,fills the fourth quarter when three play
+func_8007A2B8,ClockUpStep,runs the clock that counts up
+func_8007A350,ClockDownStep,runs the clock that counts down
+func_8007A3D8,ProgressMarkersDraw,the course's line with a marker for each rider
+func_8007A8EC,ProgressMarkersStep,works out where the markers stand
+func_8007AA50,PanelStep,one frame of the race panel
+func_8007B130,TimeCompare,compares two times and gives the difference
+func_8007B250,ComputerPlanChoose,"gives each computer rider a plan by the places, and whom it is about"
+func_8007BB08,ComputerMarkCheck,sees whether a computer rider came up to a mark
+func_8007BCFC,ComputerLaneFollow,"the side offset to keep, reached step by step"
+func_8007BDE4,ComputerLaneOffset,the side offset of a lane at a cell
+func_8007BE80,RiderShadowDraw,draws a rider's shadow
+func_8007C130,BoardDraw,draws a board with its design
+func_8007C38C,BoardClearDraw,draws a see-through board with its design
+func_8007C5E8,RiderDraw,draws a rider
+func_8007CBC0,RiderClearDraw,draws a see-through rider that fades in and out
+func_8007D190,GroundInit,"finds the ground's points, triangles and cells"
+func_8007D200,GroundCellFind,the cell a place lies in from the last one
+func_8007D548,GroundCellSearch,the cell a place lies in among all
+func_8007D87C,WallPushSpeed,keeps a round thing off one wall and turns its speed
+func_8007DC38,GroundKindWallsPush,keeps a thing off the walls of one kind
+func_8007ECF4,GroundWallsPushSpeed,keeps a thing off a cell's walls and turns its speed
+func_8007FD88,WallPush,keeps a round thing off one wall
+func_8007FF88,GroundWallsPush,keeps a thing off a cell's walls
+func_80080CC4,GroundHeight,the ground's height at a place
+func_80081124,GroundKind,the ground's kind at a place
+D_800B9540,course_info,"a record for each course: length, lap length, last cell"
+D_800DC8F0,shot_pictures,the panel's first picture for each shot
+D_800DC8F8,item_pictures,the panel's picture for each item
+D_800DC900,speed_game_targets,target time by course
+D_800DC928,shot_game_limits,time limit by course
+D_800DC950,trick_game_limit,the trick game's time limit
+D_800DC954,marker_pictures,six pictures for each rider's marker
+D_800DC99C,marker_palettes,the palette of each rider's marker when lit
+D_800DDE74,lane_offsets,side offset of each cell by course and lane
+D_800DE030,computer_marks,where computer riders have something to do by course
+D_800DE058,computer_plans_player_first,plans when the player is first
+D_800DE05C,computer_plans_player_second,plans when the player is second
+D_800DE060,computer_plans_player_third,plans when the player is third
+D_800DE064,computer_plans_player_fourth,plans when the player is fourth
+D_800DE070,shadow_setup_dl,display list that sets the drawing of shadows up
+D_800DE098,board_dls,display list of each board
+D_800DE0D4,board_clear_dls,display list of each see-through board
+D_800DEE90,unit_matrix,the matrix that changes nothing
+D_80112130,sheet_segments,the segment each loaded sheet lies in
+D_80121B50,course,the course ridden
+D_80121B52,lap_count,how many laps the race has
+D_80121B55,player_count,how many play
+D_80121B56,clocks_stopped,the clocks stand still while set
+D_80121B5E,skill_game,"0 speed, 1 shot, 2 trick"
+D_80121B70,panel_kind,which race panel is shown
+D_80121B72,coin_frame,"the turning coin, 0 to 11"
+D_80121B74,clock_up,the clock that counts up
+D_80121B78,clock_down,the clock that counts down
+D_80121B7C,lap_time,the time taken at the end of the lap
+D_80121B80,lap_timed,the lap's time was taken
+D_80121B81,time_up,the time is up
+D_80121B90,ground_points,the points of the ground
+D_80121B94,ground_triangles,the triangles of the ground
+D_80121B98,ground_cells,the cells of the ground
+D_80121BA8,wall_place_x,the place seen from one end of the wall
+D_80121BB0,wall_place_z,the place seen from one end of the wall
+D_80121BB4,wall_x,the wall from one end to the other
+D_80121BBC,wall_z,the wall from one end to the other
+D_80121BC0,pushed_x,the place as the walls push it
+D_80121BC8,pushed_z,the place as the walls push it
+D_80123758,buttons_held,by controller
+D_80123778,buttons_pressed,by controller
+D_80124830,gfx_end,the end of the display list being built
+D_80156608,view_number,whose part of the screen is drawn
+D_80156612,frame_count,counts frames
+pl010,character,which character rides
+pl011,board,which board
+pl012,board_design,which design is on the board
+pl094,part_places,turn and place of the board and each part of the body
+pl2C0,trick_points,points in the trick game
+pl2C3,trick_count,tricks done in the trick game
+pl320,flicker_timer,the body flickers at both ends of its run
+pl450,part_count,how many parts are drawn
+pl452,motion,the motion being played
+pl468,shadow_x,the shadow's first corner
+pl508,lap,the lap ridden from 0
+pl509,place,the place in the race from 0
+pl510,shots_left,shots left in the shot game
+pl512,shot,the kind of shot held
+pl513,shot_new,runs down after a shot was taken
+pl514,shot_count,how many of the shot are held
+pl515,item,the item held
+pl516,item_new,runs down after an item was taken
+pl51C,marks_done,a bit for each course mark a computer rider has done
+pl520,lane_offset,how far to the side a computer rider keeps
+pl524,mark_reached,1 when a mark was reached this frame
+pl527,mark_deed,what to do at the mark reached
+pl529,plan,a computer rider's plan
+pl52A,plan_order,what the plan asks for now
+pl52B,plan_target,the rider the plan is about
+pl568,coins,the coins held
+pl57E,marker_y,where the rider's marker stands on the course's line
+pl580,marker_frame,how far the rider's marker is unfolded

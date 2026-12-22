@@ -1,0 +1,108 @@
+token,name,meaning
+func_8002215C,SkillCaptionInit,sets up the skill games' caption
+func_80022198,SkillLevelTextDraw,draws the text on the level in view
+func_80022274,SkillLevelTextUpdate,fades the level's text in and out
+func_80022464,SkillLevelTextInit,sets up the level's text
+func_800224A0,OptionDrawerDraw,draws the small drawer of options
+func_8002262C,OptionDrawerUpdate,opens and closes the drawer
+func_800227A0,OptionDrawerInit,sets up the drawer
+func_800227D8,RecordPanelDraw,draws the best results of a course
+func_80023198,RecordPanelUpdate,moves the best results in and out
+func_800232F4,RecordPanelInit,sets up the best results
+func_8002332C,StartSignDraw,draws the START GAME sign
+func_80023434,StartSignUpdate,moves the START GAME sign
+func_800235E0,StartSignInit,sets up the START GAME sign
+func_80023618,RecordTimeDraw,writes a time in picture digits
+func_80023880,BoardModelsDraw,draws the board in view in each window
+func_80023A68,BoardModelsUpdate,turns and moves the boards in view
+func_80024050,BoardModelsInit,sets up the boards in view
+func_80024168,BoardNextModelsDraw,draws the board that comes next
+func_80024380,BoardNextModelsUpdate,turns and moves the boards that come next
+func_80024968,BoardNextModelsInit,sets up the boards that come next
+func_80024A90,BoardListDraw,draws each player's list of boards
+func_80024E98,BoardListUpdate,moves the lists of boards
+func_800257F0,BoardListInit,sets up the lists of boards
+func_80025AA8,BoardCursorDraw,draws the frame round the entry chosen
+func_80025BE4,BoardCursorUpdate,moves the frame in the list
+func_80025E6C,BoardCursorInit,sets up the frame
+func_80025FA8,BoardBannerDraw,draws the text window of the board menu
+func_800260E8,BoardBannerUpdate,moves the text window
+func_800263A4,BoardBannerInit,sets up the text window
+func_800263D8,BoardStatsDraw,draws a board's three marks
+func_80026A54,BoardStatsUpdate,fades the marks in and out
+func_80026B88,BoardStatsInit,sets up the marks
+func_80026C4C,BoardTextDraw,writes the board's text and price
+func_800271CC,BoardTextUpdate,fades the board's text in and out
+func_800273C4,BoardTextInit,sets up the board's text
+func_80027408,BoardLabelDraw,draws the board menu's label
+func_80027498,BoardLabelUpdate,moves the label
+func_800275A4,BoardLabelInit,sets up the label
+func_800275E0,BoardLevelsDraw,draws the levels of the board chosen
+func_8002784C,BoardLevelsReturn,moves the levels back into the list
+func_80027914,BoardLevelsLeave,moves the levels out of the screen
+func_80027A08,BoardLevelsEnd,ends the levels when all are out
+func_80027AF8,BoardLevelsUpdate,moves the levels and their cursor
+func_80028194,BoardLevelsInit,sets up the levels
+func_80028354,PlayerWindowsDraw,draws the players' windows
+func_800287EC,PlayerWindowsUpdate,moves the windows in and out
+func_80028B0C,PlayerWindowsInit,sets up the players' windows
+func_80028C68,BoardDoneSignsDraw,draws the SELECTION COMPLETE signs
+func_80028FF0,BoardDoneSignsUpdate,brings up and removes the signs
+func_8002916C,BoardDoneSignsInit,sets up the signs
+func_800291F0,BoardMenuPartEnded,called when a part of the menu ends; does nothing
+D_800B3420,course_lists,"the courses in menu order, by how many are open"
+D_800B3478,skill_course_list,the speed and shoot games' courses
+D_800B3480,trick_course_list,the trick game's course
+D_800B34B0,board_prices,price of each board in G
+D_800B67D8,slide_level_texts,the speed game's levels in words
+D_800B6934,snowmen_level_texts,the shoot game's levels in words
+D_800B6A54,halfpipe_level_texts,the trick game's levels in words
+D_800B6B34,skill_return_text,RETURN TO THE SKILL GAME SELECT SCREEN.
+D_800B6B88,start_game_text,START GAME
+D_800B6BE4,board_kind_texts,what each kind of board is like
+D_800B6DD0,select_board_level_text,SELECT BOARD LEVEL.
+D_800B6DFC,board_level_texts,the names of kinds and levels
+D_800B6EBC,special_board_texts,what each special board is like
+D_800B6FDC,shop_refusal_texts,not enough money or out of stock
+D_800B7040,selection_complete_text,SELECTION COMPLETE.
+D_800B706C,board_marks,"each board's three marks, 1 to 3"
+D_800B7084,board_list_layouts,"the list's measures for one, two and more players"
+D_800B70A8,board_list_places,"where a list is when out and home"
+D_800B70C0,board_marks_places,where the marks stand
+D_800B70D8,board_marks_number_places,where a player's number stands by the marks
+D_800EC9C0,board_menu_leave_frames,frames since all had chosen
+D_800EC9C2,menu_mode,the mode chosen in the main menu
+D_800EC9D0,menu_question_step,which answer or level the cursor is on
+D_800EC9E6,shop_menu_choice,entry the cursor is on in the shop's menu
+D_800EC9F0,save_records,the records and what else is kept
+D_8010ADDC,menu_cursor_object,the menu's cursor
+D_8010ADE0,course_text_object,shared slot; here the START GAME sign or the boards in view
+D_8010ADE4,first_picture_object,shared slot; here the boards that come next
+D_8010ADE8,board_levels_object,the levels of the board chosen
+D_8010ADF9,extra_courses,courses open beyond the six
+D_8010AE64,menu_places,each player's place in the row or list
+D_8010AE88,course_menu,states the course menu's parts share
+D_8010AEA0,has_special_board,"by player, 1 when he owns a special board"
+D_8010AEA4,board_flash_frames,"by player, frames since the levels began to open"
+D_8010AEA8,board_level_text_on,"1: the text is on the level, not on the kind"
+D_8010AEAC,board_first_level,"by player, the level the cursor starts on"
+D_8010AEB0,board_menu_left,a player left the choosing of boards
+D_8010AECC,board_scroll_step,"by player, 0 still, odd while the list moves"
+D_8010AED0,board_design_tried,"the design to show instead, from 1"
+D_8010AEE8,board_list_offset,how far the list still has to move
+D_8010AEF8,board_list,"by player, the boards in the list"
+D_8010AF08,special_boards,"by player, the special boards he owns"
+D_8010AF18,board_menu,states the board menu's parts share
+D_80112130,loaded_blocks,the number of the memory block each file lies in
+D_80121B50,course,the entry the cursor is on or the course being raced
+D_80121B55,player_count,how many play
+D_80121B5E,skill_game,"0 speed, 1 shoot, 2 trick"
+D_801235B4,menu_panels_at_rest,panels at rest this frame; menus also use it as a flag
+D_801235B8,current_task,the task being run
+D_80124868,front_draw_list,what is drawn in front
+D_80124898,board_model_draw_list,where the menu's board models are drawn
+D_80156608,view_number,the view being drawn
+pl005,chosen_character,the character the player chose
+pl006,chosen_board,the board in view or chosen
+pl008,menu_stage,how far the menu it chooses in has got
+pl011,board,its board

@@ -1,0 +1,135 @@
+token,name,meaning
+func_8003E600,DemoRaceInit,sets the title's next recorded race up
+func_8003EA78,DemoRaceWait,holds the recorded race back for 20 frames
+func_8003EAF0,DemoRaceRun,runs a frame of the recorded race
+func_8003EC6C,DemoRaceEnd,ends the recorded race and picks the next
+func_8003ED00,DemoSceneInit,sets the opening scene up
+func_8003EF7C,DemoSceneWait,holds the opening scene back for 20 frames
+func_8003F00C,DemoSceneRun,runs a frame of the opening scene
+func_8003F4B4,DemoSceneEnd,ends the opening scene
+func_8003F520,LessonMenuStart,starts the shown lessons
+func_8003F554,LessonMenuInit,sets the menu of the shown lessons up
+func_8003F6C0,LessonMenuFadeIn,fades the menu in
+func_8003F718,LessonMenuRun,waits for a choice in the menu
+func_8003F778,LessonMenuFadeOut,fades the menu out
+func_8003F7E4,LessonMenuEnd,goes to the lesson picked or leaves
+func_8003F864,LessonShowInit,sets a shown lesson up in its window
+func_8003FB70,LessonShowFadeIn,fades the lesson's window in
+func_8003FBE8,LessonShowText,runs the lesson in its window until the text is read
+func_8003FC60,LessonShowOpen,opens the lesson's window to the full screen
+func_8003FE54,LessonShowRun,shows the lesson full screen for its time
+func_8003FEF4,LessonShowFadeOut,fades the shown lesson out
+func_8003FF78,LessonShowEnd,goes back to the menu of the shown lessons
+func_8003FFD0,LessonTryStart,starts the tried lessons at the first
+func_80040004,LessonTryNext,lets a frame pass before the next tried lesson
+func_8004002C,LessonTryInit,sets a tried lesson up in its window
+func_80040360,LessonTryFadeIn,fades the lesson's window in
+func_800403D8,LessonTryText,runs the lesson in its window until the text is read
+func_80040450,LessonTryOpen,opens the lesson's window to the full screen
+func_80040638,LessonTryRun,runs the lesson until the player comes to its end
+func_800407AC,LessonTryDim,holds the riders and dims the view
+func_8004086C,LessonTryAsk,waits for the player's answer after a lesson
+func_800408E4,LessonTryFadeOut,fades the held lesson out
+func_8004097C,LessonTryAnswer,"goes on, tries again or leaves, as answered"
+func_80040A48,LessonTryLeave,leaves the tried lessons or sets the closing text up
+func_80040B04,LessonCloseFadeIn,fades the closing text in
+func_80040B54,LessonCloseText,shows the closing text until it is read
+func_80040B90,LessonCloseFadeOut,fades the closing text out
+func_80040BF4,LessonCloseEnd,clears up after the closing text
+func_80040C44,LessonTryEnd,ends the tried lessons
+func_80040C80,BestRunPack,packs bytes into words by naming repeats
+func_80040D94,BestRunKeep,keeps the run just made as the course's best
+func_80041A20,BestRunUnpack,unpacks the course's kept run
+func_80041CC0,FigureLoadMotions,loads one file of motions for the figures
+func_80041CF0,FigureLoadOtherMotions,loads the other file of motions
+func_80041D20,FigureInit,makes a figure of a rider
+func_80041DD4,FigureStartMotion,starts a motion on a figure
+func_80041E60,FigureFind,finds a figure's record
+func_80041E90,FigureNextFrame,takes the next frame of the motion
+func_80041FB4,FigurePlayOnce,"moves one frame on, tells when the motion is at its end"
+func_80042034,FigurePlayLoop,"moves one frame on, round and round"
+func_8004209C,FigurePlace,puts a figure at a place
+func_800420FC,FigureTurn,turns a figure
+func_8004215C,FigurePose,works out where each part is drawn
+func_80042564,FigureUnusedFirst,empty; nothing known reaches it
+func_8004256C,FigureUnusedSecond,empty; nothing known reaches it
+func_80042574,FigureDraw,draws a figure
+func_8004270C,FigureDrawOnBoard,draws a figure on its board
+func_800428C8,FigureShow,has a figure drawn in view 0
+func_80042920,FigureShowOnBoard,has a figure drawn on a board
+func_8004298C,FigureShowOnBoardAgain,"the same, with a parameter nobody reads"
+func_80042A00,FigureShowAgain,the same code as FigureShow
+func_80042A58,FigureShowInView,has a figure drawn in a chosen view
+func_80042AB4,FigureAssemble,hangs the parts together in the standing pose
+func_80042BC0,MemoryFindEnd,finds where the highest block ends
+func_80042C20,MemoryNothing,empty
+func_80042C28,MemoryInit,empties the pool
+func_80042CDC,MemoryTakeRecord,takes a free block record
+func_80042D28,MemoryGiveRecord,gives a block record back
+func_80042D58,MemoryTake,"takes a block of memory, gives its number"
+func_80042EE4,MemoryGive,gives a block back
+func_80042FA0,MemoryCloseGaps,moves the blocks together; nothing known reaches it
+func_80043040,MemoryAddress,where a block lies
+func_80043060,MemoryFix,keeps a block from being moved
+func_80043094,MemoryUnfix,lets a block be moved again; nothing known reaches it
+func_800430D0,RandomDraw,a random number outside the race
+func_80043120,RandomDrawCourse,a random number for things on the course
+func_80043154,RandomRestartCourse,starts the course's random numbers again
+func_80043160,RandomDrawRider,a random number for one rider
+func_80043184,RandomRestart,starts the random numbers again for a recorded race
+func_800431B0,UnpackListAdd,puts a node into the list by weight
+func_8004331C,UnpackListRemove,takes a node out of the list
+func_800433D8,UnpackData,unpacks a file
+func_800437F0,FileLoadPacked,loads a packed file into a block of its own
+func_800438EC,FileLoad,loads a file as it is into a block of its own
+func_80043950,CourseLoadFiles,loads the files of the race's course
+func_800440F4,CourseLoadRiders,loads the boards and the riders that take part
+func_80044294,CourseMakeObjects,makes the objects of the race's course
+D_800BB830,demo_index,which recorded race the title shows next
+D_800BB834,demo_races,the five recorded races
+D_800BB890,scene_snapshot_frames,when the riders are put into the next kept state
+D_800BB8B0,scene_shot_frames,when the camera cuts
+D_800BB8DC,scene_shots,the camera shots in turn
+D_800BB8F4,scene_snapshots,"the kept states, for each rider"
+D_800D3C00,lesson_runs,the course and the inputs of each shown lesson
+D_800D3C90,lesson_lengths,how many frames each shown lesson runs
+D_800D3CB0,figure_part_lists,"the parts' display lists, by rider"
+D_800D3EE4,figure_standing_poses,the riders' standing poses
+D_800D3F00,random_table,256 bytes read in a ring
+D_800D4000,random_place,the place outside the race
+D_800D4004,random_course_place,the place for the course
+D_800D4010,unpack_heaviest,first node of the list
+D_800D4014,unpack_lightest,last node of the list
+D_800D4018,unpack_waiting,how many nodes the list has
+D_800D4020,rider_model_rom_files,"where the models are in the ROM, by rider"
+D_800D4050,rider_picture_rom_files,"where the pictures are in the ROM, by rider"
+D_800D4080,rider_motion_rom_files,"where the motions are in the ROM, by rider"
+D_8010B1E0,scene_view_height,how far the scene's view has opened
+D_8010B1E1,scene_fade_step,"what the scene's fade grows by, 0 before the end"
+D_8010B1F0,lesson_answer,what the lesson's text or question was answered with
+D_8010B200,flat_run,a run with the inputs of a frame side by side
+D_8010E180,packed_run,a run packed into words
+D_80110180,block_list,head of the blocks in use
+D_80110198,block_records,the 80 block records
+D_801107D8,block_record_stack,"the records, those in use first"
+D_80110918,blocks_used,how many records are in use
+D_8011091C,blocks_end,the end of the highest block
+D_80110920,pack_header,the header of the file being unpacked
+D_80110928,unpack_nodes,the nodes of the code's tree
+D_80112128,unpack_node_count,nodes made
+D_80112130,loaded_blocks,the number of the memory block each file lies in
+D_80121B50,course,the course being raced
+D_80121B54,rider_count,how many ride
+D_80121B55,player_count,how many play; the views are made for this many
+D_80121B5A,lesson_tried,"the tried lesson, 1 to 9, or 0"
+D_80121B5B,lesson_shown,"the shown lesson, 1 to 11, 12 to leave, or 0"
+D_800DEF14,screen_dark,"how dark the screen is, 0 to 255"
+D_80123750,drawing_stopped,2 when the drawing has come to a stop
+D_80123751,drawing_stop_wanted,asks the drawing to stop
+D_80160480,memory_pool,where the blocks are cut from
+pl010,character,which character rides
+pl011,board,which board
+pl012,board_design,which design is on the board
+pl013,takes_part,is in the race
+pl016,run_playing,how he is steered; 5 is a recorded run
+pl518,rider_random_place,his place in the random table

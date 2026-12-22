@@ -1,0 +1,199 @@
+token,name,meaning
+func_8002FFD0,ContinueWindowDraw,draws the CONTINUE? window
+func_8003048C,ContinueWindowRun,follows the choice and makes the cursor glow
+func_80030570,ContinueWindowInit,sets the CONTINUE? window up
+func_800305B8,RumbleWindowDraw,draws the Rumble Pak window
+func_80030CC4,RumbleWindowRun,runs the Rumble Pak window's states and fades
+func_80030EA8,RumbleWindowInit,sets the Rumble Pak window up
+func_80030EF0,PakJobButtonsDraw,draws the pak screen's top buttons
+func_80031038,PakJobButtonsRun,makes the top buttons' cursor glow
+func_800310EC,PakJobButtonsInit,sets the top buttons up
+func_8003112C,PakReplyButtonsDraw,draws the pak screen's bottom buttons
+func_80031294,PakReplyButtonsRun,makes the bottom buttons' cursor glow
+func_80031330,PakReplyButtonsInit,sets the bottom buttons up
+func_80031370,PakSpaceDraw,draws the free notes and pages
+func_800314E0,PakSpaceRun,has the free space drawn
+func_80031510,PakSpaceInit,sets the count of free space up
+func_80031550,PakNoteListDraw,draws five of the pak's notes
+func_80031A88,PakNoteListRun,makes the list's cursor glow
+func_80031B24,PakNoteListInit,sets the list of notes up
+func_80031BA0,PakBackdropDraw,draws the pak screen's background
+func_80031BD4,PakBackdropRun,has the pak screen's background drawn
+func_80031C04,PakBackdropInit,sets the pak screen's background up
+func_80031C6C,LonePictureDraw,draws the picture of the screen func_8000CF70 makes
+func_80031CA0,LonePictureRun,has that picture drawn each frame
+func_80031CD0,LonePictureInit,"sets that picture up, the screen's only object"
+func_80031D3C,EraseFailedDraw,draws the COULD NOT ERASE THE NOTE window
+func_80031F40,EraseFailedRun,runs that window's states and fades
+func_8003205C,EraseFailedInit,sets that window up
+func_8003209C,EraseSureDraw,draws the ARE YOU SURE? window
+func_80032534,EraseSureRun,follows the answer and makes the cursor glow
+func_800325D0,EraseSureInit,sets the ARE YOU SURE? window up
+func_80032620,TitleBackdropDraw,draws the title screen's background
+func_80032654,TitleBackdropRun,has the title screen's background drawn
+func_80032684,TitleBackdropInit,sets the title screen's background up
+func_800326EC,TitleChoicesDraw,draws the title screen's three choices
+func_8003288C,TitleChoicesRun,follows the title screen's choice
+func_80032934,TitleChoicesInit,sets the title screen's choices up
+func_80032984,TitleMarkDraw,draws the mark beside the choice
+func_800329E0,TitleMarkRun,keeps the mark beside the choice
+func_80032A50,TitleMarkInit,sets the mark up
+func_80032A80,FirstBoarderEmpty,"""does nothing"""
+func_80032A88,FirstBoarderFinalPose,holds the last pose and ends the scene after 150 frames
+func_80032AF0,FirstBoarderHoldBeforePose,"""holds clip 85, then turns for the last pose"""
+func_80032B94,FirstBoarderWaitFifth,"""waits for cue 64"""
+func_80032BF0,FirstBoarderReactAfterSlide,"""holds clip 83, then starts clip 84 with a picture beside it"""
+func_80032C74,FirstBoarderPauseAfterSlide,"""holds clip 34 for 20 frames"""
+func_80032CF4,FirstBoarderSlideToStop,"""slides on while clip 33 plays"""
+func_80032D7C,FirstBoarderSpringBack,"""is thrown back in an arc and gives cue 60"""
+func_80032E48,FirstBoarderRush,"""rushes down x until cue 59"""
+func_80032EF0,FirstBoarderRideInPlace,"""rides in place until cue 58"""
+func_80032F3C,FirstBoarderSlowBackground,"""slows the background down and gives cue 57"""
+func_80032FF0,FirstBoarderPullAhead,"""rides up x to 80"""
+func_8003306C,FirstBoarderRideBeside,"""waits for cue 55 and gives cue 56"""
+func_800330EC,FirstBoarderSpeedInFromRight,"""rides in from x 400 to -32"""
+func_800331A8,FirstBoarderReenterAtSpeed,"""waits off stage for cue 52"""
+func_8003320C,FirstBoarderChaseOff,"""rides off down x"""
+func_8003329C,FirstBoarderLeapUp,"""leaps down x and gives cue 48"""
+func_800333A8,FirstBoarderStandUntilStepBack,"""stands until cue 47"""
+func_8003340C,FirstBoarderCreepUp,"""creeps up x until cue 45"""
+func_80033478,FirstBoarderSlideBack,"""brakes and gives cue 43"""
+func_80033504,FirstBoarderDriftBack,"""drifts down x to -48, then jumps to -96"""
+func_800335A4,FirstBoarderRideUntilBurst,"""rides in place until cue 42"""
+func_800335F0,FirstBoarderSurgeAhead,"""rides up x to 128"""
+func_80033688,FirstBoarderRideUntilSurge,"""rides in place until cue 40"""
+func_800336D4,FirstBoarderFallBackAgain,"""drifts down x to -144"""
+func_80033758,FirstBoarderGainAgain,"""rides up x to -50"""
+func_800337D4,FirstBoarderGiveCueAndGain,"""gives cue 39 at once, by a slip"""
+func_80033828,FirstBoarderFallBack,"""drifts down x to -144 and gives cue 38"""
+func_800338B8,FirstBoarderEmptyBetween,"""does nothing, between two beats"""
+func_800338C0,FirstBoarderGain,"""rides up x to -56, coming forward, and gives cue 36"""
+func_80033958,FirstBoarderRideAtEdge,"""rides in place for 50 frames"""
+func_800339B8,FirstBoarderCatchUp,"""rides in from down x to -144 and gives cue 35"""
+func_80033A44,FirstBoarderReenterForRace,"""waits off stage for cue 34"""
+func_80033A94,FirstBoarderRaceOff,"""rides off down x at speed"""
+func_80033B20,FirstBoarderTurnToRace,"""turns and gives cue 31"""
+func_80033BE0,FirstBoarderStandUntilCalled,"""stands until cue 30"""
+func_80033C44,FirstBoarderShuffle,"""goes down x in three short moves"""
+func_80033D0C,FirstBoarderBeforeShuffle,"""plays clip 46 to its end"""
+func_80033D64,FirstBoarderHoldBeforeShuffle,"""holds clip 45 for 30 frames"""
+func_80033DE4,FirstBoarderIdleAfterRound,"""holds clip 44 until cue 27"""
+func_80033E54,FirstBoarderStandAfterRound,"""stands still until cue 26"""
+func_80033EA4,FirstBoarderRoundLast,"""takes its turns in the round, third stretch"""
+func_80033F5C,FirstBoarderRoundFast,"""takes its turns in the round, second stretch"""
+func_80034014,FirstBoarderRoundSlow,"""takes its turns in the round, first stretch"""
+func_800340D8,FirstBoarderOpenRound,"""plays clip 42 and passes the first turn on"""
+func_80034138,FirstBoarderBeforeRound,"""stands still until cue 25"""
+func_80034188,FirstBoarderStepAside,"""moves down x until cue 24"""
+func_800341FC,FirstBoarderGatherWait,"""loops clip 36 until cue 23"""
+func_80034254,FirstBoarderWalkBack,"""goes up x to 13"""
+func_800342D8,FirstBoarderRecover,"""plays clip 35 to its end"""
+func_80034328,FirstBoarderRestLonger,"""holds clip 34 for 15 frames"""
+func_800343A0,FirstBoarderRestAfterThrow,"""holds clip 33 for 15 frames"""
+func_80034418,FirstBoarderBounceOff,"""is thrown down x in an arc"""
+func_800344CC,FirstBoarderCrash,"""rides up x to 40, crashes and gives cue 21"""
+func_80034574,FirstBoarderTrailOthers,"""gives cue 19 and waits for cue 20"""
+func_80034600,FirstBoarderDropBack,"""drops down x to -160 while the background slows to 2"""
+func_800346D4,FirstBoarderEaseBackground,"""slows the background to 10"""
+func_80034754,FirstBoarderRideInFront,"""waits for cue 18 and 30 frames more"""
+func_800347C8,FirstBoarderSpeedIn,"""rides in from -400 to 48 and gives cue 17"""
+func_80034864,FirstBoarderReenter,"""waits off stage for cue 16"""
+func_80034900,FirstBoarderSpeedOff,"""rides off up x and gives cue 14"""
+func_800349A8,FirstBoarderSetOff,"""holds clip 26 for 25 frames, then rides"""
+func_80034A60,FirstBoarderPrepareToRide,"""plays clip 25 to its end"""
+func_80034AB0,FirstBoarderWaitBeforeRiding,"""plays clip 24 and holds it 50 frames"""
+func_80034B60,FirstBoarderPauseAfterItem,"""stands still for 25 frames"""
+func_80034BC4,FirstBoarderRepeatWithItem,"""plays clip 23 ten times with the held thing"""
+func_80034C50,FirstBoarderStartWithItem,"""plays clip 22 with the held thing"""
+func_80034CAC,FirstBoarderHoldItem,"""holds the held thing still until cue 13"""
+func_80034D10,FirstBoarderTakeItem,"""plays clip 14 with the held thing and gives cue 11"""
+func_80034DA0,FirstBoarderStandByFifth,"""gives cue 9, then cue 10 and gets the held thing"""
+func_80034E60,FirstBoarderWalkToFifth,"""goes down x to 88 and gives cue 8"""
+func_80034F2C,FirstBoarderAnswer,"""gives cue 6 and waits for cue 7"""
+func_80034FC8,FirstBoarderListenAgain,"""waits for cue 5"""
+func_80035030,FirstBoarderListen,"""waits for cue 3"""
+func_800350A4,FirstBoarderWalkOn,"""comes on from x 400 to 144"""
+func_80035150,FirstBoarderWaitForStart,"""waits off stage for cue 2"""
+func_80035184,FirstBoarderInit,"""sets the ending's first boarder up"""
+func_80035220,SecondBoarderFinalPose,"""holds its last pose"""
+func_8003524C,SecondBoarderBeforePose,"""waits for cue 65 and turns for the last pose"""
+func_800352C4,SecondBoarderWaitFifth,"""waits for cue 64"""
+func_80035320,SecondBoarderReactAfterSlide,"""holds clip 88, then starts clip 89 with a picture beside it"""
+func_800353AC,SecondBoarderPauseAfterSlide,"""holds clip 87 for 20 frames"""
+func_8003542C,SecondBoarderSlideToStop,"""slides on while clip 93 plays"""
+func_800354BC,SecondBoarderSpringBack,"""is thrown back in an arc"""
+func_8003556C,SecondBoarderRush,"""rushes down x until cue 60"""
+func_80035600,SecondBoarderRideInPlace,"""rides in place until cue 58"""
+func_8003564C,SecondBoarderPullAhead,"""rides up x to 288"""
+func_800356C8,SecondBoarderRideBeside,"""rides in place until cue 56"""
+func_80035714,SecondBoarderSpeedInFromRight,"""rides in from x 400 to 256 and gives cue 55"""
+func_800357A4,SecondBoarderReenterAtSpeed,"""waits off stage for cue 54"""
+func_800357E8,SecondBoarderChaseOff,"""rides off down x and gives cue 51"""
+func_80035878,SecondBoarderTurnToChase,"""holds clip 81 until cue 50"""
+func_8003592C,SecondBoarderStandUntilLeap,"""stands until cue 48"""
+func_80035990,SecondBoarderStepBack,"""moves up x with clip 80 and gives cue 47"""
+func_80035A2C,SecondBoarderStandBeforeStep,"""stands until 20 frames after cue 46"""
+func_80035AA4,SecondBoarderFinishClipAfterCreep,"""plays clip 79 to its end"""
+func_80035AFC,SecondBoarderCreepUp,"""creeps up x until cue 45"""
+func_80035B88,SecondBoarderRideUntilCreep,"""waits for cue 43"""
+func_80035BF4,SecondBoarderBurstIn,"""bursts in from -400 to -96 and gives cue 42"""
+func_80035C78,SecondBoarderReenterBehind,"""waits off stage for cue 41"""
+func_80035CC8,SecondBoarderDropOff,"""drops off down x and gives cue 18"""
+func_80035D54,SecondBoarderRideBehind,"""rides in place for 50 frames"""
+func_80035DB4,SecondBoarderSpeedIn,"""rides in from -400 to -88"""
+func_80035E28,SecondBoarderReenter,"""waits off stage for cue 17"""
+func_80035EA8,SecondBoarderSpeedOff,"""rides off up x and gives cue 15"""
+func_80035F28,SecondBoarderReadyToRide,"""loops clip 21 until cue 14"""
+func_80035F80,SecondBoarderPrepareToRide,"""holds clip 20 for 12 frames"""
+func_8003600C,SecondBoarderSignalFirst,"""plays clip 19 three times and gives cue 13"""
+func_800360CC,SecondBoarderBeforeSignal,"""plays clip 18 to its end"""
+func_8003611C,SecondBoarderWatch,"""holds clip 17 for 70 frames"""
+func_80036198,SecondBoarderSlideForward,"""slides down z, then waits for cue 12"""
+func_80036218,SecondBoarderRunIn,"""comes in from down x until cue 11"""
+func_800362B4,SecondBoarderWaitForStart,"""waits off stage for cue 9"""
+func_800362E8,SecondBoarderInit,"""sets the ending's second boarder up"""
+func_80036380,FifthBoarderEmpty,"""does nothing"""
+func_80036388,FifthBoarderFinalPose,"""holds the last pose"""
+func_800363B4,FifthBoarderHoldForPose,"""waits for cue 65"""
+func_80036418,FifthBoarderWaitBeforePose,"""gives cue 62 and waits for cue 64"""
+func_800364B8,FifthBoarderStandWithItem,"""stands with the held thing until cue 61"""
+func_80036520,FifthBoarderRunBackIn,"""comes in from -864 to -144 and gives cue 58"""
+func_800365B4,FifthBoarderWaitToReturn,"""gives cue 16 and waits off stage for cue 57"""
+func_80036674,FifthBoarderWalkOff,"""walks off down x with the held thing"""
+func_80036704,FifthBoarderTurnToLeave,"""plays clip 30 with the held thing, then turns to leave"""
+func_800367A8,FifthBoarderTakeItemBack,"""takes the held thing back during clip 29"""
+func_800368BC,FifthBoarderBeforeTakeBack,"""waits 30 frames, then plays clip 28 to its end"""
+func_80036930,FifthBoarderWaitAlone,"""loops clip 12 until cue 15"""
+func_800369BC,FifthBoarderSignalSecond,"""plays clip 11 to its end and gives cue 12"""
+func_80036A4C,FifthBoarderPauseAfterStop,"""holds clip 10 for 20 frames"""
+func_80036AC4,FifthBoarderSlideToEdge,"""slides down x to -160"""
+func_80036B54,FifthBoarderThrownBack,"""is thrown down x during clip 8"""
+func_80036C14,FifthBoarderBesideFirst,"""loops clip 7 until cue 10 and waits for cue 11"""
+func_80036C8C,FifthBoarderWaitForFirst,"""holds still until cue 8"""
+func_80036D08,FifthBoarderSignalFirst,"""plays clip 6 six times and gives cue 7"""
+func_80036DAC,FifthBoarderWaitAnswer,"""gives cue 5 and waits for cue 6"""
+func_80036E58,FifthBoarderWaitAfterWalkOn,"""loops clip 4 until cue 4"""
+func_80036EBC,FifthBoarderWalkOn,"""walks on from -400 to 16 and gives cue 2"""
+func_80036F6C,FifthBoarderWaitForStart,"""waits off stage for cue 1"""
+func_80036FB4,FifthBoarderInit,"""sets the ending's fifth boarder up with the held thing"""
+func_80037070,HeldItemDraw,draws the picture a boarder holds
+func_800373AC,HeldItemShow,has the held picture drawn this frame
+D_800B7E60,text_continue,the text CONTINUE?
+D_800B7E78,rumble_messages,"the Rumble Pak window's messages, 52 codes each"
+D_800B8018,text_not_used,the text NOT USED
+D_800B8030,text_no_entry,the text NO ENTRY
+D_800B8048,text_rumble_pak,the text RUMBLE PAK
+D_800B8070,text_are_you_sure,the text ARE YOU SURE?
+D_800B8090,text_could_not_erase,the text COULD NOT ERASE THE NOTE
+D_800B8100,held_item_corners,the held picture's four vertices
+D_800DEE30,xform_identity,a transform that changes nothing
+D_800E29C0,title_choices_shown,not 0 while the title's choices are on show
+D_800EC8B4,pad_has_rumble,"for each pad, 1 when it holds a Rumble Pak"
+D_8010ADD0,rumble_order,what the screen and the Rumble Pak window tell each other
+D_8010AF80,continue_order,what the screen tells the CONTINUE? window
+D_8010AF90,pak_screen,where the player is on the pak screen
+D_8010AF96,erase_failed_state,the state of the erase-failed window
+D_8010AF98,pak_notes,the state of each note on the pak
+D_8010B198,pak_free_bytes,the pak's free bytes
+D_8010B19C,pak_free_notes,the notes that can still be made on the pak
+D_8010B1C0,ending_held_item,the thing the boarders pass around

@@ -1,0 +1,291 @@
+token,name,meaning
+D_000E35C0,course_0_model_file,ROM: the model of course 0 with its sky; not packed
+D_000EC9A0,course_1_model_file,ROM: the model of course 1 with its sky; not packed
+D_000F6160,course_2_model_file,ROM: the model of course 2 with its sky; not packed
+D_000FEDA0,course_3_model_file,ROM: the model of course 3 with its sky; not packed
+D_0010AAB0,course_4_model_file,ROM: the model of course 4 with its sky; not packed
+D_00118670,course_5_model_file,ROM: the model of course 5 with its sky; not packed
+D_00125C90,course_6_model_file,ROM: the model of course 6 with its sky; not packed
+D_00131A90,course_7_model_file,ROM: the model of course 7 with its sky; not packed
+D_001384B0,course_8_model_file,ROM: the model of course 8 with its sky; not packed
+D_0013F3B0,course_9_model_file,ROM: the model of course 9 with its sky; not packed; also what is behind the reward scene
+D_00145380,reward_stand_model_file,ROM: the three stands of the reward scene with the copper silver and gold pass; not packed
+D_001467B0,title_scenery_model_file,ROM: the slope and the sky behind the title and its menus; not packed
+D_00147910,course_things_model_file,ROM: the models every course uses: lift gate snowman penguin fan helicopter and so on; not packed
+D_0014B450,board_models_file,ROM: the models of all boards; not packed
+D_001502A0,rider_0_model_file,ROM: the model of rider 0 as rider_model_rom_files has it; used here as the end of the boards
+D_00163410,course_0_pictures_file,ROM: the pictures on the model of course 0; packed
+D_00171480,course_1_pictures_file,ROM: the pictures on the model of course 1; packed
+D_0017D220,course_2_pictures_file,ROM: the pictures on the model of course 2; packed
+D_00186910,course_3_pictures_file,ROM: the pictures on the model of course 3; packed
+D_00197490,course_4_pictures_file,ROM: the pictures on the model of course 4; packed
+D_001A5620,course_5_pictures_file,ROM: the pictures on the model of course 5; packed
+D_001B3160,course_6_pictures_file,ROM: the pictures on the model of course 6; packed
+D_001C24B0,course_7_pictures_file,ROM: the pictures on the model of course 7; packed
+D_001C9630,course_8_pictures_file,ROM: the pictures on the model of course 8; packed
+D_001D3070,course_9_pictures_file,ROM: the pictures on the model of course 9; packed
+D_001D82B0,course_things_pictures_file,ROM: the pictures on the models every course uses; packed
+D_001DCED0,reward_stand_pictures_file,ROM: the pictures on the stands of the reward scene; packed
+D_001DE360,title_scenery_pictures_file,ROM: the pictures on the slope and the sky behind the title; packed
+D_001E0F70,reward_words_file,ROM: sprites CONGRATULATIONS and YOU GET THE and COPPER SILVER GOLD PASS; packed
+D_001E19C0,rider_0_pictures_file,ROM: the pictures of rider 0 as rider_picture_rom_files has it; used here as the end of the reward words
+D_001E74E0,effect_sprites_file,ROM: sprites of a race: coins bursts ghosts ice snow smoke glints READY GO GOAL; packed
+D_001EC0F0,course_0_sprites_file,ROM: the name of course 0 and the flat pictures only it has; packed
+D_001EC4A0,course_1_sprites_file,ROM: the name of course 1 and the flat pictures only it has; packed
+D_001EC810,course_2_sprites_file,ROM: the name of course 2 and the flat pictures only it has; packed
+D_001ECD00,course_3_sprites_file,ROM: the name of course 3 and the flat pictures only it has; packed
+D_001ED910,course_4_sprites_file,ROM: the name of course 4 and the flat pictures only it has; packed
+D_001EDC80,course_5_sprites_file,ROM: the name of course 5 and the flat pictures only it has; packed
+D_001EE060,course_6_sprites_file,ROM: the name of course 6 and the flat pictures only it has; packed
+D_001EEEA0,course_8_sprites_file,ROM: the name of course 8 and the flat pictures only it has; packed; course 7 has none
+D_001EF1D0,course_9_sprites_file,ROM: the name of course 9 and the flat pictures only it has; packed
+D_001EF530,board_designs_file,ROM: the designs painted on the boards; packed
+D_001F1A90,option_labels_file,ROM: sprites TRAINING and SHOT/ITEM DEMO and CHANGE LAP and SHOP or COINS ON COURSE and the arrows; packed
+D_001F2220,rider_0_motions_file,ROM: the motions of rider 0 as rider_motion_rom_files has it; used here as the end of the option labels
+D_00215BE0,figure_motions_file,ROM: the motions of the figures on the title and in the reward scene; packed
+D_0021D9D0,course_0_ground_file,ROM: the ground of course 0: its points triangles and cells; packed
+D_00222500,course_1_ground_file,ROM: the ground of course 1: its points triangles and cells; packed
+D_002274A0,course_2_ground_file,ROM: the ground of course 2: its points triangles and cells; packed
+D_0022AE50,course_3_ground_file,ROM: the ground of course 3: its points triangles and cells; packed
+D_002308E0,course_4_ground_file,ROM: the ground of course 4: its points triangles and cells; packed
+D_002349E0,course_5_ground_file,ROM: the ground of course 5: its points triangles and cells; packed
+D_0023A7D0,course_6_ground_file,ROM: the ground of course 6: its points triangles and cells; packed
+D_0023E9D0,course_7_ground_file,ROM: the ground of course 7: its points triangles and cells; packed
+D_0023FCC0,course_8_ground_file,ROM: the ground of course 8: its points triangles and cells; packed
+D_00241160,course_9_ground_file,ROM: the ground of course 9: its points triangles and cells; packed
+D_002427D0,small_letters_file,ROM: the small letters with the Rumble Pak sign and the corner marks; stays loaded; packed
+D_00243270,shot_sprites_file,ROM: sprites of the shots the rat face and the mark over a rider; packed
+D_00245A80,panel_sprites_file,ROM: sprites of the race panel and its end screens: places items digits faces words; packed
+D_0024C8E0,opening_scene_inputs_file,ROM: the recorded inputs of the opening scene; packed
+D_0024DBE0,demo_race_0_inputs_file,ROM: the recorded inputs of the first demo race as its table has it; used here as the end of the opening scene
+D_00275A90,wave_bank_file,ROM: the bank that describes the sounds; begins with the words N64 PtrTables; packed
+D_0027E290,waves_file,ROM: the sounds themselves; read piece by piece while they play
+D_00593D10,big_letters_file,ROM: the coloured alphabet 16 wide; packed
+D_00598A70,narrow_letters_file,ROM: the coloured alphabet 8 wide; packed
+D_0059AAA0,menu_windows_file,ROM: sprites of the menus: windows answers player frames cups and faces; packed
+D_0059DFE0,menu_background_file,ROM: the tiled picture that slides behind the menus; packed
+D_0059E7F0,menu_background_file_end,ROM: where the tiled picture behind the menus ends
+D_005A1ED0,main_menu_sprites_file,ROM: sprites of the main menu the course menu and the skill menu with a picture of every course; packed
+D_005C5320,main_menu_sprites_file_end,ROM: where the sprites of the main menu and the course menu end
+D_005CBA80,board_menu_sprites_file,ROM: sprites of the board menu: kinds levels and qualities; packed
+D_005CCD40,skill_menu_pictures_file,ROM: the big pictures of the skill menu; packed
+D_005D4280,shop_sprites_file,ROM: sprites of the board shop: entries board names the shop and its riders; packed
+D_005DAF30,snowflake_sprites_file,ROM: the large snowflakes and a sign BOARD SELECT; packed
+D_005DB9D0,title_sprites_file,ROM: sprites of the title: START LESSON OPTION and the makers; packed
+D_005DCBE0,title_background_file,ROM: the tiled picture of the title; packed
+D_005DFDD0,pak_notes_sprites_file,ROM: sprites of the screen with the notes on a pak: CHOOSE NOTE ERASE NOTE and frames; packed
+D_005E0350,pak_notes_background_file,ROM: the tiled picture behind the notes on a pak; packed
+D_005E0E40,second_logo_file,ROM: the second logo shown at the start; packed
+D_005E26E0,first_logo_file,ROM: the first logo shown at the start; packed
+D_005E34A0,ending_motions_file,ROM: the motions of the figures in the ending; packed
+D_00608560,ending_sprites_file,ROM: sprites of the ending: marks HELP notes the burger; packed
+D_00609AA0,ending_backdrop_file,ROM: the tiled picture both scrolling backdrops of the ending show; packed
+D_0060ECB0,ending_front_file,ROM: the tiled picture in front that comes down and goes up in the ending; packed
+D_0060F1A0,message_window_file,ROM: sprites of the windows with a text: frame A button digits and the choices after a lesson; packed
+D_0060F990,message_window_file_end,ROM: where the sprites of the windows with a text end
+D_02000000,copper_stand_dl,display list in segment 2: the reward stand with the copper cup and pass; reward_stand_model_file
+D_020006C8,silver_stand_dl,display list in segment 2: the reward stand with the silver cup and pass; reward_stand_model_file
+D_02000910,lift_seat_dl,display list in segment 2: the seat of the lift that takes a rider up on every course but 8; course_things_model_file
+D_02000D78,gold_stand_dl,display list in segment 2: the reward stand with the golden cup and pass; reward_stand_model_file
+D_02000E48,title_slope_dl,display list in segment 2: the slope behind the title; title_scenery_model_file
+D_02000E70,title_sky_dl,display list in segment 2: the sky behind the title; title_scenery_model_file
+D_02001678,gate_stand_dl,display list in segment 2: the stand of the lift gate; course_things_model_file
+D_02001730,gate_arm_dl,display list in segment 2: its arm; course_things_model_file
+D_02001810,gate_lamp_red_dl,display list in segment 2: its lamp red; course_things_model_file
+D_020018E8,gate_lamp_green_dl,display list in segment 2: its lamp green; course_things_model_file
+D_020019C0,snowman_dl,display list in segment 2: a snowman; course_things_model_file
+D_02001D00,penguin_dl,display list in segment 2: the penguin that walks to and fro; course_things_model_file
+D_02002208,fan_frame_dl,display list in segment 2: the frame of the fan on a board; course_things_model_file
+D_020023A8,fan_blades_dl,display list in segment 2: its blades; course_things_model_file
+D_02002490,parachute_dl,display list in segment 2: the parachute over a rider; course_things_model_file
+D_02002660,pan_dl,display list in segment 2: the pan that falls on a head; course_things_model_file
+D_020028F0,helicopter_body_dl,display list in segment 2: the helicopter without its rotor; course_things_model_file
+D_02002DB8,helicopter_rotor_dl,display list in segment 2: its rotor; course_things_model_file
+D_02003218,lift_basket_dl,display list in segment 2: the basket on a rope that does so on course 8; course_things_model_file
+D_02003538,back_paddle_dl,display list in segment 2: a red plate on a stick at a rider's back; not known to be drawn; course_things_model_file
+D_020035F8,bomb_blast_dl,display list in segment 2: the ball of fire of a bomb; course_things_model_file
+D_02003870,ice_block_dl,display list in segment 2: the block of ice around a rider; course_things_model_file
+D_02003A38,shot_box_dl,display list in segment 2: the red post and point inside a shot box; course_things_model_file
+D_02003AB8,item_box_dl,display list in segment 2: the blue post and point inside an item box; course_things_model_file
+D_020057D8,course_9_dl,display list in segment 2: all of course 9 that stands still; course_9_model_file
+D_020058A8,course_9_sky_dl,display list in segment 2: the sky of course 9; the reward scene shows it too; course_9_model_file
+D_02006430,course_7_dl,display list in segment 2: all of course 7 that stands still; course_7_model_file
+D_02006548,course_7_sky_dl,display list in segment 2: the sky of course 7; course_7_model_file
+D_020067B0,course_8_dl,display list in segment 2: all of course 8 that stands still; course_8_model_file
+D_02006880,course_8_sky_dl,display list in segment 2: the sky of course 8; course_8_model_file
+D_02008628,course_2_dl,display list in segment 2: all of course 2 that stands still; course_2_model_file
+D_02008790,course_2_sky_dl,display list in segment 2: the sky of course 2; course_2_model_file
+D_02008900,course_0_dl,display list in segment 2: all of course 0 that stands still; course_0_model_file
+D_020089E0,course_0_sky_dl,display list in segment 2: the sky of course 0; course_0_model_file
+D_02008D50,course_0_clouds_dl,display list in segment 2: the clouds in the sky of course 0; course_0_model_file
+D_02008E30,course_1_dl,display list in segment 2: all of course 1 that stands still; course_1_model_file
+D_02008F80,course_1_sky_dl,display list in segment 2: the sky of course 1; course_1_model_file
+D_0200B400,course_3_dl,display list in segment 2: all of course 3 that stands still; course_3_model_file
+D_0200B4E0,course_3_sky_dl,display list in segment 2: the sky of course 3; course_3_model_file
+D_0200B7B8,course_6_dl,display list in segment 2: all of course 6 that stands still; course_6_model_file
+D_0200B8C8,course_6_sky_dl,display list in segment 2: the sky of course 6; course_6_model_file
+D_0200BD48,course_4_dl,display list in segment 2: all of course 4 that stands still; course_4_model_file
+D_0200BF40,course_4_sky_dl,display list in segment 2: the sky of course 4; course_4_model_file
+D_0200C060,course_5_dl,display list in segment 2: all of course 5 that stands still; course_5_model_file
+D_0200C1C8,carousel_dl,display list in segment 2: the merry-go-round without its horses; course_4_model_file
+D_0200C238,course_5_sky_dl,display list in segment 2: the sky of course 5; course_5_model_file
+D_0200C6A0,carousel_first_horses_dl,display list in segment 2: the half of its horses that is drawn first; course_4_model_file
+D_0200C7A8,course_5_suns_dl,display list in segment 2: three pale discs in the sky of course 5; course_5_model_file
+D_0200C7D8,carousel_second_horses_dl,display list in segment 2: the other half; up when the first are down; course_4_model_file
+D_0200C910,bumper_dl,display list in segment 2: the spinning thing that throws riders back; course_4_model_file
+D_0200CC20,big_wheel_dl,display list in segment 2: the big wheel; course_4_model_file
+D_0200CE48,big_wheel_stand_dl,display list in segment 2: the stand of the big wheel; course_4_model_file
+D_0200CFB0,tipping_disc_dl,display list in segment 2: the ride with cabins on a disc that spins and tips; course_4_model_file
+D_0200D3A8,tipping_disc_pole_dl,display list in segment 2: the pole under it; course_4_model_file
+D_800B31A5,pak_text_next_step,by finding: the step a pak text leads to in the save screen; read only from finding 7 on; so the bytes used begin at 800B31AC right behind pak_text_question
+D_800B3294,new_game_speed_times_course_9,speed game times of course 9 in a new game: minutes seconds hundredths
+D_800B32A4,new_game_speed_times,the same of the other courses: five for even and five for odd courses
+D_800B32C4,new_game_shot_counts,shot game hits in a new game: five for course 9 then five for the others
+D_800B9542,course_laps,the laps of each course: the second field of course_info
+D_800D4830,hit_burst_square,the square a burst is drawn on
+D_800D4878,puff_setup_dl,sets the drawing of a fading puff up; for the trail of a shot and the specks of a landing
+D_800D48A8,muzzle_flash_square,the square the flash of a shot is drawn on
+D_800D48E8,landing_speck_square,the square a speck of a landing is drawn on
+D_800D4980,smoke_square,the square a puff of smoke is drawn on
+D_800D49C0,trick_glint_square,the square a glint at the board is drawn on
+D_800D4A00,second_glint_square,the same for the glints in the second colour
+D_800D5760,overhead_mark_square,the square the mark over a rider is drawn on
+D_800D57C8,reward_title_square,the wide square the word CONGRATULATIONS is drawn on
+D_800DABB0,music_wave_key_table,the key each wave was recorded at; music_wave_keys points here
+D_800DACAC,music_wave_detune_table,what the pitch of each wave is off by; music_wave_detunes points here
+D_800DB8FC,effect_track_table,the track of each sound effect; effect_tracks points here
+D_800DBAAC,effect_priority_table,the priority of each sound effect; music_effect_priorities points here
+D_800DBCAC,ending_song_entry,the entry of song 10 in song_table: the song of the ending which plays louder
+D_800DC5B4,computer_fire_chances,by course: how likely of 256 a computer rider uses a shot or an item when his wait is over
+D_800DE110,rider_hips_dls,by character: display list of the hips (joint 1)
+D_800DE128,rider_right_thigh_dls,by character: display list of the right thigh (joint 2)
+D_800DE140,rider_right_shin_dls,by character: display list of the right shin (joint 3)
+D_800DE158,rider_left_thigh_dls,by character: display list of the left thigh (joint 4)
+D_800DE170,rider_left_shin_dls,by character: display list of the left shin (joint 5)
+D_800DE188,rider_torso_dls,by character: display list of the torso (joint 6)
+D_800DE1A0,rider_head_dls,by character: display list of the head (joint 7)
+D_800DE1B8,rider_right_arm_dls,by character: display list of the right upper arm (joint 8)
+D_800DE1D0,rider_right_hand_dls,by character: display list of the right forearm and hand (joint 9)
+D_800DE1E8,rider_left_arm_dls,by character: display list of the left upper arm (joint 10)
+D_800DE200,rider_left_hand_dls,by character: display list of the left forearm and hand (joint 11)
+D_800DE218,rider_right_boot_dls,by character: display list of the right boot (joint 12)
+D_800DE230,rider_left_boot_dls,by character: display list of the left boot (joint 13)
+D_800DE248,rider_hips_clear_dls,by character: display list of the hips of a see-through rider (joint 1)
+D_800DE260,rider_right_thigh_clear_dls,by character: display list of the right thigh of a see-through rider (joint 2)
+D_800DE278,rider_right_shin_clear_dls,by character: display list of the right shin of a see-through rider (joint 3)
+D_800DE290,rider_left_thigh_clear_dls,by character: display list of the left thigh of a see-through rider (joint 4)
+D_800DE2A8,rider_left_shin_clear_dls,by character: display list of the left shin of a see-through rider (joint 5)
+D_800DE2C0,rider_torso_clear_dls,by character: display list of the torso of a see-through rider (joint 6)
+D_800DE2D8,rider_head_clear_dls,by character: display list of the head of a see-through rider (joint 7)
+D_800DE2F0,rider_right_arm_clear_dls,by character: display list of the right upper arm of a see-through rider (joint 8)
+D_800DE308,rider_right_hand_clear_dls,by character: display list of the right forearm and hand of a see-through rider (joint 9)
+D_800DE320,rider_left_arm_clear_dls,by character: display list of the left upper arm of a see-through rider (joint 10)
+D_800DE338,rider_left_hand_clear_dls,by character: display list of the left forearm and hand of a see-through rider (joint 11)
+D_800DE350,rider_right_boot_clear_dls,by character: display list of the right boot of a see-through rider (joint 12)
+D_800DE368,rider_left_boot_clear_dls,by character: display list of the left boot of a see-through rider (joint 13)
+D_800DE550,rumble_steady,rumble pattern 0: every frame
+D_800DE560,rumble_slow_beat,rumble pattern 1: one frame in four
+D_800DE570,rumble_double_beat,rumble pattern 2: two frames in six
+D_800DE578,rumble_fast_beat,rumble pattern 3: every other frame
+D_800DE590,stick_run_character_0_trick_9,character 0: the turns of the stick for trick 9: right left right left
+D_800DE5A0,stick_run_character_0_trick_18,character 0: the turns of the stick for trick 18: up down up
+D_800DE5AC,stick_run_character_0_trick_19,character 0: the turns of the stick for trick 19: left right
+D_800DE5B4,stick_run_character_0_trick_20,character 0: the turns of the stick for trick 20: left up right
+D_800DE5C0,stick_run_character_1_trick_10,character 1: the turns of the stick for trick 10: left right left right
+D_800DE5D0,stick_run_character_1_trick_11,character 1: the turns of the stick for trick 11: up down left
+D_800DE5DC,stick_run_character_1_trick_12,character 1: the turns of the stick for trick 12: left right up down
+D_800DE5EC,stick_run_character_1_trick_21,character 1: the turns of the stick for trick 21: left right
+D_800DE5F4,stick_run_character_1_trick_22,character 1: the turns of the stick for trick 22: up-left up-right
+D_800DE5FC,stick_run_character_1_trick_23,character 1: the turns of the stick for trick 23: left up right down
+D_800DE60C,stick_run_character_2_trick_13,character 2: the turns of the stick for trick 13: left right left right
+D_800DE61C,stick_run_character_2_trick_14,character 2: the turns of the stick for trick 14: down up left
+D_800DE628,stick_run_character_2_trick_24,character 2: the turns of the stick for trick 24: left right
+D_800DE630,stick_run_character_2_trick_25,character 2: the turns of the stick for trick 25: up down up down
+D_800DE640,stick_run_character_2_trick_26,character 2: the turns of the stick for trick 26: 17 ways round and round from down to down
+D_800DE684,stick_run_character_3_trick_15,character 3: the turns of the stick for trick 15: up down up down left
+D_800DE698,stick_run_character_3_trick_27,character 3: the turns of the stick for trick 27: left right
+D_800DE6A0,stick_run_character_3_trick_28,character 3: the turns of the stick for trick 28: left right up down
+D_800DE6B0,stick_run_character_3_trick_29,character 3: the turns of the stick for trick 29: up down left right up down
+D_800DE6C8,stick_run_character_4_trick_16,character 4: the turns of the stick for trick 16: 9 ways round and round from up to up
+D_800DE6EC,stick_run_character_4_trick_30,character 4: the turns of the stick for trick 30: right left right
+D_800DE6F8,stick_run_character_4_trick_31,character 4: the turns of the stick for trick 31: left right left right
+D_800DE708,stick_run_character_5_trick_17,character 5: the turns of the stick for trick 17: left up right down
+D_800DE718,stick_run_character_5_trick_32,character 5: the turns of the stick for trick 32: right left right
+D_800DE724,stick_run_character_5_trick_33,character 5: the turns of the stick for trick 33: 17 ways round and round from right to right
+D_800DE768,stick_run_character_5_trick_34,character 5: the turns of the stick for trick 34: 17 ways round and round from up to up
+D_800DE84C,voice_trick_sounds,shout 0: two sounds for each character; at tricks 1 to 4 and a high jump
+D_800DE864,voice_big_trick_sounds,shout 1: two for each character; at the tricks from 5 on
+D_800DE87C,voice_hurt_sounds,shouts 2 and 3: two for each character; at a fall or a hit
+D_800DE894,voice_slide_sounds,shout 4: one for each character; at sliding out of control
+D_800DE8A0,voice_hit_other_sounds,shout 5: one for each character; when his shot or item struck another
+D_800DE8AC,voice_goal_sounds,shout 6: one for each character; in his joy past the goal
+D_800DE8B8,voice_landed_sounds,shout 7: one for each character; after a big trick or one with a grab has landed
+D_800DF2A4,sound_first_time,1 and never changed: keeps the check for a dry output from doing anything
+D_800E4B90,controllers_command_messages,room of controllers_commands
+D_800E4BC8,controllers_reply_message,room of controllers_replies
+D_800E4BE8,controllers_event_message,room of controllers_events
+D_800E4BEC,controllers_answer,the message every answer of the controllers' thread points at; its kind is 9
+D_800EC8B8,controllers_thread_arg,handed to the controllers' thread; nothing sets it
+D_800EC9DC,game_menu_unread_mark,set to 0 by the main menu and never read
+D_800EC9E4,pak_all_done_frames,frames since every pad was done with; the pak screen goes on at 5
+D_800EC9E5,rider_menu_files_loaded,1: the rider menu follows the question how many play and need not load its files; 0 after the board menu
+D_800EC9F8,save_prize_records,by course: the most coins from one race; the PRIZE RECORD of the first save
+D_8010ADEC,chosen_marks_object,the object with the marks on the riders chosen; set and never read
+D_8010AE04,pak_panels_state,whether the panels of the pak screen are in place; a field of pak_check_menu
+D_8010AEC8,board_special_owned,by player: 4 when he owns a special board; else 0
+D_8010AED8,board_list_unread_offset,by player: set to 0 with board_list_offset and never read
+D_8010B1A0,ending_unread_count,set to 0 by the ending and never read
+D_80112172,menu_sprites_block,loaded_blocks 33: the main sprites of a menu; here those of the ending
+D_8011217C,background_block,loaded_blocks 38: the tiled picture behind a menu; here the backdrop of the ending
+D_8011217E,ending_front_block,loaded_blocks 39: here the tiled picture in front in the ending
+D_8011228C,camera_shown,the shown mark in each of the four cameras: 0xB0 bytes apart from the first camera's
+D_801124B8,first_view_fade,how black the first view is; a field of views
+D_8012183A,object_budget_0,how many more objects may be made from pool 0: for everything not counted elsewhere
+D_8012183C,object_budget_6,how many more objects may be made from pool 6: signs and panels in a player's view
+D_8012183E,object_budget_5,how many more objects may be made from pool 5: for short effects such as bursts and flashes
+D_80121840,object_budget_1,how many more objects may be made from pool 1: for the shots of the first rider and in the skill games all of them
+D_80121842,object_budget_2,how many more objects may be made from pool 2: for the shots of the second rider
+D_80121844,object_budget_3,how many more objects may be made from pool 3: for the shots of the third rider
+D_80121846,object_budget_4,how many more objects may be made from pool 4: for the shots of the fourth rider
+D_80121B05,sound_next_spare,last byte of the sound taken from the queue; always 0
+D_80121B59,opening_scene_on,1 while the opening scene is shown
+D_80121B5C,lift_turn_next,the number the next rider at the lift gets; counts down from 100
+D_80121D80,riders,the records of the four riders
+D_80123CD8,cart_manager_messages,room of cart_manager_queue
+D_80124010,cart_read_message,room of cart_read_queue
+D_80124030,frame_done_messages,room of frame_done_queue
+D_80124068,game_retrace_messages,room of retrace_queue
+D_80124088,pads_messages,room of pads_queue
+D_8012482B,course_boxes_off,1: SHOP ON COURSE is set to no and races of several players have no boxes
+D_8012482C,course_coins_off,1: COINS ON COURSE is set to no and races of several players have no coins
+D_801248A4,scene_draw_list_1,scene_draw_lists 1: scenery water gates and shots
+D_801248B0,scene_draw_list_2,scene_draw_lists 2: standing models figures and boulders
+D_801248BC,scene_draw_list_3,scene_draw_lists 3: things on or over riders and fairground rides
+D_801248C8,scene_draw_list_4,scene_draw_lists 4: riders gates over the course glints and smoke
+D_801248D4,scene_draw_list_5,scene_draw_lists 5: flat pictures coins boxes and snow; needs the model matrix of the view
+D_801248E0,scene_draw_list_6,scene_draw_lists 6: tracks and bursts
+D_801248EC,scene_draw_list_7,scene_draw_lists 7: see-through things shadows and ghosts
+D_80156620,scheduler_event_stack,the stack of the scheduler's event thread
+D_80158620,scheduler_picture_stack,the stack of the scheduler's picture thread
+D_8015A6B8,sound_thread,the thread that makes the sound; a field of sound_maker
+D_8015A928,sound_thread_stack,its stack
+D_80324480,idle_thread_stack_end,the end of the first thread's stack
+D_80328480,game_thread_stack_end,the end of the game thread's stack
+func_800A29A0,osPfsRepairId,Nintendo's: reads and checks the pak's ID block and has a new one written when it is bad then fills the OSPfs; the same code as the internal __osGetId at 800A8164 but its own copy that only the game calls
+func_800A3B90,osStopThread,Nintendo's: interrupts off; a running thread yields through __osEnqueueAndYield and a waiting one is taken off its queue; state 1
+func_800A4DC0,osSetIntMask,Nintendo's: sets the status register's mask and the MI mask from its argument and returns the old ones
+func_800A4EE0,alHeapInit,Nintendo's: sets base and cur to the base rounded up to 16; then len and count 0
+func_800A4F20,alHeapDBAlloc,Nintendo's: file line heap num size; takes num * size rounded up to 16 if it fits else NULL
+func_800A4F80,alSynAddPlayer,Nintendo's: sets the player's samplesLeft and puts it at the head of the synthesizer's list with interrupts masked
+func_800A50B8,alSynAllocVoice,Nintendo's: fills the ALVoice from the ALVoiceConfig and takes a physical voice; mutes a stolen one with update 11 then 15
+func_800A5200,alSynStopVoice,Nintendo's: sends update 15 AL_FILTER_STOP_VOICE to the voice's filter
+func_800A5280,alSynStartVoice,Nintendo's: sends update 14 AL_FILTER_START_VOICE with the wave and unityPitch
+func_800A5310,alSynSetFXMix,Nintendo's: sends update 16 AL_FILTER_SET_FXAMT with the mix made positive
+func_800A53B0,alSynSetVol,Nintendo's: sends update 11 AL_FILTER_SET_VOLUME with the volume and the time turned into samples
+func_800A5450,alSynSetPan,Nintendo's: sends update 12 AL_FILTER_SET_PAN
+func_800A54E0,alSynSetPitch,Nintendo's: sends update 7 AL_FILTER_SET_PITCH with a float
+func_800A5890,alUnlink,Nintendo's: takes an ALLink out between next and prev
+func_800A58C0,alLink,Nintendo's: puts an ALLink in behind another
+func_800A58E4,alClose,Nintendo's: if alGlobals is set calls alSynDelete and clears it
+func_800A591C,alInit,Nintendo's: if alGlobals is not set sets it and calls alSynNew
+func_800A5BD8,alAudioFrame,Nintendo's: runs the players' handlers until the frame is full then has the filters write the command list; gives back its end and its length

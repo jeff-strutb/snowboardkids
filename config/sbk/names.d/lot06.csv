@@ -1,0 +1,128 @@
+token,name,meaning
+func_80029200,SkillMenuEntriesDraw,draws the skill menu's entries
+func_80029344,SkillMenuEntriesUpdate,slides the entries in and out
+func_80029548,SkillMenuEntriesInit,starts the entries
+func_80029598,SkillMenuHelpBoxDraw,draws the box of the help text
+func_800296D8,SkillMenuHelpBoxUpdate,slides the help box
+func_800297D8,SkillMenuHelpBoxInit,starts the help box
+func_8002980C,SkillMenuFirstPanelDraw,draws the first entry's picture and frame
+func_80029CE4,SkillMenuFirstPanelUpdate,runs the first panel and makes the captions
+func_80029FB8,SkillMenuFirstPanelInit,starts the first panel
+func_8002A008,SkillMenuSecondPanelDraw,draws the second entry's picture
+func_8002A27C,SkillMenuSecondPanelUpdate,drops or lifts the second panel
+func_8002A458,SkillMenuSecondPanelInit,starts the second panel
+func_8002A49C,SkillMenuThirdPanelDraw,draws the third entry's picture
+func_8002A710,SkillMenuThirdPanelUpdate,drops or lifts the third panel
+func_8002A8EC,SkillMenuThirdPanelInit,starts the third panel
+func_8002A930,SkillMenuBackPanelDraw,draws the picture of the way back
+func_8002AB24,SkillMenuBackPanelUpdate,"drops or lifts the last panel, with a bounce"
+func_8002AD74,SkillMenuBackPanelInit,starts the last panel
+func_8002ADB8,SkillMenuCursorDraw,draws the cursor
+func_8002AE3C,SkillMenuCursorUpdate,"fades, glows and leaves"
+func_8002AFB8,SkillMenuCursorInit,starts the cursor
+func_8002AFF8,SkillMenuHelpTextDraw,draws the chosen entry's help text
+func_8002B05C,SkillMenuHelpTextUpdate,runs the help text
+func_8002B15C,SkillMenuHelpTextInit,starts the help text
+func_8002B198,SkillMenuTitleDraw,draws the title
+func_8002B1FC,SkillMenuTitleUpdate,runs the title
+func_8002B2FC,SkillMenuTitleInit,starts the title
+func_8002B338,SkillMenuMoneyDraw,draws the player's money
+func_8002B424,SkillMenuMoneyUpdate,runs the money box
+func_8002B524,SkillMenuMoneyInit,starts the money box
+func_8002B560,SaveWindowCardDraw,draws the save as a card
+func_8002B8B4,SaveWindowCardUpdate,moves the card and makes the rest of the window
+func_8002BA00,SaveWindowCardInit,starts the card
+func_8002BA38,SaveWindowPlateDraw,draws the plate under the words
+func_8002BB24,SaveWindowPlateUpdate,runs the plate and makes the words
+func_8002BC60,SaveWindowPlateInit,starts the plate
+func_8002BC9C,SaveWindowWordsDraw,draws what the window says
+func_8002BDAC,SaveWindowWordsUpdate,fades from one text to the next
+func_8002BF54,SaveWindowWordsInit,starts the words
+func_8002BF9C,SaveWindowChoicesDraw,draws the two choices and acts on a pick
+func_8002C18C,SaveWindowChoicesUpdate,opens and shuts the choices
+func_8002C318,SaveWindowChoicesInit,starts the choices
+func_8002C350,SaveWindowTitleDraw,draws DATA SAVE
+func_8002C390,SaveWindowTitleUpdate,runs the heading
+func_8002C498,SaveWindowTitleInit,starts the heading
+func_8002C4E0,ShopMenuEntriesDraw,draws the shop menu's entries
+func_8002C624,ShopMenuEntriesUpdate,slides the entries in and out
+func_8002C800,ShopMenuEntriesInit,starts the entries
+func_8002C860,ShopMenuHelpBoxDraw,draws the box of the shop's words
+func_8002C9A0,ShopMenuHelpBoxUpdate,slides the box
+func_8002CAA0,ShopMenuHelpBoxInit,starts the box
+func_8002CAD4,ShopMenuFirstPanelDraw,draws the first picture and its frame
+func_8002CFAC,ShopMenuFirstPanelUpdate,runs the first panel and makes the captions
+func_8002D294,ShopMenuFirstPanelInit,starts the first panel
+func_8002D2E4,ShopMenuMiddlePanelDraw,draws a middle panel's picture
+func_8002D558,ShopMenuMiddlePanelUpdate,drops or lifts a middle panel
+func_8002D734,ShopMenuMiddlePanelInit,starts a middle panel; never called
+func_8002D778,ShopMenuLeavePanelDraw,draws the picture of the way out
+func_8002D9EC,ShopMenuLeavePanelUpdate,"drops or lifts the last panel, with a bounce"
+func_8002DC14,ShopMenuLeavePanelInit,starts the last panel
+func_8002DC58,ShopMenuCursorDraw,draws the cursor
+func_8002DCE8,ShopMenuCursorUpdate,"fades, glows and leaves"
+func_8002DE6C,ShopMenuCursorInit,starts the cursor
+func_8002DEAC,ShopMenuWordsDraw,draws what the shop says
+func_8002DF40,ShopMenuWordsUpdate,runs the shop's words
+func_8002E074,ShopMenuWordsInit,starts the shop's words
+func_8002E0B0,ShopMenuTitleDraw,draws the title
+func_8002E114,ShopMenuTitleUpdate,runs the title
+func_8002E214,ShopMenuTitleInit,starts the title
+func_8002E250,ShopMoneyDraw,draws the player's money
+func_8002E32C,ShopMenuMoneyUpdate,runs the money box of the shop's menu
+func_8002E42C,ShopMenuMoneyInit,starts the money box of the shop's menu
+func_8002E468,ShopBoardsMoneyUpdate,runs the money box while a board is chosen
+func_8002E568,ShopBoardsMoneyInit,starts the money box while a board is chosen
+func_8002E5A4,ShopMenuRiderDraw,draws the rider's picture
+func_8002E6E4,ShopMenuRiderUpdate,moves the rider in
+func_8002E798,ShopMenuRiderInit,starts the rider's picture
+func_8002E810,ShopPriceDraw,draws a board's price or that it is owned
+func_8002E9E4,ShopPriceUpdate,takes the money and hands over the board
+func_8002EC04,ShopPriceInit,starts the price
+func_8002EC5C,ShopConfirmDraw,draws IS THIS OK with yes and no
+func_8002EF14,ShopConfirmUpdate,runs the question
+func_8002EFB8,ShopConfirmInit,starts the question
+func_8002EFFC,ShopColorListDraw,draws the list of colours
+func_8002F2C8,ShopColorListUpdate,runs the list and turns its page
+func_8002F854,ShopColorListInit,starts the list of colours
+func_8002F8DC,ShopColorPictureDraw,draws the chosen colour's picture
+func_8002FAB8,ShopColorPictureUpdate,slides the picture
+func_8002FBC8,ShopColorPictureInit,starts the picture
+func_8002FC00,ShopColorSparksDraw,draws the sparks of a new colour
+func_8002FD70,ShopColorSparksUpdate,moves the sparks apart
+func_8002FEF8,ShopColorSparksInit,starts the sparks
+D_800B34B0,board_prices,price of each board in G
+D_800B34E0,shop_page_colors,the board colours as they lie on the two pages
+D_800B7198,skill_menu_help_texts,"help text of each entry, 70 codes each"
+D_800B73F0,save_window_texts,"what the save window can say, 38 codes each"
+D_800B7986,save_window_choice_pictures,two choice pictures for each text
+D_800B79AC,save_window_title_text,DATA SAVE
+D_800B70F0,skill_menu_panel_tiles,tiles of the four panels
+D_800B79C0,shop_menu_panel_tiles,tiles of the two panels
+D_800B7A14,shop_menu_texts,"what the shop says, 70 codes each"
+D_800B7CD0,shop_confirm_text,IS THIS OK
+D_800B7D00,shop_color_entry_pictures,picture of each colour's entry
+D_800B7D1C,shop_rider_tile_places,where the tiles of each rider's picture lie
+D_800B7E20,shop_rider_pictures,place and first tile of each rider's picture
+D_800B7E40,shop_color_spark_places,six places round the point the sparks fly from
+D_800ECA2F,board_colors,"colour of each board, -1 when not owned"
+D_8010AF50,skill_menu_cursor_brightness,"the cursor's brightness, set at a pick"
+D_8010AF52,skill_menu_cursor_state,"the cursor's state, set at a pick"
+D_8010AF60,save_window_words_state,state of the words in the save window
+D_8010AF62,save_window_words_brightness,their brightness
+D_8010AF64,save_window_words_next,what to say when they have faded out
+D_8010AF66,save_window_answer,what the pick asks the window to say
+D_8010AF40,shop_menu_cursor_state,"the cursor's state, set at a pick"
+D_8010AF41,shop_color_list_state,state of the list of colours
+D_8010AF70,shop_welcome_said,the shop has said welcome
+D_8010AF71,shop_greeting_due,the shop's second greeting is due
+D_8010AF72,shop_color_cursor,entry the cursor is on in the list of colours
+D_8010AF73,shop_color_page,page of the list of colours
+D_8010AF74,shop_color_cursor_hidden,the cursor of the list is not drawn
+D_80121B5E,skill_menu_choice,entry the cursor is on in the skill menu
+D_800EC9E6,shop_menu_choice,entry the cursor is on in the shop's menu
+D_801235B4,menu_panels_at_rest,panels at rest this frame; menus also use it as a flag
+D_80112130,loaded_sheets,"the pictures' sheets as loaded, by number"
+pl00C,money,G the player has; a 32 bit value
+pl006,shop_board,board in view in the shop
+pl008,menu_state,"what the menu is at: 1 closing, 2 closed"

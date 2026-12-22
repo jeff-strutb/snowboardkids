@@ -1,0 +1,218 @@
+token,name,meaning
+func_800373E0,EndThirdLastPose,the last routine: holds the closing animation
+func_8003740C,EndThirdWaitLastPose,waits for the call to the closing animation
+func_80037484,EndThirdWaitBeforeLast,loops an animation until the one before the last is called
+func_800374DC,EndThirdRestAfterSet,rests after its set of four animations and lets the scene go on
+func_80037548,EndThirdSetLast,plays the last animation of a set of four
+func_800375A0,EndThirdSetThird,plays the third animation of a set of four and holds it for a moment
+func_80037620,EndThirdSetSecond,plays the second animation of a set of four and holds it
+func_800376AC,EndThirdWaitSet,waits for its set of four animations
+func_80037708,EndThirdRestBeforeSet,rests after the second hop and lets the scene go on
+func_80037770,EndThirdSecondHopFourth,plays the fourth animation after the second hop
+func_800377C8,EndThirdSecondHopThird,plays the third animation after the second hop
+func_80037818,EndThirdSecondHopSecond,plays the second animation after the second hop
+func_80037868,EndThirdSecondHopDown,holds the first animation after the second hop
+func_800378E0,EndThirdSecondHop,"flies right in an arc, the second time"
+func_80037998,EndThirdDashLeft,"dashes to the left, then is sent off on the second hop"
+func_80037A58,EndThirdWaitDashLeft,loops its animation at the middle until it dashes left
+func_80037AA4,EndThirdDriftToMiddle,drifts right to the middle of the picture
+func_80037B20,EndThirdWaitDriftToMiddle,loops its animation at the left until it drifts to the middle
+func_80037B6C,EndThirdThirdEntry,comes in from the right and goes on to the left
+func_80037C28,EndThirdWaitThirdEntry,waits out of sight to come in from the right
+func_80037CAC,EndThirdLeaveLeft,moves out of the picture to the left
+func_80037D48,EndThirdLeapLeft,leaps to the left and lands
+func_80037E3C,EndThirdWaitLeapLeft,holds still until it leaps left
+func_80037EA0,EndThirdCreepRight,creeps to the right until the scene goes on
+func_80037F0C,EndThirdPauseBeforeCreep,stays in place for a moment and lets the scene go on
+func_80037F74,EndThirdSlideLeft,slides on to the left
+func_80037FF8,EndThirdCrossLeft,crosses the picture to the left
+func_80038098,EndThirdWaitCrossLeft,loops its animation at the right until it crosses
+func_800380F0,EndThirdDriftFarRight,drifts to the right end of the picture
+func_80038194,EndThirdWaitDriftFarRight,loops its animation until it drifts to the right end
+func_800381E0,EndThirdSwayRight,sways to the right
+func_8003825C,EndThirdSwayRestLeft,stays at the left for a moment
+func_800382BC,EndThirdSwayLeft,sways to the left
+func_80038340,EndThirdSwayRestRight,stays in place for a moment and lets the scene go on
+func_800383AC,EndThirdEaseRight,eases back to the right
+func_80038424,EndThirdStartEaseRight,lets the scene go on and turns back to the right at once
+func_80038478,EndThirdDropLeft,drops back to the left
+func_80038508,EndThirdWaitDropLeft,loops its animation until it drops back
+func_8003857C,EndThirdSecondEntry,comes in from the left
+func_80038628,EndThirdWaitSecondEntry,waits out of sight to come in from the left
+func_80038678,EndThirdRushOutLeft,rushes out of the picture to the left
+func_80038704,EndThirdSetOffLeft,sets off to the left
+func_800387D4,EndThirdHoldBeforeSetOff,plays an animation and holds it before setting off
+func_80038854,EndThirdPlayBeforeSetOff,plays the first of two animations before setting off
+func_800388C0,EndThirdShuffleLeft,shuffles to the left and stops for a moment
+func_80038954,EndThirdWaitShuffleLeft,holds still until it shuffles left
+func_800389B4,EndThirdComeLeft,comes to the left and lets the scene go on
+func_80038A54,EndThirdHoldBeforeComing,plays an animation and holds it before coming left
+func_80038AE8,EndThirdWaitAtBack,plays an animation at the back until the scene goes on
+func_80038B44,EndThirdRestAtBack,"rests at the back, then is set in its place"
+func_80038BBC,EndThirdMoveBack,moves away from the picture
+func_80038C2C,EndThirdRelayWaitEnd,waits for the relay to end
+func_80038C9C,EndThirdRelayLast,takes its last turns in the relay
+func_80038D38,EndThirdRelayFast,takes its turns in the relay at double speed
+func_80038DD4,EndThirdRelaySlow,takes its first turns in the relay
+func_80038E90,EndThirdRelayOpen,takes its opening turn in the relay
+func_80038F18,EndThirdMoveToRelay,moves right to its place in the relay
+func_80038FB4,EndThirdWaitMoveToRelay,"rests, lets the scene go on, and waits to move to the relay"
+func_8003905C,EndThirdComeBackLeft,comes back to the left after the first hop
+func_800390E8,EndThirdFirstHopThird,plays the third animation after the first hop
+func_80039138,EndThirdFirstHopSecond,holds the second animation after the first hop
+func_800391B0,EndThirdFirstHopDown,holds the first animation after the first hop
+func_80039228,EndThirdFirstHop,"flies right in an arc, the first time"
+func_800392DC,EndThirdWaitFirstHop,loops its animation until the boards fly and it hops
+func_80039354,EndThirdFirstEntry,"comes in from the right, its board gliding beside it"
+func_800393D4,EndThirdWaitFirstEntry,"waits out of sight to come in, and makes its board"
+func_80039440,EndThirdInit,starts the third rider of the ending
+func_800394E0,EndFourthLastPose,the last routine: holds the closing animation
+func_8003950C,EndFourthWaitLastPose,waits for the call to the closing animation
+func_80039584,EndFourthLandingLast,"plays the last animation after the long leap, holds it and lets the scene go on"
+func_80039610,EndFourthLandingHold,holds the first animation after the long leap
+func_8003969C,EndFourthComeNearer,comes nearer after the long leap
+func_8003973C,EndFourthSlideAfterLeap,slides on to the right after the long leap and waits to come nearer
+func_800397C4,EndFourthLongLeap,flies right and away from the picture in an arc
+func_80039880,EndFourthRushLeft,rushes to the left until it is sent off on the long leap
+func_80039930,EndFourthWaitRushLeft,loops its animation at the right until it rushes left
+func_8003998C,EndFourthDriftRight,drifts to the right
+func_80039A14,EndFourthWaitDriftRight,loops its animation until it drifts right
+func_80039A70,EndFourthThirdEntry,comes in from the right to its place
+func_80039B38,EndFourthWaitThirdEntry,waits out of sight to come in from the right
+func_80039B84,EndFourthLeaveLeft,"moves out of the picture to the left, swerving back and near again"
+func_80039C84,EndFourthWaitLeaveLeft,waits until it moves out to the left
+func_80039CEC,EndFourthEdgeLeft,"edges to the left, plays one animation three times and lets the scene go on"
+func_80039E08,EndFourthRestBeforeEdge,rests a moment before it edges left
+func_80039E5C,EndFourthStepLeft,"moves left, one animation after the other, until its place is reached"
+func_80039F2C,EndFourthWaitStepLeft,waits out of sight to come in from the right once more
+func_80039F7C,EndFourthLeaveRight,moves out of the picture to the right and lets the scene go on
+func_8003A010,EndFourthRestBeforeLeaveRight,stays in place before it moves out to the right
+func_8003A078,EndFourthSwaySecondLeft,"sways left to its place, the second time"
+func_8003A108,EndFourthSwaySecondRight,"sways to the right, the second time"
+func_8003A190,EndFourthSwayFirstLeft,"sways to the left, the first time"
+func_8003A21C,EndFourthSwayFirstRight,"sways to the right, the first time"
+func_8003A2A8,EndFourthWaitSway,loops its animation until it starts to sway
+func_8003A324,EndFourthSecondEntry,comes in from the left to its place
+func_8003A3E0,EndFourthRushOutLeft,rushes out to the left
+func_8003A46C,EndFourthRepeatInPlace,"plays one animation again and again, and lets the scene go on after the third"
+func_8003A538,EndFourthWaitRepeat,holds still until the third rider has come
+func_8003A598,EndFourthComeLeft,comes slowly to the left with its board and lets the scene go on
+func_8003A634,EndFourthBoardSecond,plays the second of two animations with the board
+func_8003A6A8,EndFourthBoardFirst,plays the first of two animations with the board
+func_8003A70C,EndFourthRestAtRight,"rests at the right, then calls the boards away"
+func_8003A77C,EndFourthSlideRight,slides on to the right after the second leap
+func_8003A7EC,EndFourthRelayLeapSecond,"leaps right in a low arc, the second time"
+func_8003A8A4,EndFourthRelayLeapFirst,leaps right out of the relay and lets the scene go on
+func_8003A944,EndFourthRelayLand,lands in the relay and passes the turn on
+func_8003A9E0,EndFourthRelayJump,jumps to and fro in the relay
+func_8003AC00,EndFourthRelayWait,"waits for its turns in the relay, 1 and 3"
+func_8003ACD0,EndFourthRestBeforeRelay,rests a moment and lets the scene go on to the relay
+func_8003AD40,EndFourthHoldBeforeRelay,holds an animation before the relay and lets the scene go on
+func_8003ADC0,EndFourthComeBackLeft,comes back to the left after the boards have flown
+func_8003AE8C,EndFourthRepeatBeforeComeBack,plays one animation twice before it comes back left
+func_8003AF6C,EndFourthBeforeRepeat,plays an animation before the repeated one
+func_8003AFC0,EndFourthMoveAsBoardsFly,"moves right as the boards fly, and waits for the third rider"
+func_8003B074,EndFourthStandAtMark,stands at its mark until the boards fly
+func_8003B134,EndFourthFirstEntry,"comes in from the right, its board gliding beside it, and lets the scene go on"
+func_8003B1F8,EndFourthWaitFirstEntry,"waits out of sight to come in, and makes its board"
+func_8003B264,EndFourthInit,starts the fourth rider of the ending
+func_8003B308,EndBoardMake,makes one of the ending's boards
+func_8003B39C,EndBoardDraw,draws one of the ending's boards
+func_8003B3E0,EndBoardLie,a board that lies where it fell
+func_8003B430,EndBoardFly,"a board in flight, spinning, until it lands or has left the picture"
+func_8003B6F0,EndBoardWait,a board that has come in and waits to fly off
+func_8003B740,EndBoardGlideIn,a board that glides in from the right beside its rider
+func_8003B7C0,StaffRollDrawPage,draws one page of the staff roll
+func_8003B944,StaffRollDrawClosing,draws the closing picture
+func_8003B9F8,StaffRollShowClosing,fades the closing picture in and keeps it
+func_8003BA64,StaffRollRun,"runs the staff roll, page after page"
+func_8003BBBC,StaffRollInit,starts the staff roll
+func_8003BC00,PictureViewerDraw,draws the picture looked at and its number
+func_8003BC9C,PictureViewerRun,runs the viewer from the first pad
+func_8003BEB4,PictureViewerInit,"starts the viewer, switched off"
+func_8003BEF0,EndBurstDraw,draws a burst beside a rider
+func_8003BF7C,EndBurstRun,runs a burst beside a rider
+func_8003C078,EndBurstInit,starts a burst beside a rider
+func_8003C0A4,EndBurstMake,makes a burst beside a rider
+func_8003C118,EndJumpMarkDraw,draws the picture that jumps between three places
+func_8003C180,EndJumpMarkRun,runs the picture that jumps between three places
+func_8003C208,EndJumpMarkInit,starts the picture that jumps between three places
+func_8003C264,EndSlowMarkDraw,draws the slow mark beside a rider
+func_8003C2EC,EndSlowMarkRun,runs the slow mark beside a rider
+func_8003C3F4,EndSlowMarkInit,starts the slow mark beside a rider
+func_8003C420,EndSlowMarkMake,makes the slow mark beside a rider
+func_8003C484,EndPairDraw,"draws the pair: a small picture and one drawn half as wide again, in two layers"
+func_8003C634,EndPairRun,runs the pair
+func_8003C728,EndPairInit,starts the pair
+func_8003C77C,EndFloatMarkDraw,draws the mark that floats up
+func_8003C7E4,EndFloatMarkRun,runs the mark that floats up
+func_8003C870,EndFloatMarkInit,starts the mark that floats up
+func_8003C8AC,EndSwingMarkDraw,draws the swinging mark over the second rider
+func_8003C93C,EndSwingMarkRun,runs the swinging mark over the second rider
+func_8003CA44,EndSwingMarkInit,starts the swinging mark over the second rider
+func_8003CA70,EndFlashDraw,draws the flash
+func_8003CAD8,EndFlashRun,runs the flash
+func_8003CB4C,EndFlashInit,starts the flash
+func_8003CB78,EndFlashMake,makes the flash
+func_8003CBCC,EndTrailDraw,draws the trail beside a rider
+func_8003CC58,EndTrailRun,runs the trail beside a rider
+func_8003CD70,EndTrailInit,starts the trail beside a rider
+func_8003CD9C,EndTrailMake,makes the trail beside a rider
+func_8003CE10,EndStillTrailDraw,draws the trail at a set place
+func_8003CE78,EndStillTrailRun,runs the trail at a set place
+func_8003CF00,EndStillTrailInit,starts the trail at a set place
+func_8003CF3C,EndOpenMarkDraw,draws the mark that opens and stays
+func_8003CF98,EndOpenMarkRun,runs the mark that opens and stays
+func_8003D03C,EndOpenMarkInit,starts the mark that opens and stays
+func_8003D068,EndOpenMarkMake,makes the mark that opens and stays
+func_8003D0BC,EndLongMarkDraw,draws the mark that opens and stays long
+func_8003D124,EndLongMarkRun,runs the mark that opens and stays long
+func_8003D1EC,EndLongMarkInit,starts the mark that opens and stays long
+func_8003D218,EndLongMarkMake,makes the mark that opens and stays long
+func_8003D27C,EndDriftMarkDraw,draws the swinging mark that drifts in
+func_8003D2F4,EndDriftMarkRun,runs the swinging mark that drifts in
+func_8003D384,EndDriftMarkInit,starts the swinging mark that drifts in
+func_8003D3C0,BackdropDraw,draws the first backdrop
+func_8003D3F4,BackdropStandLast,the first backdrop after its last ride: stands still
+func_8003D424,BackdropLastRideEnd,"the first backdrop, scrolling to the end of its last ride"
+func_8003D4C0,BackdropLastRide,"the first backdrop, scrolling back through its last ride"
+func_8003D580,BackdropWaitLastRide,"the first backdrop, standing still before its last ride"
+func_8003D5F8,BackdropRoundBack,"the first backdrop, scrolling round and round"
+func_8003D68C,BackdropBackToStart,"the first backdrop, scrolling back to its start"
+func_8003D720,BackdropRunOut,"the first backdrop, running out to its end at the riders' stop"
+func_8003D7C0,BackdropRoundOn,"the first backdrop, scrolling round and round the other way"
+func_8003D88C,BackdropWaitFirstRide,"the first backdrop, standing still before the first ride"
+func_8003D908,BackdropInit,starts the first backdrop
+func_8003D974,SlowBackdropDraw,draws the second backdrop
+func_8003D9A8,SlowBackdropBack,"the second backdrop, scrolling slowly back"
+func_8003DA24,SlowBackdropOn,"the second backdrop, scrolling slowly on"
+func_8003DA98,SlowBackdropWait,"the second backdrop, standing still between two rides"
+func_8003DB1C,SlowBackdropInit,starts the second backdrop
+func_8003DB84,FrontPictureDraw,draws the front picture
+func_8003DBB8,FrontPictureStandLast,the front picture back where it started: stands still
+func_8003DBE8,FrontPictureReturn,"the front picture, going back at the end of the scene"
+func_8003DC70,FrontPictureWait,"the front picture, standing still while the riders act"
+func_8003DCCC,FrontPictureLeave,"the front picture, making way at the start of the scene"
+func_8003DD64,FrontPictureInit,starts the front picture
+func_8003DDD0,OrbitViewPlace,sets the view on its circle round the point looked at
+func_8003DEA8,OrbitViewRun,the view's routine for each frame: goes round the point
+func_8003DEC8,OrbitViewPlaceShifted,"sets the view on its circle, shifted sideways and up"
+func_8003DFB0,OrbitViewRunShifted,the ending view's routine for each frame
+func_8003DFD0,LevelSceneStart,"opens the next level when its first places are won, and sets up the scene that shows it"
+func_8003E3AC,LevelSceneDark,"the first frames of the scene, still dark, up to the start of its tune"
+func_8003E45C,LevelSceneShow,shows the scene
+func_8003E514,LevelSceneDarken,darkens the scene at its end
+func_8003E5A8,LevelSceneEnd,clears the scene away and goes back
+D_800B8140,staff_roll_text,"the letters of each page, 0xFFFF ends a line"
+D_800B92D4,staff_roll_layout,lines on each page and where they stand
+D_800B9530,end_swing_mark_frames,"the swinging mark's pictures, to and fro"
+D_800B9538,end_drift_mark_frames,"the drifting mark's pictures, to and fro"
+D_800BB810,level_scene_company,"the four who stand by, for each character"
+D_800EC9C4,view_now,the view being worked on
+D_8010B1A2,ending_step,how far the ending's script has got
+D_8010B1A4,ending_relay_turn,whose turn it is in the relay
+D_8010B1A5,backdrop_speed,points a frame
+D_8010B1A6,backdrop_scroll,where the first backdrop has got to
+D_8010B1A8,end_trail_off,"takes the trail away, by rider"
+D_8010B1B0,orbit_view_shift,how far the camera stands off the axis
+D_8010B1D0,backdrop_run_out_time,frames the first backdrop moved to its end

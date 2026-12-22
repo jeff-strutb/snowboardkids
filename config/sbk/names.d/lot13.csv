@@ -1,0 +1,140 @@
+token,name,meaning
+func_8005ECA8,GhostLeave,fades the ghost away and puts it on a rider in front
+func_8005EFFC,GhostRise,lets the ghost come out of the rider who used it
+func_8005F174,GhostInit,finds the ghost's pictures and plays its sound
+func_8005F298,GhostMake,makes a ghost for a rider
+func_8005F2DC,LostFanDraw,draws a fan that has come off
+func_8005F448,LostFanFall,drops the fan for 15 frames
+func_8005F56C,LostFanInit,sets a lost fan up
+func_8005F5C8,LostFanMake,makes the fan on a rider's board come off
+func_8005F6A4,IceBlockDraw,draws the ice round a frozen rider
+func_8005F828,IceBlockUpdate,"grows the ice, pushes the others away, breaks it"
+func_8005FB30,IceBlockInit,starts the ice round a rider
+func_8005FBA8,PieceDrawIce,draws a flying piece of ice
+func_8005FED0,PieceDrawSnow,draws a flying piece of snow
+func_800601F8,PieceFly,flies a piece for 16 frames
+func_800602BC,PieceInit,sets a flying piece up by its kind
+func_80060454,PieceMakeIce,throws one piece of ice
+func_800604CC,PieceMakeSnow,throws one piece of snow
+func_80060544,PanDraw,draws a pan
+func_8006069C,PanBounce,lets a pan bounce off the head it hit
+func_80060738,PanFall,lets a pan come down on its target
+func_80060914,PanRise,sends a pan up from the rider who used it
+func_80060BC4,PanInit,sets a pan up
+func_80060C4C,PanMakeAll,sends a pan at every other rider
+func_80060D10,CoinsBannerDraw,draws the banner with the coins given
+func_80060E7C,CoinsBannerSlideOut,takes the banner out to the right
+func_80060EDC,CoinsBannerStand,lets the banner stand
+func_80060F38,CoinsBannerSlideIn,brings the banner in from the right
+func_80060FA4,CoinsBannerInit,sets the banner up if its rider has a view
+func_80061034,CoinsBannerMake,shows a rider how many coins he got
+func_80061088,PumpingMachineDraw,draws the machine and its two moving parts
+func_800613EC,PumpingMachineUpdate,turns the machine
+func_80061428,PumpingMachineInit,puts the machine in its place
+func_80061484,SnowmanShellDraw,draws the snowman a rider is in
+func_800615BC,SnowmanShellUpdate,keeps the snowman round its rider and breaks it
+func_800617C8,SnowmanShellInit,starts the snowman round a rider
+func_800617EC,SwayingSnowmanDraw,draws the throwing snowman
+func_80061984,SwayingSnowmanUpdate,sways the snowman and has it throw
+func_80061A98,SwayingSnowmanInit,stands the snowman on the ground
+func_80061AF4,SwayingSnowmanMake,makes a throwing snowman
+func_80061B70,BackModelDraw,draws the model at a rider's back
+func_80061CA8,BackModelUpdate,keeps the model at the rider for a second
+func_80061D90,BackModelInit,sets the model up; not known to be reached
+func_80061DE8,BombBlastDraw,draws the blast
+func_80061F38,BombBlastUpdate,"grows the blast, hits the riders in it, fades it"
+func_800621DC,BombBlastInit,sets a blast up with its sound
+func_8006224C,BombBlastMake,makes a blast
+func_800622B0,ParachuteDraw,draws the parachute
+func_800623E8,ParachuteUpdate,keeps the parachute over its rider or lets it sink
+func_80062530,ParachuteInit,opens a parachute over a rider
+func_800625D8,DizzyStarDraw,draws a star of a dazed rider
+func_800628DC,DizzyStarUpdate,takes the star round the head
+func_80062A10,DizzyStarInit,gets the star its picture
+func_80062A64,DizzyStarsMake,puts three stars round a head
+func_80062AF0,BumperDraw,draws a bumper
+func_80062D34,BumperUpdate,spins the bumper and throws riders back
+func_80062ED4,BumperInit,puts a bumper in its place
+func_80062F6C,BigWheelDraw,draws the wheel and its stand
+func_80063164,BigWheelUpdate,turns the wheel
+func_800631B0,BigWheelInit,puts the wheel in its place
+func_80063220,TippingDiscDraw,draws the disc and its pole
+func_80063410,TippingDiscUpdate,spins and tips the disc
+func_80063470,TippingDiscInit,puts the disc in its place
+func_800634C8,GateSignDraw,draws the running sign of a gate
+func_8006392C,GateSignUpdate,runs the sign's picture along
+func_80063980,GateSignInit,sets a gate's sign up
+func_80063A9C,SnowfallDraw,draws the snow round a view
+func_80063E70,SnowfallUpdate,lets the snow fall and drift
+func_80063FC0,SnowfallInit,makes it snow
+func_800640D8,GoalGateDraw,draws a gate over the course
+func_8006426C,GoalGateUpdate,has the gate drawn
+func_8006429C,GoalGateInit,puts a gate in its place
+func_800643B4,RatFaceSetStep,shows a step of the face's script
+func_80064414,RatFaceAdvance,moves the face's script on by a frame
+func_80064470,RatFaceDraw,draws the rat face
+func_800647E0,RatFaceLeave,flies the face off
+func_80064914,RatFaceTakeCoins,takes coins from all the others
+func_80064B28,RatFaceHop,lets the face hop up and down again
+func_80064C68,RatFaceHold,holds the face over its rider until the script says go
+func_80064D88,RatFaceDrop,drops the face on to its place
+func_80064EAC,RatFaceInit,starts a rat face for a rider
+func_80064F4C,RecordBannerDraw,draws how far the run is from the best time
+func_8006501C,RecordBannerSlideOut,takes the banner out to the left
+func_8006507C,RecordBannerStand,lets the banner stand
+func_800650D8,RecordBannerSlideIn,brings the banner in from the right
+func_80065144,RecordBannerInit,takes the run's time and the best one apart
+func_800651BC,CourseFansDraw,draws the fans along the course
+func_80065508,CourseFansUpdate,lets the first rider take the fans
+func_8006565C,CourseFansReset,puts all fans back and makes their matrices
+func_80065764,CourseFansInit,counts the course's fans and sets them up
+func_80065808,StartSignalDraw,draws the start signal
+func_80065CB8,StartSignalLeave,takes the signal up and away
+func_80065D24,StartSignalCount,runs through the pictures of the signal
+func_80065E0C,StartSignalDescend,brings the signal down
+func_80065E90,StartSignalInit,sets the signal up over the course
+func_80065FD8,TargetSnowmenDraw,draws the snowmen that still stand
+func_80066158,TargetSnowmenUpdate,has the first rider's shots knock them down
+func_800663C8,TargetSnowmenReset,stands all snowmen up and makes their matrices
+func_800666B0,TargetSnowmenInit,counts the course's snowmen and sets them up
+D_800D6120,piece_corners,four corners of a flying piece
+D_800D6160,piece_ice_setup_dl,sets the drawing of a piece of ice up
+D_800D6190,piece_snow_setup_dl,sets the drawing of a piece of snow up
+D_800D61C0,piece_speeds,the way each of the eight pieces flies
+D_800D6220,pumping_machine_places,where the machines stand
+D_800D6230,dizzy_star_corners,four corners of a dizzy star
+D_800D6270,cutout_setup_dl,sets the drawing of a flat cut-out picture up
+D_800D62A0,dizzy_star_center,the middle of the head seen from the body
+D_800D62AC,bumper_places,where the bumpers stand
+D_800D6324,big_wheel_hub,the wheel's hub seen from its stand
+D_800D6330,big_wheel_places,where the wheels stand
+D_800D633C,big_wheel_facings,the way the wheels face
+D_800D6340,tipping_disc_places,where the discs stand
+D_800D6350,gate_sign_corners,the sign's corners on each gate
+D_800D63D0,snowflake_corners,the triangle of a snowflake
+D_800D6400,goal_gate_models,"by course: two models for each gate, the second for the last lap"
+D_800D64A0,rat_face_corners,a low and a high square for the rat face
+D_800D6520,rat_face_script,"time, flags and picture of each step"
+D_800D693C,course_fan_lists,the fans of each course
+D_800D6968,course_fan_corners,four corners of a fan's picture
+D_800D69A8,start_signal_corners,two squares one over the other
+D_800D761C,target_snowman_lists,the snowmen of each course
+D_800DEE30,xform_identity,a transform that changes nothing
+D_800DEE50,mtx_identity,a matrix that changes nothing
+D_801222F2,course_fan_count,how many fans the course has
+D_801222F4,first_rider_targets_hit,"snowmen the first rider has shot down, his pl574"
+D_801222F6,target_count,how many snowmen the course has
+D_80121D70,race_order,the riders from first to last
+D_80121B52,lap_count,how many laps the race has
+D_80121B54,rider_count,riders in the race
+D_80156608,view_number,the view being drawn
+D_80156609,view_is_first,nonzero while the frame's first view is drawn: matrices are to be made
+D_80156614,billboard_mtx,turns a flat picture towards the eye
+pl2D2,hit_by,the rider whose weapon hit him
+pl2DA,fan_time,how long the fan still runs
+pl2FC,flags,what the rider is in the middle of
+pl508,lap,laps done
+pl50C,shots,the first of the shots he has under way
+pl568,coins,the coins held
+pl2D8,ghost_count,how many ghosts hang on him
+pl51A,pan_overhead,a pan is on its way to him

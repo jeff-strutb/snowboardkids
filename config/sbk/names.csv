@@ -1,0 +1,2921 @@
+token,name,meaning
+D_000E35C0,course_0_model_file,ROM: the model of course 0 with its sky; not packed
+D_000EC9A0,course_1_model_file,ROM: the model of course 1 with its sky; not packed
+D_000F6160,course_2_model_file,ROM: the model of course 2 with its sky; not packed
+D_000FEDA0,course_3_model_file,ROM: the model of course 3 with its sky; not packed
+D_0010AAB0,course_4_model_file,ROM: the model of course 4 with its sky; not packed
+D_00118670,course_5_model_file,ROM: the model of course 5 with its sky; not packed
+D_00125C90,course_6_model_file,ROM: the model of course 6 with its sky; not packed
+D_00131A90,course_7_model_file,ROM: the model of course 7 with its sky; not packed
+D_001384B0,course_8_model_file,ROM: the model of course 8 with its sky; not packed
+D_0013F3B0,course_9_model_file,ROM: the model of course 9 with its sky; not packed; also what is behind the reward scene
+D_00145380,reward_stand_model_file,ROM: the three stands of the reward scene with the copper silver and gold pass; not packed
+D_001467B0,title_scenery_model_file,ROM: the slope and the sky behind the title and its menus; not packed
+D_00147910,course_things_model_file,ROM: the models every course uses: lift gate snowman penguin fan helicopter and so on; not packed
+D_0014B450,board_models_file,ROM: the models of all boards; not packed
+D_001502A0,rider_0_model_file,ROM: the model of rider 0 as rider_model_rom_files has it; used here as the end of the boards
+D_00163410,course_0_pictures_file,ROM: the pictures on the model of course 0; packed
+D_00171480,course_1_pictures_file,ROM: the pictures on the model of course 1; packed
+D_0017D220,course_2_pictures_file,ROM: the pictures on the model of course 2; packed
+D_00186910,course_3_pictures_file,ROM: the pictures on the model of course 3; packed
+D_00197490,course_4_pictures_file,ROM: the pictures on the model of course 4; packed
+D_001A5620,course_5_pictures_file,ROM: the pictures on the model of course 5; packed
+D_001B3160,course_6_pictures_file,ROM: the pictures on the model of course 6; packed
+D_001C24B0,course_7_pictures_file,ROM: the pictures on the model of course 7; packed
+D_001C9630,course_8_pictures_file,ROM: the pictures on the model of course 8; packed
+D_001D3070,course_9_pictures_file,ROM: the pictures on the model of course 9; packed
+D_001D82B0,course_things_pictures_file,ROM: the pictures on the models every course uses; packed
+D_001DCED0,reward_stand_pictures_file,ROM: the pictures on the stands of the reward scene; packed
+D_001DE360,title_scenery_pictures_file,ROM: the pictures on the slope and the sky behind the title; packed
+D_001E0F70,reward_words_file,ROM: sprites CONGRATULATIONS and YOU GET THE and COPPER SILVER GOLD PASS; packed
+D_001E19C0,rider_0_pictures_file,ROM: the pictures of rider 0 as rider_picture_rom_files has it; used here as the end of the reward words
+D_001E74E0,effect_sprites_file,ROM: sprites of a race: coins bursts ghosts ice snow smoke glints READY GO GOAL; packed
+D_001EC0F0,course_0_sprites_file,ROM: the name of course 0 and the flat pictures only it has; packed
+D_001EC4A0,course_1_sprites_file,ROM: the name of course 1 and the flat pictures only it has; packed
+D_001EC810,course_2_sprites_file,ROM: the name of course 2 and the flat pictures only it has; packed
+D_001ECD00,course_3_sprites_file,ROM: the name of course 3 and the flat pictures only it has; packed
+D_001ED910,course_4_sprites_file,ROM: the name of course 4 and the flat pictures only it has; packed
+D_001EDC80,course_5_sprites_file,ROM: the name of course 5 and the flat pictures only it has; packed
+D_001EE060,course_6_sprites_file,ROM: the name of course 6 and the flat pictures only it has; packed
+D_001EEEA0,course_8_sprites_file,ROM: the name of course 8 and the flat pictures only it has; packed; course 7 has none
+D_001EF1D0,course_9_sprites_file,ROM: the name of course 9 and the flat pictures only it has; packed
+D_001EF530,board_designs_file,ROM: the designs painted on the boards; packed
+D_001F1A90,option_labels_file,ROM: sprites TRAINING and SHOT/ITEM DEMO and CHANGE LAP and SHOP or COINS ON COURSE and the arrows; packed
+D_001F2220,rider_0_motions_file,ROM: the motions of rider 0 as rider_motion_rom_files has it; used here as the end of the option labels
+D_00215BE0,figure_motions_file,ROM: the motions of the figures on the title and in the reward scene; packed
+D_0021D9D0,course_0_ground_file,ROM: the ground of course 0: its points triangles and cells; packed
+D_00222500,course_1_ground_file,ROM: the ground of course 1: its points triangles and cells; packed
+D_002274A0,course_2_ground_file,ROM: the ground of course 2: its points triangles and cells; packed
+D_0022AE50,course_3_ground_file,ROM: the ground of course 3: its points triangles and cells; packed
+D_002308E0,course_4_ground_file,ROM: the ground of course 4: its points triangles and cells; packed
+D_002349E0,course_5_ground_file,ROM: the ground of course 5: its points triangles and cells; packed
+D_0023A7D0,course_6_ground_file,ROM: the ground of course 6: its points triangles and cells; packed
+D_0023E9D0,course_7_ground_file,ROM: the ground of course 7: its points triangles and cells; packed
+D_0023FCC0,course_8_ground_file,ROM: the ground of course 8: its points triangles and cells; packed
+D_00241160,course_9_ground_file,ROM: the ground of course 9: its points triangles and cells; packed
+D_002427D0,small_letters_file,ROM: the small letters with the Rumble Pak sign and the corner marks; stays loaded; packed
+D_00243270,shot_sprites_file,ROM: sprites of the shots the rat face and the mark over a rider; packed
+D_00245A80,panel_sprites_file,ROM: sprites of the race panel and its end screens: places items digits faces words; packed
+D_0024C8E0,opening_scene_inputs_file,ROM: the recorded inputs of the opening scene; packed
+D_0024DBE0,demo_race_0_inputs_file,ROM: the recorded inputs of the first demo race as its table has it; used here as the end of the opening scene
+D_00275A90,wave_bank_file,ROM: the bank that describes the sounds; begins with the words N64 PtrTables; packed
+D_0027E290,waves_file,ROM: the sounds themselves; read piece by piece while they play
+D_00593D10,big_letters_file,ROM: the coloured alphabet 16 wide; packed
+D_00598A70,narrow_letters_file,ROM: the coloured alphabet 8 wide; packed
+D_0059AAA0,menu_windows_file,ROM: sprites of the menus: windows answers player frames cups and faces; packed
+D_0059DFE0,menu_background_file,ROM: the tiled picture that slides behind the menus; packed
+D_0059E7F0,menu_background_file_end,ROM: where the tiled picture behind the menus ends
+D_005A1ED0,main_menu_sprites_file,ROM: sprites of the main menu the course menu and the skill menu with a picture of every course; packed
+D_005C5320,main_menu_sprites_file_end,ROM: where the sprites of the main menu and the course menu end
+D_005CBA80,board_menu_sprites_file,ROM: sprites of the board menu: kinds levels and qualities; packed
+D_005CCD40,skill_menu_pictures_file,ROM: the big pictures of the skill menu; packed
+D_005D4280,shop_sprites_file,ROM: sprites of the board shop: entries board names the shop and its riders; packed
+D_005DAF30,snowflake_sprites_file,ROM: the large snowflakes and a sign BOARD SELECT; packed
+D_005DB9D0,title_sprites_file,ROM: sprites of the title: START LESSON OPTION and the makers; packed
+D_005DCBE0,title_background_file,ROM: the tiled picture of the title; packed
+D_005DFDD0,pak_notes_sprites_file,ROM: sprites of the screen with the notes on a pak: CHOOSE NOTE ERASE NOTE and frames; packed
+D_005E0350,pak_notes_background_file,ROM: the tiled picture behind the notes on a pak; packed
+D_005E0E40,second_logo_file,ROM: the second logo shown at the start; packed
+D_005E26E0,first_logo_file,ROM: the first logo shown at the start; packed
+D_005E34A0,ending_motions_file,ROM: the motions of the figures in the ending; packed
+D_00608560,ending_sprites_file,ROM: sprites of the ending: marks HELP notes the burger; packed
+D_00609AA0,ending_backdrop_file,ROM: the tiled picture both scrolling backdrops of the ending show; packed
+D_0060ECB0,ending_front_file,ROM: the tiled picture in front that comes down and goes up in the ending; packed
+D_0060F1A0,message_window_file,ROM: sprites of the windows with a text: frame A button digits and the choices after a lesson; packed
+D_0060F990,message_window_file_end,ROM: where the sprites of the windows with a text end
+D_02000000,copper_stand_dl,display list in segment 2: the reward stand with the copper cup and pass; reward_stand_model_file
+D_020006C8,silver_stand_dl,display list in segment 2: the reward stand with the silver cup and pass; reward_stand_model_file
+D_02000910,lift_seat_dl,display list in segment 2: the seat of the lift that takes a rider up on every course but 8; course_things_model_file
+D_02000D78,gold_stand_dl,display list in segment 2: the reward stand with the golden cup and pass; reward_stand_model_file
+D_02000E48,title_slope_dl,display list in segment 2: the slope behind the title; title_scenery_model_file
+D_02000E70,title_sky_dl,display list in segment 2: the sky behind the title; title_scenery_model_file
+D_02001678,gate_stand_dl,display list in segment 2: the stand of the lift gate; course_things_model_file
+D_02001730,gate_arm_dl,display list in segment 2: its arm; course_things_model_file
+D_02001810,gate_lamp_red_dl,display list in segment 2: its lamp red; course_things_model_file
+D_020018E8,gate_lamp_green_dl,display list in segment 2: its lamp green; course_things_model_file
+D_020019C0,snowman_dl,display list in segment 2: a snowman; course_things_model_file
+D_02001D00,penguin_dl,display list in segment 2: the penguin that walks to and fro; course_things_model_file
+D_02002208,fan_frame_dl,display list in segment 2: the frame of the fan on a board; course_things_model_file
+D_020023A8,fan_blades_dl,display list in segment 2: its blades; course_things_model_file
+D_02002490,parachute_dl,display list in segment 2: the parachute over a rider; course_things_model_file
+D_02002660,pan_dl,display list in segment 2: the pan that falls on a head; course_things_model_file
+D_020028F0,helicopter_body_dl,display list in segment 2: the helicopter without its rotor; course_things_model_file
+D_02002DB8,helicopter_rotor_dl,display list in segment 2: its rotor; course_things_model_file
+D_02003218,lift_basket_dl,display list in segment 2: the basket on a rope that does so on course 8; course_things_model_file
+D_02003538,back_paddle_dl,display list in segment 2: a red plate on a stick at a rider's back; not known to be drawn; course_things_model_file
+D_020035F8,bomb_blast_dl,display list in segment 2: the ball of fire of a bomb; course_things_model_file
+D_02003870,ice_block_dl,display list in segment 2: the block of ice around a rider; course_things_model_file
+D_02003A38,shot_box_dl,display list in segment 2: the red post and point inside a shot box; course_things_model_file
+D_02003AB8,item_box_dl,display list in segment 2: the blue post and point inside an item box; course_things_model_file
+D_020057D8,course_9_dl,display list in segment 2: all of course 9 that stands still; course_9_model_file
+D_020058A8,course_9_sky_dl,display list in segment 2: the sky of course 9; the reward scene shows it too; course_9_model_file
+D_02006430,course_7_dl,display list in segment 2: all of course 7 that stands still; course_7_model_file
+D_02006548,course_7_sky_dl,display list in segment 2: the sky of course 7; course_7_model_file
+D_020067B0,course_8_dl,display list in segment 2: all of course 8 that stands still; course_8_model_file
+D_02006880,course_8_sky_dl,display list in segment 2: the sky of course 8; course_8_model_file
+D_02008628,course_2_dl,display list in segment 2: all of course 2 that stands still; course_2_model_file
+D_02008790,course_2_sky_dl,display list in segment 2: the sky of course 2; course_2_model_file
+D_02008900,course_0_dl,display list in segment 2: all of course 0 that stands still; course_0_model_file
+D_020089E0,course_0_sky_dl,display list in segment 2: the sky of course 0; course_0_model_file
+D_02008D50,course_0_clouds_dl,display list in segment 2: the clouds in the sky of course 0; course_0_model_file
+D_02008E30,course_1_dl,display list in segment 2: all of course 1 that stands still; course_1_model_file
+D_02008F80,course_1_sky_dl,display list in segment 2: the sky of course 1; course_1_model_file
+D_0200B400,course_3_dl,display list in segment 2: all of course 3 that stands still; course_3_model_file
+D_0200B4E0,course_3_sky_dl,display list in segment 2: the sky of course 3; course_3_model_file
+D_0200B7B8,course_6_dl,display list in segment 2: all of course 6 that stands still; course_6_model_file
+D_0200B8C8,course_6_sky_dl,display list in segment 2: the sky of course 6; course_6_model_file
+D_0200BD48,course_4_dl,display list in segment 2: all of course 4 that stands still; course_4_model_file
+D_0200BF40,course_4_sky_dl,display list in segment 2: the sky of course 4; course_4_model_file
+D_0200C060,course_5_dl,display list in segment 2: all of course 5 that stands still; course_5_model_file
+D_0200C1C8,carousel_dl,display list in segment 2: the merry-go-round without its horses; course_4_model_file
+D_0200C238,course_5_sky_dl,display list in segment 2: the sky of course 5; course_5_model_file
+D_0200C6A0,carousel_first_horses_dl,display list in segment 2: the half of its horses that is drawn first; course_4_model_file
+D_0200C7A8,course_5_suns_dl,display list in segment 2: three pale discs in the sky of course 5; course_5_model_file
+D_0200C7D8,carousel_second_horses_dl,display list in segment 2: the other half; up when the first are down; course_4_model_file
+D_0200C910,bumper_dl,display list in segment 2: the spinning thing that throws riders back; course_4_model_file
+D_0200CC20,big_wheel_dl,display list in segment 2: the big wheel; course_4_model_file
+D_0200CE48,big_wheel_stand_dl,display list in segment 2: the stand of the big wheel; course_4_model_file
+D_0200CFB0,tipping_disc_dl,display list in segment 2: the ride with cabins on a disc that spins and tips; course_4_model_file
+D_0200D3A8,tipping_disc_pole_dl,display list in segment 2: the pole under it; course_4_model_file
+D_80000300,television_kind,"left by the boot code: 0 PAL, 1 NTSC, 2 MPAL"
+D_800B0DD0,rsp_boot_code,the signal processor's boot code
+D_800B0EA0,rsp_boot_code_end,where the boot code ends; the sound program starts at the same address
+D_800B0EA0,rsp_sound_program,"the signal processor's sound program, right after the boot code"
+D_800B1CC0,rsp_picture_program,the signal processor's picture program
+D_800B30F0,controller_ports,"the ports that hold a controller, a bit each"
+D_800B30F4,save_file_name,the game's file on the pak
+D_800B3104,save_file_ext,and its extension
+D_800B318C,title_second_demo,1 when the second demo is next
+D_800B3190,title_code_entered,1 when the secret code opened everything
+D_800B3194,title_code_step,"how far the code is entered, 255 wrong"
+D_800B31A0,pak_text_question,"by finding, does its text lead to a question"
+D_800B31A5,pak_text_next_step,by finding: the step a pak text leads to in the save screen; read only from finding 7 on; so the bytes used begin at 800B31AC right behind pak_text_question
+D_800B31B8,pak_window_places,x and y of the four windows
+D_800B31C8,new_game_race_times,"minutes, seconds, hundredths"
+D_800B3270,new_game_lap_times,"minutes, seconds, hundredths"
+D_800B3294,new_game_speed_times_course_9,speed game times of course 9 in a new game: minutes seconds hundredths
+D_800B32A4,new_game_speed_times,the same of the other courses: five for even and five for odd courses
+D_800B32C4,new_game_shot_counts,shot game hits in a new game: five for course 9 then five for the others
+D_800B32D0,new_game_points,the points a new game comes with
+D_800B3400,rider_row,the riders in the order they are shown
+D_800B340C,rider_voices,what each says when chosen
+D_800B3420,course_lists,"the courses in menu order, by how many are open"
+D_800B3462,course_shown_order,the courses in the order they are shown
+D_800B3478,skill_course_list,the speed and shoot games' courses
+D_800B3480,trick_course_list,the trick game's course
+D_800B3490,all_boards,the designs of all twelve boards
+D_800B349C,board_column_voices,what is said when a column is chosen
+D_800B34B0,board_prices,price of each board in G
+D_800B34E0,shop_page_colors,the board colours as they lie on the two pages
+D_800B3500,lesson_texts,what is told about each lesson
+D_800B4FB8,lesson_end_text,what is told after the last lesson
+D_800B5038,lesson_number_text,the word training and the lesson's number
+D_800B5050,lesson_names,the lessons' names
+D_800B51B6,lesson_name_x,where each lesson's name stands
+D_800B51D0,white_palette,"fifteen times white, for sprites that flash"
+D_800B51F0,tile_turns,how a tile is mirrored or turned
+D_800B5200,question_box_texts,the texts of the box that asks how many play
+D_800B5408,one_player_text,the line for one player
+D_800B541C,two_player_text,the line for two players
+D_800B5430,three_player_text,the line for three players
+D_800B5444,four_player_text,the line for four players
+D_800B5458,pak_window_texts,what the pak windows say
+D_800B5A14,pak_absent_text,said when there is no pak
+D_800B5A3C,pak_answer_sprites,the pictures of the answers
+D_800B5A70,rider_box_texts,the texts of the rider menu's box
+D_800B5B08,rider_gifts,each rider's gifts in half stars
+D_800B5B20,rider_ages,each rider's age
+D_800B5B30,rider_hand_sprites,the pictures of the players' hands
+D_800B5B50,mode_picture_tiles,the main menu's pictures as frames
+D_800B5C24,mode_texts,the text about each mode
+D_800B5F80,white_texture,16 by 8 of 4 bits
+D_800B5FC0,course_picture_tiles,the course menu's pictures as frames
+D_800B61AC,course_lengths,shown in the course menu
+D_800B61C0,course_difficulty,in half marks
+D_800B61CC,course_prizes,for the first three
+D_800B6210,course_texts,the text about each course
+D_800B67D8,slide_level_texts,the speed game's levels in words
+D_800B6934,snowmen_level_texts,the shoot game's levels in words
+D_800B6A54,halfpipe_level_texts,the trick game's levels in words
+D_800B6B34,skill_return_text,RETURN TO THE SKILL GAME SELECT SCREEN.
+D_800B6B88,start_game_text,START GAME
+D_800B6BE4,board_kind_texts,what each kind of board is like
+D_800B6DD0,select_board_level_text,SELECT BOARD LEVEL.
+D_800B6DFC,board_level_texts,the names of kinds and levels
+D_800B6EBC,special_board_texts,what each special board is like
+D_800B6FDC,shop_refusal_texts,not enough money or out of stock
+D_800B7040,selection_complete_text,SELECTION COMPLETE.
+D_800B706C,board_marks,"each board's three marks, 1 to 3"
+D_800B7084,board_list_layouts,"the list's measures for one, two and more players"
+D_800B70A8,board_list_places,where a list is when out and home
+D_800B70C0,board_marks_places,where the marks stand
+D_800B70D8,board_marks_number_places,where a player's number stands by the marks
+D_800B70F0,skill_menu_panel_tiles,tiles of the four panels
+D_800B7198,skill_menu_help_texts,"help text of each entry, 70 codes each"
+D_800B73F0,save_window_texts,"what the save window can say, 38 codes each"
+D_800B7986,save_window_choice_pictures,two choice pictures for each text
+D_800B79AC,save_window_title_text,DATA SAVE
+D_800B79C0,shop_menu_panel_tiles,tiles of the two panels
+D_800B7A14,shop_menu_texts,"what the shop says, 70 codes each"
+D_800B7CD0,shop_confirm_text,IS THIS OK
+D_800B7D00,shop_color_entry_pictures,picture of each colour's entry
+D_800B7D1C,shop_rider_tile_places,where the tiles of each rider's picture lie
+D_800B7E20,shop_rider_pictures,place and first tile of each rider's picture
+D_800B7E40,shop_color_spark_places,six places round the point the sparks fly from
+D_800B7E60,text_continue,the text CONTINUE?
+D_800B7E78,rumble_messages,"the Rumble Pak window's messages, 52 codes each"
+D_800B8018,text_not_used,the text NOT USED
+D_800B8030,text_no_entry,the text NO ENTRY
+D_800B8048,text_rumble_pak,the text RUMBLE PAK
+D_800B8070,text_are_you_sure,the text ARE YOU SURE?
+D_800B8090,text_could_not_erase,the text COULD NOT ERASE THE NOTE
+D_800B8100,held_item_corners,the held picture's four vertices
+D_800B8140,staff_roll_text,"the letters of each page, 0xFFFF ends a line"
+D_800B92D4,staff_roll_layout,lines on each page and where they stand
+D_800B9530,end_swing_mark_frames,"the swinging mark's pictures, to and fro"
+D_800B9538,end_drift_mark_frames,"the drifting mark's pictures, to and fro"
+D_800B9540,course_info,"a record for each course: length, lap length, last cell"
+D_800B9542,course_laps,the laps of each course: the second field of course_info
+D_800B9810,sine_table,"0x1000 sines, 1.0 is 0x8000"
+D_800BB810,level_scene_company,"the four who stand by, for each character"
+D_800BB830,demo_index,which recorded race the title shows next
+D_800BB834,demo_races,the five recorded races
+D_800BB890,scene_snapshot_frames,when the riders are put into the next kept state
+D_800BB8B0,scene_shot_frames,when the camera cuts
+D_800BB8DC,scene_shots,the camera shots in turn
+D_800BB8F4,scene_snapshots,"the kept states, for each rider"
+D_800D3C00,lesson_runs,the course and the inputs of each shown lesson
+D_800D3C90,lesson_lengths,how many frames each shown lesson runs
+D_800D3CB0,figure_part_lists,"the parts' display lists, by rider"
+D_800D3EE4,figure_standing_poses,the riders' standing poses
+D_800D3F00,random_table,256 bytes read in a ring
+D_800D4000,random_place,the place outside the race
+D_800D4004,random_course_place,the place for the course
+D_800D4010,unpack_heaviest,first node of the list
+D_800D4014,unpack_lightest,last node of the list
+D_800D4018,unpack_waiting,how many nodes the list has
+D_800D4020,rider_model_rom_files,"where the models are in the ROM, by rider"
+D_800D4050,rider_picture_rom_files,"where the pictures are in the ROM, by rider"
+D_800D4080,rider_motion_rom_files,"where the motions are in the ROM, by rider"
+D_800D40B0,dark_palette,a palette of one colour for sprites that cannot be chosen
+D_800D40D0,arc_tangents,the angle of each slope from 0 to 1 in 640 steps
+D_800D45E0,shot_square,the square a shot is drawn on
+D_800D4620,rock_square,the square a rock is drawn on
+D_800D46D0,course_ground_kinds,"per course, a ground's number to what it is"
+D_800D46F8,ground_images,the picture of each kind of ground's snow or dirt
+D_800D4708,track_shapes,"four flat squares, each larger"
+D_800D4808,track_growth_slow,"which shape a track has at each step, laid at low speed"
+D_800D4814,track_growth_middle,the same at middle speed
+D_800D4820,track_growth_fast,the same at high speed
+D_800D4830,hit_burst_square,the square a burst is drawn on
+D_800D4870,burst_images,the first picture of each kind of burst
+D_800D4878,puff_setup_dl,sets the drawing of a fading puff up; for the trail of a shot and the specks of a landing
+D_800D48A8,muzzle_flash_square,the square the flash of a shot is drawn on
+D_800D48E8,landing_speck_square,the square a speck of a landing is drawn on
+D_800D4928,speck_directions,the sixteen directions a landing's specks take
+D_800D4968,speck_start,from the rider to where a speck starts
+D_800D4974,speck_speed,a speck's speed before it is turned
+D_800D4980,smoke_square,the square a puff of smoke is drawn on
+D_800D49C0,trick_glint_square,the square a glint at the board is drawn on
+D_800D4A00,second_glint_square,the same for the glints in the second colour
+D_800D4A40,item_guide_text,Use the stick and press A
+D_800D54E8,shot_icons,the pictures of the five shots
+D_800D54F0,item_icons,the pictures of the six items
+D_800D54F8,item_guide_above,for each choice the one above it
+D_800D5508,item_guide_below,for each choice the one below it
+D_800D5518,item_guide_left,for each choice the one to its left
+D_800D5528,item_guide_right,for each choice the one to its right
+D_800D5538,item_descriptions,what each shot and item does
+D_800D5568,item_titles,the names of the shots and items
+D_800D5598,ghost_notice_text,Unable to make this data into a ghost
+D_800D55E8,versus_settings_text,Change the settings in multiplayer
+D_800D5630,lap_select_text,Select number of laps and press A
+D_800D5704,lap_texts,"1 lap, 2 laps and on, by number"
+D_800D5730,reward_front_motions,"per character, how the front rider moves"
+D_800D5738,reward_front_voices,"per character, the sound of its voice"
+D_800D5744,reward_row_motions,"per character, how a rider of the row moves"
+D_800D5748,reward_row_places,how far to the side each rider of the row stands
+D_800D5760,overhead_mark_square,the square the mark over a rider is drawn on
+D_800D57A0,twinkle_images,the pictures of the title's twinkle in their order
+D_800D57B0,twinkle_places,where the twinkle stands
+D_800D57B4,course_name_images,"per course, the first of the two halves of its name"
+D_800D57C8,reward_title_square,the wide square the word CONGRATULATIONS is drawn on
+D_800D5808,title_shine_palettes,the palettes that run through the reward scene's title
+D_800D581C,reward_line_palettes,the palettes the end of the line flickers in
+D_800D5C50,still_board_corners,"by course, four corners to a picture"
+D_800D5C6C,still_boards,"by course, picture and place, ended by -1"
+D_800D5C88,leaping_sprite_corners,four corners
+D_800D5CC8,leaping_sprite_places,where each one leaps from
+D_800D5CF0,blinking_board_corners,four corners for all of them
+D_800D5D30,blinking_board_pictures,the first of the two pictures of each kind
+D_800D5FC8,blinking_boards,"by course, kind and place, ended by -1"
+D_800D5FF0,scrolling_strips,"display list, picture, late flag and noise of each"
+D_800D6030,scrolling_strip_noise_places,where each noise is heard
+D_800D6050,race_prizes,"by course, then by place"
+D_800D60A0,circling_ghost_corners,four corners
+D_800D60E0,circling_ghost_setup_dl,sets the drawing of a Ghost up
+D_800D6110,circling_star_place,where on its circle a star starts
+D_800D6120,piece_corners,four corners of a flying piece
+D_800D6160,piece_ice_setup_dl,sets the drawing of a piece of ice up
+D_800D6190,piece_snow_setup_dl,sets the drawing of a piece of snow up
+D_800D61C0,piece_speeds,the way each of the eight pieces flies
+D_800D6220,merry_go_round_places,where the merry-go-rounds stand
+D_800D6230,dizzy_star_corners,four corners of a dizzy star
+D_800D6270,cutout_setup_dl,sets the drawing of a flat cut-out picture up
+D_800D62A0,dizzy_star_center,the middle of the head seen from the body
+D_800D62AC,bumper_places,where the bumpers stand
+D_800D6324,big_wheel_hub,the wheel's hub seen from its stand
+D_800D6330,big_wheel_places,where the wheels stand
+D_800D633C,big_wheel_facings,the way the wheels face
+D_800D6340,tipping_disc_places,where the discs stand
+D_800D6350,gate_sign_corners,the sign's corners on each gate
+D_800D63D0,snowflake_corners,the triangle of a snowflake
+D_800D6400,goal_gate_models,"by course: two models for each gate, the second for the last lap"
+D_800D64A0,rat_face_corners,a low and a high square for the rat face
+D_800D6520,rat_face_script,"time, flags and picture of each step"
+D_800D693C,course_fan_lists,the fans of each course
+D_800D6968,course_fan_corners,four corners of a fan's picture
+D_800D69A8,start_signal_corners,two squares one over the other
+D_800D761C,target_snowman_lists,the snowmen of each course
+D_800D7754,placed_model_lists,the lists of standing models
+D_800D91E8,coin_lists,the coins of each course
+D_800D9210,coin_corners,the corners of a coin
+D_800D92D0,boulder_places,places boulders are thrown from
+D_800D92D8,item_box_corners,the corners of a sign and an item box
+D_800D9498,item_box_shots,what a box of kind 0 sells by place in the race
+D_800D94D8,item_box_items,what a box of kind 1 sells by place in the race
+D_800D9518,item_box_places,"place, turn and kind of each item box"
+D_800D9BD8,box_piece_speeds,how each piece of a box flies off
+D_800D9C40,standing_sprite_corners,four corners for each kind of standing picture
+D_800D9D00,flat_drawing_begin,sets the drawing up for flat pictures
+D_800D9D40,flat_drawing_end,sets the drawing back after flat pictures
+D_800DA0B8,standing_sprite_lists,the standing pictures of each course
+D_800DA1C0,thing_models,the display list of each model
+D_800DA73C,course_model_lists,the models of each course
+D_800DA764,gate_places,place and turn of each course's gate
+D_800DA804,water_surfaces,a record for each flowing surface
+D_800DA840,slab_places,a record for each tilted slab
+D_800DA880,camera_mode_starts,what starts each camera mode
+D_800DA900,camera_goal_turns,turns tried around a rider at the goal
+D_800DA914,camera_goal_eighths,the eighth of the circle each turn lies in
+D_800DA91C,camera_slides,a record for each slide of the camera
+D_800DAA3C,camera_shots,the planned shots of the camera
+D_800DABB0,music_wave_key_table,the key each wave was recorded at; music_wave_keys points here
+D_800DACAC,music_wave_detune_table,what the pitch of each wave is off by; music_wave_detunes points here
+D_800DB8FC,effect_track_table,the track of each sound effect; effect_tracks points here
+D_800DBAAC,effect_priority_table,the priority of each sound effect; music_effect_priorities points here
+D_800DBC5C,song_table,where each song lies in the cartridge
+D_800DBCAC,ending_song_entry,the entry of song 10 in song_table: the song of the ending which plays louder
+D_800DBCF4,course_songs,the song of each course
+D_800DC490,replay_moments,the moments to show again by course
+D_800DC4C0,last_course_won,the last course was won just now
+D_800DC4C4,computer_characters,the characters computer riders take by course
+D_800DC58C,computer_boards,board and design of each computer rider by course
+D_800DC5B4,computer_fire_chances,by course: how likely of 256 a computer rider uses a shot or an item when his wait is over
+D_800DC5C0,replay_cuts,the frame of each cut of the replay
+D_800DC5E0,board_strengths,a board's share of the strengths
+D_800DC6F0,character_strengths,a character's share of the strengths
+D_800DC770,board_strengths_staged,the same in the staged scenes
+D_800DC880,character_strengths_staged,the same in the staged scenes
+D_800DC8F0,shot_pictures,the panel's first picture for each shot
+D_800DC8F8,item_pictures,the panel's picture for each item
+D_800DC900,speed_game_targets,target time by course
+D_800DC928,shot_game_limits,time limit by course
+D_800DC950,trick_game_limit,the trick game's time limit
+D_800DC954,marker_pictures,six pictures for each rider's marker
+D_800DC99C,marker_palettes,the palette of each rider's marker when lit
+D_800DDE74,lane_offsets,side offset of each cell by course and lane
+D_800DE030,computer_marks,where computer riders have something to do by course
+D_800DE058,computer_plans_player_first,plans when the player is first
+D_800DE05C,computer_plans_player_second,plans when the player is second
+D_800DE060,computer_plans_player_third,plans when the player is third
+D_800DE064,computer_plans_player_fourth,plans when the player is fourth
+D_800DE070,shadow_setup_dl,display list that sets the drawing of shadows up
+D_800DE098,board_dls,display list of each board
+D_800DE0D4,board_clear_dls,display list of each see-through board
+D_800DE110,rider_hips_dls,by character: display list of the hips (joint 1)
+D_800DE128,rider_right_thigh_dls,by character: display list of the right thigh (joint 2)
+D_800DE140,rider_right_shin_dls,by character: display list of the right shin (joint 3)
+D_800DE158,rider_left_thigh_dls,by character: display list of the left thigh (joint 4)
+D_800DE170,rider_left_shin_dls,by character: display list of the left shin (joint 5)
+D_800DE188,rider_torso_dls,by character: display list of the torso (joint 6)
+D_800DE1A0,rider_head_dls,by character: display list of the head (joint 7)
+D_800DE1B8,rider_right_arm_dls,by character: display list of the right upper arm (joint 8)
+D_800DE1D0,rider_right_hand_dls,by character: display list of the right forearm and hand (joint 9)
+D_800DE1E8,rider_left_arm_dls,by character: display list of the left upper arm (joint 10)
+D_800DE200,rider_left_hand_dls,by character: display list of the left forearm and hand (joint 11)
+D_800DE218,rider_right_boot_dls,by character: display list of the right boot (joint 12)
+D_800DE230,rider_left_boot_dls,by character: display list of the left boot (joint 13)
+D_800DE248,rider_hips_clear_dls,by character: display list of the hips of a see-through rider (joint 1)
+D_800DE260,rider_right_thigh_clear_dls,by character: display list of the right thigh of a see-through rider (joint 2)
+D_800DE278,rider_right_shin_clear_dls,by character: display list of the right shin of a see-through rider (joint 3)
+D_800DE290,rider_left_thigh_clear_dls,by character: display list of the left thigh of a see-through rider (joint 4)
+D_800DE2A8,rider_left_shin_clear_dls,by character: display list of the left shin of a see-through rider (joint 5)
+D_800DE2C0,rider_torso_clear_dls,by character: display list of the torso of a see-through rider (joint 6)
+D_800DE2D8,rider_head_clear_dls,by character: display list of the head of a see-through rider (joint 7)
+D_800DE2F0,rider_right_arm_clear_dls,by character: display list of the right upper arm of a see-through rider (joint 8)
+D_800DE308,rider_right_hand_clear_dls,by character: display list of the right forearm and hand of a see-through rider (joint 9)
+D_800DE320,rider_left_arm_clear_dls,by character: display list of the left upper arm of a see-through rider (joint 10)
+D_800DE338,rider_left_hand_clear_dls,by character: display list of the left forearm and hand of a see-through rider (joint 11)
+D_800DE350,rider_right_boot_clear_dls,by character: display list of the right boot of a see-through rider (joint 12)
+D_800DE368,rider_left_boot_clear_dls,by character: display list of the left boot of a see-through rider (joint 13)
+D_800DE380,joint_counts,each character's count of joints
+D_800DE3A8,joint_parents,what each joint hangs on
+D_800DE3C4,joint_mirrors,each joint's twin on the other side
+D_800DE530,joint_places,where each joint sits
+D_800DE550,rumble_steady,rumble pattern 0: every frame
+D_800DE560,rumble_slow_beat,rumble pattern 1: one frame in four
+D_800DE570,rumble_double_beat,rumble pattern 2: two frames in six
+D_800DE578,rumble_fast_beat,rumble pattern 3: every other frame
+D_800DE590,stick_run_character_0_trick_9,character 0: the turns of the stick for trick 9: right left right left
+D_800DE5A0,stick_run_character_0_trick_18,character 0: the turns of the stick for trick 18: up down up
+D_800DE5AC,stick_run_character_0_trick_19,character 0: the turns of the stick for trick 19: left right
+D_800DE5B4,stick_run_character_0_trick_20,character 0: the turns of the stick for trick 20: left up right
+D_800DE5C0,stick_run_character_1_trick_10,character 1: the turns of the stick for trick 10: left right left right
+D_800DE5D0,stick_run_character_1_trick_11,character 1: the turns of the stick for trick 11: up down left
+D_800DE5DC,stick_run_character_1_trick_12,character 1: the turns of the stick for trick 12: left right up down
+D_800DE5EC,stick_run_character_1_trick_21,character 1: the turns of the stick for trick 21: left right
+D_800DE5F4,stick_run_character_1_trick_22,character 1: the turns of the stick for trick 22: up-left up-right
+D_800DE5FC,stick_run_character_1_trick_23,character 1: the turns of the stick for trick 23: left up right down
+D_800DE60C,stick_run_character_2_trick_13,character 2: the turns of the stick for trick 13: left right left right
+D_800DE61C,stick_run_character_2_trick_14,character 2: the turns of the stick for trick 14: down up left
+D_800DE628,stick_run_character_2_trick_24,character 2: the turns of the stick for trick 24: left right
+D_800DE630,stick_run_character_2_trick_25,character 2: the turns of the stick for trick 25: up down up down
+D_800DE640,stick_run_character_2_trick_26,character 2: the turns of the stick for trick 26: 17 ways round and round from down to down
+D_800DE684,stick_run_character_3_trick_15,character 3: the turns of the stick for trick 15: up down up down left
+D_800DE698,stick_run_character_3_trick_27,character 3: the turns of the stick for trick 27: left right
+D_800DE6A0,stick_run_character_3_trick_28,character 3: the turns of the stick for trick 28: left right up down
+D_800DE6B0,stick_run_character_3_trick_29,character 3: the turns of the stick for trick 29: up down left right up down
+D_800DE6C8,stick_run_character_4_trick_16,character 4: the turns of the stick for trick 16: 9 ways round and round from up to up
+D_800DE6EC,stick_run_character_4_trick_30,character 4: the turns of the stick for trick 30: right left right
+D_800DE6F8,stick_run_character_4_trick_31,character 4: the turns of the stick for trick 31: left right left right
+D_800DE708,stick_run_character_5_trick_17,character 5: the turns of the stick for trick 17: left up right down
+D_800DE718,stick_run_character_5_trick_32,character 5: the turns of the stick for trick 32: right left right
+D_800DE724,stick_run_character_5_trick_33,character 5: the turns of the stick for trick 33: 17 ways round and round from right to right
+D_800DE768,stick_run_character_5_trick_34,character 5: the turns of the stick for trick 34: 17 ways round and round from up to up
+D_800DE7B0,board_points,points of the board that are tried against the ground
+D_800DE84C,voice_trick_sounds,shout 0: two sounds for each character; at tricks 1 to 4 and a high jump
+D_800DE864,voice_big_trick_sounds,shout 1: two for each character; at the tricks from 5 on
+D_800DE87C,voice_hurt_sounds,shouts 2 and 3: two for each character; at a fall or a hit
+D_800DE894,voice_slide_sounds,shout 4: one for each character; at sliding out of control
+D_800DE8A0,voice_hit_other_sounds,shout 5: one for each character; when his shot or item struck another
+D_800DE8AC,voice_goal_sounds,shout 6: one for each character; in his joy past the goal
+D_800DE8B8,voice_landed_sounds,shout 7: one for each character; after a big trick or one with a grab has landed
+D_800DE8D0,trick_coins,coins for a trick by its kind
+D_800DE8F0,grab_coins,coins for a grab alone by its kind
+D_800DE904,trick_grab_coins,coins for a grab in a trick by its kind
+D_800DE918,staged_places,place path and heading of each rider in a staged scene
+D_800DEBD8,rider_states,what a rider does by its state
+D_800DECC0,place_speed_gain,speed gained by place in the race
+D_800DECD0,jump_parts,the two parts of getting ready to jump
+D_800DECD8,grab_steps,the four steps of a grab
+D_800DECE8,lift_steps,the steps of the lift
+D_800DED08,goal_steps,the steps past the goal
+D_800DED18,goal_joy_routines,by character
+D_800DED30,goal_gloom_routines,by character
+D_800DED48,ground_routines,what the ground does in each state
+D_800DEE30,xform_identity,a transform that changes nothing
+D_800DEE50,mtx_identity,a matrix that changes nothing
+D_800DEE90,unit_matrix,the matrix that changes nothing
+D_800DEED0,draw_wait,frames left to wait before the next is drawn
+D_800DEED4,draw_wait_length,frames to wait between two pictures
+D_800DEED8,stick_curve,the stick's reading made even
+D_800DEF10,screen_fades_white,"1: the screen fades to white, 0: to black"
+D_800DEF14,screen_dark,"how dark the screen is, 0 to 255"
+D_800DEF18,screen_viewport,the whole screen
+D_800DEF28,scene_dl,settings for a scene
+D_800DEF90,background_dl,settings for a far background
+D_800DEFF8,flat_dl,settings for flat pictures; also ends a fade
+D_800DF098,fade_dl,settings for a fade
+D_800DF140,fog_start,"where the fog begins, of 1000"
+D_800DF144,first_frame,1 until the first frame is built
+D_800DF150,retrace_count,"retraces, 12 bits"
+D_800DF154,picture_stop_result,"1 the picture was stopped for the sound, 2 it was done before"
+D_800DF158,picture_stop_asked,the picture has been told to stop
+D_800DF15C,frames_since_reset,frames since the reset button
+D_800DF160,music_commands,"the player's commands, 0x80 and up"
+D_800DF204,velocity_curve,a note's velocity made even to the ear
+D_800DF290,sound_frame_count,frames of sound made
+D_800DF294,wave_reads,reads under way
+D_800DF298,sound_list_next,which command list is next
+D_800DF29C,sound_thread_made,the thread has been made
+D_800DF2A0,sound_last_piece,the last piece of sound that was made
+D_800DF2A4,sound_first_time,1 and never changed: keeps the check for a dry output from doing anything
+D_800DF340,video_modes,the system's table of video modes
+D_800E1F00,rsp_sound_data,the sound program's data
+D_800E21C0,rsp_picture_data,the picture program's data
+D_800E29C0,controller_count,how many controllers are plugged in
+D_800E29C8,controllers_thread,the thread that talks to the controllers
+D_800E4B78,controllers_commands,the thread's queue of commands
+D_800E4B90,controllers_command_messages,room of controllers_commands
+D_800E4BB0,controllers_replies,the thread's queue of replies
+D_800E4BC8,controllers_reply_message,room of controllers_replies
+D_800E4BD0,controllers_events,the controller port's queue of events
+D_800E4BE8,controllers_event_message,room of controllers_events
+D_800E4BEC,controllers_answer,the message every answer of the controllers' thread points at; its kind is 9
+D_800E4BEE,controllers_reading,a reading was asked for
+D_800E4BF0,controllers_status,what each port holds
+D_800E4C00,controllers_new_pads,the sticks as just read
+D_800E4C18,controllers_pads,the last good reading
+D_800E4C30,save_file_numbers,each pak's file number of the game
+D_800E4C40,controller_paks,the library's record of each pak
+D_800E4DE0,rumble_paks,the library's record of each Rumble Pak
+D_800E4F80,save_file_state,the file looked for
+D_800EC898,rumble_errors,what became of each Rumble Pak
+D_800EC8A8,rumble_wanted,rumble this frame
+D_800EC8B0,rumble_on,rumble is on
+D_800EC8B4,pad_has_rumble,"for each pad, 1 when it holds a Rumble Pak"
+D_800EC8B8,controllers_thread_arg,handed to the controllers' thread; nothing sets it
+D_800EC9C0,board_menu_leave_frames,frames since all had chosen
+D_800EC9C1,choice_blink,1 to 7 after a choice
+D_800EC9C2,menu_mode,the mode chosen in the main menu
+D_800EC9C4,view_now,the view being worked on
+D_800EC9C8,pak_findings,what each pad's pak is found to be
+D_800EC9D0,menu_question_step,which answer or level the cursor is on
+D_800EC9D8,pak_tries,failed tries
+D_800EC9DC,game_menu_unread_mark,set to 0 by the main menu and never read
+D_800EC9DD,skill_course_menu,1: the course menu is a skill game's
+D_800EC9E0,pak_done,1 when the pad is done with
+D_800EC9E4,pak_all_done_frames,frames since every pad was done with; the pak screen goes on at 5
+D_800EC9E5,rider_menu_files_loaded,1: the rider menu follows the question how many play and need not load its files; 0 after the board menu
+D_800EC9E6,shop_menu_choice,entry the cursor is on in the shop's menu
+D_800EC9F0,save_records,the records and what else is kept
+D_800EC9F8,save_prize_records,by course: the most coins from one race; the PRIZE RECORD of the first save
+D_800ECA24,best_places,the best place on each course
+D_800ECA2F,board_colors,"colour of each board, -1 when not owned"
+D_800F42C7,special_board_bits,"the special boards won, and which were told"
+D_8010ADD0,rumble_order,what the screen and the Rumble Pak window tell each other
+D_8010ADDC,menu_object_a,a menu's own object: the cursor of the course menu and others elsewhere
+D_8010ADE0,menu_object_b,a menu's own object: the course text or the boards in view
+D_8010ADE4,menu_object_c,a menu's own object: the first picture or the boards that come next
+D_8010ADE8,board_levels_object,the levels of the board chosen
+D_8010ADEC,chosen_marks_object,the object with the marks on the riders chosen; set and never read
+D_8010ADF0,menu_hold_frames,how long an arrow has been held
+D_8010ADF8,menu_cancelled,1: left with B
+D_8010ADF9,extra_courses,courses open beyond the six
+D_8010ADFA,rumble_pads,"pads with a Rumble Pak, a bit each"
+D_8010AE00,pak_check_menu,what the pak screen and its objects tell each other
+D_8010AE04,pak_panels_state,whether the panels of the pak screen are in place; a field of pak_check_menu
+D_8010AE38,pak_window_x,where the windows lie
+D_8010AE40,pak_window_y,where the windows lie
+D_8010AE50,rider_menu,states the rider menu's parts share
+D_8010AE64,menu_places,each player's place in the row or list
+D_8010AE68,riders_shared,two players may have the same rider
+D_8010AE70,mode_menu,states the main menu's parts share
+D_8010AE80,course_count,how many courses the list has
+D_8010AE88,course_menu,states the course menu's parts share
+D_8010AE90,course_list,the list of courses on show
+D_8010AEA0,has_special_board,"by player, 1 when he owns a special board"
+D_8010AEA4,board_flash_frames,"by player, frames since the levels began to open"
+D_8010AEA8,board_level_text_on,"1: the text is on the level, not on the kind"
+D_8010AEAC,board_first_level,"by player, the level the cursor starts on"
+D_8010AEB0,board_menu_left,a player left the choosing of boards
+D_8010AEB8,board_column_owned,"by player, he owns a board of the column"
+D_8010AEC8,board_special_owned,by player: 4 when he owns a special board; else 0
+D_8010AECC,board_scroll_step,"by player, 0 still, odd while the list moves"
+D_8010AED0,board_design_tried,"the design to show instead, from 1"
+D_8010AED8,board_list_unread_offset,by player: set to 0 with board_list_offset and never read
+D_8010AEE8,board_list_offset,how far the list still has to move
+D_8010AEF8,board_list,"by player, the boards in the list"
+D_8010AF08,special_boards,"by player, the special boards he owns"
+D_8010AF18,board_menu,states the board menu's parts share
+D_8010AF40,shop_menu_cursor_state,"the cursor's state, set at a pick"
+D_8010AF41,shop_color_list_state,state of the list of colours
+D_8010AF50,skill_menu_cursor_brightness,"the cursor's brightness, set at a pick"
+D_8010AF52,skill_menu_cursor_state,"the cursor's state, set at a pick"
+D_8010AF60,save_window_words_state,state of the words in the save window
+D_8010AF62,save_window_words_brightness,their brightness
+D_8010AF64,save_window_words_next,what to say when they have faded out
+D_8010AF66,save_window_answer,what the pick asks the window to say
+D_8010AF70,shop_welcome_said,the shop has said welcome
+D_8010AF71,shop_greeting_due,the shop's second greeting is due
+D_8010AF72,shop_color_cursor,entry the cursor is on in the list of colours
+D_8010AF73,shop_color_page,page of the list of colours
+D_8010AF74,shop_color_cursor_hidden,the cursor of the list is not drawn
+D_8010AF76,paint_view_height,how high the second view still is
+D_8010AF80,continue_order,what the screen tells the CONTINUE? window
+D_8010AF90,pak_screen,where the player is on the pak screen
+D_8010AF96,erase_failed_state,the state of the erase-failed window
+D_8010AF98,pak_notes,the state of each note on the pak
+D_8010AFA0,pak_note_list,"the pak's notes, by number"
+D_8010B198,pak_free_bytes,the pak's free bytes
+D_8010B19C,pak_free_notes,the notes that can still be made on the pak
+D_8010B1A0,ending_unread_count,set to 0 by the ending and never read
+D_8010B1A2,ending_step,how far the ending's script has got
+D_8010B1A4,ending_relay_turn,whose turn it is in the relay
+D_8010B1A5,backdrop_speed,points a frame
+D_8010B1A6,backdrop_scroll,where the first backdrop has got to
+D_8010B1A8,end_trail_off,"takes the trail away, by rider"
+D_8010B1B0,orbit_view_shift,how far the camera stands off the axis
+D_8010B1C0,ending_held_item,the thing the riders pass around
+D_8010B1D0,backdrop_run_out_time,frames the first backdrop moved to its end
+D_8010B1E0,scene_view_height,how far the scene's view has opened
+D_8010B1E1,scene_fade_step,"what the scene's fade grows by, 0 before the end"
+D_8010B1F0,menu_answer,what was chosen in the open menu or lesson
+D_8010B200,flat_run,a run with the inputs of a frame side by side
+D_8010E180,packed_run,a run packed into words
+D_80110180,block_list,head of the blocks in use
+D_80110198,block_records,the 80 block records
+D_801107D8,block_record_stack,"the records, those in use first"
+D_80110918,blocks_used,how many records are in use
+D_8011091C,blocks_end,the end of the highest block
+D_80110920,pack_header,the header of the file being unpacked
+D_80110928,unpack_nodes,the nodes of the code's tree
+D_80112128,unpack_node_count,nodes made
+D_80112130,loaded_blocks,the memory block of every loaded file by its slot
+D_8011213E,pak_run_tape,the memory of the run read from a pak
+D_80112144,course_things_model_block,loaded_blocks 10: the models every course uses; the fan is drawn from it
+D_80112146,course_things_pictures_block,loaded_blocks 11: the pictures on the models every course uses
+D_8011215C,rider_motion_files,each rider's animation file
+D_80112172,menu_sprites_block,loaded_blocks 33: the main sprites of a menu; here those of the ending
+D_8011217C,background_block,loaded_blocks 38: the tiled picture behind a menu; here the backdrop of the ending
+D_8011217E,ending_front_block,loaded_blocks 39: here the tiled picture in front in the ending
+D_80112186,run_tape,the memory of the run being recorded
+D_801121B0,small_letters_palette,the palette the small letters have loaded
+D_801121B2,small_letters_missing,0 once this frame has loaded the small letters
+D_801121B4,small_letters_palettes,where the small letters' palettes lie
+D_801121B8,draw_queue_next,the first free word of the notes' heap
+D_801121BC,matrix_heap_next,the first free word of this frame's matrix heap
+D_801121C0,matrix_heap_start,where this frame's matrix heap starts
+D_801121D0,track_lists,"per picture, the strips of tracks to draw this frame"
+D_801121E0,cameras,one for each view
+D_8011228C,camera_shown,the shown mark in each of the four cameras: 0xB0 bytes apart from the first camera's
+D_801124A0,current_camera,the camera being run
+D_801124B0,views,the four views on the screen
+D_801124B8,first_view_fade,how black the first view is; a field of views
+D_80112780,object_list_head,its next is the first object
+D_80112898,object_pool,all the objects there are
+D_801214D8,object_free_stack,the free objects
+D_80121838,object_free_count,how many objects are free
+D_8012183A,object_budget_0,how many more objects may be made from pool 0: for everything not counted elsewhere
+D_8012183C,object_budget_6,how many more objects may be made from pool 6: signs and panels in a player's view
+D_8012183E,object_budget_5,how many more objects may be made from pool 5: for short effects such as bursts and flashes
+D_80121840,object_budget_1,how many more objects may be made from pool 1: for the shots of the first rider and in the skill games all of them
+D_80121842,object_budget_2,how many more objects may be made from pool 2: for the shots of the second rider
+D_80121844,object_budget_3,how many more objects may be made from pool 3: for the shots of the third rider
+D_80121846,object_budget_4,how many more objects may be made from pool 4: for the shots of the fourth rider
+D_80121848,object_running,the object being run
+D_80121850,song_request,"1 start, 2 stop"
+D_80121854,song_request_arg,which song or how slowly to stop
+D_80121858,song_handle,the handle of the song that plays
+D_8012185C,song_halted,the song was told to stop
+D_80121860,voices,the sounds that play
+D_80121930,voice_first,the voice of the highest priority
+D_80121934,voice_last,the voice of the lowest priority
+D_80121938,sound_requests,this frame's sounds at places
+D_8012193C,voice_free_count,how many voices are free
+D_80121940,voice_free_stack,the free voices
+D_80121974,song_wanted,the song asked for last
+D_80121978,sound_queue,the sounds that wait for their turn
+D_80121AF8,sound_queue_head,the next place to fill
+D_80121AFC,sound_queue_tail,the next place to take
+D_80121B00,sound_next_full,a sound was taken from the queue and not yet played
+D_80121B01,sound_next,the sound taken from the queue
+D_80121B02,sound_next_volume,its volume
+D_80121B03,sound_next_pan,its side
+D_80121B04,sound_next_priority,its priority
+D_80121B05,sound_next_spare,last byte of the sound taken from the queue; always 0
+D_80121B08,rider_second_sounds,handle of each rider's second sound
+D_80121B18,rider_first_sounds,handle of each rider's lasting sound
+D_80121B28,rider_first_sound_ids,which sound the lasting one is
+D_80121B30,place_sound,handle of the one lasting sound of a place
+D_80121B40,camera_fixed_x,where the standing camera is
+D_80121B44,camera_fixed_y,where the standing camera is
+D_80121B48,camera_fixed_z,where the standing camera is
+D_80121B50,course,the course being played or chosen
+D_80121B52,lap_count,how many laps the race has
+D_80121B54,rider_count,how many ride
+D_80121B55,player_count,how many play
+D_80121B56,race_paused,the race stands still
+D_80121B57,pause_choice,"0 go on, 1 leave, 2 again"
+D_80121B58,replay_on,the replay is running
+D_80121B59,opening_scene_on,1 while the opening scene is shown
+D_80121B5A,lesson_tried,"the tried lesson, 1 to 9, or 0"
+D_80121B5B,lesson_shown,the lesson or staged scene being shown
+D_80121B5C,lift_turn_next,the number the next rider at the lift gets; counts down from 100
+D_80121B5E,skill_game,the skill game chosen
+D_80121B5F,result_kind,"1 a good result, 2 a bad one"
+D_80121B60,result_player,"the player with a good result from 1, or 0"
+D_80121B61,result_best,1 the best time; -1 when its run was kept
+D_80121B70,panel_kind,which race panel is shown
+D_80121B72,coin_frame,"the turning coin, 0 to 11"
+D_80121B74,clock_up,the clock that counts up
+D_80121B78,clock_down,the clock that counts down
+D_80121B7C,lap_time,the time taken at the end of the lap
+D_80121B80,lap_timed,the lap's time was taken
+D_80121B81,time_up,the time is up
+D_80121B90,ground_points,the points of the ground
+D_80121B94,ground_triangles,the triangles of the ground
+D_80121B98,ground_cells,the cells of the ground
+D_80121B9C,segment_sine,sine of the segment looked at
+D_80121BA0,segment_cosine,cosine of the segment looked at
+D_80121BA8,wall_place_x,the place seen from one end of the wall
+D_80121BB0,wall_place_z,the place seen from one end of the wall
+D_80121BB4,wall_x,the wall from one end to the other
+D_80121BBC,wall_z,the wall from one end to the other
+D_80121BC0,pushed_x,the place as the walls push it
+D_80121BC8,pushed_z,the place as the walls push it
+D_80121BD0,blend_places,the places of the two frames being blended
+D_80121C00,blend_turns,the turns of the two frames being blended
+D_80121D50,hit_asked,the hit that wins this frame or 0
+D_80121D54,hit_way,the way the rider was pushed
+D_80121D58,hit_force,half of how hard he was pushed
+D_80121D5C,hit_push_x,the push itself
+D_80121D60,hit_push_z,the push itself
+D_80121D70,race_order,the riders from first to last
+D_80121D80,riders,the records of the four riders
+D_801222F2,course_fan_count,how many fans the course has
+D_801222F4,first_rider_targets_hit,"snowmen the first rider has shot down, his targets_hit"
+D_801222F6,target_count,how many snowmen the course has
+D_801235B0,frame_counter,frames since the running task began
+D_801235B4,scene_signal,what the running screen waits for: panels at rest in a menu and event bits in a race
+D_801235B8,current_task,the task being run
+D_801235C0,task_pool,the eight tasks
+D_80123700,task_count,how many tasks are in use
+D_80123708,task_list,the list's head
+D_80123730,task_free_stack,the free tasks
+D_80123750,frames_free,how many frame buffers wait to be filled
+D_80123751,drawing_off,no pictures are built
+D_80123752,frame_next,which frame is built next
+D_80123754,matrix_heap_used,bytes in use of this frame's matrix heap
+D_80123758,buttons_held,by controller
+D_80123768,buttons_held_before,"by controller, one frame ago"
+D_80123778,buttons_pressed,by controller
+D_80123788,pad_stick_x,by controller
+D_8012378C,pad_stick_y,by controller
+D_80123790,buttons_repeating,"pressed, held ones repeating, by controller"
+D_801237A0,buttons_held_time,how long something has been held
+D_801237B0,idle_thread,the first thread
+D_80123960,game_thread,the game's thread
+D_80123CC0,cart_manager_queue,the cartridge manager's queue
+D_80123CD8,cart_manager_messages,room of cart_manager_queue
+D_80123FF8,cart_read_queue,a cartridge read is done
+D_80124010,cart_read_message,room of cart_read_queue
+D_80124018,frame_done_queue,a frame has been drawn
+D_80124030,frame_done_messages,room of frame_done_queue
+D_80124050,retrace_queue,the scheduler's retraces and the reset
+D_80124068,game_retrace_messages,room of retrace_queue
+D_80124070,pads_queue,the controllers' answers
+D_80124088,pads_messages,room of pads_queue
+D_801240A8,main_scheduler,the scheduler's record
+D_80124820,game_client,the game as a client of the scheduler
+D_80124828,game_retrace_count,the retrace counter at the game's last retrace
+D_8012482A,laps_choosable,the laps may be chosen
+D_8012482B,course_boxes_off,1: SHOP ON COURSE is set to no and races of several players have no boxes
+D_8012482C,course_coins_off,1: COINS ON COURSE is set to no and races of several players have no coins
+D_80124830,gfx_next,where the next drawing command goes
+D_80124834,framebuffer_number,the framebuffer being built for
+D_80124838,back_draw_list,what is drawn behind
+D_80124848,view_back_draw_list,"in a view, before its scene"
+D_80124858,front_text_list,"on the whole screen, over all"
+D_80124868,front_draw_list,what is drawn in front
+D_80124878,view_front_draw_list,"in a view, over its scene"
+D_80124888,view_text_list,"in a view, over the pictures there"
+D_80124898,scene_draw_lists,the draw lists of a view's scene
+D_801248A4,scene_draw_list_1,scene_draw_lists 1: scenery water gates and shots
+D_801248B0,scene_draw_list_2,scene_draw_lists 2: standing models figures and boulders
+D_801248BC,scene_draw_list_3,scene_draw_lists 3: things on or over riders and fairground rides
+D_801248C8,scene_draw_list_4,scene_draw_lists 4: riders gates over the course glints and smoke
+D_801248D4,scene_draw_list_5,scene_draw_lists 5: flat pictures coins boxes and snow; needs the model matrix of the view
+D_801248E0,scene_draw_list_6,scene_draw_lists 6: tracks and bursts
+D_801248EC,scene_draw_list_7,scene_draw_lists 7: see-through things shadows and ghosts
+D_801248F8,background_draw_list,a view's far background
+D_80124904,frame_work,the work of the frame being built
+D_80124908,frames,the two frames
+D_80155548,clear_tasks,clear the depth and the next framebuffer
+D_80156608,view_number,the view being drawn
+D_80156609,first_view_of_frame,the first view of the frame is being drawn
+D_8015660A,view_width,width of the part of the screen drawn
+D_8015660C,view_height,height of the part of the screen drawn
+D_8015660E,view_middle_x,"middle of what is drawn on, across"
+D_80156610,view_middle_y,"middle of what is drawn on, down"
+D_80156612,frames_built,pictures built so far
+D_80156614,billboard_mtx,turns flat things to the view
+D_80156618,fog_red,the fog's colour
+D_80156619,fog_green,the fog's colour
+D_8015661A,fog_blue,the fog's colour
+D_80156620,scheduler_event_stack,the stack of the scheduler's event thread
+D_80158620,scheduler_picture_stack,the stack of the scheduler's picture thread
+D_8015A620,rsp_running,"what the signal processor runs: 1 picture, 2 sound"
+D_8015A624,sound_task_taken,a sound task has been taken and is not done
+D_8015A630,music_player,what the synthesizer calls
+D_8015A648,sound_heap,the synthesizer's memory
+D_8015A658,channel_count,how many channels there are
+D_8015A65C,channel_voices,a voice for each channel
+D_8015A660,music_channels,the music player's channels
+D_8015A664,music_wave_keys,the key each wave was recorded at
+D_8015A668,music_wave_detunes,what each wave's pitch is off by
+D_8015A66C,effect_tracks,the sound effects' tracks
+D_8015A670,music_effect_priorities,the sound effects' priorities
+D_8015A674,music_waves,the bank's waves
+D_8015A678,music_updates_a_second,60 or 50
+D_8015A67C,effects_volume,the volume of all sound effects
+D_8015A67E,songs_volume,the volume of all songs
+D_8015A680,music_next_handle,the next handle to give out
+D_8015A684,music_random_state,the random numbers' state
+D_8015A688,wave_count,how many waves there are
+D_8015A68C,music_update_count,updates made
+D_8015A690,wave_bank,the bank
+D_8015A6A0,sound_maker,"command lists, pieces, thread and queues of the sound"
+D_8015A6B8,sound_thread,the thread that makes the sound; a field of sound_maker
+D_8015A8D8,music_synthesizer,the synthesizer's record
+D_8015A928,sound_thread_stack,its stack
+D_8015C928,wave_reader,"the read buffers, used and free"
+D_8015C934,sound_samples_least,samples in the shortest piece
+D_8015C938,sound_samples_a_frame,samples in a frame
+D_8015C93C,sound_samples_most,samples there is room for
+D_8015C940,sound_commands_most,commands there is room for
+D_8015C948,wave_read_queue,reads that are done
+D_8015C960,sound_scheduler,the scheduler as the sound knows it
+D_8015C964,wave_read_buffers,the read buffers
+D_8015C968,wave_read_requests,a request for each read of a frame
+D_8015C96C,wave_read_messages,the messages of the read queue
+D_8015C970,wave_read_size,a read buffer's size
+D_80160480,memory_pool,where the blocks are cut from
+D_80324480,idle_thread_stack_end,the end of the first thread's stack
+D_80328480,game_thread_stack_end,the end of the game thread's stack
+D_80360000,rsp_fifo,commands on their way to the rasteriser
+D_80368000,rsp_yield_data,where a stopped picture task is kept
+D_80368C00,rsp_stack,the picture program's stack
+D_80369000,depth_buffer,the depth
+D_8038E800,framebuffers,three of them
+func_80000450,ControllersInit,sets the controllers up and starts their thread
+func_800005E4,ControllersThread,waits for a command and does it
+func_80000960,ControllersReadStart,asks for a reading
+func_800009B0,ControllersReadTake,takes over a finished reading
+func_80000A40,RumbleFind,has a pad looked at for a Rumble Pak
+func_80000A8C,RumbleRun,works a pad's Rumble Pak once a frame
+func_80000C00,RumbleAsk,asks for a pad to rumble this frame
+func_80000C48,PakCheck,has a pad's Controller Pak looked at
+func_80000C94,PakCheckDo,"the same, in the thread"
+func_80000DB4,PakFindGame,has the game's file looked for
+func_80000E00,PakFindGameDo,"the same, in the thread"
+func_80001010,PakLoadGame,has a player's game loaded
+func_8000105C,PakLoadGameDo,"the same, in the thread"
+func_800012CC,PakSaveGame,has a player's game saved
+func_80001318,PakSaveGameDo,"the same, in the thread"
+func_80001538,PakRepair,has a broken pak repaired
+func_80001584,PakRepairDo,"the same, in the thread"
+func_80001618,PakListFiles,has the first pak's files listed
+func_8000165C,PakListFilesDo,"the same, in the thread"
+func_800016D8,PakEraseFile,has a file on the first pak erased
+func_80001724,PakEraseFileDo,"the same, in the thread"
+func_80001858,PakMeasure,has the first pak's free room measured
+func_8000189C,PakMeasureDo,"the same, in the thread"
+func_80001904,SaveValuesLookOver,looks a loaded game over
+func_80001994,SaveRecordsLookOver,looks a loaded game's records over
+func_80001C30,TitleToDemo,leaves the title for the first demo
+func_80001C80,TitleSetup,sets the title screen up
+func_80002024,TitleRun,takes the choice at the title
+func_800022B8,TitleLeave,fades out and goes where the choice says
+func_800024A8,TitleSecondMenuSetup,the menu behind the title's second line
+func_8000262C,TitleSecondMenuRun,takes its choice
+func_80002794,TitleSecondMenuFade,fades it out
+func_80002810,TitleSecondMenuLeave,goes where its choice says
+func_800028B4,OptionsSetup,sets the screen of three switches up
+func_80002A1C,OptionsRun,turns the switches
+func_80002CE4,OptionsFade,fades it out
+func_80002D50,OptionsLeave,goes back to the title
+func_80002DA0,TitleCodeListen,listens for the secret button code
+func_80003140,PlayerCountSetup,sets up the screen that asks how many play
+func_8000337C,PlayerCountRun,takes the number of players
+func_800035F8,PakScreenSetup,begins the check of the players' paks
+func_80003798,PakScreenRun,checks every pak and talks the player through it
+func_8000415C,PakScreenEmpty,does nothing
+func_80004164,RumbleScreenRun,has the Rumble Paks put in and looks for them
+func_800045D8,SaveNewGame,gives a player a new game
+func_80004960,RiderSelectSetup,sets the choosing of riders up
+func_80004CC8,RiderSelectRun,takes the choice of riders
+func_80005290,RiderSelectConfirm,asks whether the riders are right
+func_80005468,RiderSelectLeave,fades out
+func_80005540,GameSelectReturn,back from the courses to the choosing of the game
+func_800055EC,GameSelectSetup,sets the choosing of the game up
+func_80005788,GameSelectRun,takes the choice of the game
+func_80005B14,GameSelectNext,goes on by the game chosen
+func_80005B80,GameSelectLeave,fades out
+func_80005C70,CourseSelectReturn,"the choosing of the course, pictures still loaded"
+func_80005F18,CourseSelectSetup,sets the choosing of the course up from nothing
+func_800062F8,CourseSelectFromGame,sets it up after the choosing of the game
+func_800066CC,CourseSelectRun,takes the choice of the course
+func_80006AE8,CourseSelectConfirm,shows the course and asks whether it is the one
+func_80006D70,CourseSelectBack,goes back a screen
+func_80006E3C,CourseSelectLeave,fades out
+func_80006F30,BoardSelectSetup,sets the choosing of boards up
+func_80007840,BoardSelectRun,takes the choice of boards
+func_8000854C,BoardSelectLeave,fades out
+func_80008620,SkillMenuReturn,opens the skill menu again after the next screen
+func_800086EC,SkillMenuOpen,loads and opens the skill menu
+func_800088C8,SkillMenuRun,moves the skill menu's cursor and takes the pick
+func_80008C04,SkillMenuLeave,decides where the skill menu leads
+func_80008C84,SkillMenuFadeOut,fades the skill menu out and ends it
+func_80008D60,PakSaveOpen,opens the screen that saves on the Controller Pak
+func_80008F2C,PakSaveRun,runs the talk about the pak and does its jobs
+func_800095DC,PakSaveFadeOut,fades the save screen out and ends it
+func_80009690,PakSaveAsk,asks whether to save
+func_800097E0,ShopOpen,loads and opens the board shop
+func_80009C48,ShopEntriesRun,"buy, paint or leave"
+func_8000A048,ShopListOpen,opens the list of boards
+func_8000A214,ShopListRun,chooses a kind and a level and buys
+func_8000AFE8,ShopBuyAsk,asks whether to buy the board
+func_8000B220,ShopPaintLevelRun,chooses the level of a board to paint
+func_8000B690,ShopPaintOpen,opens the paint box
+func_8000B7B8,ShopPaintRun,chooses a design
+func_8000BAFC,ShopPaintTurnPage,waits until the paint box has turned its page
+func_8000BBB4,ShopPaintBack,goes back from the paint box to the levels
+func_8000BCA0,ShopPaintLeave,goes from the paint box to the shop's entries
+func_8000BEC0,ShopPaintBoard,paints the board and opens the second view
+func_8000C010,ShopPaintReveal,closes the second view over the painted board
+func_8000C114,ShopFadeOut,fades the shop out and ends it
+func_8000C280,ContinueScreenOpen,opens the screen that asks whether to continue
+func_8000C3C8,ContinueScreenRun,moves between the two answers and takes one
+func_8000C52C,ContinueScreenFadeOut,fades the question out and ends the screen
+func_8000C600,PakNotesOpen,opens the screen of the Controller Pak's notes
+func_8000C818,PakNotesPickJob,the two buttons at the top
+func_8000C924,PakNotesPickNote,moves in the list and picks a note
+func_8000CB08,PakNotesPickReply,the two buttons at the bottom
+func_8000CC5C,PakNotesAskSure,asks whether the player is sure and erases
+func_8000CE0C,PakNotesShowNotice,waits while the notice says that it failed
+func_8000CEA0,PakNotesFadeOut,fades the notes' screen out and ends it
+func_8000CF70,LogoOpen,opens the first logo
+func_8000D048,LogoFirstShow,fades the first logo in and shows it
+func_8000D0D4,LogoFirstFadeOut,fades the first logo out and loads the second
+func_8000D17C,LogoPause,keeps the screen black between the logos
+func_8000D1F4,LogoSecondShow,fades the second logo in and shows it
+func_8000D280,LogoSecondFadeOut,fades the second logo out and ends the logos
+func_8000D340,EndingScreenOpen,loads and opens the ending
+func_8000D590,EndingScreenStart,fades in and starts the skit and its music
+func_8000D690,EndingScreenRun,runs the ending until its last cue
+func_8000D724,EndingScreenFadeOut,fades the ending out and ends it
+func_8000D7F0,LessonAnswersDraw,draws the window that asks what to do next
+func_8000DD74,LessonAnswersGone,the answered window; queues itself by mistake
+func_8000DDA4,LessonAnswersUpdate,moves the cursor and takes the answer
+func_8000DF28,LessonAnswersInit,starts the window that asks what to do next
+func_8000DF9C,LessonTextDraw,draws the text window and tells the text on
+func_8000E548,LessonTextLeave,slides the text window off the screen
+func_8000E5A0,LessonTextUpdate,"tells it all, turns the page or closes"
+func_8000E7CC,LessonTextInit,starts the text about the lesson
+func_8000E844,LessonTextStay,keeps the read text on the screen
+func_8000E874,LessonTextEndInit,starts the text that ends the lessons
+func_8000E8CC,LessonNameDraw,draws the lesson's number and name
+func_8000E99C,LessonNameLeave,slides the lesson's name off the screen
+func_8000E9F4,LessonNameWait,keeps the name until the text has been read
+func_8000EA44,LessonNameInit,starts the lesson's name
+func_8000EA80,SheetSpriteDrawPartOld,draws a part of a sprite; not reached
+func_8000F030,SheetSpriteDraw,"draws a sprite at any size, cut to the view"
+func_8000F0EC,SheetSpriteDrawInWindow,"draws a sprite at any size, cut to a window"
+func_8000F8AC,SheetSpriteDrawLit,"draws a sprite with light, cut to the view"
+func_8000F970,SheetSpriteDrawLitInWindow,"draws a sprite with light, cut to a window"
+func_80010074,SheetSpriteDrawHalfLit,draws a sprite at half its size with light
+func_8001061C,SheetSpriteDrawPart,draws a part of a sprite at any size
+func_80010BCC,SheetSpriteDrawFine,draws a sprite with finer scales; not reached
+func_80011264,SheetSpriteDrawFull,"draws a sprite of 256 colours, cut to the view"
+func_800112F4,SheetSpriteDrawFullInWindow,"draws a sprite of 256 colours, cut to a window"
+func_80011854,CapturedPictureNothing,does nothing
+func_8001185C,CapturedPictureDraw,draws one scaled picture of the sheet in slot 13
+func_80011C18,MapViewerInit,sets up the viewer of tile maps
+func_80011C3C,MapViewerUpdate,moves the map with the yellow buttons
+func_80011D44,MapViewerDraw,draws the map that is moved by hand
+func_80011D6C,MapViewerNothing,does nothing
+func_80011D74,TileMapDraw,draws the part of a tile map that is in view
+func_800128C8,TextDrawAlphabet,draws a text with a chosen alphabet
+func_800129DC,TextDraw,draws a text of the game's own letters
+func_80012AE4,TextLetterDraw,"draws one letter, darkened as asked"
+func_8001303C,TextDrawAlphabetColour,draws a text with a chosen alphabet and palette
+func_80013154,TextDrawColour,draws a text in a chosen palette
+func_80013284,TextLetterDrawColour,draws one letter in a chosen palette
+func_800137C8,AsciiLetterDraw,draws one plain letter
+func_80013D0C,AsciiTextDraw,draws a text of plain letters
+func_80013DFC,ScreenFillRectangle,fills a rectangle of the screen
+func_80013F88,ScreenDarkStep,moves the darkness of the screen a step
+func_80013FEC,PictureCrossfadeDraw,draws one picture fading into another
+func_80014600,QuestionBoxDraw,draws the box that asks how many play
+func_80014AA4,QuestionBoxUpdate,moves the box that asks how many play
+func_80014C7C,QuestionBoxInit,sets up the box that asks how many play
+func_80014CB8,OnePlayerLineDraw,draws the line for one player
+func_80014EF0,OnePlayerLineUpdate,moves the line for one player
+func_80015054,OnePlayerLineInit,sets up the line for one player
+func_8001508C,TwoPlayerLineDraw,draws the line for two players
+func_800152D0,TwoPlayerLineUpdate,moves the line for two players
+func_80015404,TwoPlayerLineInit,sets up the line for two players
+func_8001543C,ThreePlayerLineDraw,draws the line for three players
+func_80015680,ThreePlayerLineUpdate,moves the line for three players
+func_800157B4,ThreePlayerLineInit,sets up the line for three players
+func_800157EC,FourPlayerLineDraw,draws the line for four players
+func_80015A30,FourPlayerLineUpdate,moves the line for four players
+func_80015B20,FourPlayerLineInit,sets up the line for four players
+func_80015B58,PlayerHandDraw,draws the hand that points at how many play
+func_80015BD8,PlayerHandUpdate,moves the hand that points at how many play
+func_80015C84,PlayerHandInit,sets up the hand that points at how many play
+func_80015CBC,PakPanelsDraw,draws the players' panels of the pak check
+func_80015F4C,PakPanelsUpdate,moves the players' panels of the pak check
+func_8001621C,PakPanelsInit,sets up the players' panels of the pak check
+func_80016284,PakRanksDraw,draws each player's rank and medals
+func_80016560,PakRanksUpdate,moves each player's rank and medals
+func_800165F0,PakRanksInit,sets up each player's rank and medals
+func_80016664,PakWindowsDraw,draws the windows with what is wrong with a pak
+func_80016948,PakWindowsUpdate,moves the windows with what is wrong with a pak
+func_80016B54,PakWindowsInit,sets up the windows with what is wrong with a pak
+func_80016BE8,PakAnswersDraw,draws the answers to the pak windows' questions
+func_80016E40,PakAnswersUpdate,moves the answers to the pak windows' questions
+func_80017014,PakAnswersInit,sets up the answers to the pak windows' questions
+func_80017078,MenuBackgroundDraw,draws the scrolling background of the menus
+func_800170AC,MenuBackgroundUpdate,moves the scrolling background of the menus
+func_8001710C,MenuBackgroundInit,sets up the scrolling background of the menus
+func_80017168,TileMapOpen,turns the places in a tile map file into addresses
+func_800171E8,MenuBackgroundNothing,does nothing
+func_800171F0,RiderBoxDraw,draws the window of the rider menu
+func_800177F8,RiderBoxUpdate,moves the window of the rider menu
+func_800179D4,RiderBoxInit,sets up the window of the rider menu
+func_80017A10,RiderPanelsDraw,draws the players' panels of the rider menu
+func_80017C34,RiderPanelsUpdate,moves the players' panels of the rider menu
+func_80017D08,RiderPanelsInit,sets up the players' panels of the rider menu
+func_80017D6C,FaceRowDraw,draws the row of the riders' faces
+func_80017F94,FaceRowUpdate,moves the row of the riders' faces
+func_80018060,FaceRowInit,sets up the row of the riders' faces
+func_80018134,RiderHandsDraw,draws the players' hands under the faces
+func_800182A4,RiderHandsUpdate,moves the players' hands under the faces
+func_800183DC,RiderHandsInit,sets up the players' hands under the faces
+func_800184C8,RiderFactsDraw,"draws face, name, age and gifts of the rider pointed at"
+func_80018AA0,RiderFactsUpdate,"moves face, name, age and gifts of the rider pointed at"
+func_80018B6C,RiderFactsInit,"sets up face, name, age and gifts of the rider pointed at"
+func_80018BC0,ChosenMarksDraw,draws the marks on the riders chosen
+func_80018C80,ChosenMarksUpdate,moves the marks on the riders chosen
+func_800191A0,ChosenMarksInit,sets up the marks on the riders chosen
+func_800191D0,ModeNamesDraw,draws the main menu's names
+func_80019314,ModeNamesUpdate,moves the main menu's names
+func_8001952C,ModeNamesInit,sets up the main menu's names
+func_8001958C,ModeBoardDraw,draws the main menu's text board
+func_800196CC,ModeBoardUpdate,moves the main menu's text board
+func_800197CC,ModeBoardInit,sets up the main menu's text board
+func_80019800,ModePictureRaceDraw,draws the race's picture in the main menu
+func_80019CD8,ModePictureRaceUpdate,moves the race's picture in the main menu
+func_80019FAC,ModePictureRaceInit,sets up the race's picture in the main menu
+func_80019FFC,ModePictureSkillDraw,draws the skill games' picture
+func_8001A270,ModePictureSkillUpdate,moves the skill games' picture
+func_8001A44C,ModePictureSkillInit,sets up the skill games' picture
+func_8001A490,ModePictureTimeAttackDraw,draws the time attack's picture
+func_8001A704,ModePictureTimeAttackUpdate,moves the time attack's picture
+func_8001A8E0,ModePictureTimeAttackInit,sets up the time attack's picture
+func_8001A924,ModePictureShopDraw,draws the board shop's picture
+func_8001AB98,ModePictureShopUpdate,moves the board shop's picture
+func_8001AD74,ModePictureShopInit,sets up the board shop's picture
+func_8001ADB8,ModePictureSaveDraw,draws the picture of saving the game
+func_8001B02C,ModePictureSaveUpdate,moves the picture of saving the game
+func_8001B210,ModePictureSaveInit,sets up the picture of saving the game
+func_8001B254,ModeCursorDraw,draws the main menu's cursor
+func_8001B2D8,ModeCursorUpdate,moves the main menu's cursor
+func_8001B454,ModeCursorInit,sets up the main menu's cursor
+func_8001B494,ModeTextDraw,draws the text about a mode
+func_8001B520,ModeTextUpdate,moves the text about a mode
+func_8001B638,ModeTextInit,sets up the text about a mode
+func_8001B674,ModeHeadingDraw,draws the main menu's heading
+func_8001B6D8,ModeHeadingUpdate,moves the main menu's heading
+func_8001B7D8,ModeHeadingInit,sets up the main menu's heading
+func_8001B814,ModeMoneyDraw,draws the money in the main menu
+func_8001B8F0,ModeMoneyUpdate,moves the money in the main menu
+func_8001B9F0,ModeMoneyInit,sets up the money in the main menu
+func_8001BA2C,MenuShadeBoxDraw,draws a dark see-through box
+func_8001BD70,CourseNamesDraw,draws the course menu's names
+func_8001C158,CourseNamesUpdate,moves the course menu's names
+func_8001C83C,CourseNamesInit,sets up the course menu's names
+func_8001C96C,SkillCourseNamesDraw,draws the names in a skill game's course menu
+func_8001CC10,SkillCourseNamesUpdate,moves the names in a skill game's course menu
+func_8001D254,SkillCourseNamesInit,sets up the names in a skill game's course menu
+func_8001D2F0,CoursePictureFirstDraw,draws the first course's picture
+func_8001D7B8,CoursePictureFirstUpdate,moves the first course's picture
+func_8001DACC,CoursePictureFirstInit,sets up the first course's picture
+func_8001DB0C,CoursePictureSecondDraw,draws the second course's picture
+func_8001DD80,CoursePictureSecondUpdate,moves the second course's picture
+func_8001DFA0,CoursePictureSecondInit,sets up the second course's picture
+func_8001DFE4,CoursePictureThirdDraw,draws the third course's picture
+func_8001E258,CoursePictureThirdUpdate,moves the third course's picture
+func_8001E468,CoursePictureThirdInit,sets up the third course's picture
+func_8001E4AC,CoursePictureFourthDraw,draws the fourth course's picture
+func_8001E720,CoursePictureFourthUpdate,moves the fourth course's picture
+func_8001E930,CoursePictureFourthInit,sets up the fourth course's picture
+func_8001E974,CoursePictureFifthDraw,draws the fifth course's picture
+func_8001EBE8,CoursePictureFifthUpdate,moves the fifth course's picture
+func_8001EDF8,CoursePictureFifthInit,sets up the fifth course's picture
+func_8001EE3C,CoursePictureSixthDraw,draws the sixth course's picture
+func_8001F0B0,CoursePictureSixthUpdate,moves the sixth course's picture
+func_8001F2C0,CoursePictureSixthInit,sets up the sixth course's picture
+func_8001F304,CoursePictureSeventhDraw,draws the seventh course's picture
+func_8001F578,CoursePictureSeventhUpdate,moves the seventh course's picture
+func_8001F788,CoursePictureSeventhInit,sets up the seventh course's picture
+func_8001F7CC,CoursePictureEighthDraw,draws the eighth course's picture
+func_8001FA40,CoursePictureEighthUpdate,moves the eighth course's picture
+func_8001FC50,CoursePictureEighthInit,sets up the eighth course's picture
+func_8001FC94,CoursePictureNinthDraw,draws the ninth course's picture
+func_8001FF08,CoursePictureNinthUpdate,moves the ninth course's picture
+func_80020118,CoursePictureNinthInit,sets up the ninth course's picture
+func_8002015C,CoursePictureTenthDraw,draws the tenth course's picture
+func_800203D0,CoursePictureTenthUpdate,moves the tenth course's picture
+func_800205E0,CoursePictureTenthInit,sets up the tenth course's picture
+func_80020624,CoursePictureReturnDraw,draws the picture of the way back to the main menu
+func_80020818,CoursePictureReturnUpdate,moves the picture of the way back to the main menu
+func_80020AA0,CoursePictureReturnInit,sets up the picture of the way back to the main menu
+func_80020AE0,CourseCursorDraw,draws the course menu's cursor
+func_80020B70,CourseCursorUpdate,moves the course menu's cursor
+func_80020CEC,CourseCursorInit,sets up the course menu's cursor
+func_80020D88,CourseHeadingDraw,draws the course menu's heading
+func_80020DEC,CourseHeadingUpdate,moves the course menu's heading
+func_80020F44,CourseHeadingInit,sets up the course menu's heading
+func_80020F80,CourseFactsDraw,draws a course's length and difficulty
+func_8002127C,CourseFactsUpdate,moves a course's length and difficulty
+func_800213D4,CourseFactsInit,sets up a course's length and difficulty
+func_80021410,CoursePrizesDraw,draws the prizes of the course chosen
+func_8002172C,CoursePrizesUpdate,moves the prizes of the course chosen
+func_8002186C,CoursePrizesInit,sets up the prizes of the course chosen
+func_800218A4,CourseBoardDraw,draws the race's course text board
+func_800219E4,CourseBoardUpdate,moves the race's course text board
+func_80021B20,CourseBoardInit,sets up the race's course text board
+func_80021B58,SkillCourseBoardDraw,draws the skill game's course text board
+func_80021C98,SkillCourseBoardUpdate,moves the skill game's course text board
+func_80021E70,SkillCourseBoardInit,sets up the skill game's course text board
+func_80021EA8,CourseTextDraw,writes the text about the course chosen
+func_80021F80,CourseTextUpdate,runs the text about the course chosen
+func_8002215C,SkillCaptionInit,sets up the skill games' caption
+func_80022198,SkillLevelTextDraw,draws the text on the level in view
+func_80022274,SkillLevelTextUpdate,fades the level's text in and out
+func_80022464,SkillLevelTextInit,sets up the level's text
+func_800224A0,OptionDrawerDraw,draws the small drawer of options
+func_8002262C,OptionDrawerUpdate,opens and closes the drawer
+func_800227A0,OptionDrawerInit,sets up the drawer
+func_800227D8,RecordPanelDraw,draws the best results of a course
+func_80023198,RecordPanelUpdate,moves the best results in and out
+func_800232F4,RecordPanelInit,sets up the best results
+func_8002332C,StartSignDraw,draws the START GAME sign
+func_80023434,StartSignUpdate,moves the START GAME sign
+func_800235E0,StartSignInit,sets up the START GAME sign
+func_80023618,RecordTimeDraw,writes a time in picture digits
+func_80023880,BoardModelsDraw,draws the board in view in each window
+func_80023A68,BoardModelsUpdate,turns and moves the boards in view
+func_80024050,BoardModelsInit,sets up the boards in view
+func_80024168,BoardNextModelsDraw,draws the board that comes next
+func_80024380,BoardNextModelsUpdate,turns and moves the boards that come next
+func_80024968,BoardNextModelsInit,sets up the boards that come next
+func_80024A90,BoardListDraw,draws each player's list of boards
+func_80024E98,BoardListUpdate,moves the lists of boards
+func_800257F0,BoardListInit,sets up the lists of boards
+func_80025AA8,BoardCursorDraw,draws the frame round the entry chosen
+func_80025BE4,BoardCursorUpdate,moves the frame in the list
+func_80025E6C,BoardCursorInit,sets up the frame
+func_80025FA8,BoardBannerDraw,draws the text window of the board menu
+func_800260E8,BoardBannerUpdate,moves the text window
+func_800263A4,BoardBannerInit,sets up the text window
+func_800263D8,BoardStatsDraw,draws a board's three marks
+func_80026A54,BoardStatsUpdate,fades the marks in and out
+func_80026B88,BoardStatsInit,sets up the marks
+func_80026C4C,BoardTextDraw,writes the board's text and price
+func_800271CC,BoardTextUpdate,fades the board's text in and out
+func_800273C4,BoardTextInit,sets up the board's text
+func_80027408,BoardLabelDraw,draws the board menu's label
+func_80027498,BoardLabelUpdate,moves the label
+func_800275A4,BoardLabelInit,sets up the label
+func_800275E0,BoardLevelsDraw,draws the levels of the board chosen
+func_8002784C,BoardLevelsReturn,moves the levels back into the list
+func_80027914,BoardLevelsLeave,moves the levels out of the screen
+func_80027A08,BoardLevelsEnd,ends the levels when all are out
+func_80027AF8,BoardLevelsUpdate,moves the levels and their cursor
+func_80028194,BoardLevelsInit,sets up the levels
+func_80028354,PlayerWindowsDraw,draws the players' windows
+func_800287EC,PlayerWindowsUpdate,moves the windows in and out
+func_80028B0C,PlayerWindowsInit,sets up the players' windows
+func_80028C68,BoardDoneSignsDraw,draws the SELECTION COMPLETE signs
+func_80028FF0,BoardDoneSignsUpdate,brings up and removes the signs
+func_8002916C,BoardDoneSignsInit,sets up the signs
+func_800291F0,BoardMenuPartEnded,called when a part of the menu ends; does nothing
+func_80029200,SkillMenuEntriesDraw,draws the skill menu's entries
+func_80029344,SkillMenuEntriesUpdate,slides the entries in and out
+func_80029548,SkillMenuEntriesInit,starts the entries
+func_80029598,SkillMenuHelpBoxDraw,draws the box of the help text
+func_800296D8,SkillMenuHelpBoxUpdate,slides the help box
+func_800297D8,SkillMenuHelpBoxInit,starts the help box
+func_8002980C,SkillMenuFirstPanelDraw,draws the first entry's picture and frame
+func_80029CE4,SkillMenuFirstPanelUpdate,runs the first panel and makes the captions
+func_80029FB8,SkillMenuFirstPanelInit,starts the first panel
+func_8002A008,SkillMenuSecondPanelDraw,draws the second entry's picture
+func_8002A27C,SkillMenuSecondPanelUpdate,drops or lifts the second panel
+func_8002A458,SkillMenuSecondPanelInit,starts the second panel
+func_8002A49C,SkillMenuThirdPanelDraw,draws the third entry's picture
+func_8002A710,SkillMenuThirdPanelUpdate,drops or lifts the third panel
+func_8002A8EC,SkillMenuThirdPanelInit,starts the third panel
+func_8002A930,SkillMenuBackPanelDraw,draws the picture of the way back
+func_8002AB24,SkillMenuBackPanelUpdate,"drops or lifts the last panel, with a bounce"
+func_8002AD74,SkillMenuBackPanelInit,starts the last panel
+func_8002ADB8,SkillMenuCursorDraw,draws the cursor
+func_8002AE3C,SkillMenuCursorUpdate,"fades, glows and leaves"
+func_8002AFB8,SkillMenuCursorInit,starts the cursor
+func_8002AFF8,SkillMenuHelpTextDraw,draws the chosen entry's help text
+func_8002B05C,SkillMenuHelpTextUpdate,runs the help text
+func_8002B15C,SkillMenuHelpTextInit,starts the help text
+func_8002B198,SkillMenuTitleDraw,draws the title
+func_8002B1FC,SkillMenuTitleUpdate,runs the title
+func_8002B2FC,SkillMenuTitleInit,starts the title
+func_8002B338,SkillMenuMoneyDraw,draws the player's money
+func_8002B424,SkillMenuMoneyUpdate,runs the money box
+func_8002B524,SkillMenuMoneyInit,starts the money box
+func_8002B560,SaveWindowCardDraw,draws the save as a card
+func_8002B8B4,SaveWindowCardUpdate,moves the card and makes the rest of the window
+func_8002BA00,SaveWindowCardInit,starts the card
+func_8002BA38,SaveWindowPlateDraw,draws the plate under the words
+func_8002BB24,SaveWindowPlateUpdate,runs the plate and makes the words
+func_8002BC60,SaveWindowPlateInit,starts the plate
+func_8002BC9C,SaveWindowWordsDraw,draws what the window says
+func_8002BDAC,SaveWindowWordsUpdate,fades from one text to the next
+func_8002BF54,SaveWindowWordsInit,starts the words
+func_8002BF9C,SaveWindowChoicesDraw,draws the two choices and acts on a pick
+func_8002C18C,SaveWindowChoicesUpdate,opens and shuts the choices
+func_8002C318,SaveWindowChoicesInit,starts the choices
+func_8002C350,SaveWindowTitleDraw,draws DATA SAVE
+func_8002C390,SaveWindowTitleUpdate,runs the heading
+func_8002C498,SaveWindowTitleInit,starts the heading
+func_8002C4E0,ShopMenuEntriesDraw,draws the shop menu's entries
+func_8002C624,ShopMenuEntriesUpdate,slides the entries in and out
+func_8002C800,ShopMenuEntriesInit,starts the entries
+func_8002C860,ShopMenuHelpBoxDraw,draws the box of the shop's words
+func_8002C9A0,ShopMenuHelpBoxUpdate,slides the box
+func_8002CAA0,ShopMenuHelpBoxInit,starts the box
+func_8002CAD4,ShopMenuFirstPanelDraw,draws the first picture and its frame
+func_8002CFAC,ShopMenuFirstPanelUpdate,runs the first panel and makes the captions
+func_8002D294,ShopMenuFirstPanelInit,starts the first panel
+func_8002D2E4,ShopMenuMiddlePanelDraw,draws a middle panel's picture
+func_8002D558,ShopMenuMiddlePanelUpdate,drops or lifts a middle panel
+func_8002D734,ShopMenuMiddlePanelInit,starts a middle panel; never called
+func_8002D778,ShopMenuLeavePanelDraw,draws the picture of the way out
+func_8002D9EC,ShopMenuLeavePanelUpdate,"drops or lifts the last panel, with a bounce"
+func_8002DC14,ShopMenuLeavePanelInit,starts the last panel
+func_8002DC58,ShopMenuCursorDraw,draws the cursor
+func_8002DCE8,ShopMenuCursorUpdate,"fades, glows and leaves"
+func_8002DE6C,ShopMenuCursorInit,starts the cursor
+func_8002DEAC,ShopMenuWordsDraw,draws what the shop says
+func_8002DF40,ShopMenuWordsUpdate,runs the shop's words
+func_8002E074,ShopMenuWordsInit,starts the shop's words
+func_8002E0B0,ShopMenuTitleDraw,draws the title
+func_8002E114,ShopMenuTitleUpdate,runs the title
+func_8002E214,ShopMenuTitleInit,starts the title
+func_8002E250,ShopMoneyDraw,draws the player's money
+func_8002E32C,ShopMenuMoneyUpdate,runs the money box of the shop's menu
+func_8002E42C,ShopMenuMoneyInit,starts the money box of the shop's menu
+func_8002E468,ShopBoardsMoneyUpdate,runs the money box while a board is chosen
+func_8002E568,ShopBoardsMoneyInit,starts the money box while a board is chosen
+func_8002E5A4,ShopMenuRiderDraw,draws the rider's picture
+func_8002E6E4,ShopMenuRiderUpdate,moves the rider in
+func_8002E798,ShopMenuRiderInit,starts the rider's picture
+func_8002E810,ShopPriceDraw,draws a board's price or that it is owned
+func_8002E9E4,ShopPriceUpdate,takes the money and hands over the board
+func_8002EC04,ShopPriceInit,starts the price
+func_8002EC5C,ShopConfirmDraw,draws IS THIS OK with yes and no
+func_8002EF14,ShopConfirmUpdate,runs the question
+func_8002EFB8,ShopConfirmInit,starts the question
+func_8002EFFC,ShopColorListDraw,draws the list of colours
+func_8002F2C8,ShopColorListUpdate,runs the list and turns its page
+func_8002F854,ShopColorListInit,starts the list of colours
+func_8002F8DC,ShopColorPictureDraw,draws the chosen colour's picture
+func_8002FAB8,ShopColorPictureUpdate,slides the picture
+func_8002FBC8,ShopColorPictureInit,starts the picture
+func_8002FC00,ShopColorSparksDraw,draws the sparks of a new colour
+func_8002FD70,ShopColorSparksUpdate,moves the sparks apart
+func_8002FEF8,ShopColorSparksInit,starts the sparks
+func_8002FFD0,ContinueWindowDraw,draws the CONTINUE? window
+func_8003048C,ContinueWindowRun,follows the choice and makes the cursor glow
+func_80030570,ContinueWindowInit,sets the CONTINUE? window up
+func_800305B8,RumbleWindowDraw,draws the Rumble Pak window
+func_80030CC4,RumbleWindowRun,runs the Rumble Pak window's states and fades
+func_80030EA8,RumbleWindowInit,sets the Rumble Pak window up
+func_80030EF0,PakJobButtonsDraw,draws the pak screen's top buttons
+func_80031038,PakJobButtonsRun,makes the top buttons' cursor glow
+func_800310EC,PakJobButtonsInit,sets the top buttons up
+func_8003112C,PakReplyButtonsDraw,draws the pak screen's bottom buttons
+func_80031294,PakReplyButtonsRun,makes the bottom buttons' cursor glow
+func_80031330,PakReplyButtonsInit,sets the bottom buttons up
+func_80031370,PakSpaceDraw,draws the free notes and pages
+func_800314E0,PakSpaceRun,has the free space drawn
+func_80031510,PakSpaceInit,sets the count of free space up
+func_80031550,PakNoteListDraw,draws five of the pak's notes
+func_80031A88,PakNoteListRun,makes the list's cursor glow
+func_80031B24,PakNoteListInit,sets the list of notes up
+func_80031BA0,PakBackdropDraw,draws the pak screen's background
+func_80031BD4,PakBackdropRun,has the pak screen's background drawn
+func_80031C04,PakBackdropInit,sets the pak screen's background up
+func_80031C6C,LonePictureDraw,draws the picture of the screen func_8000CF70 makes
+func_80031CA0,LonePictureRun,has that picture drawn each frame
+func_80031CD0,LonePictureInit,"sets that picture up, the screen's only object"
+func_80031D3C,EraseFailedDraw,draws the COULD NOT ERASE THE NOTE window
+func_80031F40,EraseFailedRun,runs that window's states and fades
+func_8003205C,EraseFailedInit,sets that window up
+func_8003209C,EraseSureDraw,draws the ARE YOU SURE? window
+func_80032534,EraseSureRun,follows the answer and makes the cursor glow
+func_800325D0,EraseSureInit,sets the ARE YOU SURE? window up
+func_80032620,TitleBackdropDraw,draws the title screen's background
+func_80032654,TitleBackdropRun,has the title screen's background drawn
+func_80032684,TitleBackdropInit,sets the title screen's background up
+func_800326EC,TitleChoicesDraw,draws the title screen's three choices
+func_8003288C,TitleChoicesRun,follows the title screen's choice
+func_80032934,TitleChoicesInit,sets the title screen's choices up
+func_80032984,TitleMarkDraw,draws the mark beside the choice
+func_800329E0,TitleMarkRun,keeps the mark beside the choice
+func_80032A50,TitleMarkInit,sets the mark up
+func_80032A80,FirstRiderEmpty,"""does nothing"""
+func_80032A88,FirstRiderFinalPose,holds the last pose and ends the scene after 150 frames
+func_80032AF0,FirstRiderHoldBeforePose,"""holds clip 85, then turns for the last pose"""
+func_80032B94,FirstRiderWaitFifth,"""waits for cue 64"""
+func_80032BF0,FirstRiderReactAfterSlide,"""holds clip 83, then starts clip 84 with a picture beside it"""
+func_80032C74,FirstRiderPauseAfterSlide,"""holds clip 34 for 20 frames"""
+func_80032CF4,FirstRiderSlideToStop,"""slides on while clip 33 plays"""
+func_80032D7C,FirstRiderSpringBack,"""is thrown back in an arc and gives cue 60"""
+func_80032E48,FirstRiderRush,"""rushes down x until cue 59"""
+func_80032EF0,FirstRiderRideInPlace,"""rides in place until cue 58"""
+func_80032F3C,FirstRiderSlowBackground,"""slows the background down and gives cue 57"""
+func_80032FF0,FirstRiderPullAhead,"""rides up x to 80"""
+func_8003306C,FirstRiderRideBeside,"""waits for cue 55 and gives cue 56"""
+func_800330EC,FirstRiderSpeedInFromRight,"""rides in from x 400 to -32"""
+func_800331A8,FirstRiderReenterAtSpeed,"""waits off stage for cue 52"""
+func_8003320C,FirstRiderChaseOff,"""rides off down x"""
+func_8003329C,FirstRiderLeapUp,"""leaps down x and gives cue 48"""
+func_800333A8,FirstRiderStandUntilStepBack,"""stands until cue 47"""
+func_8003340C,FirstRiderCreepUp,"""creeps up x until cue 45"""
+func_80033478,FirstRiderSlideBack,"""brakes and gives cue 43"""
+func_80033504,FirstRiderDriftBack,"""drifts down x to -48, then jumps to -96"""
+func_800335A4,FirstRiderRideUntilBurst,"""rides in place until cue 42"""
+func_800335F0,FirstRiderSurgeAhead,"""rides up x to 128"""
+func_80033688,FirstRiderRideUntilSurge,"""rides in place until cue 40"""
+func_800336D4,FirstRiderFallBackAgain,"""drifts down x to -144"""
+func_80033758,FirstRiderGainAgain,"""rides up x to -50"""
+func_800337D4,FirstRiderGiveCueAndGain,"""gives cue 39 at once, by a slip"""
+func_80033828,FirstRiderFallBack,"""drifts down x to -144 and gives cue 38"""
+func_800338B8,FirstRiderEmptyBetween,"""does nothing, between two beats"""
+func_800338C0,FirstRiderGain,"""rides up x to -56, coming forward, and gives cue 36"""
+func_80033958,FirstRiderRideAtEdge,"""rides in place for 50 frames"""
+func_800339B8,FirstRiderCatchUp,"""rides in from down x to -144 and gives cue 35"""
+func_80033A44,FirstRiderReenterForRace,"""waits off stage for cue 34"""
+func_80033A94,FirstRiderRaceOff,"""rides off down x at speed"""
+func_80033B20,FirstRiderTurnToRace,"""turns and gives cue 31"""
+func_80033BE0,FirstRiderStandUntilCalled,"""stands until cue 30"""
+func_80033C44,FirstRiderShuffle,"""goes down x in three short moves"""
+func_80033D0C,FirstRiderBeforeShuffle,"""plays clip 46 to its end"""
+func_80033D64,FirstRiderHoldBeforeShuffle,"""holds clip 45 for 30 frames"""
+func_80033DE4,FirstRiderIdleAfterRound,"""holds clip 44 until cue 27"""
+func_80033E54,FirstRiderStandAfterRound,"""stands still until cue 26"""
+func_80033EA4,FirstRiderRoundLast,"""takes its turns in the round, third stretch"""
+func_80033F5C,FirstRiderRoundFast,"""takes its turns in the round, second stretch"""
+func_80034014,FirstRiderRoundSlow,"""takes its turns in the round, first stretch"""
+func_800340D8,FirstRiderOpenRound,"""plays clip 42 and passes the first turn on"""
+func_80034138,FirstRiderBeforeRound,"""stands still until cue 25"""
+func_80034188,FirstRiderStepAside,"""moves down x until cue 24"""
+func_800341FC,FirstRiderGatherWait,"""loops clip 36 until cue 23"""
+func_80034254,FirstRiderWalkBack,"""goes up x to 13"""
+func_800342D8,FirstRiderRecover,"""plays clip 35 to its end"""
+func_80034328,FirstRiderRestLonger,"""holds clip 34 for 15 frames"""
+func_800343A0,FirstRiderRestAfterThrow,"""holds clip 33 for 15 frames"""
+func_80034418,FirstRiderBounceOff,"""is thrown down x in an arc"""
+func_800344CC,FirstRiderCrash,"""rides up x to 40, crashes and gives cue 21"""
+func_80034574,FirstRiderTrailOthers,"""gives cue 19 and waits for cue 20"""
+func_80034600,FirstRiderDropBack,"""drops down x to -160 while the background slows to 2"""
+func_800346D4,FirstRiderEaseBackground,"""slows the background to 10"""
+func_80034754,FirstRiderRideInFront,"""waits for cue 18 and 30 frames more"""
+func_800347C8,FirstRiderSpeedIn,"""rides in from -400 to 48 and gives cue 17"""
+func_80034864,FirstRiderReenter,"""waits off stage for cue 16"""
+func_80034900,FirstRiderSpeedOff,"""rides off up x and gives cue 14"""
+func_800349A8,FirstRiderSetOff,"""holds clip 26 for 25 frames, then rides"""
+func_80034A60,FirstRiderPrepareToRide,"""plays clip 25 to its end"""
+func_80034AB0,FirstRiderWaitBeforeRiding,"""plays clip 24 and holds it 50 frames"""
+func_80034B60,FirstRiderPauseAfterItem,"""stands still for 25 frames"""
+func_80034BC4,FirstRiderRepeatWithItem,"""plays clip 23 ten times with the held thing"""
+func_80034C50,FirstRiderStartWithItem,"""plays clip 22 with the held thing"""
+func_80034CAC,FirstRiderHoldItem,"""holds the held thing still until cue 13"""
+func_80034D10,FirstRiderTakeItem,"""plays clip 14 with the held thing and gives cue 11"""
+func_80034DA0,FirstRiderStandByFifth,"""gives cue 9, then cue 10 and gets the held thing"""
+func_80034E60,FirstRiderWalkToFifth,"""goes down x to 88 and gives cue 8"""
+func_80034F2C,FirstRiderAnswer,"""gives cue 6 and waits for cue 7"""
+func_80034FC8,FirstRiderListenAgain,"""waits for cue 5"""
+func_80035030,FirstRiderListen,"""waits for cue 3"""
+func_800350A4,FirstRiderWalkOn,"""comes on from x 400 to 144"""
+func_80035150,FirstRiderWaitForStart,"""waits off stage for cue 2"""
+func_80035184,FirstRiderInit,"""sets the ending's first rider up"""
+func_80035220,SecondRiderFinalPose,"""holds its last pose"""
+func_8003524C,SecondRiderBeforePose,"""waits for cue 65 and turns for the last pose"""
+func_800352C4,SecondRiderWaitFifth,"""waits for cue 64"""
+func_80035320,SecondRiderReactAfterSlide,"""holds clip 88, then starts clip 89 with a picture beside it"""
+func_800353AC,SecondRiderPauseAfterSlide,"""holds clip 87 for 20 frames"""
+func_8003542C,SecondRiderSlideToStop,"""slides on while clip 93 plays"""
+func_800354BC,SecondRiderSpringBack,"""is thrown back in an arc"""
+func_8003556C,SecondRiderRush,"""rushes down x until cue 60"""
+func_80035600,SecondRiderRideInPlace,"""rides in place until cue 58"""
+func_8003564C,SecondRiderPullAhead,"""rides up x to 288"""
+func_800356C8,SecondRiderRideBeside,"""rides in place until cue 56"""
+func_80035714,SecondRiderSpeedInFromRight,"""rides in from x 400 to 256 and gives cue 55"""
+func_800357A4,SecondRiderReenterAtSpeed,"""waits off stage for cue 54"""
+func_800357E8,SecondRiderChaseOff,"""rides off down x and gives cue 51"""
+func_80035878,SecondRiderTurnToChase,"""holds clip 81 until cue 50"""
+func_8003592C,SecondRiderStandUntilLeap,"""stands until cue 48"""
+func_80035990,SecondRiderStepBack,"""moves up x with clip 80 and gives cue 47"""
+func_80035A2C,SecondRiderStandBeforeStep,"""stands until 20 frames after cue 46"""
+func_80035AA4,SecondRiderFinishClipAfterCreep,"""plays clip 79 to its end"""
+func_80035AFC,SecondRiderCreepUp,"""creeps up x until cue 45"""
+func_80035B88,SecondRiderRideUntilCreep,"""waits for cue 43"""
+func_80035BF4,SecondRiderBurstIn,"""bursts in from -400 to -96 and gives cue 42"""
+func_80035C78,SecondRiderReenterBehind,"""waits off stage for cue 41"""
+func_80035CC8,SecondRiderDropOff,"""drops off down x and gives cue 18"""
+func_80035D54,SecondRiderRideBehind,"""rides in place for 50 frames"""
+func_80035DB4,SecondRiderSpeedIn,"""rides in from -400 to -88"""
+func_80035E28,SecondRiderReenter,"""waits off stage for cue 17"""
+func_80035EA8,SecondRiderSpeedOff,"""rides off up x and gives cue 15"""
+func_80035F28,SecondRiderReadyToRide,"""loops clip 21 until cue 14"""
+func_80035F80,SecondRiderPrepareToRide,"""holds clip 20 for 12 frames"""
+func_8003600C,SecondRiderSignalFirst,"""plays clip 19 three times and gives cue 13"""
+func_800360CC,SecondRiderBeforeSignal,"""plays clip 18 to its end"""
+func_8003611C,SecondRiderWatch,"""holds clip 17 for 70 frames"""
+func_80036198,SecondRiderSlideForward,"""slides down z, then waits for cue 12"""
+func_80036218,SecondRiderRunIn,"""comes in from down x until cue 11"""
+func_800362B4,SecondRiderWaitForStart,"""waits off stage for cue 9"""
+func_800362E8,SecondRiderInit,"""sets the ending's second rider up"""
+func_80036380,FifthRiderEmpty,"""does nothing"""
+func_80036388,FifthRiderFinalPose,"""holds the last pose"""
+func_800363B4,FifthRiderHoldForPose,"""waits for cue 65"""
+func_80036418,FifthRiderWaitBeforePose,"""gives cue 62 and waits for cue 64"""
+func_800364B8,FifthRiderStandWithItem,"""stands with the held thing until cue 61"""
+func_80036520,FifthRiderRunBackIn,"""comes in from -864 to -144 and gives cue 58"""
+func_800365B4,FifthRiderWaitToReturn,"""gives cue 16 and waits off stage for cue 57"""
+func_80036674,FifthRiderWalkOff,"""walks off down x with the held thing"""
+func_80036704,FifthRiderTurnToLeave,"""plays clip 30 with the held thing, then turns to leave"""
+func_800367A8,FifthRiderTakeItemBack,"""takes the held thing back during clip 29"""
+func_800368BC,FifthRiderBeforeTakeBack,"""waits 30 frames, then plays clip 28 to its end"""
+func_80036930,FifthRiderWaitAlone,"""loops clip 12 until cue 15"""
+func_800369BC,FifthRiderSignalSecond,"""plays clip 11 to its end and gives cue 12"""
+func_80036A4C,FifthRiderPauseAfterStop,"""holds clip 10 for 20 frames"""
+func_80036AC4,FifthRiderSlideToEdge,"""slides down x to -160"""
+func_80036B54,FifthRiderThrownBack,"""is thrown down x during clip 8"""
+func_80036C14,FifthRiderBesideFirst,"""loops clip 7 until cue 10 and waits for cue 11"""
+func_80036C8C,FifthRiderWaitForFirst,"""holds still until cue 8"""
+func_80036D08,FifthRiderSignalFirst,"""plays clip 6 six times and gives cue 7"""
+func_80036DAC,FifthRiderWaitAnswer,"""gives cue 5 and waits for cue 6"""
+func_80036E58,FifthRiderWaitAfterWalkOn,"""loops clip 4 until cue 4"""
+func_80036EBC,FifthRiderWalkOn,"""walks on from -400 to 16 and gives cue 2"""
+func_80036F6C,FifthRiderWaitForStart,"""waits off stage for cue 1"""
+func_80036FB4,FifthRiderInit,"""sets the ending's fifth rider up with the held thing"""
+func_80037070,HeldItemDraw,draws the picture a rider holds
+func_800373AC,HeldItemShow,has the held picture drawn this frame
+func_800373E0,EndThirdLastPose,the last routine: holds the closing animation
+func_8003740C,EndThirdWaitLastPose,waits for the call to the closing animation
+func_80037484,EndThirdWaitBeforeLast,loops an animation until the one before the last is called
+func_800374DC,EndThirdRestAfterSet,rests after its set of four animations and lets the scene go on
+func_80037548,EndThirdSetLast,plays the last animation of a set of four
+func_800375A0,EndThirdSetThird,plays the third animation of a set of four and holds it for a moment
+func_80037620,EndThirdSetSecond,plays the second animation of a set of four and holds it
+func_800376AC,EndThirdWaitSet,waits for its set of four animations
+func_80037708,EndThirdRestBeforeSet,rests after the second hop and lets the scene go on
+func_80037770,EndThirdSecondHopFourth,plays the fourth animation after the second hop
+func_800377C8,EndThirdSecondHopThird,plays the third animation after the second hop
+func_80037818,EndThirdSecondHopSecond,plays the second animation after the second hop
+func_80037868,EndThirdSecondHopDown,holds the first animation after the second hop
+func_800378E0,EndThirdSecondHop,"flies right in an arc, the second time"
+func_80037998,EndThirdDashLeft,"dashes to the left, then is sent off on the second hop"
+func_80037A58,EndThirdWaitDashLeft,loops its animation at the middle until it dashes left
+func_80037AA4,EndThirdDriftToMiddle,drifts right to the middle of the picture
+func_80037B20,EndThirdWaitDriftToMiddle,loops its animation at the left until it drifts to the middle
+func_80037B6C,EndThirdThirdEntry,comes in from the right and goes on to the left
+func_80037C28,EndThirdWaitThirdEntry,waits out of sight to come in from the right
+func_80037CAC,EndThirdLeaveLeft,moves out of the picture to the left
+func_80037D48,EndThirdLeapLeft,leaps to the left and lands
+func_80037E3C,EndThirdWaitLeapLeft,holds still until it leaps left
+func_80037EA0,EndThirdCreepRight,creeps to the right until the scene goes on
+func_80037F0C,EndThirdPauseBeforeCreep,stays in place for a moment and lets the scene go on
+func_80037F74,EndThirdSlideLeft,slides on to the left
+func_80037FF8,EndThirdCrossLeft,crosses the picture to the left
+func_80038098,EndThirdWaitCrossLeft,loops its animation at the right until it crosses
+func_800380F0,EndThirdDriftFarRight,drifts to the right end of the picture
+func_80038194,EndThirdWaitDriftFarRight,loops its animation until it drifts to the right end
+func_800381E0,EndThirdSwayRight,sways to the right
+func_8003825C,EndThirdSwayRestLeft,stays at the left for a moment
+func_800382BC,EndThirdSwayLeft,sways to the left
+func_80038340,EndThirdSwayRestRight,stays in place for a moment and lets the scene go on
+func_800383AC,EndThirdEaseRight,eases back to the right
+func_80038424,EndThirdStartEaseRight,lets the scene go on and turns back to the right at once
+func_80038478,EndThirdDropLeft,drops back to the left
+func_80038508,EndThirdWaitDropLeft,loops its animation until it drops back
+func_8003857C,EndThirdSecondEntry,comes in from the left
+func_80038628,EndThirdWaitSecondEntry,waits out of sight to come in from the left
+func_80038678,EndThirdRushOutLeft,rushes out of the picture to the left
+func_80038704,EndThirdSetOffLeft,sets off to the left
+func_800387D4,EndThirdHoldBeforeSetOff,plays an animation and holds it before setting off
+func_80038854,EndThirdPlayBeforeSetOff,plays the first of two animations before setting off
+func_800388C0,EndThirdShuffleLeft,shuffles to the left and stops for a moment
+func_80038954,EndThirdWaitShuffleLeft,holds still until it shuffles left
+func_800389B4,EndThirdComeLeft,comes to the left and lets the scene go on
+func_80038A54,EndThirdHoldBeforeComing,plays an animation and holds it before coming left
+func_80038AE8,EndThirdWaitAtBack,plays an animation at the back until the scene goes on
+func_80038B44,EndThirdRestAtBack,"rests at the back, then is set in its place"
+func_80038BBC,EndThirdMoveBack,moves away from the picture
+func_80038C2C,EndThirdRelayWaitEnd,waits for the relay to end
+func_80038C9C,EndThirdRelayLast,takes its last turns in the relay
+func_80038D38,EndThirdRelayFast,takes its turns in the relay at double speed
+func_80038DD4,EndThirdRelaySlow,takes its first turns in the relay
+func_80038E90,EndThirdRelayOpen,takes its opening turn in the relay
+func_80038F18,EndThirdMoveToRelay,moves right to its place in the relay
+func_80038FB4,EndThirdWaitMoveToRelay,"rests, lets the scene go on, and waits to move to the relay"
+func_8003905C,EndThirdComeBackLeft,comes back to the left after the first hop
+func_800390E8,EndThirdFirstHopThird,plays the third animation after the first hop
+func_80039138,EndThirdFirstHopSecond,holds the second animation after the first hop
+func_800391B0,EndThirdFirstHopDown,holds the first animation after the first hop
+func_80039228,EndThirdFirstHop,"flies right in an arc, the first time"
+func_800392DC,EndThirdWaitFirstHop,loops its animation until the boards fly and it hops
+func_80039354,EndThirdFirstEntry,"comes in from the right, its board gliding beside it"
+func_800393D4,EndThirdWaitFirstEntry,"waits out of sight to come in, and makes its board"
+func_80039440,EndThirdInit,starts the third rider of the ending
+func_800394E0,EndFourthLastPose,the last routine: holds the closing animation
+func_8003950C,EndFourthWaitLastPose,waits for the call to the closing animation
+func_80039584,EndFourthLandingLast,"plays the last animation after the long leap, holds it and lets the scene go on"
+func_80039610,EndFourthLandingHold,holds the first animation after the long leap
+func_8003969C,EndFourthComeNearer,comes nearer after the long leap
+func_8003973C,EndFourthSlideAfterLeap,slides on to the right after the long leap and waits to come nearer
+func_800397C4,EndFourthLongLeap,flies right and away from the picture in an arc
+func_80039880,EndFourthRushLeft,rushes to the left until it is sent off on the long leap
+func_80039930,EndFourthWaitRushLeft,loops its animation at the right until it rushes left
+func_8003998C,EndFourthDriftRight,drifts to the right
+func_80039A14,EndFourthWaitDriftRight,loops its animation until it drifts right
+func_80039A70,EndFourthThirdEntry,comes in from the right to its place
+func_80039B38,EndFourthWaitThirdEntry,waits out of sight to come in from the right
+func_80039B84,EndFourthLeaveLeft,"moves out of the picture to the left, swerving back and near again"
+func_80039C84,EndFourthWaitLeaveLeft,waits until it moves out to the left
+func_80039CEC,EndFourthEdgeLeft,"edges to the left, plays one animation three times and lets the scene go on"
+func_80039E08,EndFourthRestBeforeEdge,rests a moment before it edges left
+func_80039E5C,EndFourthStepLeft,"moves left, one animation after the other, until its place is reached"
+func_80039F2C,EndFourthWaitStepLeft,waits out of sight to come in from the right once more
+func_80039F7C,EndFourthLeaveRight,moves out of the picture to the right and lets the scene go on
+func_8003A010,EndFourthRestBeforeLeaveRight,stays in place before it moves out to the right
+func_8003A078,EndFourthSwaySecondLeft,"sways left to its place, the second time"
+func_8003A108,EndFourthSwaySecondRight,"sways to the right, the second time"
+func_8003A190,EndFourthSwayFirstLeft,"sways to the left, the first time"
+func_8003A21C,EndFourthSwayFirstRight,"sways to the right, the first time"
+func_8003A2A8,EndFourthWaitSway,loops its animation until it starts to sway
+func_8003A324,EndFourthSecondEntry,comes in from the left to its place
+func_8003A3E0,EndFourthRushOutLeft,rushes out to the left
+func_8003A46C,EndFourthRepeatInPlace,"plays one animation again and again, and lets the scene go on after the third"
+func_8003A538,EndFourthWaitRepeat,holds still until the third rider has come
+func_8003A598,EndFourthComeLeft,comes slowly to the left with its board and lets the scene go on
+func_8003A634,EndFourthBoardSecond,plays the second of two animations with the board
+func_8003A6A8,EndFourthBoardFirst,plays the first of two animations with the board
+func_8003A70C,EndFourthRestAtRight,"rests at the right, then calls the boards away"
+func_8003A77C,EndFourthSlideRight,slides on to the right after the second leap
+func_8003A7EC,EndFourthRelayLeapSecond,"leaps right in a low arc, the second time"
+func_8003A8A4,EndFourthRelayLeapFirst,leaps right out of the relay and lets the scene go on
+func_8003A944,EndFourthRelayLand,lands in the relay and passes the turn on
+func_8003A9E0,EndFourthRelayJump,jumps to and fro in the relay
+func_8003AC00,EndFourthRelayWait,"waits for its turns in the relay, 1 and 3"
+func_8003ACD0,EndFourthRestBeforeRelay,rests a moment and lets the scene go on to the relay
+func_8003AD40,EndFourthHoldBeforeRelay,holds an animation before the relay and lets the scene go on
+func_8003ADC0,EndFourthComeBackLeft,comes back to the left after the boards have flown
+func_8003AE8C,EndFourthRepeatBeforeComeBack,plays one animation twice before it comes back left
+func_8003AF6C,EndFourthBeforeRepeat,plays an animation before the repeated one
+func_8003AFC0,EndFourthMoveAsBoardsFly,"moves right as the boards fly, and waits for the third rider"
+func_8003B074,EndFourthStandAtMark,stands at its mark until the boards fly
+func_8003B134,EndFourthFirstEntry,"comes in from the right, its board gliding beside it, and lets the scene go on"
+func_8003B1F8,EndFourthWaitFirstEntry,"waits out of sight to come in, and makes its board"
+func_8003B264,EndFourthInit,starts the fourth rider of the ending
+func_8003B308,EndBoardMake,makes one of the ending's boards
+func_8003B39C,EndBoardDraw,draws one of the ending's boards
+func_8003B3E0,EndBoardLie,a board that lies where it fell
+func_8003B430,EndBoardFly,"a board in flight, spinning, until it lands or has left the picture"
+func_8003B6F0,EndBoardWait,a board that has come in and waits to fly off
+func_8003B740,EndBoardGlideIn,a board that glides in from the right beside its rider
+func_8003B7C0,StaffRollDrawPage,draws one page of the staff roll
+func_8003B944,StaffRollDrawClosing,draws the closing picture
+func_8003B9F8,StaffRollShowClosing,fades the closing picture in and keeps it
+func_8003BA64,StaffRollRun,"runs the staff roll, page after page"
+func_8003BBBC,StaffRollInit,starts the staff roll
+func_8003BC00,PictureViewerDraw,draws the picture looked at and its number
+func_8003BC9C,PictureViewerRun,runs the viewer from the first pad
+func_8003BEB4,PictureViewerInit,"starts the viewer, switched off"
+func_8003BEF0,EndBurstDraw,draws a burst beside a rider
+func_8003BF7C,EndBurstRun,runs a burst beside a rider
+func_8003C078,EndBurstInit,starts a burst beside a rider
+func_8003C0A4,EndBurstMake,makes a burst beside a rider
+func_8003C118,EndJumpMarkDraw,draws the picture that jumps between three places
+func_8003C180,EndJumpMarkRun,runs the picture that jumps between three places
+func_8003C208,EndJumpMarkInit,starts the picture that jumps between three places
+func_8003C264,EndSlowMarkDraw,draws the slow mark beside a rider
+func_8003C2EC,EndSlowMarkRun,runs the slow mark beside a rider
+func_8003C3F4,EndSlowMarkInit,starts the slow mark beside a rider
+func_8003C420,EndSlowMarkMake,makes the slow mark beside a rider
+func_8003C484,EndPairDraw,"draws the pair: a small picture and one drawn half as wide again, in two layers"
+func_8003C634,EndPairRun,runs the pair
+func_8003C728,EndPairInit,starts the pair
+func_8003C77C,EndFloatMarkDraw,draws the mark that floats up
+func_8003C7E4,EndFloatMarkRun,runs the mark that floats up
+func_8003C870,EndFloatMarkInit,starts the mark that floats up
+func_8003C8AC,EndSwingMarkDraw,draws the swinging mark over the second rider
+func_8003C93C,EndSwingMarkRun,runs the swinging mark over the second rider
+func_8003CA44,EndSwingMarkInit,starts the swinging mark over the second rider
+func_8003CA70,EndFlashDraw,draws the flash
+func_8003CAD8,EndFlashRun,runs the flash
+func_8003CB4C,EndFlashInit,starts the flash
+func_8003CB78,EndFlashMake,makes the flash
+func_8003CBCC,EndTrailDraw,draws the trail beside a rider
+func_8003CC58,EndTrailRun,runs the trail beside a rider
+func_8003CD70,EndTrailInit,starts the trail beside a rider
+func_8003CD9C,EndTrailMake,makes the trail beside a rider
+func_8003CE10,EndStillTrailDraw,draws the trail at a set place
+func_8003CE78,EndStillTrailRun,runs the trail at a set place
+func_8003CF00,EndStillTrailInit,starts the trail at a set place
+func_8003CF3C,EndOpenMarkDraw,draws the mark that opens and stays
+func_8003CF98,EndOpenMarkRun,runs the mark that opens and stays
+func_8003D03C,EndOpenMarkInit,starts the mark that opens and stays
+func_8003D068,EndOpenMarkMake,makes the mark that opens and stays
+func_8003D0BC,EndLongMarkDraw,draws the mark that opens and stays long
+func_8003D124,EndLongMarkRun,runs the mark that opens and stays long
+func_8003D1EC,EndLongMarkInit,starts the mark that opens and stays long
+func_8003D218,EndLongMarkMake,makes the mark that opens and stays long
+func_8003D27C,EndDriftMarkDraw,draws the swinging mark that drifts in
+func_8003D2F4,EndDriftMarkRun,runs the swinging mark that drifts in
+func_8003D384,EndDriftMarkInit,starts the swinging mark that drifts in
+func_8003D3C0,BackdropDraw,draws the first backdrop
+func_8003D3F4,BackdropStandLast,the first backdrop after its last ride: stands still
+func_8003D424,BackdropLastRideEnd,"the first backdrop, scrolling to the end of its last ride"
+func_8003D4C0,BackdropLastRide,"the first backdrop, scrolling back through its last ride"
+func_8003D580,BackdropWaitLastRide,"the first backdrop, standing still before its last ride"
+func_8003D5F8,BackdropRoundBack,"the first backdrop, scrolling round and round"
+func_8003D68C,BackdropBackToStart,"the first backdrop, scrolling back to its start"
+func_8003D720,BackdropRunOut,"the first backdrop, running out to its end at the riders' stop"
+func_8003D7C0,BackdropRoundOn,"the first backdrop, scrolling round and round the other way"
+func_8003D88C,BackdropWaitFirstRide,"the first backdrop, standing still before the first ride"
+func_8003D908,BackdropInit,starts the first backdrop
+func_8003D974,SlowBackdropDraw,draws the second backdrop
+func_8003D9A8,SlowBackdropBack,"the second backdrop, scrolling slowly back"
+func_8003DA24,SlowBackdropOn,"the second backdrop, scrolling slowly on"
+func_8003DA98,SlowBackdropWait,"the second backdrop, standing still between two rides"
+func_8003DB1C,SlowBackdropInit,starts the second backdrop
+func_8003DB84,FrontPictureDraw,draws the front picture
+func_8003DBB8,FrontPictureStandLast,the front picture back where it started: stands still
+func_8003DBE8,FrontPictureReturn,"the front picture, going back at the end of the scene"
+func_8003DC70,FrontPictureWait,"the front picture, standing still while the riders act"
+func_8003DCCC,FrontPictureLeave,"the front picture, making way at the start of the scene"
+func_8003DD64,FrontPictureInit,starts the front picture
+func_8003DDD0,OrbitViewPlace,sets the view on its circle round the point looked at
+func_8003DEA8,OrbitViewRun,the view's routine for each frame: goes round the point
+func_8003DEC8,OrbitViewPlaceShifted,"sets the view on its circle, shifted sideways and up"
+func_8003DFB0,OrbitViewRunShifted,the ending view's routine for each frame
+func_8003DFD0,LevelSceneStart,"opens the next level when its first places are won, and sets up the scene that shows it"
+func_8003E3AC,LevelSceneDark,"the first frames of the scene, still dark, up to the start of its tune"
+func_8003E45C,LevelSceneShow,shows the scene
+func_8003E514,LevelSceneDarken,darkens the scene at its end
+func_8003E5A8,LevelSceneEnd,clears the scene away and goes back
+func_8003E600,DemoRaceInit,sets the title's next recorded race up
+func_8003EA78,DemoRaceWait,holds the recorded race back for 20 frames
+func_8003EAF0,DemoRaceRun,runs a frame of the recorded race
+func_8003EC6C,DemoRaceEnd,ends the recorded race and picks the next
+func_8003ED00,DemoSceneInit,sets the opening scene up
+func_8003EF7C,DemoSceneWait,holds the opening scene back for 20 frames
+func_8003F00C,DemoSceneRun,runs a frame of the opening scene
+func_8003F4B4,DemoSceneEnd,ends the opening scene
+func_8003F520,LessonMenuStart,starts the shown lessons
+func_8003F554,LessonMenuInit,sets the menu of the shown lessons up
+func_8003F6C0,LessonMenuFadeIn,fades the menu in
+func_8003F718,LessonMenuRun,waits for a choice in the menu
+func_8003F778,LessonMenuFadeOut,fades the menu out
+func_8003F7E4,LessonMenuEnd,goes to the lesson picked or leaves
+func_8003F864,LessonShowInit,sets a shown lesson up in its window
+func_8003FB70,LessonShowFadeIn,fades the lesson's window in
+func_8003FBE8,LessonShowText,runs the lesson in its window until the text is read
+func_8003FC60,LessonShowOpen,opens the lesson's window to the full screen
+func_8003FE54,LessonShowRun,shows the lesson full screen for its time
+func_8003FEF4,LessonShowFadeOut,fades the shown lesson out
+func_8003FF78,LessonShowEnd,goes back to the menu of the shown lessons
+func_8003FFD0,LessonTryStart,starts the tried lessons at the first
+func_80040004,LessonTryNext,lets a frame pass before the next tried lesson
+func_8004002C,LessonTryInit,sets a tried lesson up in its window
+func_80040360,LessonTryFadeIn,fades the lesson's window in
+func_800403D8,LessonTryText,runs the lesson in its window until the text is read
+func_80040450,LessonTryOpen,opens the lesson's window to the full screen
+func_80040638,LessonTryRun,runs the lesson until the player comes to its end
+func_800407AC,LessonTryDim,holds the riders and dims the view
+func_8004086C,LessonTryAsk,waits for the player's answer after a lesson
+func_800408E4,LessonTryFadeOut,fades the held lesson out
+func_8004097C,LessonTryAnswer,"goes on, tries again or leaves, as answered"
+func_80040A48,LessonTryLeave,leaves the tried lessons or sets the closing text up
+func_80040B04,LessonCloseFadeIn,fades the closing text in
+func_80040B54,LessonCloseText,shows the closing text until it is read
+func_80040B90,LessonCloseFadeOut,fades the closing text out
+func_80040BF4,LessonCloseEnd,clears up after the closing text
+func_80040C44,LessonTryEnd,ends the tried lessons
+func_80040C80,BestRunPack,packs bytes into words by naming repeats
+func_80040D94,BestRunKeep,keeps the run just made as the course's best
+func_80041A20,BestRunUnpack,unpacks the course's kept run
+func_80041CC0,FigureLoadMotions,loads one file of motions for the figures
+func_80041CF0,FigureLoadOtherMotions,loads the other file of motions
+func_80041D20,FigureInit,makes a figure of a rider
+func_80041DD4,FigureStartMotion,starts a motion on a figure
+func_80041E60,FigureFind,finds a figure's record
+func_80041E90,FigureNextFrame,takes the next frame of the motion
+func_80041FB4,FigurePlayOnce,"moves one frame on, tells when the motion is at its end"
+func_80042034,FigurePlayLoop,"moves one frame on, round and round"
+func_8004209C,FigurePlace,puts a figure at a place
+func_800420FC,FigureTurn,turns a figure
+func_8004215C,FigurePose,works out where each part is drawn
+func_80042564,FigureUnusedFirst,empty; nothing known reaches it
+func_8004256C,FigureUnusedSecond,empty; nothing known reaches it
+func_80042574,FigureDraw,draws a figure
+func_8004270C,FigureDrawOnBoard,draws a figure on its board
+func_800428C8,FigureShow,has a figure drawn in view 0
+func_80042920,FigureShowOnBoard,has a figure drawn on a board
+func_8004298C,FigureShowOnBoardAgain,"the same, with a parameter nobody reads"
+func_80042A00,FigureShowAgain,the same code as FigureShow
+func_80042A58,FigureShowInView,has a figure drawn in a chosen view
+func_80042AB4,FigureAssemble,hangs the parts together in the standing pose
+func_80042BC0,MemoryFindEnd,finds where the highest block ends
+func_80042C20,MemoryNothing,empty
+func_80042C28,MemoryInit,empties the pool
+func_80042CDC,MemoryTakeRecord,takes a free block record
+func_80042D28,MemoryGiveRecord,gives a block record back
+func_80042D58,MemoryTake,"takes a block of memory, gives its number"
+func_80042EE4,MemoryGive,gives a block back
+func_80042FA0,MemoryCloseGaps,moves the blocks together; nothing known reaches it
+func_80043040,MemoryAddress,where a block lies
+func_80043060,MemoryFix,keeps a block from being moved
+func_80043094,MemoryUnfix,lets a block be moved again; nothing known reaches it
+func_800430D0,RandomDraw,a random number outside the race
+func_80043120,RandomDrawCourse,a random number for things on the course
+func_80043154,RandomRestartCourse,starts the course's random numbers again
+func_80043160,RandomDrawRider,a random number for one rider
+func_80043184,RandomRestart,starts the random numbers again for a recorded race
+func_800431B0,UnpackListAdd,puts a node into the list by weight
+func_8004331C,UnpackListRemove,takes a node out of the list
+func_800433D8,UnpackData,unpacks a file
+func_800437F0,FileLoadPacked,loads a packed file into a block of its own
+func_800438EC,FileLoad,loads a file as it is into a block of its own
+func_80043950,CourseLoadFiles,loads the files of the race's course
+func_800440F4,CourseLoadRiders,loads the boards and the riders that take part
+func_80044294,CourseMakeObjects,makes the objects of the race's course
+func_800458E0,DataSlotsClear,marks every data slot empty
+func_80045914,DataSlotsFreeScene,gives back all a scene loaded
+func_8004597C,SegmentAddress,turns an address inside a segment into a real one
+func_80045990,SpriteFind,finds a sprite's texels and its palette
+func_800459D4,SpriteFindRecoloured,finds a sprite's texels and any palette of its sheet
+func_80045A1C,SpriteFindSized,"finds a sprite's texels, palette and size"
+func_80045A78,SpriteDraw,draws a sprite of 16 colours
+func_80045E84,SpriteDrawGlowing,draws a sprite that glows between white and yellow
+func_80046358,SpriteDrawDark,draws a sprite's dark shape
+func_80046748,BoxFill,fills a box with one colour
+func_80046970,SpriteDrawFullPalette,draws a sprite of 256 colours
+func_80046D68,SpriteDrawRecoloured,draws a sprite in any palette of its sheet
+func_80047174,SpriteDrawShrunk,draws a sprite at a half or a quarter of its size
+func_8004767C,SpriteDrawShrunkRecoloured,draws a sprite shrunk in any palette of its sheet
+func_80047B84,SmallLetterCell,draws one letter from the picture that is loaded
+func_80047E38,SmallLettersBegin,gets the small letters ready for a new frame
+func_80047E88,SmallLetterDraw,draws one character of the small letters
+func_80048278,SmallLettersWrite,writes a text in the small letters
+func_80048338,DrawQueueInit,sets the notes' heap aside
+func_8004835C,DrawQueueEmpty,empties the notes' heap for a new frame
+func_80048388,DrawQueueAlloc,takes room from the notes' heap
+func_800483FC,DrawQueueAdd,notes something to be drawn this frame
+func_8004845C,DrawQueueRun,draws everything on a list of notes
+func_800484F0,MatrixHeapInit,sets the two matrix heaps aside
+func_80048524,MatrixHeapBegin,empties one of the matrix heaps and makes it the current one
+func_80048594,MatrixHeapAlloc,takes room from the current matrix heap
+func_800485E8,MatrixHeapFlush,writes a matrix heap back from the cache
+func_8004864C,MatrixCopy,puts a copy of a finished matrix on the heap
+func_800486BC,MatrixFromXform,makes a turn and a place into the machine's matrix
+func_8004885C,MatrixMake,makes a turn and a place into a matrix on the heap
+func_80048A38,MatrixMakeTurn,makes only the turn into a matrix on the heap
+func_80048BBC,MatrixMakePlace,makes only the place into a matrix on the heap
+func_80048C90,MatrixSetPlace,puts a place into a finished matrix
+func_80048CF8,MatrixSetPlaceFromXform,puts the place of a turn and place into a finished matrix
+func_80048D60,XformQuarter,makes a turn a quarter as big
+func_80048E3C,MatrixEmptyThree,does nothing
+func_80048E4C,MatrixEmptyFour,does nothing
+func_80048E60,ViewAnyNear,tells whether a point is near any of the views
+func_80049000,ViewDrawsPoint,tells whether a point is near enough to be drawn in this view
+func_8004908C,DirectionOfLine,gives the direction of a line on the ground
+func_8004940C,DirectionBetween,gives the direction from one place to another
+func_80049440,ShotSeek,finds the rider a shot should turn to
+func_80049664,ShotPlainDraw,draws the plain shot
+func_800499A4,ShotPlainFly,moves the plain shot
+func_80049CE0,ShotPlainInit,starts the plain shot
+func_80049FB4,ShotIceDraw,draws the freezing shot
+func_8004A2F4,ShotIceFly,moves the freezing shot
+func_8004A648,ShotIceInit,starts the freezing shot
+func_8004A91C,ShotSnowmanDraw,draws the snowman shot
+func_8004AC5C,ShotSnowmanFly,"moves the snowman shot, which bounces off walls"
+func_8004AFE4,ShotSnowmanInit,starts the snowman shot
+func_8004B2B8,SnowballDraw,draws the snowball a snowman throws
+func_8004B5F8,SnowballFly,moves a snowman's snowball
+func_8004B83C,SnowballInit,starts a snowman's snowball
+func_8004B8B4,SnowballThrow,throws a snowman's snowball
+func_8004B934,ShotBombDraw,draws the bomb
+func_8004BC74,ShotBombFly,moves the bomb
+func_8004BFA0,ShotBombInit,starts the bomb
+func_8004C274,ShotParachuteDraw,draws the parachute shot
+func_8004C5B4,ShotParachuteFly,moves the parachute shot
+func_8004C8F0,ShotParachuteInit,starts the parachute shot
+func_8004CBC4,RockDraw,draws the rock
+func_8004CF28,RockLie,keeps the rock where it lies until somebody hits it
+func_8004D018,RockFall,lets the rock fall until it lies on the slope
+func_8004D184,RockInit,drops a rock behind a rider
+func_8004D280,TargetShotDraw,draws a shot of the shot game
+func_8004D5C0,TargetShotFly,moves a shot of the shot game
+func_8004D880,TargetShotInit,starts a shot of the shot game
+func_8004DB60,GroundSprayKind,tells what kind of ground a number of the course's map stands for
+func_8004DB8C,SnowTrackUpdate,hands a track's strips to the drawing for five frames
+func_8004DC6C,SnowTrackInit,starts a track
+func_8004DCA0,SnowTrackMake,marks the ground between a board edge's last place and its present one
+func_8004E02C,HitBurstDraw,draws the burst where a shot strikes
+func_8004E3BC,HitBurstUpdate,runs a burst for eight frames
+func_8004E438,HitBurstInit,"starts a burst, at a place or beside its rider"
+func_8004E518,HitBurstMakeAtRider,makes a burst beside a rider
+func_8004E594,HitBurstMakeAtPlace,makes a burst at a place
+func_8004E604,ShotTrailDraw,draws a puff behind a shot
+func_8004E960,ShotTrailUpdate,grows and fades a puff
+func_8004E9D0,ShotTrailInit,starts a puff
+func_8004EA34,ShotTrailMake,makes a puff at a place
+func_8004EAA8,MuzzleFlashDraw,draws the flash of a shot being fired
+func_8004EE0C,MuzzleFlashUpdate,keeps the flash with its rider for six frames
+func_8004EF24,MuzzleFlashInit,starts the flash and the sound of the shot
+func_8004EFF8,LandingSpeckDraw,draws a speck thrown up by a landing
+func_8004F33C,LandingSpeckUpdate,flies and fades a speck
+func_8004F3FC,LandingSpeckInit,starts a speck in its own direction
+func_8004F55C,LandingSprayMake,makes the sixteen specks and the sound of a landing
+func_8004F68C,RiderSmokeDraw,draws a puff of smoke at a rider
+func_8004F9CC,RiderSmokeUpdate,runs a puff of smoke for twelve frames
+func_8004FA44,RiderSmokeInit,starts a puff of smoke near the rider's body
+func_8004FB44,TrickGlintsDraw,draws two glints at the ends of the board's edge
+func_8004FF34,TrickGlintsUpdate,moves the glints with the rider for 24 frames
+func_80050030,TrickGlintsInit,puts the glints on the board's edge
+func_8005019C,ItemFlashDraw,draws the flash over an item's box
+func_80050340,ItemFlashUpdate,runs the flash for sixteen frames
+func_80050398,ItemFlashInit,starts the flash
+func_800503D0,ItemFlashMake,makes a flash over an item's box
+func_80050458,SnowTracksDraw,"draws every track of the frame, sorted by image"
+func_80050888,SnowTracksUpdate,empties the lists of tracks and asks to be drawn
+func_800508D0,SnowTracksInit,looks up the images of the tracks
+func_8005098C,SecondGlintsDraw,draws the glints in their second colour
+func_80050D84,SecondGlintsUpdate,moves the second glints with the rider for 24 frames
+func_80050E80,SecondGlintsInit,puts the second glints on the board's edge
+func_80050FF0,ItemGuideDrawWindow,draws the guide's window with what to do
+func_80051308,ItemGuideDrawItems,draws the shots and items to choose from
+func_800515F0,ItemGuideUpdate,moves and takes the choice
+func_80051854,ItemGuideInit,starts the guide's page of all items
+func_80051878,ItemPageDraw,draws the text about one item as far as it is written
+func_80051E80,ItemPageLeave,moves the page off the screen
+func_80051ED4,ItemPageUpdate,writes the text on and turns pages
+func_80051FDC,ItemPageInit,starts the page of the chosen item
+func_80052034,ThreeChoiceDraw,"draws a menu of three lines, the chosen one lit"
+func_80052364,ThreeChoiceUpdate,has the three lines drawn
+func_80052394,ThreeChoiceInit,starts the picture of the three lines
+func_800523B8,CornerMarksDraw,draws the four corners around the item page
+func_80052464,CornerMarksUpdate,keeps the corners until the page is closed
+func_800524B0,CornerMarksInit,starts the corners
+func_800524D4,GhostNoticeDraw,writes that the race cannot be made into a ghost
+func_80052520,GhostNoticeUpdate,has the notice drawn
+func_80052550,VersusSettingsDrawWindow,draws the window with what to do
+func_80052868,VersusSettingsDrawLines,draws the three settings and the way out
+func_80052E00,VersusSettingsUpdate,has the window and the settings drawn
+func_80052E4C,VersusSettingsInit,starts the picture of the settings
+func_80052E70,LapSelectDraw,draws the screen where the laps are chosen
+func_80053604,LapSelectUpdate,has the screen drawn
+func_80053634,LapSelectInit,starts the picture of the screen
+func_80053660,MenuSnowDraw,draws a large snowflake in its view
+func_800536F4,MenuSnowDrift,runs a flake that drifts at random
+func_80053858,MenuSnowSwing,runs a flake that swings evenly
+func_8005393C,MenuSnowInit,starts a flake above the screen
+func_80053B28,RewardSceneryDrawStand,"draws the stand of the reward scene: copper, silver or gold"
+func_80053C90,RewardSceneryDrawBack,draws the background of the reward scene
+func_80053D8C,RewardSceneryUpdate,has the model and the background drawn
+func_80053DD8,RewardSceneryInit,starts the reward scene's scenery
+func_80053DFC,RewardFrontRiderUpdate,moves the front rider on
+func_80053E28,RewardFrontRiderAwaitLight,keeps the front rider still until the screen is bright
+func_80053EBC,RewardFrontRiderInit,starts the front rider
+func_80053F50,RewardRowRiderUpdate,"moves a rider of the row, after a wait of its own"
+func_80053FA0,RewardRowRiderInit,places a rider of the row
+func_80054044,RewardRowRiderMake,makes a rider of the row
+func_8005408C,StartPromptDraw,"asks for the start button, or says no controller is there"
+func_800540EC,StartPromptUpdate,blinks the line
+func_80054130,OverheadMarkDraw,draws the mark over a rider
+func_80054460,OverheadMarkUpdate,opens the mark and keeps it over the rider
+func_800545D0,OverheadMarkAwait,waits until the rider gets the mark
+func_80054644,TitleTwinkleDraw,draws the twinkle on the title
+func_800546E4,TitleTwinkleUpdate,has the twinkle drawn
+func_80054714,TitleTwinkleInit,places the twinkle
+func_8005475C,CourseSignDraw,draws the sign with the course's name at a race's start
+func_800548F4,CourseSignUpdate,shows the sign and fades it
+func_80054968,CourseSignInit,starts the sign
+func_8005499C,LastLapSignDraw,draws the sign of the last lap in its rider's view
+func_80054A04,LastLapSignLeave,slides the sign out
+func_80054A64,LastLapSignStay,holds the sign in the middle
+func_80054AC0,LastLapSignEnter,slides the sign in
+func_80054B2C,LastLapSignInit,starts the sign if the rider's view is shown
+func_80054B98,RewardTitleDraw,"draws the swinging title, or a fading copy of it"
+func_80054E70,RewardTitleCopyUpdate,fades a copy the title left behind
+func_80054EC4,RewardTitleSwing,swings the title into place
+func_8005502C,RewardTitleInit,starts the title's swing
+func_80055074,RewardTitleShineDraw,draws the title in its place with the shine
+func_800550E0,RewardTitleShineUpdate,runs the shine about once a second
+func_80055148,RewardLineDraw,draws the line below the title
+func_8005537C,RewardLineUpdate,fades the line in
+func_800553E0,RewardLineInit,starts the line
+func_80055410,MenuSceneryDrawNear,draws the nearer model behind the menus
+func_80055530,MenuSceneryDrawBack,draws the model at the back
+func_8005562C,MenuSceneryUpdate,has both models drawn
+func_80055678,MenuSceneryInit,starts the scenery behind the menus
+func_800556B0,StillBoardsDraw,draws the still boards of the course that can be seen
+func_80055B04,StillBoardsUpdate,has the still boards drawn
+func_80055B34,StillBoardsInit,makes a matrix for each still board
+func_80055C7C,LeapingSpriteDraw,draws the leaping picture
+func_80055FA4,LeapingSpriteFly,flies the picture for its time
+func_80056070,LeapingSpriteWait,"waits out of sight, then starts a leap"
+func_800560F4,LeapingSpriteInit,sets up a leaping picture
+func_8005616C,HelicopterDraw,draws body and rotor
+func_80056348,HelicopterEaseRotor,brings the rotor's speed closer to the one wanted
+func_8005638C,HelicopterEaseClimb,brings the climb closer to the one wanted
+func_800563C4,HelicopterEaseSpeed,"brings the speed ahead closer to the one wanted, with a lean"
+func_80056444,HelicopterEaseTurn,"brings the turn closer to the one wanted, with a bank"
+func_800564A8,HelicopterMove,moves it by its speeds and has it drawn
+func_800565E8,HelicopterThreeFlyThird,course 3: the last flight
+func_8005663C,HelicopterThreeAwaitThird,course 3: held ready until lap 2
+func_800566C0,HelicopterThreeFlySecond,"course 3: the second flight, going down"
+func_8005673C,HelicopterThreeAwaitSecond,course 3: held ready until lap 1
+func_800567C4,HelicopterThreeFlyOn,course 3: straight on after the turn
+func_80056840,HelicopterThreeFlyTurn,course 3: a sharp turn after the take-off
+func_800568C0,HelicopterThreeTakeOff,course 3: ahead and up
+func_80056940,HelicopterThreeStand,course 3: on the ground until the first rider comes by
+func_80056998,HelicopterThreeInit,course 3: put on the ground
+func_80056A04,HelicopterSixFly,course 6: the flight
+func_80056A58,HelicopterSixPlaceInAir,course 6: put in the air for its flight
+func_80056ACC,HelicopterSixStandFast,"course 6: on the ground until lap 2, rotor gathering speed"
+func_80056B1C,HelicopterSixPlaceAgain,course 6: put back on the ground
+func_80056B88,HelicopterSixStandSlow,"course 6: on the ground until lap 1, rotor turning slowly"
+func_80056BD8,HelicopterSixInit,course 6: put on the ground
+func_80056C44,HelicopterInit,starts the helicopter of courses 3 and 6
+func_80056CA0,BlinkingBoardsDraw,draws the blinking boards of the course that can be seen
+func_8005711C,BlinkingBoardsUpdate,has the blinking boards drawn
+func_8005714C,BlinkingBoardsInit,makes a matrix for each blinking board
+func_800572A0,ScrollingStripDraw,draws a strip with its texture moved on
+func_80057548,ScrollingStripUpdate,runs the texture on and makes its noise
+func_80057600,ScrollingStripInit,sets up a strip from its table entry
+func_80057694,BoardReverseDraw,writes Board Reverse in the player's view
+func_80057710,BoardReverseUpdate,shows the sign once the board is reversed for 30 frames
+func_80057810,BoardReverseInit,places the sign
+func_80057854,NumberPanelDraw,draws the panel with a number
+func_80057AA4,NumberPanelSlideOut,slides it out and ends it
+func_80057B04,NumberPanelStay,keeps it in the middle
+func_80057B60,NumberPanelSlideIn,slides it in from the right
+func_80057BCC,NumberPanelInit,starts it off the screen
+func_80057C08,NumberPanelMake,"makes the panel for a number, with or without the line of 300"
+func_80057C5C,PicturePanelDraw,draws the panel that is one picture
+func_80057CAC,PicturePanelSlideOut,counts its way out and ends it
+func_80057D0C,PicturePanelStay,keeps it for 45 frames
+func_80057D68,PicturePanelSlideIn,counts its way in
+func_80057DD4,PicturePanelInit,starts the panel
+func_80057E10,BlinkingMarkDraw,draws a picture eight frames out of sixteen
+func_80057E60,BlinkingMarkUpdate,has the blinking picture drawn
+func_80057E90,PrizeScreenDrawPlace,draws the place and the rider
+func_8005804C,PrizeScreenDrawPrize,draws the prize left to pay
+func_8005812C,PrizeScreenDrawCoins,draws the coins left to pay
+func_8005827C,PrizeScreenDrawMoney,draws the player's money
+func_80058360,PrizeScreenDrawHeadings,writes the headings of the sums
+func_800584A0,PrizeScreenEnd,shows it until the race is taken down
+func_80058538,PrizeScreenAwaitButton,shows it until A is pressed
+func_80058610,PrizeScreenPay,pays prize and coins into the money
+func_80058880,PrizeScreenShowMoney,20 frames with all sums
+func_8005893C,PrizeScreenShowCoins,20 frames with prize and coins
+func_800589F4,PrizeScreenShowPrize,20 frames with the prize
+func_80058A98,PrizeScreenShowPlace,20 frames with place and headings
+func_80058B20,PrizeScreenFadeIn,fades place and headings in
+func_80058BAC,PrizeScreenInit,looks the prize up by course and place
+func_80058C00,StandingsDrawPictures,draws the riders by place
+func_8005905C,StandingsDrawWords,writes the races won and whose rider it is
+func_80059518,StandingsSort,"sorts the riders by place, -1 for those not in"
+func_80059804,StandingsEnd,shows them until the race is taken down
+func_80059854,StandingsAwaitButton,shows them until any player presses A
+func_80059950,StandingsFadeIn,fades them in
+func_800599DC,StandingsInit,starts the fade
+func_80059A04,LapScreenDrawTime,"draws any time as minutes, seconds and hundredths"
+func_80059C34,LapScreenDrawBest,draws the five best laps
+func_80059E5C,LapScreenDrawLap,draws the time just ridden
+func_80059F6C,LapScreenDrawHeading,writes the heading
+func_8005A07C,LapScreenEnd,shows it until the race is taken down
+func_8005A0E0,LapScreenAwaitButton,shows it until A is pressed
+func_8005A184,LapScreenShowLap,30 frames with the time alone
+func_8005A1FC,LapScreenFadeLapIn,fades the time in
+func_8005A288,LapScreenFadeHeadingIn,fades the heading in
+func_8005A2F0,LapScreenInit,clears both fades
+func_8005A31C,HitScreenDrawHits,draws the count of targets hit
+func_8005A4BC,HitScreenDrawSums,draws the prizes and the money
+func_8005A884,HitScreenDrawBest,draws the five best counts
+func_8005AAE4,HitScreenDrawTargets,writes how many targets there were
+func_8005AC44,HitScreenDrawHeadings,writes the headings of the sums
+func_8005AE1C,HitScreenDrawUnits,writes Hit after each of the five best
+func_8005AEB0,HitScreenBestEnd,shows the best until the race is taken down
+func_8005AF2C,HitScreenBestAwaitButton,shows the best until A is pressed
+func_8005AFEC,HitScreenSumsEnd,shows the sums until the race is taken down
+func_8005B068,HitScreenSumsAwaitButton,shows the sums until A is pressed
+func_8005B14C,HitScreenPay,pays the prizes into the money
+func_8005B344,HitScreenShowAll,the last wait before paying
+func_8005B3EC,HitScreenShowMoney,"all sums, the money among them"
+func_8005B49C,HitScreenShowComplete,shows down to the prize for finishing
+func_8005B55C,HitScreenShowPerfect,shows down to the perfect prize
+func_8005B61C,HitScreenShowHitPrize,shows the prize for the hits
+func_8005B6F8,HitScreenShowHits,20 frames with the count alone
+func_8005B798,HitScreenFadeIn,fades count and headings in
+func_8005B834,HitScreenInit,works out the prizes
+func_8005B8E8,FanScreenDrawTime,draws the time just ridden
+func_8005B9F8,FanScreenDrawSums,draws the prizes and the money
+func_8005BE68,FanScreenDrawBest,draws the five best times
+func_8005C03C,FanScreenDrawTimeHeading,writes the heading of the time
+func_8005C14C,FanScreenDrawHeadings,"writes the target, the lead on it and the headings of the sums"
+func_8005C3E4,FanScreenBestEnd,shows the best until the race is taken down
+func_8005C448,FanScreenBestAwaitButton,shows the best until A is pressed
+func_8005C4EC,FanScreenSumsEnd,shows the sums until the race is taken down
+func_8005C568,FanScreenSumsAwaitButton,shows the sums until A is pressed
+func_8005C64C,FanScreenPay,pays the prizes into the money
+func_8005C89C,FanScreenShowAll,the last wait before paying
+func_8005C944,FanScreenShowMoney,"all sums, the money among them"
+func_8005C9F4,FanScreenShowComplete,shows down to the prize for finishing
+func_8005CAB4,FanScreenShowPerfect,shows down to the perfect prize
+func_8005CB74,FanScreenShowFanPrize,shows the prizes for time and fans
+func_8005CC54,FanScreenShowTimePrize,shows the prize for the time
+func_8005CD10,FanScreenShowTime,20 frames with the time alone
+func_8005CDB0,FanScreenFadeIn,fades time and headings in
+func_8005CE4C,FanScreenInit,works out the prizes
+func_8005CF60,TrickScreenDrawPoints,draws the points and the number of tricks
+func_8005D1CC,TrickScreenDrawSums,draws the prizes and the money
+func_8005D558,TrickScreenDrawBest,draws the five best scores
+func_8005D860,TrickScreenDrawPointHeadings,writes the headings of points and tricks
+func_8005D9B4,TrickScreenDrawHeadings,writes the headings of the sums
+func_8005DB3C,TrickScreenDrawUnits,writes P after each of the five best
+func_8005DBD0,TrickScreenBestEnd,shows the best until the race is taken down
+func_8005DC4C,TrickScreenBestAwaitButton,shows the best until A is pressed
+func_8005DD0C,TrickScreenSumsEnd,shows the sums until the race is taken down
+func_8005DD88,TrickScreenSumsAwaitButton,shows the sums until A is pressed
+func_8005DE6C,TrickScreenPay,pays the prizes into the money
+func_8005E064,TrickScreenShowAll,the last wait before paying
+func_8005E10C,TrickScreenShowMoney,"all sums, the money among them"
+func_8005E1BC,TrickScreenShowComplete,shows down to the prize for finishing
+func_8005E27C,TrickScreenShowMakePrize,shows the prizes for points and tricks
+func_8005E33C,TrickScreenShowTrickPrize,shows the prize for the points
+func_8005E3F8,TrickScreenShowPoints,20 frames with points and tricks alone
+func_8005E498,TrickScreenFadeIn,fades points and headings in
+func_8005E534,TrickScreenInit,works out the prizes
+func_8005E5B4,PlacePictureDraw,draws the place and the rider
+func_8005E68C,PlacePictureUpdate,"waits, then has the place drawn"
+func_8005E6D0,CirclingGhostDraw,draws a Ghost
+func_8005EA4C,CirclingGhostUpdate,moves a Ghost round its rider and ends it
+func_8005ECA8,GhostLeave,fades the ghost away and puts it on a rider in front
+func_8005EFFC,GhostRise,lets the ghost come out of the rider who used it
+func_8005F174,GhostInit,finds the ghost's pictures and plays its sound
+func_8005F298,GhostMake,makes a ghost for a rider
+func_8005F2DC,LostFanDraw,draws a fan that has come off
+func_8005F448,LostFanFall,drops the fan for 15 frames
+func_8005F56C,LostFanInit,sets a lost fan up
+func_8005F5C8,LostFanMake,makes the fan on a rider's board come off
+func_8005F6A4,IceBlockDraw,draws the ice round a frozen rider
+func_8005F828,IceBlockUpdate,"grows the ice, pushes the others away, breaks it"
+func_8005FB30,IceBlockInit,starts the ice round a rider
+func_8005FBA8,PieceDrawIce,draws a flying piece of ice
+func_8005FED0,PieceDrawSnow,draws a flying piece of snow
+func_800601F8,PieceFly,flies a piece for 16 frames
+func_800602BC,PieceInit,sets a flying piece up by its kind
+func_80060454,PieceMakeIce,throws one piece of ice
+func_800604CC,PieceMakeSnow,throws one piece of snow
+func_80060544,PanDraw,draws a pan
+func_8006069C,PanBounce,lets a pan bounce off the head it hit
+func_80060738,PanFall,lets a pan come down on its target
+func_80060914,PanRise,sends a pan up from the rider who used it
+func_80060BC4,PanInit,sets a pan up
+func_80060C4C,PanMakeAll,sends a pan at every other rider
+func_80060D10,CoinsBannerDraw,draws the banner with the coins given
+func_80060E7C,CoinsBannerSlideOut,takes the banner out to the right
+func_80060EDC,CoinsBannerStand,lets the banner stand
+func_80060F38,CoinsBannerSlideIn,brings the banner in from the right
+func_80060FA4,CoinsBannerInit,sets the banner up if its rider has a view
+func_80061034,CoinsBannerMake,shows a rider how many coins he got
+func_80061088,MerryGoRoundDraw,draws the merry-go-round and its two halves of horses
+func_800613EC,MerryGoRoundUpdate,turns the merry-go-round
+func_80061428,MerryGoRoundInit,puts the merry-go-round in its place
+func_80061484,SnowmanShellDraw,draws the snowman a rider is in
+func_800615BC,SnowmanShellUpdate,keeps the snowman round its rider and breaks it
+func_800617C8,SnowmanShellInit,starts the snowman round a rider
+func_800617EC,SwayingSnowmanDraw,draws the throwing snowman
+func_80061984,SwayingSnowmanUpdate,sways the snowman and has it throw
+func_80061A98,SwayingSnowmanInit,stands the snowman on the ground
+func_80061AF4,SwayingSnowmanMake,makes a throwing snowman
+func_80061B70,BackModelDraw,draws the model at a rider's back
+func_80061CA8,BackModelUpdate,keeps the model at the rider for a second
+func_80061D90,BackModelInit,sets the model up; not known to be reached
+func_80061DE8,BombBlastDraw,draws the blast
+func_80061F38,BombBlastUpdate,"grows the blast, hits the riders in it, fades it"
+func_800621DC,BombBlastInit,sets a blast up with its sound
+func_8006224C,BombBlastMake,makes a blast
+func_800622B0,ParachuteDraw,draws the parachute
+func_800623E8,ParachuteUpdate,keeps the parachute over its rider or lets it sink
+func_80062530,ParachuteInit,opens a parachute over a rider
+func_800625D8,DizzyStarDraw,draws a star of a dazed rider
+func_800628DC,DizzyStarUpdate,takes the star round the head
+func_80062A10,DizzyStarInit,gets the star its picture
+func_80062A64,DizzyStarsMake,puts three stars round a head
+func_80062AF0,BumperDraw,draws a bumper
+func_80062D34,BumperUpdate,spins the bumper and throws riders back
+func_80062ED4,BumperInit,puts a bumper in its place
+func_80062F6C,BigWheelDraw,draws the wheel and its stand
+func_80063164,BigWheelUpdate,turns the wheel
+func_800631B0,BigWheelInit,puts the wheel in its place
+func_80063220,TippingDiscDraw,draws the disc and its pole
+func_80063410,TippingDiscUpdate,spins and tips the disc
+func_80063470,TippingDiscInit,puts the disc in its place
+func_800634C8,GateSignDraw,draws the running sign of a gate
+func_8006392C,GateSignUpdate,runs the sign's picture along
+func_80063980,GateSignInit,sets a gate's sign up
+func_80063A9C,SnowfallDraw,draws the snow round a view
+func_80063E70,SnowfallUpdate,lets the snow fall and drift
+func_80063FC0,SnowfallInit,makes it snow
+func_800640D8,GoalGateDraw,draws a gate over the course
+func_8006426C,GoalGateUpdate,has the gate drawn
+func_8006429C,GoalGateInit,puts a gate in its place
+func_800643B4,RatFaceSetStep,shows a step of the face's script
+func_80064414,RatFaceAdvance,moves the face's script on by a frame
+func_80064470,RatFaceDraw,draws the rat face
+func_800647E0,RatFaceLeave,flies the face off
+func_80064914,RatFaceTakeCoins,takes coins from all the others
+func_80064B28,RatFaceHop,lets the face hop up and down again
+func_80064C68,RatFaceHold,holds the face over its rider until the script says go
+func_80064D88,RatFaceDrop,drops the face on to its place
+func_80064EAC,RatFaceInit,starts a rat face for a rider
+func_80064F4C,RecordBannerDraw,draws how far the run is from the best time
+func_8006501C,RecordBannerSlideOut,takes the banner out to the left
+func_8006507C,RecordBannerStand,lets the banner stand
+func_800650D8,RecordBannerSlideIn,brings the banner in from the right
+func_80065144,RecordBannerInit,takes the run's time and the best one apart
+func_800651BC,CourseFansDraw,draws the fans along the course
+func_80065508,CourseFansUpdate,lets the first rider take the fans
+func_8006565C,CourseFansReset,puts all fans back and makes their matrices
+func_80065764,CourseFansInit,counts the course's fans and sets them up
+func_80065808,StartSignalDraw,draws the start signal
+func_80065CB8,StartSignalLeave,takes the signal up and away
+func_80065D24,StartSignalCount,runs through the pictures of the signal
+func_80065E0C,StartSignalDescend,brings the signal down
+func_80065E90,StartSignalInit,sets the signal up over the course
+func_80065FD8,TargetSnowmenDraw,draws the snowmen that still stand
+func_80066158,TargetSnowmenUpdate,has the first rider's shots knock them down
+func_800663C8,TargetSnowmenReset,stands all snowmen up and makes their matrices
+func_800666B0,TargetSnowmenInit,counts the course's snowmen and sets them up
+func_80066760,PlacedModelsDraw,draws the models of a list that are in view
+func_800668EC,PlacedModelsUpdate,keeps riders out of the models and queues their drawing
+func_800669A0,PlacedModelsInit,sets up a list of standing models
+func_80066ABC,CoinsDraw,draws the coins that are in view
+func_80066E10,CoinsUpdate,spins the coins and gives them to riders who touch them
+func_80067034,CoinsReset,puts every coin back in its place
+func_8006713C,CoinsInit,sets up the coins of the course
+func_800671F4,BoulderDraw,draws a boulder
+func_80067364,BoulderFly,moves a boulder and lets it bounce
+func_800674B4,BoulderInit,throws a new boulder
+func_8006752C,BoulderMake,makes a boulder at a place; not reached
+func_800675AC,BoulderMakerUpdate,throws boulders while a rider is near
+func_80067830,ItemBoxDraw,draws a whole item box with its sign
+func_800681A4,ItemBoxDrawSign,draws only the sign of a broken box
+func_800684E4,ItemBoxDrawRising,draws the sign and the box as it rises
+func_80068BF0,ItemBoxRise,raises the new box out of the ground
+func_80068CD4,ItemBoxSignHop,the second small hop of the sign
+func_80068DB4,ItemBoxSignFall,the sign flies up and falls down
+func_80068EA0,ItemBoxWait,waits for a rider and sells something for 100 coins
+func_800691C8,ItemBoxInit,sets up an item box
+func_8006935C,BoxPieceDraw,draws one piece of a broken box
+func_80069678,BoxPieceFly,moves a piece until its time is up
+func_80069754,BoxPieceInit,starts a piece with a random spin
+func_80069808,BoxPieceMake,makes one piece of a broken box
+func_80069890,StartSignDrawFirst,draws the first start sign
+func_80069914,StartSignDrawSecond,draws the second start sign
+func_80069998,StartSignCloseSecond,closes the second sign and is gone
+func_800699F0,StartSignShowSecond,shows the second sign and starts the race
+func_80069A78,StartSignCloseFirst,closes the first sign
+func_80069AF0,StartSignShowFirst,opens the first sign and shows it
+func_80069B60,StartSignWait,waits before the first sign
+func_80069BC0,StartSignsInit,sets up the start signs
+func_80069BEC,SceneryDrawGround,draws the scenery that stands in the course
+func_80069E50,SceneryDrawSky,draws the sky around the view
+func_8006A74C,SceneryUpdate,queues scenery and sky
+func_8006A798,SceneryInit,sets up the scenery
+func_8006A7BC,ViewSignDraw,draws the sign in its own view
+func_8006A80C,ViewSignUpdate,shows the sign until the flag ends it
+func_8006A85C,ViewSignInit,sets up the sign with its sound
+func_8006A894,StandingSpritesDraw,draws the standing pictures in view
+func_8006ACE8,StandingSpritesUpdate,lets the standing pictures stop riders
+func_8006AE00,StandingSpritesInit,sets up the standing pictures of the course
+func_8006AF48,CourseModelsDraw,draws the course's models in view
+func_8006B0D8,CourseModelsUpdate,queues the course's models
+func_8006B108,CourseModelsInit,sets up the course's models
+func_8006B228,PenguinDraw,draws the waddling penguin
+func_8006B3E0,PenguinWalk,walks the penguin to its point and back
+func_8006B6C8,PenguinInit,puts the penguin on its first point
+func_8006B760,PenguinMake,makes a penguin that walks between two points
+func_8006B7E0,LiftSeatDrawComing,draws the seat that comes for a rider
+func_8006B988,LiftSeatComingDepart,"flies it away again, faster and faster"
+func_8006BA50,LiftSeatComingApproach,brings it in to its place
+func_8006BB50,LiftSeatComingInit,sets up the seat that comes for a rider
+func_8006BC68,LiftSeatDrawLeaving,draws the seat that has set a rider down
+func_8006BDE4,LiftSeatLeavingDepart,flies it straight on until it is removed
+func_8006BE90,LiftSeatLeavingCurve,flies it through its curve
+func_8006BFC0,LiftSeatLeavingPass,flies it straight past its place
+func_8006C088,LiftSeatLeavingInit,sets up the seat that has set a rider down
+func_8006C1B4,GateDraw,"draws the gate's stand, arm and lamp"
+func_8006C4AC,GateShut,brings the arm down
+func_8006C51C,GateOpen,raises the arm and holds it
+func_8006C5C0,GateWait,keeps the gate shut until it is called for
+func_8006C698,GateInit,sets up the gate of the course
+func_8006C7F4,WaterDraw,draws a flowing surface
+func_8006CB50,WaterUpdate,lets the picture flow on
+func_8006CBBC,WaterInit,sets up a flowing surface
+func_8006CCC0,SlabDraw,draws a tilted slab
+func_8006CE68,SlabTouchRider,lets a slab act on one rider
+func_8006D2D0,SlabUpdate,tries a slab on every rider
+func_8006D384,SlabInit,sets up a slab
+func_8006D520,CameraSetMode,"gives a camera a new mode, not in a replay"
+func_8006D580,CameraForceMode,"gives a camera a new mode, in a replay too"
+func_8006D5CC,CameraResetAll,clears the four cameras
+func_8006D700,CameraRunAll,runs the cameras of all who ride
+func_8006D780,CameraRunOne,runs one camera
+func_8006D7D4,CameraViewByAngles,works out the view from pitch and yaw
+func_8006D8B4,CameraViewByTarget,works out the view from eye and target
+func_8006DDB4,CameraViewByTargetChase,"the same, for the camera behind a rider"
+func_8006E2B4,CameraIdleInit,"mode 0, does nothing"
+func_8006E2BC,CameraIdleRun,empty; not reached
+func_8006E2C4,CameraChaseInit,"mode 1, puts the camera behind the rider"
+func_8006E534,CameraChaseRun,follows the rider
+func_8006EC64,CameraFrozenInit,"mode 2, does nothing"
+func_8006EC6C,CameraFrozenRun,empty; not reached
+func_8006EC74,CameraStartInit,"mode 3, starts the way to the place at the start"
+func_8006ECBC,CameraStartRun,"moves to the course's place, looking at the rider"
+func_8006EED4,CameraWatchInit,"mode 4, the camera stops where it is"
+func_8006EF1C,CameraWatchRun,turns after the rider
+func_8006EFF4,CameraGoalInit,"mode 5, starts the view at the goal"
+func_8006F048,CameraGoalRun,goes to a free side of the rider
+func_8006F5B0,CameraGoalOrbit,turns slowly around the rider
+func_8006F8AC,CameraRestInit,"mode 6, does nothing"
+func_8006F8B4,CameraRestRun,empty; not reached
+func_8006F8BC,CameraFixedInit,"mode 7, puts the camera at a given place"
+func_8006F984,CameraFixedRun,looks at the rider from the given place
+func_8006FA20,CameraSlideRun,slides between two given views
+func_8006FDC0,CameraStillInit,starts the camera mode with no roll
+func_8006FE24,CameraShotInit,starts a planned shot
+func_8006FE88,CameraShotRun,moves the camera along a planned shot
+func_80070198,CameraCloseViewInit,starts a level view that stands still
+func_8007022C,CameraCloseViewRun,runs the level still view
+func_8007024C,CameraSnowRideInit,starts the ride over the snow to the first rider
+func_8007031C,CameraSnowRideRun,runs the ride over the snow
+func_8007042C,CameraHighViewInit,starts a still view tilted down
+func_800704C4,CameraHighViewRun,runs the tilted still view
+func_800704F0,ViewsReset,turns all four views off
+func_80070614,ViewClose,turns one view off
+func_8007066C,ViewOpen,opens a view as most courses have it
+func_80070860,ViewOpenWithAngle,opens a view with its own angle and distance
+func_80070A70,ViewOpenNear,opens a view that sees less far
+func_80070C64,ViewOpenFar,opens a view that sees farther
+func_80070E58,ViewSetColor,gives a view three bytes
+func_80070E90,ViewMark,sets a mark of a view
+func_80070EC0,ObjectListInit,empties the object list and shares the pool out
+func_8007105C,ObjectsRun,runs every object once
+func_800710CC,ObjectsRunFirstHalf,runs the objects down to a priority
+func_8007115C,ObjectsRunSecondHalf,runs the objects that are left
+func_800711C8,ObjectNothing,does nothing
+func_800711D0,ObjectMakeRaw,makes an object and leaves its work as it was
+func_80071408,ObjectMake,makes an object with its work cleared
+func_80071664,ObjectMakeWithArg,makes a cleared object with a word from its maker
+func_800716A4,ObjectMakeRawWithArg,"makes an object with a word from its maker, its work as it was"
+func_800716E4,ObjectFree,takes an object off the list and gives it back
+func_80071824,ObjectSetUpdate,changes what an object does
+func_80071830,SoundInit,starts the music player and empties the queue
+func_80071A3C,SongHalt,tells the song to stop
+func_80071A8C,SongLoadAndStart,loads a song and starts it
+func_80071B74,SoundQueuePut,takes the next place to fill in the queue
+func_80071BB0,SoundQueueTake,takes the oldest place out of the queue
+func_80071BE8,VoiceFree,takes a voice off the list and gives it back
+func_80071C84,VoiceTake,takes a free voice
+func_80071CC0,VoiceStart,plays the sound taken from the queue
+func_80071E80,SoundUpdate,the frame's sound work
+func_800720E4,SongPlay,asks for a song
+func_80072114,SongStop,asks for the song to fade out
+func_80072138,SoundPlay,plays a sound at full volume
+func_800721B8,SoundPlayAtVolume,plays a sound at a volume
+func_80072260,SoundsSilence,silences all sounds at once
+func_800722B4,SoundFadeAll,fades songs and sounds out
+func_800722F0,SoundHeardVolume,how loud a sound at a place is heard
+func_80072518,SoundRiderLoop,keeps a rider's first sound going
+func_8007276C,SoundRiderOnce,plays a rider's second sound
+func_80072844,SoundPlaceLoop,keeps the one sound of a place going
+func_800728E0,SongPlayForCourse,asks for the course's song
+func_80072918,SoundAnyBusy,whether anything plays
+func_80072938,SongBusy,whether a song plays
+func_80072958,SoundRequestsClear,forgets the frame's requests
+func_80072964,SoundRequestAdd,asks for a sound at a place
+func_80072A20,SoundRequestWithPitch,asks for a lasting sound with a pitch
+func_80072A74,SoundRequestOnce,asks for a sound that plays once
+func_80072AC8,SoundRequestForRider,asks for a rider's second sound
+func_80072B24,SoundRequestsPlay,plays the frame's requests
+func_80072C30,BootFlowInit,loads the first pictures
+func_80072C88,BootFlowWait,waits and stops the motors
+func_80072D04,BootFlowChoose,goes the longer way when START is held
+func_80072D54,BootFlowExtraScreen,the screen that comes only with START held
+func_80072D98,BootFlowFirstScreen,the first screen
+func_80072DDC,BootFlowToTitle,gives the game over to the title
+func_80072E10,ReplayMomentsInit,makes the course's list ready for a run
+func_80072E98,ReplayMomentsKeep,keeps the moment the rider gets to a place
+func_80072FC4,ReplayMomentsNext,cuts to the next moment kept
+func_800730EC,ReplayMomentsAny,whether any moment was kept
+func_80073140,MenuFlowNewGame,begins a game with fresh records
+func_800732C4,MenuFlowFirst,the screen after the title
+func_80073308,MenuFlowFirstAgain,the same screen for one who came back
+func_8007334C,MenuFlowAfterFirst,goes on by how many play
+func_8007339C,MenuFlowGroup,the screen only two or more players see
+func_800733E0,MenuFlowAfterGroup,goes on from it or back
+func_80073434,MenuFlowModeAgain,the choice of what to play for one who came back
+func_800734A0,MenuFlowMode,the choice of what to play
+func_800734E4,MenuFlowAfterMode,goes on to what was chosen
+func_800735B4,MenuFlowSkill,the choice of a skill game
+func_800735F8,MenuFlowAfterSkill,goes on from the skill games
+func_80073650,MenuFlowFourthChoice,the screen of the fourth choice
+func_80073694,MenuFlowFifthChoice,the screen of the fifth choice
+func_800736E0,MenuFlowAfterFifthChoice,back to the choice or to the title
+func_80073738,MenuFlowCourse,the choice of the course
+func_8007377C,MenuFlowAfterCourse,goes on to the race or back
+func_800737FC,MenuFlowToTitle,leaves for the title
+func_80073858,MenuFlowAfterGroupRace,the screen after a race of two or more
+func_8007389C,MenuFlowGroupRaceChoice,again or to the title
+func_800738F4,MenuFlowCourseWon,the pictures for the last course won
+func_80073944,MenuFlowAfterOwnRace,the screen after a race of one
+func_80073988,RaceInit,sets a race up
+func_800740C0,RaceFadeIn,lightens the course and holds it
+func_80074160,RaceOpenViews,looks at the course and opens a view for each player
+func_800747E8,RaceWaitStart,runs the race up to the start signal
+func_80074864,RacePauseDraw,draws the pause's window
+func_80074960,RaceRun,runs the race and its pause
+func_80074C5C,RaceFindBest,runs on after the goal and finds the best player
+func_80074F50,WinnerViewMove,sets a view on its way between two places
+func_800751C4,WinnerViewGrow,lets the winner's view grow
+func_80076054,ResultJudge,whether the result is a good one
+func_80076490,ResultRecord,shows the result's panel and writes the records
+func_80077324,ResultWait,keeps the panel up until it is left
+func_80077400,ResultFadeOut,darkens the screen and leaves the race
+func_80077554,ReplayInit,sets the replay up
+func_8007797C,ReplayRun,runs the replay and its cuts
+func_80077AD4,ReplayFadeOut,darkens the screen after the replay
+func_80077B34,RaceEnd,ends the race and goes on
+func_80077C4C,RaceFrame,one frame of a race
+func_80077C94,RaceFrameOutside,one frame before the start or after the goal
+func_80077CD4,ReplayFrame,one frame of the replay
+func_80077D14,RaceIsOver,whether all players are in the goal
+func_80077DA0,LapChoiceInit,gives the course's laps and opens the choice
+func_80078078,LapChoiceRun,lets the first player choose the laps
+func_80078198,LapChoiceFadeOut,darkens the screen after the choice
+func_800781FC,LapChoiceEnd,goes on to the race
+func_80078250,MotionViewerInit,puts the rider at the origin for the motion viewer
+func_800782B4,MotionViewerTextDraw,writes the number of the motion shown
+func_800782FC,MotionViewerStep,one frame of the motion viewer
+func_80078430,PanelInit,loads the race panel and chooses its kind
+func_80078568,PanelTrickGameDraw,the trick game's panel
+func_80078974,PanelTrickGameWords,the trick game's words
+func_800789C0,PanelShotGameDraw,the shot game's panel
+func_80078D3C,PanelShotGameWords,the shot game's words
+func_80078D9C,PanelSpeedGameDraw,the speed game's panel
+func_80079068,PanelSpeedGameWords,the speed game's words and target time
+func_80079154,PanelTimeAttackDraw,the time attack's panel
+func_80079394,PanelTimeAttackWords,the time attack's words and best lap
+func_80079438,PanelOneDraw,the panel of a race with one player
+func_80079750,PanelOneWords,nothing: one player's panel has no words
+func_80079758,PanelShortDraw,"coins, shot and item only"
+func_800799DC,PanelHalfDraw,half a screen's panel
+func_80079E48,PanelHalfWords,the lap on half a screen
+func_80079F04,PanelQuarterDraw,a quarter screen's panel
+func_8007A108,PanelQuarterWords,coins and lap on a quarter screen
+func_8007A278,PanelEmptyQuarterDraw,fills the fourth quarter when three play
+func_8007A2B8,ClockUpStep,runs the clock that counts up
+func_8007A350,ClockDownStep,runs the clock that counts down
+func_8007A3D8,ProgressMarkersDraw,the course's line with a marker for each rider
+func_8007A8EC,ProgressMarkersStep,works out where the markers stand
+func_8007AA50,PanelStep,one frame of the race panel
+func_8007B130,TimeCompare,compares two times and gives the difference
+func_8007B250,ComputerPlanChoose,"gives each computer rider a plan by the places, and whom it is about"
+func_8007BB08,ComputerMarkCheck,sees whether a computer rider came up to a mark
+func_8007BCFC,ComputerLaneFollow,"the side offset to keep, reached step by step"
+func_8007BDE4,ComputerLaneOffset,the side offset of a lane at a cell
+func_8007BE80,RiderShadowDraw,draws a rider's shadow
+func_8007C130,BoardDraw,draws a board with its design
+func_8007C38C,BoardClearDraw,draws a see-through board with its design
+func_8007C5E8,RiderDraw,draws a rider
+func_8007CBC0,RiderClearDraw,draws a see-through rider that fades in and out
+func_8007D190,GroundInit,"finds the ground's points, triangles and cells"
+func_8007D200,GroundCellFind,the cell a place lies in from the last one
+func_8007D548,GroundCellSearch,the cell a place lies in among all
+func_8007D87C,WallPushSpeed,keeps a round thing off one wall and turns its speed
+func_8007DC38,GroundKindWallsPush,keeps a thing off the walls of one kind
+func_8007ECF4,GroundWallsPushSpeed,keeps a thing off a cell's walls and turns its speed
+func_8007FD88,WallPush,keeps a round thing off one wall
+func_8007FF88,GroundWallsPush,keeps a thing off a cell's walls
+func_80080CC4,GroundHeight,the ground's height at a place
+func_80081124,GroundKind,the ground's kind at a place
+func_800813F8,SegmentAlongGet,how far along a segment a point lies
+func_80081508,SegmentCornerGet,a segment's first corner and the way it faces
+func_800815D4,SegmentAimFind,the point ahead a computer rider steers for
+func_80081C44,SegmentEntryFind,where a racing line enters a segment
+func_80081E1C,SegmentNextGet,the segment after a segment
+func_80081E40,RiderMotionStart,starts an animation
+func_80081EF4,RiderMotionFrameNext,the next frame on all joints
+func_80082070,RiderMotionUpperFrameNext,the next frame on the upper joints
+func_80082184,RiderMotionBlend,all joints between two frames
+func_80082664,RiderMotionLowerBlend,the first five joints between two frames
+func_80082B58,RiderMotionUpperBlend,the upper joints between two frames
+func_80082DD0,RiderMotionLoop,runs an animation over and over
+func_80082E48,RiderMotionUpperLoop,the same for the upper joints
+func_80082EC0,RiderMotionOnce,runs an animation once
+func_80082F44,RiderMotionUpperOnce,the same for the upper joints
+func_80082FC8,RiderJointsInit,puts the joints together by the character
+func_800830C0,RiderRumbleStep,shakes the controller in the pattern asked for
+func_800831C0,TrickRunFollow,follows one run of turns of the stick
+func_80083298,TrickRunsClear,forgets every run begun
+func_800832CC,TrickInputRead,which trick a rider asks for
+func_800837D0,FanDraw,draws a rider's fan
+func_8008393C,FanStep,runs a rider's fan
+func_80083CFC,FanGive,gives a rider a fan
+func_80083D80,RiderDemoRecord,records a frame of a demo
+func_8008409C,RiderDemoPlay,plays back a frame of a demo
+func_8008431C,RiderInputRecord,records a frame of a demo or a run
+func_80084510,RiderInputPlay,plays back a frame of a demo or a run
+func_80084730,RiderInputRead,reads a rider's controls for the frame
+func_80084958,RiderStruggleCount,counts what is newly pressed
+func_800849E0,RiderShotFire,fires the shot carried
+func_80084D74,RiderItemUse,uses the item carried
+func_80084F50,HitAsk5,hit 5: bumped hard from behind
+func_80085010,HitAsk6,hit 6
+func_800850D0,HitAsk7,hit 7
+func_80085118,HitAsk11,hit 11: a shot
+func_80085160,HitAsk10,hit 10
+func_800851A8,HitAsk12,hit 12: a shot
+func_800851F0,HitAsk13,hit 13: a shot
+func_80085238,HitAsk8,hit 8
+func_80085290,HitAsk9,hit 9
+func_800852E8,HitAsk2,hit 2: pushed from the front or the back
+func_800853A0,HitAsk1,"hit 1, the lightest"
+func_800853E4,HitAsk14,hit 14: by the ground
+func_8008542C,HitAsk15,hit 15: a shot
+func_80085474,HitAsk16,hit 16
+func_800854E8,HitAsk17,hit 17
+func_80085544,HitAsk3,hit 3: a shot
+func_8008558C,HitAsk4,hit 4
+func_800855D4,HitAsk18,hit 18: by the ground
+func_8008561C,HitAsk19,hit 19: by the ground
+func_80085664,HitsSettle,settles what a frame's touches do to a rider
+func_800860A0,RiderGroundIsSafe,whether he can be set down where he is
+func_80086170,RiderBodyBuild,a turn and a place for each joint
+func_80087600,RaceAlongGet,how far down the course a rider is
+func_80087AFC,RaceOrderSort,puts the riders in order
+func_80087E14,RaceFinishCheck,ends the race for a rider on his last lap
+func_80087EFC,RidersPushApart,pushes riders apart who touch
+func_80088294,TouchPushRiders,a thing pushes every rider away and throws him back
+func_80088664,TouchPushRider,the same for one rider
+func_80088A1C,TouchPushSlowRiders,pushes slow riders and marks fast ones
+func_80088C80,TouchPushRiderOnly,pushes one rider and no more
+func_80088E98,TouchTestRider,whether a rider touches a thing
+func_80089000,TouchBallRiders,marks every rider inside a ball
+func_800891B8,TouchBallRider,marks one rider inside a ball and says so
+func_80089374,RiderGroundSettle,keeps a rider out of the walls and on the snow
+func_8008A940,RiderStandOnSlope,poses a rider on the ground under its board
+func_8008B408,RiderLeanIntoTurn,rolls the board towards the steering
+func_8008B508,RiderLimitSpeed,holds a speed to the top speed
+func_8008B60C,RiderLimitSpeedHalf,holds a speed to half the top speed
+func_8008B73C,RiderPushAndFriction,one frame of push and friction on the slope
+func_8008BB20,RiderPushAndFrictionPlain,the same without a boost
+func_8008BB5C,RiderEarnMoney,pays a rider up to 99999
+func_8008BBB8,RiderShout,plays one of a character's voice sounds
+func_8008BE1C,RiderFindPointAbove,the point 0xC0000 over the board
+func_8008BEB0,RidersSetUp,numbers and sets up the riders of a race
+func_8008BF5C,RiderSetStrengths,character row plus board row
+func_8008C098,RiderSetUp,clears a rider and puts it at its start
+func_8008C704,RidersStep,all riders for a frame
+func_8008C7D0,RiderStep,one rider for a frame
+func_8008CF10,RiderBoardSound,sound of the board on the ground
+func_8008D09C,RiderRide,state: riding on the ground
+func_8008DAF0,RiderCarriedBySlide,state: carried down a slide
+func_8008DC2C,RiderFlyPlainJump,state: in the air after a plain jump
+func_8008DE1C,RiderFlyOffEdge,state: in the air without a jump
+func_8008DFD0,RiderJump,state: getting ready to jump
+func_8008E008,RiderJumpBendDown,first part of a jump
+func_8008E350,RiderJumpHoldAndSpring,second part: holding then springing off into a trick
+func_8008F1B4,GrabReset,makes a rider ready to grab
+func_8008F1CC,GrabStep,runs a grab by its step
+func_8008F204,GrabWaitForButton,first step of a grab
+func_8008F3C8,GrabReachAndHold,second step of a grab
+func_8008F514,GrabLetGo,third step of a grab
+func_8008F560,GrabDone,last step of a grab: nothing
+func_8008F568,TrickFlip,one flip
+func_8008F6C8,TrickFlipReversed,one flip the other way
+func_8008F82C,TrickSpin,one spin
+func_8008F9CC,TrickSpinReversed,one spin the other way
+func_8008FB6C,TrickFlipSpin,flip and spin
+func_8008FD2C,TrickFlipSpinReversed,flip and spin the other way
+func_8008FEEC,TrickFlipReversedSpin,flip the other way and spin
+func_800900B0,TrickFlipReversedSpinReversed,both the other way
+func_80090274,TrickDoubleSpinGrabRightDown,two spins with two grabs
+func_80090470,TrickDoubleFlip,two flips
+func_800905BC,TrickDoubleRoll,two rolls
+func_80090708,TrickQuadSpinLyingBack,four spins lying back
+func_80090898,TrickPoseEarlier,pose with animation 0x28: the first of two same routines
+func_80090998,TrickTripleFlipOneSpin,three flips with an even spin
+func_80090B30,TrickQuadSpinOneFlip,four spins with an even flip
+func_80090CD0,TrickDoubleSpinGrabLeftUp,two spins with two grabs
+func_80090ECC,TrickDoubleFlipSwingOut,two flips with the yaw out and back
+func_8009107C,TrickFiveSpinsGrabDown,five spins with a grab
+func_80091250,TrickDoubleRollGrabRight,two rolls with a grab
+func_80091400,TrickTripleSpinGrabRight,three spins with a grab
+func_800915C0,TrickDoubleSpinGrabUpRight,two spins with two grabs
+func_800917BC,TrickTripleRollOneSpin,three rolls with an even spin and a grab
+func_800919A4,TrickTripleFlip,three flips
+func_80091AF8,TrickDoubleRollAsideGrabRight,two rolls turned aside with a grab
+func_80091D40,TrickDoubleSpinGrabUpLeft,two spins with two grabs
+func_80091F3C,TrickTripleRollAsideGrabRight,three rolls turned aside with a grab
+func_80092194,TrickTripleSpinGrabDown,three spins with a grab
+func_80092368,TrickPoseTucked,pose with animation 0x23
+func_80092468,TrickSpinAndHalfGrabUpDown,one spin and a half with two grabs
+func_80092674,TrickPoseLater,pose with animation 0x28: the second of two same routines
+func_80092774,TrickFlipThenDoubleSpin,a quick flip then two spins
+func_800929E4,TrickDoubleSpin,two spins
+func_80092B6C,TrickFiveSpins,special trick of five spins
+func_80092D04,TrickFiveFlips,special trick of five flips
+func_80092E58,RiderStagger,shoved but still on his feet
+func_80093144,RiderKnockedOff,flies off his feet the way he was pushed
+func_80093304,RiderLieDown,lies on the snow until his time is up
+func_800934EC,RiderGetUp,gets up again
+func_800936D4,RiderPutBackStuck,put back on the track behind a fade from where he is stuck
+func_800939E0,RiderPutBackFallen,put back on the track after a fall off it
+func_80093E0C,RiderPutBackAhead,"as RiderPutBackFallen, two pieces further on"
+func_80094288,RiderSlideFree,slides out of control and then rides on
+func_80094480,RiderLieHit,lies after a blow until his time is up
+func_8009469C,RiderFallBack,falls over backwards and slides
+func_80094808,RiderBlownUp,shot straight up trailing smoke
+func_8009491C,RiderSlideToFall,slides out of control for 15 frames and falls
+func_80094A94,RiderFrozen,held in a block of ice
+func_80094BEC,RiderFlattened,squashed flat for a time
+func_80094DF8,RiderHaunted,held by a ghost
+func_80094FF4,RiderParachute,thrown high up and drifts down under a parachute
+func_80095164,RiderSlideToFallLong,"as RiderSlideToFall, 30 to 45 frames"
+func_80095300,LiftStateStep,runs the step of the lift
+func_80095338,LiftDrawToGate,draws the rider to the gate
+func_800955C0,LiftCrouchAtGate,waits for the crouch at the gate
+func_80095650,LiftJumpAside,jumps off the gate and calls the seat
+func_80095804,LiftGlideCurve,glides beside the gate in a slowing curve
+func_80095940,LiftGrabHold,animation 0x1D for 19 frames
+func_800959B4,LiftCarryLevel,carried along on the level
+func_80095A88,LiftCarryUp,carried up into the dark
+func_80095BE4,LiftSetDown,new lap above the start
+func_80095F90,LiftTake,takes the lift for a rider who has reached it
+func_8009617C,GoalStateStep,runs the step past the goal
+func_800961DC,GoalBrake,brakes to a stop across the slope
+func_8009652C,GoalChooseMood,joy or disappointment
+func_800965E0,GoalJoy,runs the joy of his character
+func_80096630,GoalJoyFirst,joy of character 0
+func_800966F4,GoalJoySecond,joy of character 1
+func_800967B0,GoalJoyThird,joy of character 2
+func_80096874,GoalJoyFourth,joy of character 3
+func_80096934,GoalJoyFifth,joy of character 4
+func_800969F8,GoalJoySixth,joy of character 5
+func_80096A8C,GoalGloom,runs the disappointment of his character
+func_80096ADC,GoalGloomFirst,disappointment of character 0
+func_80096B68,GoalGloomSecond,disappointment of character 1
+func_80096BF4,GoalGloomThird,disappointment of character 2
+func_80096C7C,GoalGloomFourth,disappointment of character 3
+func_80096D04,GoalGloomFifth,disappointment of character 4
+func_80096D8C,GoalGloomSixth,disappointment of character 5
+func_80096E3C,RidersFinishFrame,"ground, sound and pictures of every rider"
+func_80097038,RiderSettle,what follows once a rider's state has moved him
+func_80097144,GroundOnly,settles a rider whose state the ground cannot end
+func_80097164,GroundLift,the ground during the lift
+func_800971B8,GroundRiding,"riding: off an edge, or onto the lift"
+func_8009724C,LandingReward,pays for a trick and a grab
+func_8009759C,LandingThud,sound and shake of a landing
+func_8009762C,GroundDropped,landing after running off an edge
+func_80097744,GroundJumped,landing after a jump or a special trick
+func_8009782C,GroundBeforeJump,"bending down to jump: off an edge, or onto the lift"
+func_800978C0,GroundStagger,keeps whether a staggering rider is in the air
+func_80097910,GroundBelt,end of a slide down a belt and its prize
+func_80097A14,GroundPastGoal,the ground past the goal
+func_80097A80,XformClear,sets a transform that changes nothing
+func_80097AE8,Sine,"sine of an angle, 0x1000 a turn, 1.0 is 0x1000"
+func_80097B48,Cosine,"cosine of an angle, 0x1000 a turn, 1.0 is 0x1000"
+func_80097BAC,TurnX,turn about x
+func_80097C18,TurnY,turn about y
+func_80097C84,TurnZ,turn about z
+func_80097CF0,TurnJoin,matrix product of two turns
+func_80097DA4,TurnXYZ,"turn about x, y, z"
+func_80097FE4,TurnXY,"turn about x, y"
+func_800980D0,TurnZX,"turn about z, x"
+func_80098124,TurnXZ,"turn about x, z"
+func_80098174,TurnZY,"turn about z, y"
+func_800981C8,TurnZXY,"turn about z, x, y"
+func_800983E4,TurnYZX,"turn about y, z, x"
+func_80098458,TurnZYX,"turn about z, y, x"
+func_800984CC,TurnXZY,"turn about x, z, y"
+func_8009853C,TurnYX,"turn about y, x"
+func_80098590,TurnPoint,turns a point
+func_800987A0,XformJoin,joins two transforms
+func_800989EC,XformJoinPlace,the place of two transforms joined
+func_80098C30,SquareRoot,square root of a 64-bit number
+func_80098D80,TaskReset,empties the task list and forgets the controllers' readings
+func_80098EAC,TaskRunFrame,"one frame of the game: controllers, tasks, drawing"
+func_80099288,TaskDrawFrame,"has the frame drawn, if one is free"
+func_80099384,TaskAdd,puts a free task on the list
+func_80099464,TaskRemove,takes every task with an id off the list
+func_800994F4,TaskStart,starts a task from the next frame on
+func_8009954C,TaskEnd,ends every task with an id
+func_8009956C,TaskSetStep,sets one of the running task's three steps
+func_800995C0,TaskClearStep,takes away one of the running task's steps
+func_80099614,TaskPause,pauses a task
+func_80099658,TaskResume,lets a paused task go on
+func_800996A0,MainEntry,the first C code of the game
+func_800996FC,MainIdleThread,"starts the cartridge manager and the game's thread, then idles"
+func_80099790,MainSetUp,sets everything up and starts the first task
+func_800998E4,MainGameThread,a game frame on every other retrace until the reset button
+func_80099C44,CartRead,reads from the cartridge and waits for it
+func_80099D10,FrameWriteScene,"writes the frame's display list, view by view"
+func_8009B0E8,DrawListsEmpty,empties every drawing list
+func_8009B14C,FrameSetUp,sets both frames up
+func_8009B58C,FogSetThin,sets the fog's colour and lets it begin at 996
+func_8009B5C0,FogSetThick,sets the fog's colour and lets it begin at 950
+func_8009B5F4,FogWrite,writes the fog into the display list
+func_8009B704,FrameBuild,builds a frame and hands it to the scheduler
+func_8009C270,SchedulerStart,sets the scheduler up and starts its threads
+func_8009C434,SchedulerSoundQueue,where sound tasks are sent
+func_8009C43C,SchedulerPictureQueue,where picture tasks are sent
+func_8009C444,SchedulerEventThread,decides what runs on the signal processor
+func_8009C6DC,SchedulerTakeSound,takes the next sound task and gets it going
+func_8009C77C,SchedulerRunSound,starts the sound task
+func_8009C81C,SchedulerSoundDone,takes the picture up again and tells the sound's thread
+func_8009C8DC,SchedulerPictureThread,sees each picture through and shows it when it is due
+func_8009CA60,SchedulerAddClient,"adds a client, told of every retrace"
+func_8009CAB4,SchedulerRemoveClient,takes a client off the list
+func_8009CB44,SchedulerTellClients,sends every client a message
+func_8009CB98,SchedulerWaitForBuffer,waits until a framebuffer is off the screen
+func_8009CC50,SchedulerWaitRetrace,waits for the next retrace
+func_8009CCA0,MusicCmdEnd,command 0x80: ends the track
+func_8009CCC0,MusicCmdWave,command 0x81: chooses the wave
+func_8009CCFC,MusicCmdSlideOn,command 0x82: notes slide
+func_8009CD0C,MusicCmdSlideOff,command 0x83: no more slides
+func_8009CD18,MusicCmdEnvelope,command 0x84: sets the envelope
+func_8009CE3C,MusicCmdTempo,command 0x85: sets the tempo
+func_8009CF1C,MusicCmdEarlyEnd,command 0x87: lets notes go before they end
+func_8009CF30,MusicCmdCutoff,command 0x86: lets notes go after they start
+func_8009CF50,MusicCmdVibratoUp,command 0x88: vibrato that starts upward
+func_8009CFAC,MusicCmdVibratoDown,command 0x89: vibrato that starts downward
+func_8009D00C,MusicCmdVibratoOff,command 0x8A: no more vibrato
+func_8009D020,MusicCmdFixedLength,command 0x8B: gives all notes the same length
+func_8009D064,MusicCmdOwnLength,command 0x8C: the next note brings its own length
+func_8009D074,MusicCmdTranspose,command 0x8D: moves all notes by semitones
+func_8009D084,MusicCmdNotTransposed,command 0x8E: the next note is not moved
+func_8009D094,MusicCmdDetune,command 0x8F: detunes the channel
+func_8009D0E0,MusicCmdSongEnvelope,command 0x90: takes one of the song's envelopes
+func_8009D138,MusicCmdEnvelopeOff,command 0x91: new notes go on with the envelope
+func_8009D148,MusicCmdEnvelopeOn,command 0x92: each note starts the envelope
+func_8009D154,MusicCmdTriggerOff,command 0x93: new notes do not start the wave again
+func_8009D164,MusicCmdTriggerOn,command 0x94: each note starts the wave
+func_8009D170,MusicCmdLoopStart,command 0x95: starts a loop
+func_8009D1EC,MusicCmdLoopEnd,command 0x96: the end of a loop
+func_8009D27C,MusicCmdWobbleOn,command 0x97: a pitch that jumps between two notes
+func_8009D2A0,MusicCmdWobbleOff,command 0x98: no more wobble
+func_8009D2AC,MusicCmdVelocityOn,command 0x99: each note brings its velocity
+func_8009D2BC,MusicCmdVelocityOff,command 0x9A: notes come without a velocity
+func_8009D2C8,MusicCmdVelocity,command 0x9B: sets the velocity of all notes
+func_8009D2DC,MusicCmdPan,"command 0x9C: where the channel sounds, left to right"
+func_8009D2FC,MusicCmdSkipTwo,command 0x9D: skips two bytes
+func_8009D308,MusicCmdDrumsOn,command 0x9E: notes are drums
+func_8009D330,MusicCmdDrumsOff,command 0x9F: notes are notes again
+func_8009D33C,MusicCmdNothing,command 0xA0: does nothing
+func_8009D348,MusicCmdGoto,command 0xA1: jumps to another place of the track
+func_8009D3AC,MusicCmdReverb,command 0xA2: sets the reverb
+func_8009D3BC,MusicCmdRandomTranspose,command 0xA3: moves the notes at random
+func_8009D40C,MusicCmdRandomVolume,command 0xA4: a random volume
+func_8009D45C,MusicCmdRandomPan,"command 0xA5: a random place, left to right"
+func_8009D4AC,MusicCmdVolume,command 0xA6: sets the volume
+func_8009D4BC,MusicCmdStartEffect,command 0xA7: starts a sound effect next to the track
+func_8009D598,MusicCmdBendRange,command 0xA8: how far a full pitch bend goes
+func_8009D5A8,MusicSetUp,starts the music player
+func_8009D8B0,MusicSetKindVolume,"the volume of all effects, all songs, or both"
+func_8009D8D8,MusicStartSong,starts a song
+func_8009DBE4,MusicStartEffectPlain,starts a sound effect as it was written
+func_8009DC68,MusicStartEffect,"starts a sound effect with volume, pan and priority"
+func_8009DD5C,MusicStopKind,"stops all effects, all songs, or both"
+func_8009DDE4,MusicCountKind,counts the channels that play
+func_8009DE50,MusicStop,stops one sound or song
+func_8009DEC4,MusicCount,counts the channels a sound or song still has
+func_8009DF14,MusicSetVolume,the volume of one sound or song
+func_8009DF78,MusicSetPan,where one sound or song is heard
+func_8009DFDC,MusicSetPitch,moves the pitch of one sound or song
+func_8009E040,MusicSetTempo,the tempo of one sound or song
+func_8009E0D4,MusicUpdate,"one update of the player, called by the synthesizer"
+func_8009E354,ChannelNextNote,reads and starts a channel's next note
+func_8009E76C,ChannelTellVolume,works out volume and pan and tells the voice
+func_8009E938,ChannelTellPitch,works out the pitch and tells the voice
+func_8009EB6C,ChannelStartEnvelope,starts a note's envelope
+func_8009EBDC,ChannelRunEnvelope,moves the envelope on
+func_8009EEE8,ChannelRunWobble,moves the wobble on
+func_8009EF44,ChannelRunVibrato,moves the vibrato on
+func_8009EFF4,ChannelReadVolume,reads the volume stream up to now
+func_8009F0C4,ChannelReadBend,reads the pitch bend stream up to now
+func_8009F194,MusicPowerOfTwo,two to a power
+func_8009F344,MusicSetBank,makes the list of the bank's waves
+func_8009F4C8,MusicRandom,a random number for the commands
+func_8009F604,ChannelReset,puts a channel back to how a track finds it
+func_8009F6F4,ChannelFindFree,finds a free channel
+func_8009F748,MusicFill,fills memory with one value
+func_8009F780,ChannelStartEffect,puts a sound effect on a channel
+func_8009F810,SoundThreadSetUp,sets the sound's making up and starts its thread
+func_8009FC0C,SoundThread,a piece of sound for every retrace
+func_8009FD74,SoundMakePiece,has the last piece played and the next one made
+func_8009FF40,SoundPieceDone,"looks whether the output has run dry, without effect"
+func_8009FF80,WaveRead,gets a stretch of a wave into memory
+func_800A0138,WaveReadSetUp,tells the synthesizer how a voice reads its wave
+func_800A0170,WaveReadTidy,frees the read buffers that are no longer used
+func_800A29A0,osPfsRepairId,Nintendo's: reads and checks the pak's ID block and has a new one written when it is bad then fills the OSPfs; the same code as the internal __osGetId at 800A8164 but its own copy that only the game calls
+func_800A3B90,osStopThread,Nintendo's: interrupts off; a running thread yields through __osEnqueueAndYield and a waiting one is taken off its queue; state 1
+func_800A4DC0,osSetIntMask,Nintendo's: sets the status register's mask and the MI mask from its argument and returns the old ones
+func_800A4EE0,alHeapInit,Nintendo's: sets base and cur to the base rounded up to 16; then len and count 0
+func_800A4F20,alHeapDBAlloc,Nintendo's: file line heap num size; takes num * size rounded up to 16 if it fits else NULL
+func_800A4F80,alSynAddPlayer,Nintendo's: sets the player's samplesLeft and puts it at the head of the synthesizer's list with interrupts masked
+func_800A50B8,alSynAllocVoice,Nintendo's: fills the ALVoice from the ALVoiceConfig and takes a physical voice; mutes a stolen one with update 11 then 15
+func_800A5200,alSynStopVoice,Nintendo's: sends update 15 AL_FILTER_STOP_VOICE to the voice's filter
+func_800A5280,alSynStartVoice,Nintendo's: sends update 14 AL_FILTER_START_VOICE with the wave and unityPitch
+func_800A5310,alSynSetFXMix,Nintendo's: sends update 16 AL_FILTER_SET_FXAMT with the mix made positive
+func_800A53B0,alSynSetVol,Nintendo's: sends update 11 AL_FILTER_SET_VOLUME with the volume and the time turned into samples
+func_800A5450,alSynSetPan,Nintendo's: sends update 12 AL_FILTER_SET_PAN
+func_800A54E0,alSynSetPitch,Nintendo's: sends update 7 AL_FILTER_SET_PITCH with a float
+func_800A5890,alUnlink,Nintendo's: takes an ALLink out between next and prev
+func_800A58C0,alLink,Nintendo's: puts an ALLink in behind another
+func_800A58E4,alClose,Nintendo's: if alGlobals is set calls alSynDelete and clears it
+func_800A591C,alInit,Nintendo's: if alGlobals is not set sets it and calls alSynNew
+func_800A5BD8,alAudioFrame,Nintendo's: runs the players' handlers until the frame is full then has the filters write the command list; gives back its end and its length
+pl000,number,which rider: 0 to 3
+pl004,by_computer,the computer rides
+pl005,chosen_character,the character the player chose
+pl006,chosen_board,the board chosen
+pl007,chosen_design,the design chosen for the board
+pl008,menu_stage,how far the player is in the menu
+pl00C,money,the player's money in G
+pl010,character,which character rides
+pl011,board,its board
+pl012,board_design,which design is on the board
+pl013,takes_part,the rider is in the race
+pl014,is_ghost,the rider is a kept run
+pl015,run_recording,his run is being recorded
+pl016,run_playing,how he is steered; 5 is a recorded run
+pl017,rider_number,0 to 3
+pl018,races_won,the count written beside the rider in the standings
+pl01A,item_odds,the odds of 256 that a computer rider uses his item
+pl01B,shot_odds,the odds of 256 that a computer rider fires
+pl01C,pos,his place
+pl028,drawn_pos,the place the frame's pictures show him at
+pl034,last_pos,his place a frame ago
+pl040,speed,his speed along the three axes
+pl058,height_over_board,how high he stands over the board; 0x60000 with straight legs and then he is off the ground
+pl05C,feet_y,his y less 0x60000: where the board is with straight legs
+pl060,stance_height,how high over the board his legs bring him; 0 while he lies or bends down
+pl064,corner_lift,how far the board must still be lifted for its lowest corner to clear the snow
+pl068,body_height,the body's middle over the ground
+pl06C,trick_pitch,the trick's own turning
+pl06E,trick_yaw,the trick's own turning
+pl070,trick_roll,the trick's own turning
+pl074,rise_limit,most the height may grow in a frame
+pl07C,state_timer,time or turn counted by the state
+pl080,state_value,a second number of the state: a speed on the lift or the frames left or the piece he is put back on
+pl084,pad_held,the buttons the rider sees held
+pl088,pad_pressed,the buttons the rider sees newly pressed
+pl08C,pad_before,buttons that were down the frame before
+pl090,stick_x,the stick
+pl091,stick_y,the stick
+pl092,backward_frames,frames it has gone backwards
+pl093,turn_round_steps,steps left of turning the board round
+pl094,part_places,turn and place of the board and each part of the body
+pl254,speed_along,speed along the board
+pl258,speed_across,speed across the board
+pl25C,top_speed_own,top speed of character and board
+pl260,gravity,fall a frame on the ground
+pl264,air_gravity,fall a frame in the air
+pl268,steering,strength of steering
+pl26C,turn_circle_sharp,size of the circle he turns on with the stick pulled back
+pl270,turn_circle_wide,size of the circle he turns on with the stick pushed ahead
+pl274,friction_across,friction across the board
+pl278,friction_ahead,friction going ahead
+pl27C,friction_back,friction going backwards
+pl280,width,how near things may come before they touch him
+pl284,height,how high he reaches
+pl288,drawn_pitch,the pitch his body is built with
+pl28A,drawn_heading,the heading his body is built with
+pl28C,drawn_roll,the board's lean his body is built with
+pl290,above,the point over the board
+pl29C,ground_speed,way made this frame
+pl2A0,air_frames,frames since the jump
+pl2A2,grab_kind,which grab for the scoring
+pl2A4,grab_frames,how long it was held
+pl2A6,trick_kind,which trick for the scoring
+pl2A8,run_held,for each run of the stick: 1 while the stick is where the last step had it
+pl2B4,run_step,for each run of the stick: the step waited for
+pl2C0,trick_points,points in the trick game
+pl2C2,trick_count_best,most landed tricks in a row
+pl2C3,trick_count,tricks done in the trick game
+pl2C4,tricks_done,a bit for each kind of trick landed
+pl2C6,touches,a bit for each thing that touched him this frame
+pl2C8,rebound_x,his speed as walls and things threw it back this frame
+pl2CC,rebound_z,his speed as walls and things threw it back this frame
+pl2D2,hit_by,the rider whose shot hit him
+pl2D4,flatten_guard,frames he cannot be flattened again
+pl2D6,squash,how flat he is squashed
+pl2D8,ghost_count,how many Ghosts hold the rider back
+pl2DA,fan_time,how long the fan still runs
+pl2DC,fan_side,which side the fan hangs on; 1 for a rider that rides switched
+pl2DE,hit_heading,the way the last blow pushed him
+pl2E0,push_x,the shove he got
+pl2E4,push_z,the shove he got
+pl2E8,put_back_piece,piece of the course he is put back on
+pl2EA,pitch,the board's pitch
+pl2EC,heading,which way it faces
+pl2EE,board_roll,the board's lean
+pl2F0,slope_pitch,slope under the board
+pl2F4,slope_roll,slope under the board
+pl2F6,lean_steering,smoothed steering for the lean
+pl2F8,turn_sharpness,how sharply he turns: 0x1F is the widest circle and 0x3F the sharpest
+pl2FA,body_lean,how far the body leans
+pl2FC,flags,what the rider is in the middle of
+pl300,state,what the rider does
+pl302,state_step,step inside the state
+pl304,state_part,part inside the step
+pl306,state_turn,a turn of the state: how far a trick has swung or 1 while he brakes across his way
+pl308,grab_step,step of the grab
+pl30A,grab_button,the button of the grab
+pl30C,grab_released,the button was let go
+pl30E,grab_spare,cleared with the grab and never read
+pl310,speed_target,top speed worked out this frame
+pl314,speed_limit,top speed in force
+pl318,place_gain,speed gained by place so far
+pl31C,brake_side,which way he leans as he brakes past the goal
+pl31E,brake_heading,heading he brakes to past the goal
+pl320,flicker_timer,the body flickers at both ends of its run
+pl330,surface,kind of ground underneath
+pl331,last_surface,kind of ground a frame ago
+pl332,slide_heading,the heading of the slide that carries him
+pl334,slide_pitch,the pitch of the slide that carries him
+pl336,jump_wait,frames held low
+pl338,joints,the fourteen joints of the body
+pl450,part_count,how many parts are drawn
+pl452,motion,the animation being played
+pl454,motion_start,where the animation's first frame lies in its file
+pl458,motion_at,where the next frame of the animation lies in its file
+pl45C,motion_frames,how many frames the animation has
+pl45E,motion_frames_left,frames of the animation still to come
+pl464,motion_frame_time,how long a frame of the animation stays
+pl466,motion_frame_wait,time left of the present frame of the animation
+pl468,shadow_corners,the shadow's four corners on the ground
+pl498,shadow_vertices,the shadow's four vertices for this frame
+pl49C,shadow_matrix,the shadow's matrix for this frame
+pl4A0,board_corners,the four corners of the board
+pl4D0,last_board_corners,the four corners of the board a frame ago
+pl500,corners_in_snow,a bit for each corner of the board that touches the snow
+pl502,path_piece,the piece of the course it is on
+pl504,piece_along,how far down his piece of the course he is; more is further ahead
+pl508,lap,laps done
+pl509,place,the rider's place in the race
+pl50C,shots,the shots coming for the rider
+pl510,shots_left,shots left in the shot game
+pl512,shot,the kind of shot held
+pl513,shot_new,runs down after a shot was taken
+pl514,shot_count,how many of the shot are held
+pl515,item,the item held
+pl516,item_new,runs down after an item was taken
+pl517,hit_other,1 for a frame after his shot hit another rider
+pl518,rider_random_place,his place in the random table
+pl519,start_boost_time,frames left after the start in which a jump pushes him far ahead
+pl51A,attack_coming,a shot or a pan is on its way
+pl51C,marks_done,a bit for each course mark a computer rider has done
+pl520,lane_offset,how far to the side a computer rider keeps
+pl524,mark_reached,1 when a mark was reached this frame
+pl525,jump_full,a computer rider springs with full strength
+pl527,mark_deed,what to do at the mark reached
+pl528,computer_steering,a computer rider's smoothed steering
+pl529,plan,a computer rider's plan
+pl52A,plan_order,what the plan asks for now
+pl52B,plan_target,the rider the plan is about
+pl52C,item_wait,frames before a computer rider tries his item again
+pl52D,shot_wait,frames before a computer rider tries a shot again
+pl530,part_matrices,the matrices of the board and the parts of the body for this frame
+pl568,coins,coins picked up in this race
+pl56C,coins_earned,all the coins earned in this race
+pl570,fans_taken,fans picked up in the speed game
+pl572,fans_in_all,the count that earns the perfect prize
+pl574,targets_hit,targets hit in the shot game
+pl576,targets_in_all,the count that earns the perfect prize
+pl578,slab_grace,frames after a slide in which the slab's ends do not push him
+pl57A,landing_wait,frames after a landing before he can jump or fire
+pl57B,big_trick_landed,1 for a frame after a big trick or a trick with a grab was landed
+pl57C,lift_lead,how far the lift puts him ahead of a rider who takes it later
+pl57E,marker_y,where the rider's marker stands on the course's line
+pl580,marker_frame,how far the rider's marker is unfolded
+pl582,board_sound_volume,sound of the board
+pl584,board_sound,sound of the board
+pl588,board_sound_pitch,sound of the board
+pl58C,fan,the fan on his back
+pl604,rumble_time,how long the controller still shakes
+pl606,rumble_at,the place in the pattern
+pl608,rumble_pattern,which pattern shakes it
+pl60A,demo_frame,the frame of the demo to read or write

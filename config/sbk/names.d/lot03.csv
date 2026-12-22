@@ -1,0 +1,92 @@
+token,name,meaning
+func_80011854,CapturedPictureNothing,does nothing
+func_8001185C,CapturedPictureDraw,draws one scaled picture of the sheet in slot 13
+func_80011C18,MapViewerInit,sets up the viewer of tile maps
+func_80011C3C,MapViewerUpdate,moves the map with the yellow buttons
+func_80011D44,MapViewerDraw,draws the map that is moved by hand
+func_80011D6C,MapViewerNothing,does nothing
+func_80011D74,TileMapDraw,draws the part of a tile map that is in view
+func_800128C8,TextDrawAlphabet,draws a text with a chosen alphabet
+func_800129DC,TextDraw,draws a text of the game's own letters
+func_80012AE4,TextLetterDraw,"draws one letter, darkened as asked"
+func_8001303C,TextDrawAlphabetColour,draws a text with a chosen alphabet and palette
+func_80013154,TextDrawColour,draws a text in a chosen palette
+func_80013284,TextLetterDrawColour,draws one letter in a chosen palette
+func_800137C8,AsciiLetterDraw,draws one plain letter
+func_80013D0C,AsciiTextDraw,draws a text of plain letters
+func_80013DFC,ScreenFillRectangle,fills a rectangle of the screen
+func_80013F88,ScreenDarkStep,moves the darkness of the screen a step
+func_80013FEC,PictureCrossfadeDraw,draws one picture fading into another
+func_80014600,QuestionBoxDraw,draws the box that asks how many play
+func_80014AA4,QuestionBoxUpdate,moves the box that asks how many play
+func_80014C7C,QuestionBoxInit,sets up the box that asks how many play
+func_80014CB8,OnePlayerLineDraw,draws the line for one player
+func_80014EF0,OnePlayerLineUpdate,moves the line for one player
+func_80015054,OnePlayerLineInit,sets up the line for one player
+func_8001508C,TwoPlayerLineDraw,draws the line for two players
+func_800152D0,TwoPlayerLineUpdate,moves the line for two players
+func_80015404,TwoPlayerLineInit,sets up the line for two players
+func_8001543C,ThreePlayerLineDraw,draws the line for three players
+func_80015680,ThreePlayerLineUpdate,moves the line for three players
+func_800157B4,ThreePlayerLineInit,sets up the line for three players
+func_800157EC,FourPlayerLineDraw,draws the line for four players
+func_80015A30,FourPlayerLineUpdate,moves the line for four players
+func_80015B20,FourPlayerLineInit,sets up the line for four players
+func_80015B58,PlayerHandDraw,draws the hand that points at how many play
+func_80015BD8,PlayerHandUpdate,moves the hand that points at how many play
+func_80015C84,PlayerHandInit,sets up the hand that points at how many play
+func_80015CBC,PakPanelsDraw,draws the players' panels of the pak check
+func_80015F4C,PakPanelsUpdate,moves the players' panels of the pak check
+func_8001621C,PakPanelsInit,sets up the players' panels of the pak check
+func_80016284,PakRanksDraw,draws each player's rank and medals
+func_80016560,PakRanksUpdate,moves each player's rank and medals
+func_800165F0,PakRanksInit,sets up each player's rank and medals
+func_80016664,PakWindowsDraw,draws the windows with what is wrong with a pak
+func_80016948,PakWindowsUpdate,moves the windows with what is wrong with a pak
+func_80016B54,PakWindowsInit,sets up the windows with what is wrong with a pak
+func_80016BE8,PakAnswersDraw,draws the answers to the pak windows' questions
+func_80016E40,PakAnswersUpdate,moves the answers to the pak windows' questions
+func_80017014,PakAnswersInit,sets up the answers to the pak windows' questions
+func_80017078,MenuBackgroundDraw,draws the scrolling background of the menus
+func_800170AC,MenuBackgroundUpdate,moves the scrolling background of the menus
+func_8001710C,MenuBackgroundInit,sets up the scrolling background of the menus
+func_80017168,TileMapOpen,turns the places in a tile map file into addresses
+func_800171E8,MenuBackgroundNothing,does nothing
+func_800171F0,RiderBoxDraw,draws the window of the rider menu
+func_800177F8,RiderBoxUpdate,moves the window of the rider menu
+func_800179D4,RiderBoxInit,sets up the window of the rider menu
+func_80017A10,RiderPanelsDraw,draws the players' panels of the rider menu
+func_80017C34,RiderPanelsUpdate,moves the players' panels of the rider menu
+func_80017D08,RiderPanelsInit,sets up the players' panels of the rider menu
+func_80017D6C,FaceRowDraw,draws the row of the riders' faces
+func_80017F94,FaceRowUpdate,moves the row of the riders' faces
+func_80018060,FaceRowInit,sets up the row of the riders' faces
+func_80018134,RiderHandsDraw,draws the players' hands under the faces
+func_800182A4,RiderHandsUpdate,moves the players' hands under the faces
+func_800183DC,RiderHandsInit,sets up the players' hands under the faces
+func_800184C8,RiderFactsDraw,"draws face, name, age and gifts of the rider pointed at"
+func_80018AA0,RiderFactsUpdate,"moves face, name, age and gifts of the rider pointed at"
+func_80018B6C,RiderFactsInit,"sets up face, name, age and gifts of the rider pointed at"
+func_80018BC0,ChosenMarksDraw,draws the marks on the riders chosen
+func_80018C80,ChosenMarksUpdate,moves the marks on the riders chosen
+func_800191A0,ChosenMarksInit,sets up the marks on the riders chosen
+D_800B3462,course_shown_order,the courses in the order they are shown
+D_800B51F0,tile_turns,how a tile is mirrored or turned
+D_800B5200,question_box_texts,the texts of the box that asks how many play
+D_800B5408,one_player_text,the line for one player
+D_800B541C,two_player_text,the line for two players
+D_800B5430,three_player_text,the line for three players
+D_800B5444,four_player_text,the line for four players
+D_800B5458,pak_window_texts,what the pak windows say
+D_800B5A14,pak_absent_text,said when there is no pak
+D_800B5A3C,pak_answer_sprites,the pictures of the answers
+D_800B5A70,rider_box_texts,the texts of the rider menu's box
+D_800B5B08,rider_gifts,each rider's gifts in half stars
+D_800B5B20,rider_ages,each rider's age
+D_800B5B30,rider_hand_sprites,the pictures of the players' hands
+D_8015660A,view_width,width of the part of the screen drawn
+D_8015660C,view_height,height of the part of the screen drawn
+D_8015660E,view_middle_x,"middle of what is drawn on, across"
+D_80156610,view_middle_y,"middle of what is drawn on, down"
+D_80124868,front_draw_list,what is drawn in front
+D_80124838,back_draw_list,what is drawn behind

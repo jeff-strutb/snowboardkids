@@ -1,0 +1,77 @@
+token,name,meaning
+func_80008620,SkillMenuReturn,opens the skill menu again after the next screen
+func_800086EC,SkillMenuOpen,loads and opens the skill menu
+func_800088C8,SkillMenuRun,moves the skill menu's cursor and takes the pick
+func_80008C04,SkillMenuLeave,decides where the skill menu leads
+func_80008C84,SkillMenuFadeOut,fades the skill menu out and ends it
+func_80008D60,PakSaveOpen,opens the screen that saves on the Controller Pak
+func_80008F2C,PakSaveRun,runs the talk about the pak and does its jobs
+func_800095DC,PakSaveFadeOut,fades the save screen out and ends it
+func_80009690,PakSaveAsk,asks whether to save
+func_800097E0,ShopOpen,loads and opens the board shop
+func_80009C48,ShopEntriesRun,"buy, paint or leave"
+func_8000A048,ShopListOpen,opens the list of boards
+func_8000A214,ShopListRun,chooses a kind and a level and buys
+func_8000AFE8,ShopBuyAsk,asks whether to buy the board
+func_8000B220,ShopPaintLevelRun,chooses the level of a board to paint
+func_8000B690,ShopPaintOpen,opens the paint box
+func_8000B7B8,ShopPaintRun,chooses a design
+func_8000BAFC,ShopPaintTurnPage,waits until the paint box has turned its page
+func_8000BBB4,ShopPaintBack,goes back from the paint box to the levels
+func_8000BCA0,ShopPaintLeave,goes from the paint box to the shop's entries
+func_8000BEC0,ShopPaintBoard,paints the board and opens the second view
+func_8000C010,ShopPaintReveal,closes the second view over the painted board
+func_8000C114,ShopFadeOut,fades the shop out and ends it
+func_8000C280,ContinueScreenOpen,opens the screen that asks whether to continue
+func_8000C3C8,ContinueScreenRun,moves between the two answers and takes one
+func_8000C52C,ContinueScreenFadeOut,fades the question out and ends the screen
+func_8000C600,PakNotesOpen,opens the screen of the Controller Pak's notes
+func_8000C818,PakNotesPickJob,the two buttons at the top
+func_8000C924,PakNotesPickNote,moves in the list and picks a note
+func_8000CB08,PakNotesPickReply,the two buttons at the bottom
+func_8000CC5C,PakNotesAskSure,asks whether the player is sure and erases
+func_8000CE0C,PakNotesShowNotice,waits while the notice says that it failed
+func_8000CEA0,PakNotesFadeOut,fades the notes' screen out and ends it
+func_8000CF70,LogoOpen,opens the first logo
+func_8000D048,LogoFirstShow,fades the first logo in and shows it
+func_8000D0D4,LogoFirstFadeOut,fades the first logo out and loads the second
+func_8000D17C,LogoPause,keeps the screen black between the logos
+func_8000D1F4,LogoSecondShow,fades the second logo in and shows it
+func_8000D280,LogoSecondFadeOut,fades the second logo out and ends the logos
+func_8000D340,EndingScreenOpen,loads and opens the ending
+func_8000D590,EndingScreenStart,fades in and starts the skit and its music
+func_8000D690,EndingScreenRun,runs the ending until its last cue
+func_8000D724,EndingScreenFadeOut,fades the ending out and ends it
+func_8000D7F0,LessonAnswersDraw,draws the window that asks what to do next
+func_8000DD74,LessonAnswersGone,the answered window; queues itself by mistake
+func_8000DDA4,LessonAnswersUpdate,moves the cursor and takes the answer
+func_8000DF28,LessonAnswersInit,starts the window that asks what to do next
+func_8000DF9C,LessonTextDraw,draws the text window and tells the text on
+func_8000E548,LessonTextLeave,slides the text window off the screen
+func_8000E5A0,LessonTextUpdate,"tells it all, turns the page or closes"
+func_8000E7CC,LessonTextInit,starts the text about the lesson
+func_8000E844,LessonTextStay,keeps the read text on the screen
+func_8000E874,LessonTextEndInit,starts the text that ends the lessons
+func_8000E8CC,LessonNameDraw,draws the lesson's number and name
+func_8000E99C,LessonNameLeave,slides the lesson's name off the screen
+func_8000E9F4,LessonNameWait,keeps the name until the text has been read
+func_8000EA44,LessonNameInit,starts the lesson's name
+func_8000EA80,SheetSpriteDrawPartOld,draws a part of a sprite; not reached
+func_8000F030,SheetSpriteDraw,"draws a sprite at any size, cut to the view"
+func_8000F0EC,SheetSpriteDrawInWindow,"draws a sprite at any size, cut to a window"
+func_8000F8AC,SheetSpriteDrawLit,"draws a sprite with light, cut to the view"
+func_8000F970,SheetSpriteDrawLitInWindow,"draws a sprite with light, cut to a window"
+func_80010074,SheetSpriteDrawHalfLit,draws a sprite at half its size with light
+func_8001061C,SheetSpriteDrawPart,draws a part of a sprite at any size
+func_80010BCC,SheetSpriteDrawFine,draws a sprite with finer scales; not reached
+func_80011264,SheetSpriteDrawFull,"draws a sprite of 256 colours, cut to the view"
+func_800112F4,SheetSpriteDrawFullInWindow,"draws a sprite of 256 colours, cut to a window"
+D_800B3500,lesson_texts,what is told about each lesson
+D_800B4FB8,lesson_end_text,what is told after the last lesson
+D_800B5038,lesson_number_text,the word training and the lesson's number
+D_800B5050,lesson_names,the lessons' names
+D_800B51B6,lesson_name_x,where each lesson's name stands
+D_800B51D0,white_palette,"fifteen times white, for sprites that flash"
+D_800F42C7,special_board_bits,"the special boards won, and which were told"
+D_8010AF76,paint_view_height,how high the second view still is
+D_8010AFA0,pak_note_list,"the pak's notes, by number"

@@ -1,0 +1,139 @@
+token,name,meaning
+func_8008A940,RiderStandOnSlope,poses a rider on the ground under its board
+func_8008B408,RiderLeanIntoTurn,rolls the board towards the steering
+func_8008B508,RiderLimitSpeed,holds a speed to the top speed
+func_8008B60C,RiderLimitSpeedHalf,holds a speed to half the top speed
+func_8008B73C,RiderPushAndFriction,one frame of push and friction on the slope
+func_8008BB20,RiderPushAndFrictionPlain,the same without a boost
+func_8008BB5C,RiderEarnMoney,pays a rider up to 99999
+func_8008BBB8,RiderShout,"plays one of a character's voice sounds"
+func_8008BE1C,RiderFindPointAbove,the point 0xC0000 over the board
+func_8008BEB0,RidersSetUp,numbers and sets up the riders of a race
+func_8008BF5C,RiderSetStrengths,character row plus board row
+func_8008C098,RiderSetUp,clears a rider and puts it at its start
+func_8008C704,RidersStep,all riders for a frame
+func_8008C7D0,RiderStep,one rider for a frame
+func_8008CF10,RiderBoardSound,sound of the board on the ground
+func_8008D09C,RiderRide,"state: riding on the ground"
+func_8008DAF0,RiderCarriedBySlide,"state: carried down a slide"
+func_8008DC2C,RiderFlyPlainJump,"state: in the air after a plain jump"
+func_8008DE1C,RiderFlyOffEdge,"state: in the air without a jump"
+func_8008DFD0,RiderJump,"state: getting ready to jump"
+func_8008E008,RiderJumpBendDown,first part of a jump
+func_8008E350,RiderJumpHoldAndSpring,"second part: holding then springing off into a trick"
+func_8008F1B4,GrabReset,makes a rider ready to grab
+func_8008F1CC,GrabStep,runs a grab by its step
+func_8008F204,GrabWaitForButton,first step of a grab
+func_8008F3C8,GrabReachAndHold,second step of a grab
+func_8008F514,GrabLetGo,third step of a grab
+func_8008F560,GrabDone,"last step of a grab: nothing"
+func_8008F568,TrickFlip,one flip
+func_8008F6C8,TrickFlipReversed,one flip the other way
+func_8008F82C,TrickSpin,one spin
+func_8008F9CC,TrickSpinReversed,one spin the other way
+func_8008FB6C,TrickFlipSpin,flip and spin
+func_8008FD2C,TrickFlipSpinReversed,flip and spin the other way
+func_8008FEEC,TrickFlipReversedSpin,flip the other way and spin
+func_800900B0,TrickFlipReversedSpinReversed,both the other way
+func_80090274,TrickDoubleSpinGrabRightDown,two spins with two grabs
+func_80090470,TrickDoubleFlip,two flips
+func_800905BC,TrickDoubleRoll,two rolls
+func_80090708,TrickQuadSpinLyingBack,four spins lying back
+func_80090898,TrickPoseEarlier,pose with animation 0x28: the first of two same routines
+func_80090998,TrickTripleFlipOneSpin,three flips with an even spin
+func_80090B30,TrickQuadSpinOneFlip,four spins with an even flip
+func_80090CD0,TrickDoubleSpinGrabLeftUp,two spins with two grabs
+func_80090ECC,TrickDoubleFlipSwingOut,two flips with the yaw out and back
+func_8009107C,TrickFiveSpinsGrabDown,five spins with a grab
+func_80091250,TrickDoubleRollGrabRight,two rolls with a grab
+func_80091400,TrickTripleSpinGrabRight,three spins with a grab
+func_800915C0,TrickDoubleSpinGrabUpRight,two spins with two grabs
+func_800917BC,TrickTripleRollOneSpin,three rolls with an even spin and a grab
+func_800919A4,TrickTripleFlip,three flips
+func_80091AF8,TrickDoubleRollAsideGrabRight,two rolls turned aside with a grab
+func_80091D40,TrickDoubleSpinGrabUpLeft,two spins with two grabs
+func_80091F3C,TrickTripleRollAsideGrabRight,three rolls turned aside with a grab
+func_80092194,TrickTripleSpinGrabDown,three spins with a grab
+func_80092368,TrickPoseTucked,pose with animation 0x23
+func_80092468,TrickSpinAndHalfGrabUpDown,one spin and a half with two grabs
+func_80092674,TrickPoseLater,pose with animation 0x28: the second of two same routines
+func_80092774,TrickFlipThenDoubleSpin,a quick flip then two spins
+func_800929E4,TrickDoubleSpin,two spins
+D_800DC5E0,board_strengths,"a board's share of the strengths"
+D_800DC6F0,character_strengths,"a character's share of the strengths"
+D_800DC770,board_strengths_staged,the same in the staged scenes
+D_800DC880,character_strengths_staged,the same in the staged scenes
+D_800DE7B0,board_points,"points of the board: probes sides nose shadow corners"
+D_800DE918,staged_places,place path and heading of each rider in a staged scene
+D_800DEBD8,rider_states,what a rider does by its state
+D_800DECC0,place_speed_gain,speed gained by place in the race
+D_800DECD0,jump_parts,the two parts of getting ready to jump
+D_800DECD8,grab_steps,the four steps of a grab
+D_80121B50,course,the course being raced
+D_80121B52,lap_count,laps of the race
+D_80121B54,rider_count,riders in the race
+D_80121B56,race_stands_still,riders are not run while set
+D_80121B5B,staged_scene,which staged scene the riders are set up for
+D_801235B0,frame_count,counts frames
+pl000,number,"which rider: 0 to 3"
+pl004,by_computer,the computer steers this rider
+pl010,character,its character
+pl011,board,its board
+pl013,takes_part,is in the race
+pl014,silent,makes no sounds
+pl01C,x,place
+pl034,last_x,place a frame ago
+pl040,speed_x,speed
+pl068,body_height,"the body's middle over the ground"
+pl06C,trick_pitch,"the trick's own turning"
+pl06E,trick_yaw,"the trick's own turning"
+pl070,trick_roll,"the trick's own turning"
+pl074,rise_limit,most the height may grow in a frame
+pl084,buttons_held,buttons that are down
+pl088,buttons_pressed,buttons that went down this frame
+pl090,stick_x,the stick
+pl091,stick_y,the stick
+pl092,backward_frames,frames it has gone backwards
+pl093,turn_round_steps,steps left of turning the board round
+pl254,speed_along,speed along the board
+pl258,speed_across,speed across the board
+pl25C,top_speed_own,top speed of character and board
+pl260,gravity,fall a frame on the ground
+pl264,air_gravity,fall a frame in the air
+pl268,steering,strength of steering
+pl274,friction_across,friction across the board
+pl278,friction_ahead,friction going ahead
+pl27C,friction_back,friction going backwards
+pl290,above_x,the point over the board
+pl29C,ground_speed,way made this frame
+pl2A0,air_frames,frames since the jump
+pl2A2,grab_kind,which grab for the scoring
+pl2A4,grab_frames,how long it was held
+pl2A6,trick_kind,which trick for the scoring
+pl2EA,pitch,"the board's pitch"
+pl2EC,heading,which way it faces
+pl2EE,board_roll,"the board's lean"
+pl2F0,slope_pitch,slope under the board
+pl2F4,slope_roll,slope under the board
+pl2F6,lean_steering,smoothed steering for the lean
+pl2FA,body_lean,how far the body leans
+pl2FC,flags,what the rider is in the middle of
+pl300,state,what the rider does
+pl302,state_step,step inside the state
+pl308,grab_step,step of the grab
+pl30A,grab_button,the button of the grab
+pl30C,grab_released,the button was let go
+pl310,speed_target,top speed worked out this frame
+pl314,speed_limit,top speed in force
+pl318,place_gain,speed gained by place so far
+pl330,surface,kind of ground underneath
+pl331,last_surface,kind of ground a frame ago
+pl336,jump_wait,frames held low
+pl452,animation,the animation that plays
+pl502,path_piece,the piece of the course it is on
+pl508,lap,laps done
+pl509,race_place,place in the race
+pl568,money,money earned
+pl582,board_sound_volume,sound of the board
+pl584,board_sound,sound of the board
+pl588,board_sound_pitch,sound of the board

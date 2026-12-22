@@ -1,0 +1,164 @@
+token,name,meaning
+func_800556B0,StillBoardsDraw,draws the still boards of the course that can be seen
+func_80055B04,StillBoardsUpdate,has the still boards drawn
+func_80055B34,StillBoardsInit,makes a matrix for each still board
+func_80055C7C,LeapingSpriteDraw,draws the leaping picture
+func_80055FA4,LeapingSpriteFly,flies the picture for its time
+func_80056070,LeapingSpriteWait,"waits out of sight, then starts a leap"
+func_800560F4,LeapingSpriteInit,sets up a leaping picture
+func_8005616C,HelicopterDraw,draws body and rotor
+func_80056348,HelicopterEaseRotor,brings the rotor's speed closer to the one wanted
+func_8005638C,HelicopterEaseClimb,brings the climb closer to the one wanted
+func_800563C4,HelicopterEaseSpeed,"brings the speed ahead closer to the one wanted, with a lean"
+func_80056444,HelicopterEaseTurn,"brings the turn closer to the one wanted, with a bank"
+func_800564A8,HelicopterMove,moves it by its speeds and has it drawn
+func_800565E8,HelicopterThreeFlyThird,course 3: the last flight
+func_8005663C,HelicopterThreeAwaitThird,course 3: held ready until lap 2
+func_800566C0,HelicopterThreeFlySecond,"course 3: the second flight, going down"
+func_8005673C,HelicopterThreeAwaitSecond,course 3: held ready until lap 1
+func_800567C4,HelicopterThreeFlyOn,course 3: straight on after the turn
+func_80056840,HelicopterThreeFlyTurn,course 3: a sharp turn after the take-off
+func_800568C0,HelicopterThreeTakeOff,course 3: ahead and up
+func_80056940,HelicopterThreeStand,course 3: on the ground until the first rider comes by
+func_80056998,HelicopterThreeInit,course 3: put on the ground
+func_80056A04,HelicopterSixFly,course 6: the flight
+func_80056A58,HelicopterSixPlaceInAir,course 6: put in the air for its flight
+func_80056ACC,HelicopterSixStandFast,"course 6: on the ground until lap 2, rotor gathering speed"
+func_80056B1C,HelicopterSixPlaceAgain,course 6: put back on the ground
+func_80056B88,HelicopterSixStandSlow,"course 6: on the ground until lap 1, rotor turning slowly"
+func_80056BD8,HelicopterSixInit,course 6: put on the ground
+func_80056C44,HelicopterInit,starts the helicopter of courses 3 and 6
+func_80056CA0,BlinkingBoardsDraw,draws the blinking boards of the course that can be seen
+func_8005711C,BlinkingBoardsUpdate,has the blinking boards drawn
+func_8005714C,BlinkingBoardsInit,makes a matrix for each blinking board
+func_800572A0,ScrollingStripDraw,draws a strip with its texture moved on
+func_80057548,ScrollingStripUpdate,runs the texture on and makes its noise
+func_80057600,ScrollingStripInit,sets up a strip from its table entry
+func_80057694,BoardReverseDraw,writes Board Reverse in the player's view
+func_80057710,BoardReverseUpdate,shows the sign once the board is reversed for 30 frames
+func_80057810,BoardReverseInit,places the sign
+func_80057854,NumberPanelDraw,draws the panel with a number
+func_80057AA4,NumberPanelSlideOut,slides it out and ends it
+func_80057B04,NumberPanelStay,keeps it in the middle
+func_80057B60,NumberPanelSlideIn,slides it in from the right
+func_80057BCC,NumberPanelInit,starts it off the screen
+func_80057C08,NumberPanelMake,"makes the panel for a number, with or without the line of 300"
+func_80057C5C,PicturePanelDraw,draws the panel that is one picture
+func_80057CAC,PicturePanelSlideOut,counts its way out and ends it
+func_80057D0C,PicturePanelStay,keeps it for 45 frames
+func_80057D68,PicturePanelSlideIn,counts its way in
+func_80057DD4,PicturePanelInit,starts the panel
+func_80057E10,BlinkingMarkDraw,draws a picture eight frames out of sixteen
+func_80057E60,BlinkingMarkUpdate,has the blinking picture drawn
+func_80057E90,PrizeScreenDrawPlace,draws the place and the rider
+func_8005804C,PrizeScreenDrawPrize,draws the prize left to pay
+func_8005812C,PrizeScreenDrawCoins,draws the coins left to pay
+func_8005827C,PrizeScreenDrawMoney,draws the player's money
+func_80058360,PrizeScreenDrawHeadings,writes the headings of the sums
+func_800584A0,PrizeScreenEnd,shows it until the race is taken down
+func_80058538,PrizeScreenAwaitButton,shows it until A is pressed
+func_80058610,PrizeScreenPay,pays prize and coins into the money
+func_80058880,PrizeScreenShowMoney,20 frames with all sums
+func_8005893C,PrizeScreenShowCoins,20 frames with prize and coins
+func_800589F4,PrizeScreenShowPrize,20 frames with the prize
+func_80058A98,PrizeScreenShowPlace,20 frames with place and headings
+func_80058B20,PrizeScreenFadeIn,fades place and headings in
+func_80058BAC,PrizeScreenInit,looks the prize up by course and place
+func_80058C00,StandingsDrawPictures,draws the riders by place
+func_8005905C,StandingsDrawWords,writes the races won and whose rider it is
+func_80059518,StandingsSort,"sorts the riders by place, -1 for those not in"
+func_80059804,StandingsEnd,shows them until the race is taken down
+func_80059854,StandingsAwaitButton,shows them until any player presses A
+func_80059950,StandingsFadeIn,fades them in
+func_800599DC,StandingsInit,starts the fade
+func_80059A04,LapScreenDrawTime,"draws any time as minutes, seconds and hundredths"
+func_80059C34,LapScreenDrawBest,draws the five best laps
+func_80059E5C,LapScreenDrawLap,draws the time just ridden
+func_80059F6C,LapScreenDrawHeading,writes the heading
+func_8005A07C,LapScreenEnd,shows it until the race is taken down
+func_8005A0E0,LapScreenAwaitButton,shows it until A is pressed
+func_8005A184,LapScreenShowLap,30 frames with the time alone
+func_8005A1FC,LapScreenFadeLapIn,fades the time in
+func_8005A288,LapScreenFadeHeadingIn,fades the heading in
+func_8005A2F0,LapScreenInit,clears both fades
+func_8005A31C,HitScreenDrawHits,draws the count of targets hit
+func_8005A4BC,HitScreenDrawSums,draws the prizes and the money
+func_8005A884,HitScreenDrawBest,draws the five best counts
+func_8005AAE4,HitScreenDrawTargets,writes how many targets there were
+func_8005AC44,HitScreenDrawHeadings,writes the headings of the sums
+func_8005AE1C,HitScreenDrawUnits,writes Hit after each of the five best
+func_8005AEB0,HitScreenBestEnd,shows the best until the race is taken down
+func_8005AF2C,HitScreenBestAwaitButton,shows the best until A is pressed
+func_8005AFEC,HitScreenSumsEnd,shows the sums until the race is taken down
+func_8005B068,HitScreenSumsAwaitButton,shows the sums until A is pressed
+func_8005B14C,HitScreenPay,pays the prizes into the money
+func_8005B344,HitScreenShowAll,the last wait before paying
+func_8005B3EC,HitScreenShowMoney,"all sums, the money among them"
+func_8005B49C,HitScreenShowComplete,shows down to the prize for finishing
+func_8005B55C,HitScreenShowPerfect,shows down to the perfect prize
+func_8005B61C,HitScreenShowHitPrize,shows the prize for the hits
+func_8005B6F8,HitScreenShowHits,20 frames with the count alone
+func_8005B798,HitScreenFadeIn,fades count and headings in
+func_8005B834,HitScreenInit,works out the prizes
+func_8005B8E8,FanScreenDrawTime,draws the time just ridden
+func_8005B9F8,FanScreenDrawSums,draws the prizes and the money
+func_8005BE68,FanScreenDrawBest,draws the five best times
+func_8005C03C,FanScreenDrawTimeHeading,writes the heading of the time
+func_8005C14C,FanScreenDrawHeadings,"writes the target, the lead on it and the headings of the sums"
+func_8005C3E4,FanScreenBestEnd,shows the best until the race is taken down
+func_8005C448,FanScreenBestAwaitButton,shows the best until A is pressed
+func_8005C4EC,FanScreenSumsEnd,shows the sums until the race is taken down
+func_8005C568,FanScreenSumsAwaitButton,shows the sums until A is pressed
+func_8005C64C,FanScreenPay,pays the prizes into the money
+func_8005C89C,FanScreenShowAll,the last wait before paying
+func_8005C944,FanScreenShowMoney,"all sums, the money among them"
+func_8005C9F4,FanScreenShowComplete,shows down to the prize for finishing
+func_8005CAB4,FanScreenShowPerfect,shows down to the perfect prize
+func_8005CB74,FanScreenShowFanPrize,shows the prizes for time and fans
+func_8005CC54,FanScreenShowTimePrize,shows the prize for the time
+func_8005CD10,FanScreenShowTime,20 frames with the time alone
+func_8005CDB0,FanScreenFadeIn,fades time and headings in
+func_8005CE4C,FanScreenInit,works out the prizes
+func_8005CF60,TrickScreenDrawPoints,draws the points and the number of tricks
+func_8005D1CC,TrickScreenDrawSums,draws the prizes and the money
+func_8005D558,TrickScreenDrawBest,draws the five best scores
+func_8005D860,TrickScreenDrawPointHeadings,writes the headings of points and tricks
+func_8005D9B4,TrickScreenDrawHeadings,writes the headings of the sums
+func_8005DB3C,TrickScreenDrawUnits,writes P after each of the five best
+func_8005DBD0,TrickScreenBestEnd,shows the best until the race is taken down
+func_8005DC4C,TrickScreenBestAwaitButton,shows the best until A is pressed
+func_8005DD0C,TrickScreenSumsEnd,shows the sums until the race is taken down
+func_8005DD88,TrickScreenSumsAwaitButton,shows the sums until A is pressed
+func_8005DE6C,TrickScreenPay,pays the prizes into the money
+func_8005E064,TrickScreenShowAll,the last wait before paying
+func_8005E10C,TrickScreenShowMoney,"all sums, the money among them"
+func_8005E1BC,TrickScreenShowComplete,shows down to the prize for finishing
+func_8005E27C,TrickScreenShowMakePrize,shows the prizes for points and tricks
+func_8005E33C,TrickScreenShowTrickPrize,shows the prize for the points
+func_8005E3F8,TrickScreenShowPoints,20 frames with points and tricks alone
+func_8005E498,TrickScreenFadeIn,fades points and headings in
+func_8005E534,TrickScreenInit,works out the prizes
+func_8005E5B4,PlacePictureDraw,draws the place and the rider
+func_8005E68C,PlacePictureUpdate,"waits, then has the place drawn"
+func_8005E6D0,CirclingGhostDraw,draws a Ghost
+func_8005EA4C,CirclingGhostUpdate,moves a Ghost round its rider and ends it
+D_800D5C50,still_board_corners,"by course, four corners to a picture"
+D_800D5C6C,still_boards,"by course, picture and place, ended by -1"
+D_800D5C88,leaping_sprite_corners,four corners
+D_800D5CC8,leaping_sprite_places,where each one leaps from
+D_800D5CF0,blinking_board_corners,four corners for all of them
+D_800D5D30,blinking_board_pictures,the first of the two pictures of each kind
+D_800D5FC8,blinking_boards,"by course, kind and place, ended by -1"
+D_800D5FF0,scrolling_strips,"display list, picture, late flag and noise of each"
+D_800D6030,scrolling_strip_noise_places,where each noise is heard
+D_800D6050,race_prizes,"by course, then by place"
+D_800D60A0,circling_ghost_corners,four corners
+D_800D60E0,circling_ghost_setup_dl,sets the drawing of a Ghost up
+D_800D6110,circling_star_place,where on its circle a star starts
+D_800DEFF8,fade_end_dl,back to the usual colours after a fade
+pl018,races_won,the count written beside the rider in the standings; 16 bits are read
+pl2D8,star_count,goes down when a Ghost lets go
+pl570,fans_taken,fans picked up in the speed game; 16 bits
+pl572,fans_in_all,the count that earns the perfect prize; 16 bits
+pl574,targets_hit,targets hit in the shot game; 16 bits
+pl576,targets_in_all,the count that earns the perfect prize; 16 bits

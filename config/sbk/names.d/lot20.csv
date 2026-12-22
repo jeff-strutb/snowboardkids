@@ -1,0 +1,237 @@
+token,name,meaning
+func_80098D80,TaskReset,empties the task list and forgets the controllers' readings
+func_80098EAC,TaskRunFrame,"one frame of the game: controllers, tasks, drawing"
+func_80099288,TaskDrawFrame,"has the frame drawn, if one is free"
+func_80099384,TaskAdd,puts a free task on the list
+func_80099464,TaskRemove,takes every task with an id off the list
+func_800994F4,TaskStart,starts a task from the next frame on
+func_8009954C,TaskEnd,ends every task with an id
+func_8009956C,TaskSetStep,sets one of the running task's three steps
+func_800995C0,TaskClearStep,takes away one of the running task's steps
+func_80099614,TaskPause,pauses a task
+func_80099658,TaskResume,lets a paused task go on
+func_800996A0,MainEntry,the first C code of the game
+func_800996FC,MainIdleThread,"starts the cartridge manager and the game's thread, then idles"
+func_80099790,MainSetUp,sets everything up and starts the first task
+func_800998E4,MainGameThread,a game frame on every other retrace until the reset button
+func_80099C44,CartRead,reads from the cartridge and waits for it
+func_80099D10,FrameWriteScene,"writes the frame's display list, view by view"
+func_8009B0E8,DrawListsEmpty,empties every drawing list
+func_8009B14C,FrameSetUp,sets both frames up
+func_8009B58C,FogSetThin,sets the fog's colour and lets it begin at 996
+func_8009B5C0,FogSetThick,sets the fog's colour and lets it begin at 950
+func_8009B5F4,FogWrite,writes the fog into the display list
+func_8009B704,FrameBuild,builds a frame and hands it to the scheduler
+func_8009C270,SchedulerStart,sets the scheduler up and starts its threads
+func_8009C434,SchedulerSoundQueue,where sound tasks are sent
+func_8009C43C,SchedulerPictureQueue,where picture tasks are sent
+func_8009C444,SchedulerEventThread,decides what runs on the signal processor
+func_8009C6DC,SchedulerTakeSound,takes the next sound task and gets it going
+func_8009C77C,SchedulerRunSound,starts the sound task
+func_8009C81C,SchedulerSoundDone,takes the picture up again and tells the sound's thread
+func_8009C8DC,SchedulerPictureThread,sees each picture through and shows it when it is due
+func_8009CA60,SchedulerAddClient,"adds a client, told of every retrace"
+func_8009CAB4,SchedulerRemoveClient,takes a client off the list
+func_8009CB44,SchedulerTellClients,sends every client a message
+func_8009CB98,SchedulerWaitForBuffer,waits until a framebuffer is off the screen
+func_8009CC50,SchedulerWaitRetrace,waits for the next retrace
+func_8009CCA0,MusicCmdEnd,command 0x80: ends the track
+func_8009CCC0,MusicCmdWave,command 0x81: chooses the wave
+func_8009CCFC,MusicCmdSlideOn,command 0x82: notes slide
+func_8009CD0C,MusicCmdSlideOff,command 0x83: no more slides
+func_8009CD18,MusicCmdEnvelope,command 0x84: sets the envelope
+func_8009CE3C,MusicCmdTempo,command 0x85: sets the tempo
+func_8009CF1C,MusicCmdEarlyEnd,command 0x87: lets notes go before they end
+func_8009CF30,MusicCmdCutoff,command 0x86: lets notes go after they start
+func_8009CF50,MusicCmdVibratoUp,command 0x88: vibrato that starts upward
+func_8009CFAC,MusicCmdVibratoDown,command 0x89: vibrato that starts downward
+func_8009D00C,MusicCmdVibratoOff,command 0x8A: no more vibrato
+func_8009D020,MusicCmdFixedLength,command 0x8B: gives all notes the same length
+func_8009D064,MusicCmdOwnLength,command 0x8C: the next note brings its own length
+func_8009D074,MusicCmdTranspose,command 0x8D: moves all notes by semitones
+func_8009D084,MusicCmdNotTransposed,command 0x8E: the next note is not moved
+func_8009D094,MusicCmdDetune,command 0x8F: detunes the channel
+func_8009D0E0,MusicCmdSongEnvelope,command 0x90: takes one of the song's envelopes
+func_8009D138,MusicCmdEnvelopeOff,command 0x91: new notes go on with the envelope
+func_8009D148,MusicCmdEnvelopeOn,command 0x92: each note starts the envelope
+func_8009D154,MusicCmdTriggerOff,command 0x93: new notes do not start the wave again
+func_8009D164,MusicCmdTriggerOn,command 0x94: each note starts the wave
+func_8009D170,MusicCmdLoopStart,command 0x95: starts a loop
+func_8009D1EC,MusicCmdLoopEnd,command 0x96: the end of a loop
+func_8009D27C,MusicCmdWobbleOn,command 0x97: a pitch that jumps between two notes
+func_8009D2A0,MusicCmdWobbleOff,command 0x98: no more wobble
+func_8009D2AC,MusicCmdVelocityOn,command 0x99: each note brings its velocity
+func_8009D2BC,MusicCmdVelocityOff,command 0x9A: notes come without a velocity
+func_8009D2C8,MusicCmdVelocity,command 0x9B: sets the velocity of all notes
+func_8009D2DC,MusicCmdPan,"command 0x9C: where the channel sounds, left to right"
+func_8009D2FC,MusicCmdSkipTwo,command 0x9D: skips two bytes
+func_8009D308,MusicCmdDrumsOn,command 0x9E: notes are drums
+func_8009D330,MusicCmdDrumsOff,command 0x9F: notes are notes again
+func_8009D33C,MusicCmdNothing,command 0xA0: does nothing
+func_8009D348,MusicCmdGoto,command 0xA1: jumps to another place of the track
+func_8009D3AC,MusicCmdReverb,command 0xA2: sets the reverb
+func_8009D3BC,MusicCmdRandomTranspose,command 0xA3: moves the notes at random
+func_8009D40C,MusicCmdRandomVolume,command 0xA4: a random volume
+func_8009D45C,MusicCmdRandomPan,"command 0xA5: a random place, left to right"
+func_8009D4AC,MusicCmdVolume,command 0xA6: sets the volume
+func_8009D4BC,MusicCmdStartEffect,command 0xA7: starts a sound effect next to the track
+func_8009D598,MusicCmdBendRange,command 0xA8: how far a full pitch bend goes
+func_8009D5A8,MusicSetUp,starts the music player
+func_8009D8B0,MusicSetKindVolume,"the volume of all effects, all songs, or both"
+func_8009D8D8,MusicStartSong,starts a song
+func_8009DBE4,MusicStartEffectPlain,starts a sound effect as it was written
+func_8009DC68,MusicStartEffect,"starts a sound effect with volume, pan and priority"
+func_8009DD5C,MusicStopKind,"stops all effects, all songs, or both"
+func_8009DDE4,MusicCountKind,counts the channels that play
+func_8009DE50,MusicStop,stops one sound or song
+func_8009DEC4,MusicCount,counts the channels a sound or song still has
+func_8009DF14,MusicSetVolume,the volume of one sound or song
+func_8009DF78,MusicSetPan,where one sound or song is heard
+func_8009DFDC,MusicSetPitch,moves the pitch of one sound or song
+func_8009E040,MusicSetTempo,the tempo of one sound or song
+func_8009E0D4,MusicUpdate,"one update of the player, called by the synthesizer"
+func_8009E354,ChannelNextNote,reads and starts a channel's next note
+func_8009E76C,ChannelTellVolume,works out volume and pan and tells the voice
+func_8009E938,ChannelTellPitch,works out the pitch and tells the voice
+func_8009EB6C,ChannelStartEnvelope,starts a note's envelope
+func_8009EBDC,ChannelRunEnvelope,moves the envelope on
+func_8009EEE8,ChannelRunWobble,moves the wobble on
+func_8009EF44,ChannelRunVibrato,moves the vibrato on
+func_8009EFF4,ChannelReadVolume,reads the volume stream up to now
+func_8009F0C4,ChannelReadBend,reads the pitch bend stream up to now
+func_8009F194,MusicPowerOfTwo,two to a power
+func_8009F344,MusicSetBank,makes the list of the bank's waves
+func_8009F4C8,MusicRandom,a random number for the commands
+func_8009F604,ChannelReset,puts a channel back to how a track finds it
+func_8009F6F4,ChannelFindFree,finds a free channel
+func_8009F748,MusicFill,fills memory with one value
+func_8009F780,ChannelStartEffect,puts a sound effect on a channel
+func_8009F810,SoundThreadSetUp,sets the sound's making up and starts its thread
+func_8009FC0C,SoundThread,a piece of sound for every retrace
+func_8009FD74,SoundMakePiece,has the last piece played and the next one made
+func_8009FF40,SoundPieceDone,"looks whether the output has run dry, without effect"
+func_8009FF80,WaveRead,gets a stretch of a wave into memory
+func_800A0138,WaveReadSetUp,tells the synthesizer how a voice reads its wave
+func_800A0170,WaveReadTidy,frees the read buffers that are no longer used
+D_80000300,television_kind,"left by the boot code: 0 PAL, 1 NTSC, 2 MPAL"
+D_800B0DD0,rsp_boot_code,the signal processor's boot code
+D_800B0EA0,rsp_sound_program,"the signal processor's sound program, right after the boot code"
+D_800B1CC0,rsp_picture_program,the signal processor's picture program
+D_800DEE50,mtx_identity,a matrix that changes nothing
+D_800DEED0,draw_wait,frames left to wait before the next is drawn
+D_800DEED4,draw_wait_length,frames to wait between two that are drawn
+D_800DEED8,stick_curve,the stick's reading made even
+D_800DEF10,screen_fades_white,"1: the screen fades to white, 0: to black"
+D_800DEF14,screen_dark,"how far the screen has faded, 0 to 255"
+D_800DEF18,screen_viewport,the whole screen
+D_800DEF28,scene_dl,settings for a scene
+D_800DEF90,background_dl,settings for a far background
+D_800DEFF8,flat_dl,settings for flat pictures
+D_800DF098,fade_dl,settings for a fade
+D_800DF140,fog_start,"where the fog begins, of 1000"
+D_800DF144,first_frame,1 until the first frame is built
+D_800DF150,retrace_count,"retraces, 12 bits"
+D_800DF154,picture_stop_result,"1 the picture was stopped for the sound, 2 it was done before"
+D_800DF158,picture_stop_asked,the picture has been told to stop
+D_800DF15C,frames_since_reset,frames since the reset button
+D_800DF160,music_commands,"the player's commands, 0x80 and up"
+D_800DF204,velocity_curve,a note's velocity made even to the ear
+D_800DF290,sound_frame_count,frames of sound made
+D_800DF294,wave_reads,reads under way
+D_800DF298,sound_list_next,which command list is next
+D_800DF29C,sound_thread_made,the thread has been made
+D_800DF2A0,sound_last_piece,the last piece of sound that was made
+D_800DF340,video_modes,the system's table of video modes
+D_800E1F00,rsp_sound_data,the sound program's data
+D_800E21C0,rsp_picture_data,the picture program's data
+D_800E4C18,controllers_pads,the last good reading
+D_801121E0,cameras,one for each view
+D_801124B0,views,the four views on the screen
+D_801235B0,frame_counter,"counts the game's frames, 12 bits"
+D_801235B8,current_task,the task being run
+D_801235C0,task_pool,the eight tasks
+D_80123700,task_count,how many tasks are in use
+D_80123708,task_list,the list's head
+D_80123730,task_free_stack,the free tasks
+D_80123750,frames_free,frames that are free to be built
+D_80123751,drawing_off,nothing is drawn
+D_80123752,frame_next,which frame is built next
+D_80123758,buttons_held,by controller
+D_80123768,buttons_held_before,"by controller, one frame ago"
+D_80123778,buttons_pressed,by controller
+D_80123788,pad_stick_x,by controller
+D_8012378C,pad_stick_y,by controller
+D_80123790,buttons_repeating,"pressed, held ones repeating, by controller"
+D_801237A0,buttons_held_time,how long something has been held
+D_801237B0,idle_thread,the first thread
+D_80123960,game_thread,the game's thread
+D_80123CC0,cart_manager_queue,the cartridge manager's queue
+D_80123FF8,cart_read_queue,a cartridge read is done
+D_80124018,frame_done_queue,a frame has been drawn
+D_80124050,retrace_queue,the scheduler's retraces and the reset
+D_80124070,pads_queue,the controllers' answers
+D_801240A8,main_scheduler,the scheduler's record
+D_80124820,game_client,the game as a client of the scheduler
+D_80124828,game_retrace_count,the retrace counter at the game's last retrace
+D_80124830,gfx_next,where the next drawing command goes
+D_80124834,framebuffer_number,the framebuffer being built for
+D_80124838,back_draw_list,"on the whole screen, before the views"
+D_80124848,view_back_draw_list,"in a view, before its scene"
+D_80124858,front_text_list,"on the whole screen, over all"
+D_80124868,front_draw_list,"on the whole screen, over the views"
+D_80124878,view_front_draw_list,"in a view, over its scene"
+D_80124888,view_text_list,"in a view, over the pictures there"
+D_80124898,scene_draw_lists,eight for a view's scene
+D_801248F8,background_draw_list,a view's far background
+D_80124904,frame_work,the work of the frame being built
+D_80124908,frames,the two frames
+D_80155548,clear_tasks,clear the depth and the next framebuffer
+D_80156608,view_number,the view being drawn
+D_80156609,first_view_of_frame,1 up to the end of a frame's first drawn view
+D_8015660A,view_width,width of the part of the screen drawn
+D_8015660C,view_height,height of the part of the screen drawn
+D_8015660E,view_middle_x,"middle of what is drawn on, across"
+D_80156610,view_middle_y,"middle of what is drawn on, down"
+D_80156612,frames_built,counts them
+D_80156614,view_model_mtx,the view's model matrix
+D_80156618,fog_red,the fog's colour
+D_80156619,fog_green,the fog's colour
+D_8015661A,fog_blue,the fog's colour
+D_8015A620,rsp_running,"what the signal processor runs: 1 picture, 2 sound"
+D_8015A624,sound_task_taken,a sound task has been taken and is not done
+D_8015A630,music_player,what the synthesizer calls
+D_8015A648,sound_heap,the synthesizer's memory
+D_8015A658,channel_count,how many channels there are
+D_8015A65C,channel_voices,a voice for each channel
+D_8015A660,music_channels,the music player's channels
+D_8015A664,music_wave_keys,the key each wave was recorded at
+D_8015A668,music_wave_detunes,what each wave's pitch is off by
+D_8015A66C,effect_tracks,the sound effects' tracks
+D_8015A670,music_effect_priorities,the sound effects' priorities
+D_8015A674,music_waves,the bank's waves
+D_8015A678,music_updates_a_second,60 or 50
+D_8015A67C,effects_volume,the volume of all sound effects
+D_8015A67E,songs_volume,the volume of all songs
+D_8015A680,music_next_handle,the next handle to give out
+D_8015A684,music_random_state,the random numbers' state
+D_8015A688,wave_count,how many waves there are
+D_8015A68C,music_update_count,updates made
+D_8015A690,wave_bank,the bank
+D_8015A6A0,sound_maker,"command lists, pieces, thread and queues of the sound"
+D_8015A8D8,music_synthesizer,the synthesizer's record
+D_8015C928,wave_reader,"the read buffers, used and free"
+D_8015C934,sound_samples_least,samples in the shortest piece
+D_8015C938,sound_samples_a_frame,samples in a frame
+D_8015C93C,sound_samples_most,samples there is room for
+D_8015C940,sound_commands_most,commands there is room for
+D_8015C948,wave_read_queue,reads that are done
+D_8015C960,sound_scheduler,the scheduler as the sound knows it
+D_8015C964,wave_read_buffers,the read buffers
+D_8015C968,wave_read_requests,a request for each read of a frame
+D_8015C96C,wave_read_messages,the messages of the read queue
+D_8015C970,wave_read_size,a read buffer's size
+D_80360000,rsp_fifo,commands on their way to the rasteriser
+D_80368000,rsp_yield_data,where a stopped picture task is kept
+D_80368C00,rsp_stack,the picture program's stack
+D_80369000,depth_buffer,the depth
+D_8038E800,framebuffers,three of them

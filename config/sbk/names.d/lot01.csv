@@ -1,0 +1,129 @@
+token,name,meaning
+func_80000450,ControllersInit,sets the controllers up and starts their thread
+func_800005E4,ControllersThread,waits for a command and does it
+func_80000960,ControllersReadStart,asks for a reading
+func_800009B0,ControllersReadTake,takes over a finished reading
+func_80000A40,RumbleFind,has a pad looked at for a Rumble Pak
+func_80000A8C,RumbleRun,works a pad's Rumble Pak once a frame
+func_80000C00,RumbleAsk,asks for a pad to rumble this frame
+func_80000C48,PakCheck,has a pad's Controller Pak looked at
+func_80000C94,PakCheckDo,"the same, in the thread"
+func_80000DB4,PakFindGame,has the game's file looked for
+func_80000E00,PakFindGameDo,"the same, in the thread"
+func_80001010,PakLoadGame,has a player's game loaded
+func_8000105C,PakLoadGameDo,"the same, in the thread"
+func_800012CC,PakSaveGame,has a player's game saved
+func_80001318,PakSaveGameDo,"the same, in the thread"
+func_80001538,PakRepair,has a broken pak repaired
+func_80001584,PakRepairDo,"the same, in the thread"
+func_80001618,PakListFiles,has the first pak's files listed
+func_8000165C,PakListFilesDo,"the same, in the thread"
+func_800016D8,PakEraseFile,has a file on the first pak erased
+func_80001724,PakEraseFileDo,"the same, in the thread"
+func_80001858,PakMeasure,has the first pak's free room measured
+func_8000189C,PakMeasureDo,"the same, in the thread"
+func_80001904,SaveValuesLookOver,looks a loaded game over
+func_80001994,SaveRecordsLookOver,looks a loaded game's records over
+func_80001C30,TitleToDemo,leaves the title for the first demo
+func_80001C80,TitleSetup,sets the title screen up
+func_80002024,TitleRun,takes the choice at the title
+func_800022B8,TitleLeave,fades out and goes where the choice says
+func_800024A8,TitleSecondMenuSetup,the menu behind the title's second line
+func_8000262C,TitleSecondMenuRun,takes its choice
+func_80002794,TitleSecondMenuFade,fades it out
+func_80002810,TitleSecondMenuLeave,goes where its choice says
+func_800028B4,OptionsSetup,sets the screen of three switches up
+func_80002A1C,OptionsRun,turns the switches
+func_80002CE4,OptionsFade,fades it out
+func_80002D50,OptionsLeave,goes back to the title
+func_80002DA0,TitleCodeListen,listens for the secret button code
+func_80003140,PlayerCountSetup,sets up the screen that asks how many play
+func_8000337C,PlayerCountRun,takes the number of players
+func_800035F8,PakScreenSetup,begins the check of the players' paks
+func_80003798,PakScreenRun,checks every pak and talks the player through it
+func_8000415C,PakScreenEmpty,does nothing
+func_80004164,RumbleScreenRun,has the Rumble Paks put in and looks for them
+func_800045D8,SaveNewGame,gives a player a new game
+func_80004960,RiderSelectSetup,sets the choosing of riders up
+func_80004CC8,RiderSelectRun,takes the choice of riders
+func_80005290,RiderSelectConfirm,asks whether the riders are right
+func_80005468,RiderSelectLeave,fades out
+func_80005540,GameSelectReturn,back from the courses to the choosing of the game
+func_800055EC,GameSelectSetup,sets the choosing of the game up
+func_80005788,GameSelectRun,takes the choice of the game
+func_80005B14,GameSelectNext,goes on by the game chosen
+func_80005B80,GameSelectLeave,fades out
+func_80005C70,CourseSelectReturn,"the choosing of the course, pictures still loaded"
+func_80005F18,CourseSelectSetup,sets the choosing of the course up from nothing
+func_800062F8,CourseSelectFromGame,sets it up after the choosing of the game
+func_800066CC,CourseSelectRun,takes the choice of the course
+func_80006AE8,CourseSelectConfirm,shows the course and asks whether it is the one
+func_80006D70,CourseSelectBack,goes back a screen
+func_80006E3C,CourseSelectLeave,fades out
+func_80006F30,BoardSelectSetup,sets the choosing of boards up
+func_80007840,BoardSelectRun,takes the choice of boards
+func_8000854C,BoardSelectLeave,fades out
+D_800B30F0,controller_ports,"the ports that hold a controller, a bit each"
+D_800B30F4,save_file_name,the game's file on the pak
+D_800B3104,save_file_ext,and its extension
+D_800B318C,title_second_demo,1 when the second demo is next
+D_800B3190,title_code_entered,1 when the secret code opened everything
+D_800B3194,title_code_step,"how far the code is entered, 255 wrong"
+D_800B31A0,pak_text_question,"by finding, does its text lead to a question"
+D_800B31B8,pak_window_places,x and y of the four windows
+D_800B31C8,new_game_race_times,"minutes, seconds, hundredths"
+D_800B3270,new_game_lap_times,"minutes, seconds, hundredths"
+D_800B32D0,new_game_points,the points a new game comes with
+D_800B3400,rider_row,the riders in the order they are shown
+D_800B340C,rider_voices,what each says when chosen
+D_800B3420,course_lists,"the courses in menu order, by how many are open"
+D_800B3490,all_boards,the designs of all twelve boards
+D_800B349C,board_column_voices,what is said when a column is chosen
+D_800DEF14,screen_dark,"how dark the screen is, 0 to 255"
+D_800E29C0,controller_count,how many controllers there are
+D_800E29C8,controllers_thread,the thread that talks to the controllers
+D_800E4B78,controllers_commands,the thread's queue of commands
+D_800E4BB0,controllers_replies,the thread's queue of replies
+D_800E4BD0,controllers_events,the controller port's queue of events
+D_800E4BEE,controllers_reading,a reading was asked for
+D_800E4BF0,controllers_status,what each port holds
+D_800E4C00,controllers_new_pads,the sticks as just read
+D_800E4C18,controllers_pads,the last good reading
+D_800E4C30,save_file_numbers,each pak's file number of the game
+D_800E4C40,controller_paks,the library's record of each pak
+D_800E4DE0,rumble_paks,the library's record of each Rumble Pak
+D_800E4F80,save_file_state,the file looked for
+D_800EC898,rumble_errors,what became of each Rumble Pak
+D_800EC8A8,rumble_wanted,rumble this frame
+D_800EC8B0,rumble_on,rumble is on
+D_800EC8B4,pad_has_rumble,"for each pad, 1 when it holds a Rumble Pak"
+D_800EC9C2,menu_mode,the mode chosen in the main menu
+D_800EC9C4,view_now,the view being worked on
+D_800EC9C8,pak_findings,what each pad's pak is found to be
+D_800EC9D0,menu_question_step,which answer or level the cursor is on
+D_800EC9D8,pak_tries,failed tries
+D_800EC9E0,pak_done,1 when the pad is done with
+D_8010ADF0,menu_hold_frames,how long an arrow has been held
+D_8010ADFA,rumble_pads,"pads with a Rumble Pak, a bit each"
+D_8010AE00,pak_check_menu,what the pak screen and its objects tell each other
+D_8010AE38,pak_window_x,where the windows lie
+D_8010AE40,pak_window_y,where the windows lie
+D_8010AE50,rider_menu,states the rider menu's parts share
+D_8010AE64,menu_places,each player's place in the row or list
+D_8010AE68,riders_shared,two players may have the same rider
+D_8010AE80,course_count,how many courses the list has
+D_8010AE90,course_list,the list of courses on show
+D_8010AEA0,has_special_board,"by player, 1 when he owns a special board"
+D_8010AEB0,board_menu_left,a player left the choosing of boards
+D_8010AEB8,board_column_owned,"by player, he owns a board of the column"
+D_8010AEE8,board_list_offset,how far the list still has to move
+D_8010AEF8,board_list,"by player, the boards in the list"
+D_8010AF08,special_boards,"by player, the special boards he owns"
+D_8010AF18,board_menu,states the board menu's parts share
+D_80121B50,course,the course ridden
+D_80121B55,player_count,how many play
+D_801235B8,current_task,the task being run
+D_80123758,buttons_held,by controller
+D_80123778,buttons_pressed,by controller
+pl005,chosen_character,the character the player chose
+pl008,menu_stage,how far the menu it chooses in has got

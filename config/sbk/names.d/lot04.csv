@@ -1,0 +1,124 @@
+token,name,meaning
+func_800191D0,ModeNamesDraw,draws the main menu's names
+func_80019314,ModeNamesUpdate,moves the main menu's names
+func_8001952C,ModeNamesInit,sets up the main menu's names
+func_8001958C,ModeBoardDraw,draws the main menu's text board
+func_800196CC,ModeBoardUpdate,moves the main menu's text board
+func_800197CC,ModeBoardInit,sets up the main menu's text board
+func_80019800,ModePictureRaceDraw,draws the race's picture in the main menu
+func_80019CD8,ModePictureRaceUpdate,moves the race's picture in the main menu
+func_80019FAC,ModePictureRaceInit,sets up the race's picture in the main menu
+func_80019FFC,ModePictureSkillDraw,draws the skill games' picture
+func_8001A270,ModePictureSkillUpdate,moves the skill games' picture
+func_8001A44C,ModePictureSkillInit,sets up the skill games' picture
+func_8001A490,ModePictureTimeAttackDraw,draws the time attack's picture
+func_8001A704,ModePictureTimeAttackUpdate,moves the time attack's picture
+func_8001A8E0,ModePictureTimeAttackInit,sets up the time attack's picture
+func_8001A924,ModePictureShopDraw,draws the board shop's picture
+func_8001AB98,ModePictureShopUpdate,moves the board shop's picture
+func_8001AD74,ModePictureShopInit,sets up the board shop's picture
+func_8001ADB8,ModePictureSaveDraw,draws the picture of saving the game
+func_8001B02C,ModePictureSaveUpdate,moves the picture of saving the game
+func_8001B210,ModePictureSaveInit,sets up the picture of saving the game
+func_8001B254,ModeCursorDraw,draws the main menu's cursor
+func_8001B2D8,ModeCursorUpdate,moves the main menu's cursor
+func_8001B454,ModeCursorInit,sets up the main menu's cursor
+func_8001B494,ModeTextDraw,draws the text about a mode
+func_8001B520,ModeTextUpdate,moves the text about a mode
+func_8001B638,ModeTextInit,sets up the text about a mode
+func_8001B674,ModeHeadingDraw,draws the main menu's heading
+func_8001B6D8,ModeHeadingUpdate,moves the main menu's heading
+func_8001B7D8,ModeHeadingInit,sets up the main menu's heading
+func_8001B814,ModeMoneyDraw,draws the money in the main menu
+func_8001B8F0,ModeMoneyUpdate,moves the money in the main menu
+func_8001B9F0,ModeMoneyInit,sets up the money in the main menu
+func_8001BA2C,MenuShadeBoxDraw,draws a dark see-through box
+func_8001BD70,CourseNamesDraw,draws the course menu's names
+func_8001C158,CourseNamesUpdate,moves the course menu's names
+func_8001C83C,CourseNamesInit,sets up the course menu's names
+func_8001C96C,SkillCourseNamesDraw,draws the names in a skill game's course menu
+func_8001CC10,SkillCourseNamesUpdate,moves the names in a skill game's course menu
+func_8001D254,SkillCourseNamesInit,sets up the names in a skill game's course menu
+func_8001D2F0,CoursePictureFirstDraw,draws the first course's picture
+func_8001D7B8,CoursePictureFirstUpdate,moves the first course's picture
+func_8001DACC,CoursePictureFirstInit,sets up the first course's picture
+func_8001DB0C,CoursePictureSecondDraw,draws the second course's picture
+func_8001DD80,CoursePictureSecondUpdate,moves the second course's picture
+func_8001DFA0,CoursePictureSecondInit,sets up the second course's picture
+func_8001DFE4,CoursePictureThirdDraw,draws the third course's picture
+func_8001E258,CoursePictureThirdUpdate,moves the third course's picture
+func_8001E468,CoursePictureThirdInit,sets up the third course's picture
+func_8001E4AC,CoursePictureFourthDraw,draws the fourth course's picture
+func_8001E720,CoursePictureFourthUpdate,moves the fourth course's picture
+func_8001E930,CoursePictureFourthInit,sets up the fourth course's picture
+func_8001E974,CoursePictureFifthDraw,draws the fifth course's picture
+func_8001EBE8,CoursePictureFifthUpdate,moves the fifth course's picture
+func_8001EDF8,CoursePictureFifthInit,sets up the fifth course's picture
+func_8001EE3C,CoursePictureSixthDraw,draws the sixth course's picture
+func_8001F0B0,CoursePictureSixthUpdate,moves the sixth course's picture
+func_8001F2C0,CoursePictureSixthInit,sets up the sixth course's picture
+func_8001F304,CoursePictureSeventhDraw,draws the seventh course's picture
+func_8001F578,CoursePictureSeventhUpdate,moves the seventh course's picture
+func_8001F788,CoursePictureSeventhInit,sets up the seventh course's picture
+func_8001F7CC,CoursePictureEighthDraw,draws the eighth course's picture
+func_8001FA40,CoursePictureEighthUpdate,moves the eighth course's picture
+func_8001FC50,CoursePictureEighthInit,sets up the eighth course's picture
+func_8001FC94,CoursePictureNinthDraw,draws the ninth course's picture
+func_8001FF08,CoursePictureNinthUpdate,moves the ninth course's picture
+func_80020118,CoursePictureNinthInit,sets up the ninth course's picture
+func_8002015C,CoursePictureTenthDraw,draws the tenth course's picture
+func_800203D0,CoursePictureTenthUpdate,moves the tenth course's picture
+func_800205E0,CoursePictureTenthInit,sets up the tenth course's picture
+func_80020624,CoursePictureReturnDraw,draws the picture of the way back to the main menu
+func_80020818,CoursePictureReturnUpdate,moves the picture of the way back to the main menu
+func_80020AA0,CoursePictureReturnInit,sets up the picture of the way back to the main menu
+func_80020AE0,CourseCursorDraw,draws the course menu's cursor
+func_80020B70,CourseCursorUpdate,moves the course menu's cursor
+func_80020CEC,CourseCursorInit,sets up the course menu's cursor
+func_80020D88,CourseHeadingDraw,draws the course menu's heading
+func_80020DEC,CourseHeadingUpdate,moves the course menu's heading
+func_80020F44,CourseHeadingInit,sets up the course menu's heading
+func_80020F80,CourseFactsDraw,draws a course's length and difficulty
+func_8002127C,CourseFactsUpdate,moves a course's length and difficulty
+func_800213D4,CourseFactsInit,sets up a course's length and difficulty
+func_80021410,CoursePrizesDraw,draws the prizes of the course chosen
+func_8002172C,CoursePrizesUpdate,moves the prizes of the course chosen
+func_8002186C,CoursePrizesInit,sets up the prizes of the course chosen
+func_800218A4,CourseBoardDraw,draws the race's course text board
+func_800219E4,CourseBoardUpdate,moves the race's course text board
+func_80021B20,CourseBoardInit,sets up the race's course text board
+func_80021B58,SkillCourseBoardDraw,draws the skill game's course text board
+func_80021C98,SkillCourseBoardUpdate,moves the skill game's course text board
+func_80021E70,SkillCourseBoardInit,sets up the skill game's course text board
+func_80021EA8,CourseTextDraw,writes the text about the course chosen
+func_80021F80,CourseTextUpdate,runs the text about the course chosen
+D_800B3420,course_lists,"the courses in menu order, by how many are open"
+D_800B3478,skill_course_list,the speed and shoot games' courses
+D_800B3480,trick_course_list,the trick game's course
+D_800B5B50,mode_picture_tiles,the main menu's pictures as frames
+D_800B5C24,mode_texts,the text about each mode
+D_800B5F80,white_texture,16 by 8 of 4 bits
+D_800B5FC0,course_picture_tiles,the course menu's pictures as frames
+D_800B61AC,course_lengths,shown in the course menu
+D_800B61C0,course_difficulty,in half marks
+D_800B61CC,course_prizes,for the first three
+D_800B6210,course_texts,the text about each course
+D_800EC9C1,choice_blink,1 to 7 after a choice
+D_800EC9C2,menu_mode,the mode chosen in the main menu
+D_800EC9DD,skill_course_menu,1: the course menu is a skill game's
+D_800ECA24,best_places,the best place on each course
+D_8010ADDC,menu_cursor_object,the menu's cursor
+D_8010ADE0,course_text_object,the text of the course chosen
+D_8010ADE4,first_picture_object,the first course's picture
+D_8010ADF8,menu_cancelled,1: left with B
+D_8010ADF9,extra_courses,courses open beyond the six
+D_8010AE70,mode_menu,states the main menu's parts share
+D_8010AE80,course_count,how many courses the list has
+D_8010AE88,course_menu,states the course menu's parts share
+D_80121B50,course_choice,the entry the cursor is on
+D_80121B55,player_count,how many play
+D_80121B5E,skill_game,"0 speed, 1 shoot, 2 trick"
+D_801235B4,pictures_at_rest,how many menu pictures stand still this frame
+D_80124830,gfx_next,where the next drawing command goes
+pl008,menu_stage,how far the menu it chooses in has got
+pl00C,money,shown with a G; 32 bits

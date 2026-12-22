@@ -1,0 +1,84 @@
+token,name,meaning
+func_800458E0,DataSlotsClear,marks every data slot empty
+func_80045914,DataSlotsFreeScene,gives back all a scene loaded
+func_8004597C,SegmentAddress,turns an address inside a segment into a real one
+func_80045990,SpriteFind,finds a sprite's texels and its palette
+func_800459D4,SpriteFindRecoloured,finds a sprite's texels and any palette of its sheet
+func_80045A1C,SpriteFindSized,"finds a sprite's texels, palette and size"
+func_80045A78,SpriteDraw,draws a sprite of 16 colours
+func_80045E84,SpriteDrawGlowing,draws a sprite that glows between white and yellow
+func_80046358,SpriteDrawDark,draws a sprite's dark shape
+func_80046748,BoxFill,fills a box with one colour
+func_80046970,SpriteDrawFullPalette,draws a sprite of 256 colours
+func_80046D68,SpriteDrawRecoloured,draws a sprite in any palette of its sheet
+func_80047174,SpriteDrawShrunk,draws a sprite at a half or a quarter of its size
+func_8004767C,SpriteDrawShrunkRecoloured,draws a sprite shrunk in any palette of its sheet
+func_80047B84,SmallLetterCell,draws one letter from the picture that is loaded
+func_80047E38,SmallLettersBegin,gets the small letters ready for a new frame
+func_80047E88,SmallLetterDraw,draws one character of the small letters
+func_80048278,SmallLettersWrite,writes a text in the small letters
+func_80048338,DrawQueueInit,sets the notes' heap aside
+func_8004835C,DrawQueueEmpty,empties the notes' heap for a new frame
+func_80048388,DrawQueueAlloc,takes room from the notes' heap
+func_800483FC,DrawQueueAdd,notes something to be drawn this frame
+func_8004845C,DrawQueueRun,draws everything on a list of notes
+func_800484F0,MatrixHeapInit,sets the two matrix heaps aside
+func_80048524,MatrixHeapBegin,empties one of the matrix heaps and makes it the current one
+func_80048594,MatrixHeapAlloc,takes room from the current matrix heap
+func_800485E8,MatrixHeapFlush,writes a matrix heap back from the cache
+func_8004864C,MatrixCopy,puts a copy of a finished matrix on the heap
+func_800486BC,MatrixFromXform,makes a turn and a place into the machine's matrix
+func_8004885C,MatrixMake,makes a turn and a place into a matrix on the heap
+func_80048A38,MatrixMakeTurn,makes only the turn into a matrix on the heap
+func_80048BBC,MatrixMakePlace,makes only the place into a matrix on the heap
+func_80048C90,MatrixSetPlace,puts a place into a finished matrix
+func_80048CF8,MatrixSetPlaceFromXform,puts the place of a turn and place into a finished matrix
+func_80048D60,XformQuarter,makes a turn a quarter as big
+func_80048E3C,MatrixEmptyThree,does nothing
+func_80048E4C,MatrixEmptyFour,does nothing
+func_80048E60,ViewAnyNear,tells whether a point is near any of the views
+func_80049000,ViewDrawsPoint,tells whether a point is near enough to be drawn in this view
+func_8004908C,DirectionOfLine,gives the direction of a line on the ground
+func_8004940C,DirectionBetween,gives the direction from one place to another
+func_80049440,ShotSeek,finds the rider a shot should turn to
+func_80049664,ShotPlainDraw,draws the plain shot
+func_800499A4,ShotPlainFly,moves the plain shot
+func_80049CE0,ShotPlainInit,starts the plain shot
+func_80049FB4,ShotIceDraw,draws the freezing shot
+func_8004A2F4,ShotIceFly,moves the freezing shot
+func_8004A648,ShotIceInit,starts the freezing shot
+func_8004A91C,ShotSnowmanDraw,draws the snowman shot
+func_8004AC5C,ShotSnowmanFly,"moves the snowman shot, which bounces off walls"
+func_8004AFE4,ShotSnowmanInit,starts the snowman shot
+func_8004B2B8,SnowballDraw,draws the snowball a snowman throws
+func_8004B5F8,SnowballFly,moves a snowman's snowball
+func_8004B83C,SnowballInit,starts a snowman's snowball
+func_8004B8B4,SnowballThrow,throws a snowman's snowball
+func_8004B934,ShotBombDraw,draws the bomb
+func_8004BC74,ShotBombFly,moves the bomb
+func_8004BFA0,ShotBombInit,starts the bomb
+func_8004C274,ShotParachuteDraw,draws the parachute shot
+func_8004C5B4,ShotParachuteFly,moves the parachute shot
+func_8004C8F0,ShotParachuteInit,starts the parachute shot
+func_8004CBC4,RockDraw,draws the rock
+func_8004CF28,RockLie,keeps the rock where it lies until somebody hits it
+func_8004D018,RockFall,lets the rock fall until it lies on the slope
+func_8004D184,RockInit,drops a rock behind a rider
+func_8004D280,TargetShotDraw,draws a shot of the shot game
+func_8004D5C0,TargetShotFly,moves a shot of the shot game
+func_8004D880,TargetShotInit,starts a shot of the shot game
+D_800D40B0,dark_palette,a palette of one colour for sprites that cannot be chosen
+D_800D40D0,arc_tangents,the angle of each slope from 0 to 1 in 640 steps
+D_800D45E0,shot_square,the square a shot is drawn on
+D_800D4620,rock_square,the square a rock is drawn on
+D_80112130,data_slots,"the numbers of the loaded data blocks, one slot for each kind"
+D_801121B0,small_letters_palette,the palette the small letters have loaded
+D_801121B2,small_letters_missing,0 once this frame has loaded the small letters
+D_801121B4,small_letters_palettes,where the small letters' palettes lie
+D_801121B8,draw_queue_next,the first free word of the notes' heap
+D_801121BC,matrix_heap_next,the first free word of this frame's matrix heap
+D_801121C0,matrix_heap_start,where this frame's matrix heap starts
+D_80123754,matrix_heap_used,bytes in use of this frame's matrix heap
+pl2D2,hit_by,the rider whose shot hit him
+pl50C,shot_list,the shots of the shot game he has in the air
+pl51A,attack_coming,1 when a shot or a pan is after him

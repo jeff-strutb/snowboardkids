@@ -1,0 +1,112 @@
+token,name,meaning
+func_80092B6C,TrickFiveSpins,special trick of five spins
+func_80092D04,TrickFiveFlips,special trick of five flips
+func_80092E58,RiderStagger,shoved but still on his feet
+func_80093144,RiderKnockedOff,flies off his feet the way he was pushed
+func_80093304,RiderLieDown,lies on the snow until his time is up
+func_800934EC,RiderGetUp,gets up again
+func_800936D4,RiderPutBackStuck,put back on the track behind a fade from where he is stuck
+func_800939E0,RiderPutBackFallen,put back on the track after a fall off it
+func_80093E0C,RiderPutBackAhead,"as RiderPutBackFallen, two pieces further on"
+func_80094288,RiderSlideFree,slides out of control and then rides on
+func_80094480,RiderLieHit,lies after a blow until his time is up
+func_8009469C,RiderFallBack,falls over backwards and slides
+func_80094808,RiderBlownUp,shot straight up trailing smoke
+func_8009491C,RiderSlideToFall,slides out of control for 15 frames and falls
+func_80094A94,RiderFrozen,held in a block of ice
+func_80094BEC,RiderFlattened,squashed flat for a time
+func_80094DF8,RiderHaunted,held by a ghost
+func_80094FF4,RiderParachute,thrown high up and drifts down under a parachute
+func_80095164,RiderSlideToFallLong,"as RiderSlideToFall, 30 to 45 frames"
+func_80095300,LiftStateStep,runs the step of the lift
+func_80095338,LiftDrawToGate,draws the rider to the gate
+func_800955C0,LiftCrouchAtGate,waits for the crouch at the gate
+func_80095650,LiftJumpAside,jumps off the gate and calls the flyer
+func_80095804,LiftGlideCurve,glides beside the gate in a slowing curve
+func_80095940,LiftGrabHold,animation 0x1D for 19 frames
+func_800959B4,LiftCarryLevel,carried along on the level
+func_80095A88,LiftCarryUp,carried up into the dark
+func_80095BE4,LiftSetDown,new lap above the start
+func_80095F90,LiftTake,takes the lift for a rider who has reached it
+func_8009617C,GoalStateStep,runs the step past the goal
+func_800961DC,GoalBrake,brakes to a stop across the slope
+func_8009652C,GoalChooseMood,joy or disappointment
+func_800965E0,GoalJoy,runs the joy of his character
+func_80096630,GoalJoyFirst,joy of character 0
+func_800966F4,GoalJoySecond,joy of character 1
+func_800967B0,GoalJoyThird,joy of character 2
+func_80096874,GoalJoyFourth,joy of character 3
+func_80096934,GoalJoyFifth,joy of character 4
+func_800969F8,GoalJoySixth,joy of character 5
+func_80096A8C,GoalGloom,runs the disappointment of his character
+func_80096ADC,GoalGloomFirst,disappointment of character 0
+func_80096B68,GoalGloomSecond,disappointment of character 1
+func_80096BF4,GoalGloomThird,disappointment of character 2
+func_80096C7C,GoalGloomFourth,disappointment of character 3
+func_80096D04,GoalGloomFifth,disappointment of character 4
+func_80096D8C,GoalGloomSixth,disappointment of character 5
+func_80096E3C,RidersFinishFrame,"ground, sound and pictures of every rider"
+func_80097038,RiderSettle,what follows once a rider's state has moved him
+func_80097144,GroundOnly,settles a rider whose state the ground cannot end
+func_80097164,GroundLift,the ground during the lift
+func_800971B8,GroundRiding,"riding: off an edge, or onto the lift"
+func_8009724C,LandingReward,pays for a trick and a grab
+func_8009759C,LandingThud,sound and shake of a landing
+func_8009762C,GroundDropped,landing after running off an edge
+func_80097744,GroundJumped,landing after a jump or a special trick
+func_8009782C,GroundBeforeJump,"bending down to jump: off an edge, or onto the lift"
+func_800978C0,GroundStagger,keeps whether a staggering rider is in the air
+func_80097910,GroundBelt,end of a slide down a belt and its prize
+func_80097A14,GroundPastGoal,the ground past the goal
+func_80097A80,XformClear,sets a transform that changes nothing
+func_80097AE8,Sine,"sine of an angle, 0x1000 a turn, 1.0 is 0x1000"
+func_80097B48,Cosine,"cosine of an angle, 0x1000 a turn, 1.0 is 0x1000"
+func_80097BAC,TurnX,turn about x
+func_80097C18,TurnY,turn about y
+func_80097C84,TurnZ,turn about z
+func_80097CF0,TurnJoin,matrix product of two turns
+func_80097DA4,TurnXYZ,"turn about x, y, z"
+func_80097FE4,TurnXY,"turn about x, y"
+func_800980D0,TurnZX,"turn about z, x"
+func_80098124,TurnXZ,"turn about x, z"
+func_80098174,TurnZY,"turn about z, y"
+func_800981C8,TurnZXY,"turn about z, x, y"
+func_800983E4,TurnYZX,"turn about y, z, x"
+func_80098458,TurnZYX,"turn about z, y, x"
+func_800984CC,TurnXZY,"turn about x, z, y"
+func_8009853C,TurnYX,"turn about y, x"
+func_80098590,TurnPoint,turns a point
+func_800987A0,XformJoin,joins two transforms
+func_800989EC,XformJoinPlace,the place of two transforms joined
+func_80098C30,SquareRoot,square root of a 64-bit number
+D_800B9540,course_info,"a record for each course: goal, start, lift"
+D_800B9810,sine_table,"0x1000 sines, 1.0 is 0x8000"
+D_800DE8D0,trick_coins,coins for a trick by its kind
+D_800DE8F0,grab_coins,coins for a grab alone by its kind
+D_800DE904,trick_grab_coins,coins for a grab in a trick by its kind
+D_800DECE8,lift_steps,the steps of the lift
+D_800DED08,goal_steps,the steps past the goal
+D_800DED18,goal_joy_routines,by character
+D_800DED30,goal_gloom_routines,by character
+D_800DED48,ground_routines,what the ground does in each state
+D_800DEE30,xform_identity,a transform that changes nothing
+D_80121B50,course,the course being raced
+D_80121B52,lap_count,how many laps the race has
+D_80121B54,rider_count,how many ride
+D_80121B5E,skill_game,"0 speed, 1 shot, 2 trick"
+D_80121B5F,result_kind,"1 a good result, 2 a bad one"
+D_801235B0,frame_counter,counts frames
+pl07C,state_timer,time or turn counted by the state
+pl280,width,how near things may come before they touch him
+pl2C2,trick_count_best,most landed tricks in a row
+pl2C4,tricks_done,a bit for each kind of trick landed
+pl2D6,squash,how flat he is squashed
+pl2E0,push_x,the shove he got
+pl2E4,push_z,the shove he got
+pl2E8,put_back_piece,piece of the course he is put back on
+pl300,state,what the rider does
+pl302,state_step,step inside the state
+pl304,state_part,part inside the step
+pl31E,brake_heading,heading he brakes to past the goal
+pl508,lap,laps done
+pl509,place,place in the race from 0

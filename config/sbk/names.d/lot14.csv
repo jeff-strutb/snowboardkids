@@ -1,0 +1,136 @@
+token,name,meaning
+func_80066760,PlacedModelsDraw,draws the models of a list that are in view
+func_800668EC,PlacedModelsUpdate,keeps riders out of the models and queues their drawing
+func_800669A0,PlacedModelsInit,sets up a list of standing models
+func_80066ABC,CoinsDraw,draws the coins that are in view
+func_80066E10,CoinsUpdate,spins the coins and gives them to riders who touch them
+func_80067034,CoinsReset,puts every coin back in its place
+func_8006713C,CoinsInit,sets up the coins of the course
+func_800671F4,BoulderDraw,draws a boulder
+func_80067364,BoulderFly,moves a boulder and lets it bounce
+func_800674B4,BoulderInit,throws a new boulder
+func_8006752C,BoulderMake,makes a boulder at a place; not reached
+func_800675AC,BoulderMakerUpdate,throws boulders while a rider is near
+func_80067830,ItemBoxDraw,draws a whole item box with its sign
+func_800681A4,ItemBoxDrawSign,draws only the sign of a broken box
+func_800684E4,ItemBoxDrawRising,draws the sign and the box as it rises
+func_80068BF0,ItemBoxRise,raises the new box out of the ground
+func_80068CD4,ItemBoxSignHop,the second small hop of the sign
+func_80068DB4,ItemBoxSignFall,the sign flies up and falls down
+func_80068EA0,ItemBoxWait,waits for a rider and sells something for 100 coins
+func_800691C8,ItemBoxInit,sets up an item box
+func_8006935C,BoxPieceDraw,draws one piece of a broken box
+func_80069678,BoxPieceFly,moves a piece until its time is up
+func_80069754,BoxPieceInit,starts a piece with a random spin
+func_80069808,BoxPieceMake,makes one piece of a broken box
+func_80069890,StartSignDrawFirst,draws the first start sign
+func_80069914,StartSignDrawSecond,draws the second start sign
+func_80069998,StartSignCloseSecond,closes the second sign and is gone
+func_800699F0,StartSignShowSecond,shows the second sign and starts the race
+func_80069A78,StartSignCloseFirst,closes the first sign
+func_80069AF0,StartSignShowFirst,opens the first sign and shows it
+func_80069B60,StartSignWait,waits before the first sign
+func_80069BC0,StartSignsInit,sets up the start signs
+func_80069BEC,SceneryDrawGround,draws the scenery that stands in the course
+func_80069E50,SceneryDrawSky,draws the sky around the view
+func_8006A74C,SceneryUpdate,queues scenery and sky
+func_8006A798,SceneryInit,sets up the scenery
+func_8006A7BC,ViewSignDraw,draws the sign in its own view
+func_8006A80C,ViewSignUpdate,shows the sign until the flag ends it
+func_8006A85C,ViewSignInit,sets up the sign with its sound
+func_8006A894,StandingSpritesDraw,draws the standing pictures in view
+func_8006ACE8,StandingSpritesUpdate,lets the standing pictures stop riders
+func_8006AE00,StandingSpritesInit,sets up the standing pictures of the course
+func_8006AF48,CourseModelsDraw,draws the course's models in view
+func_8006B0D8,CourseModelsUpdate,queues the course's models
+func_8006B108,CourseModelsInit,sets up the course's models
+func_8006B228,WalkerDraw,draws the waddling figure
+func_8006B3E0,WalkerWalk,walks the figure to its point and back
+func_8006B6C8,WalkerInit,puts the figure on its first point
+func_8006B760,WalkerMake,makes a figure that walks between two points
+func_8006B7E0,FlyerDrawComing,draws the model that comes in
+func_8006B988,FlyerComingDepart,"flies it away again, faster and faster"
+func_8006BA50,FlyerComingApproach,brings it in to its place
+func_8006BB50,FlyerComingInit,sets up the model that comes in
+func_8006BC68,FlyerDrawLeaving,draws the model that leaves
+func_8006BDE4,FlyerLeavingDepart,flies it straight on until it is removed
+func_8006BE90,FlyerLeavingCurve,flies it through its curve
+func_8006BFC0,FlyerLeavingPass,flies it straight past its place
+func_8006C088,FlyerLeavingInit,sets up the model that leaves
+func_8006C1B4,GateDraw,"draws the gate's stand, arm and lamp"
+func_8006C4AC,GateShut,brings the arm down
+func_8006C51C,GateOpen,raises the arm and holds it
+func_8006C5C0,GateWait,keeps the gate shut until it is called for
+func_8006C698,GateInit,sets up the gate of the course
+func_8006C7F4,WaterDraw,draws a flowing surface
+func_8006CB50,WaterUpdate,lets the picture flow on
+func_8006CBBC,WaterInit,sets up a flowing surface
+func_8006CCC0,SlabDraw,draws a tilted slab
+func_8006CE68,SlabTouchRider,lets a slab act on one rider
+func_8006D2D0,SlabUpdate,tries a slab on every rider
+func_8006D384,SlabInit,sets up a slab
+func_8006D520,CameraSetMode,"gives a camera a new mode, not in a replay"
+func_8006D580,CameraForceMode,"gives a camera a new mode, in a replay too"
+func_8006D5CC,CameraResetAll,clears the four cameras
+func_8006D700,CameraRunAll,runs the cameras of all who ride
+func_8006D780,CameraRunOne,runs one camera
+func_8006D7D4,CameraViewByAngles,works out the view from pitch and yaw
+func_8006D8B4,CameraViewByTarget,works out the view from eye and target
+func_8006DDB4,CameraViewByTargetChase,"the same, for the camera behind a rider"
+func_8006E2B4,CameraIdleInit,"mode 0, does nothing"
+func_8006E2BC,CameraIdleRun,empty; not reached
+func_8006E2C4,CameraChaseInit,"mode 1, puts the camera behind the rider"
+func_8006E534,CameraChaseRun,follows the rider
+func_8006EC64,CameraFrozenInit,"mode 2, does nothing"
+func_8006EC6C,CameraFrozenRun,empty; not reached
+func_8006EC74,CameraStartInit,"mode 3, starts the way to the place at the start"
+func_8006ECBC,CameraStartRun,"moves to the course's place, looking at the rider"
+func_8006EED4,CameraWatchInit,"mode 4, the camera stops where it is"
+func_8006EF1C,CameraWatchRun,turns after the rider
+func_8006EFF4,CameraGoalInit,"mode 5, starts the view at the goal"
+func_8006F048,CameraGoalRun,goes to a free side of the rider
+func_8006F5B0,CameraGoalOrbit,turns slowly around the rider
+func_8006F8AC,CameraRestInit,"mode 6, does nothing"
+func_8006F8B4,CameraRestRun,empty; not reached
+func_8006F8BC,CameraFixedInit,"mode 7, puts the camera at a given place"
+func_8006F984,CameraFixedRun,looks at the rider from the given place
+func_8006FA20,CameraSlideRun,slides between two given views
+D_80112130,loaded_blocks,the number of the memory block each file lies in
+D_801121E0,cameras,one for each view
+D_801124A0,current_camera,the camera being run
+D_80121B50,course,the course ridden
+D_80121B54,rider_count,how many ride
+D_80121B56,race_paused,the race is paused
+D_80121B58,replay_on,the replay is running
+D_801235B0,frame_counter,counts frames
+D_80124830,gfx_next,where the next drawing command goes
+D_80156608,view_number,the view being drawn
+D_80156609,first_view_of_frame,the first drawing of this frame
+D_80156614,billboard_mtx,turns flat things to the view being drawn
+D_800D7754,placed_model_lists,the lists of standing models
+D_800D91E8,coin_lists,the coins of each course
+D_800D9210,coin_corners,the corners of a coin
+D_800D92D0,boulder_places,places boulders are thrown from
+D_800D92D8,item_box_corners,the corners of a sign and an item box
+D_800D9498,item_box_shots,what a box of kind 0 sells by place in the race
+D_800D94D8,item_box_items,what a box of kind 1 sells by place in the race
+D_800D9518,item_box_places,"place, turn and kind of each item box"
+D_800D9BD8,box_piece_speeds,how each piece of a box flies off
+D_800D9C40,standing_sprite_corners,four corners for each kind of standing picture
+D_800D9D00,flat_drawing_begin,sets the drawing up for flat pictures
+D_800D9D40,flat_drawing_end,sets the drawing back after flat pictures
+D_800DA0B8,standing_sprite_lists,the standing pictures of each course
+D_800DA1C0,thing_models,the display list of each model
+D_800DA73C,course_model_lists,the models of each course
+D_800DA764,gate_places,place and turn of each course's gate
+D_800DA804,water_surfaces,a record for each flowing surface
+D_800DA840,slab_places,a record for each tilted slab
+D_800DA880,camera_mode_starts,what starts each camera mode
+D_800DA900,camera_goal_turns,turns tried around a rider at the goal
+D_800DA914,camera_goal_eighths,the eighth of the circle each turn lies in
+D_800DA91C,camera_slides,a record for each slide of the camera
+D_80121B40,camera_fixed_x,where the standing camera is
+D_80121B44,camera_fixed_y,where the standing camera is
+D_80121B48,camera_fixed_z,where the standing camera is
+D_800DEE30,xform_identity,a transform that changes nothing
+D_800DEE50,mtx_identity,a matrix that changes nothing

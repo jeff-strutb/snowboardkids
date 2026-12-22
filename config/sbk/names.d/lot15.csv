@@ -1,0 +1,181 @@
+token,name,meaning
+func_8006FDC0,CameraStillInit,starts the camera mode with no roll
+func_8006FE24,CameraShotInit,starts a planned shot
+func_8006FE88,CameraShotRun,moves the camera along a planned shot
+func_80070198,CameraCloseViewInit,starts a level view that stands still
+func_8007022C,CameraCloseViewRun,runs the level still view
+func_8007024C,CameraSnowRideInit,starts the ride over the snow to the first rider
+func_8007031C,CameraSnowRideRun,runs the ride over the snow
+func_8007042C,CameraHighViewInit,starts a still view tilted down
+func_800704C4,CameraHighViewRun,runs the tilted still view
+func_800704F0,ViewsReset,turns all four views off
+func_80070614,ViewClose,turns one view off
+func_8007066C,ViewOpen,opens a view as most courses have it
+func_80070860,ViewOpenWithAngle,opens a view with its own angle and distance
+func_80070A70,ViewOpenNear,opens a view that sees less far
+func_80070C64,ViewOpenFar,opens a view that sees farther
+func_80070E58,ViewSetColor,gives a view three bytes
+func_80070E90,ViewMark,sets a mark of a view
+func_80070EC0,ObjectListInit,empties the object list and shares the pool out
+func_8007105C,ObjectsRun,runs every object once
+func_800710CC,ObjectsRunFirstHalf,runs the objects down to a priority
+func_8007115C,ObjectsRunSecondHalf,runs the objects that are left
+func_800711C8,ObjectNothing,does nothing
+func_800711D0,ObjectMakeRaw,makes an object and leaves its work as it was
+func_80071408,ObjectMake,makes an object with its work cleared
+func_80071664,ObjectMakeWithArg,makes a cleared object with a word from its maker
+func_800716A4,ObjectMakeRawWithArg,"makes an object with a word from its maker, its work as it was"
+func_800716E4,ObjectFree,takes an object off the list and gives it back
+func_80071824,ObjectSetUpdate,changes what an object does
+func_80071830,SoundInit,starts the music player and empties the queue
+func_80071A3C,SongHalt,tells the song to stop
+func_80071A8C,SongLoadAndStart,loads a song and starts it
+func_80071B74,SoundQueuePut,takes the next place to fill in the queue
+func_80071BB0,SoundQueueTake,takes the oldest place out of the queue
+func_80071BE8,VoiceFree,takes a voice off the list and gives it back
+func_80071C84,VoiceTake,takes a free voice
+func_80071CC0,VoiceStart,plays the sound taken from the queue
+func_80071E80,SoundUpdate,the frame's sound work
+func_800720E4,SongPlay,asks for a song
+func_80072114,SongStop,asks for the song to fade out
+func_80072138,SoundPlay,plays a sound at full volume
+func_800721B8,SoundPlayAtVolume,plays a sound at a volume
+func_80072260,SoundsSilence,silences all sounds at once
+func_800722B4,SoundFadeAll,fades songs and sounds out
+func_800722F0,SoundHeardVolume,how loud a sound at a place is heard
+func_80072518,SoundRiderLoop,keeps a rider's first sound going
+func_8007276C,SoundRiderOnce,plays a rider's second sound
+func_80072844,SoundPlaceLoop,keeps the one sound of a place going
+func_800728E0,SongPlayForCourse,asks for the course's song
+func_80072918,SoundAnyBusy,whether anything plays
+func_80072938,SongBusy,whether a song plays
+func_80072958,SoundRequestsClear,forgets the frame's requests
+func_80072964,SoundRequestAdd,asks for a sound at a place
+func_80072A20,SoundRequestWithPitch,asks for a lasting sound with a pitch
+func_80072A74,SoundRequestOnce,asks for a sound that plays once
+func_80072AC8,SoundRequestForRider,asks for a rider's second sound
+func_80072B24,SoundRequestsPlay,plays the frame's requests
+func_80072C30,BootFlowInit,loads the first pictures
+func_80072C88,BootFlowWait,waits and stops the motors
+func_80072D04,BootFlowChoose,goes the longer way when START is held
+func_80072D54,BootFlowExtraScreen,the screen that comes only with START held
+func_80072D98,BootFlowFirstScreen,the first screen
+func_80072DDC,BootFlowToTitle,gives the game over to the title
+func_80072E10,ReplayMomentsInit,makes the course's list ready for a run
+func_80072E98,ReplayMomentsKeep,keeps the moment the rider gets to a place
+func_80072FC4,ReplayMomentsNext,cuts to the next moment kept
+func_800730EC,ReplayMomentsAny,whether any moment was kept
+func_80073140,MenuFlowNewGame,begins a game with fresh records
+func_800732C4,MenuFlowFirst,the screen after the title
+func_80073308,MenuFlowFirstAgain,the same screen for one who came back
+func_8007334C,MenuFlowAfterFirst,goes on by how many play
+func_8007339C,MenuFlowGroup,the screen only two or more players see
+func_800733E0,MenuFlowAfterGroup,goes on from it or back
+func_80073434,MenuFlowModeAgain,the choice of what to play for one who came back
+func_800734A0,MenuFlowMode,the choice of what to play
+func_800734E4,MenuFlowAfterMode,goes on to what was chosen
+func_800735B4,MenuFlowSkill,the choice of a skill game
+func_800735F8,MenuFlowAfterSkill,goes on from the skill games
+func_80073650,MenuFlowFourthChoice,the screen of the fourth choice
+func_80073694,MenuFlowFifthChoice,the screen of the fifth choice
+func_800736E0,MenuFlowAfterFifthChoice,back to the choice or to the title
+func_80073738,MenuFlowCourse,the choice of the course
+func_8007377C,MenuFlowAfterCourse,goes on to the race or back
+func_800737FC,MenuFlowToTitle,leaves for the title
+func_80073858,MenuFlowAfterGroupRace,the screen after a race of two or more
+func_8007389C,MenuFlowGroupRaceChoice,again or to the title
+func_800738F4,MenuFlowCourseWon,the pictures for the last course won
+func_80073944,MenuFlowAfterOwnRace,the screen after a race of one
+func_80073988,RaceInit,sets a race up
+func_800740C0,RaceFadeIn,lightens the course and holds it
+func_80074160,RaceOpenViews,looks at the course and opens a view for each player
+func_800747E8,RaceWaitStart,runs the race up to the start signal
+func_80074864,RacePauseDraw,draws the pause's window
+func_80074960,RaceRun,runs the race and its pause
+func_80074C5C,RaceFindBest,runs on after the goal and finds the best player
+func_80074F50,WinnerViewMove,sets a view on its way between two places
+func_800751C4,WinnerViewGrow,lets the winner's view grow
+func_80076054,ResultJudge,whether the result is a good one
+func_80076490,ResultRecord,shows the result's panel and writes the records
+func_80077324,ResultWait,keeps the panel up until it is left
+func_80077400,ResultFadeOut,darkens the screen and leaves the race
+func_80077554,ReplayInit,sets the replay up
+func_8007797C,ReplayRun,runs the replay and its cuts
+func_80077AD4,ReplayFadeOut,darkens the screen after the replay
+func_80077B34,RaceEnd,ends the race and goes on
+func_80077C4C,RaceFrame,one frame of a race
+func_80077C94,RaceFrameOutside,one frame before the start or after the goal
+func_80077CD4,ReplayFrame,one frame of the replay
+func_80077D14,RaceIsOver,whether all players are in the goal
+func_80077DA0,LapChoiceInit,gives the course's laps and opens the choice
+func_80078078,LapChoiceRun,lets the first player choose the laps
+func_80078198,LapChoiceFadeOut,darkens the screen after the choice
+func_800781FC,LapChoiceEnd,goes on to the race
+D_800DAA3C,camera_shots,the planned shots of the camera
+D_800DBC5C,song_table,where each song lies in the cartridge
+D_800DBCF4,course_songs,the song of each course
+D_800DC490,replay_moments,the moments to show again by course
+D_800DC4C0,last_course_won,the last course was won just now
+D_800DC4C4,computer_characters,the characters computer riders take by course
+D_800DC58C,computer_boards,board and design of each computer rider by course
+D_800DC5C0,replay_cuts,the frame of each cut of the replay
+D_800DEED4,screen_split,the screen is split between players
+D_800DEF14,screen_dark,"how dark the screen is, 0 to 255"
+D_800EC9F0,save_records,the records and what else is kept
+D_801121E0,cameras,one for each view
+D_801124A0,current_camera,the camera being run
+D_801124B0,views,the four views on the screen
+D_80112780,object_list_head,its next is the first object
+D_80112898,object_pool,all the objects there are
+D_801214D8,object_free_stack,the free objects
+D_80121838,object_free_count,how many objects are free
+D_80121848,object_running,the object being run
+D_80121850,song_request,"1 start, 2 stop"
+D_80121854,song_request_arg,which song or how slowly to stop
+D_80121858,song_handle,the handle of the song that plays
+D_8012185C,song_halted,the song was told to stop
+D_80121860,voices,the sounds that play
+D_80121930,voice_first,the voice of the highest priority
+D_80121934,voice_last,the voice of the lowest priority
+D_80121938,sound_requests,this frame's sounds at places
+D_8012193C,voice_free_count,how many voices are free
+D_80121940,voice_free_stack,the free voices
+D_80121974,song_wanted,the song asked for last
+D_80121978,sound_queue,the sounds that wait for their turn
+D_80121AF8,sound_queue_head,the next place to fill
+D_80121AFC,sound_queue_tail,the next place to take
+D_80121B00,sound_next_full,a sound was taken from the queue and not yet played
+D_80121B01,sound_next,the sound taken from the queue
+D_80121B02,sound_next_volume,its volume
+D_80121B03,sound_next_pan,its side
+D_80121B04,sound_next_priority,its priority
+D_80121B08,rider_second_sounds,handle of each rider's second sound
+D_80121B18,rider_first_sounds,handle of each rider's lasting sound
+D_80121B28,rider_first_sound_ids,which sound the lasting one is
+D_80121B30,place_sound,handle of the one lasting sound of a place
+D_80121B50,course,the course ridden
+D_80121B52,lap_count,how many laps the race has
+D_80121B54,rider_count,how many ride
+D_80121B55,player_count,how many play
+D_80121B56,race_paused,the race is paused
+D_80121B57,pause_choice,"0 go on, 1 leave, 2 again"
+D_80121B58,replay_on,the replay is running
+D_80121B5E,skill_game,"0 speed, 1 shot, 2 trick"
+D_80121B5F,result_kind,"1 a good result, 2 a bad one"
+D_80121B60,result_player,"the player with a good result from 1, or 0"
+D_80121B61,result_best,1 the best time; -1 when its run was kept
+D_801235B8,current_task,the task being run
+D_80123750,drawing_stopped,2 when the drawing has come to a stop
+D_80123751,drawing_stop_wanted,asks the drawing to stop
+D_80123758,buttons_held,by controller
+D_80123778,buttons_pressed,by controller
+D_8012482A,laps_choosable,the laps may be chosen
+pl004,computer_rider,1 when the computer rides
+pl005,chosen_character,the character the player chose
+pl013,in_race,1 when the rider takes part
+pl014,is_ghost,the rider is a kept run
+pl015,run_recording,his run is being recorded
+pl016,run_playing,he rides a recorded run
+pl017,rider_number,0 to 3
+pl2C0,trick_points,points in the trick game
+pl509,place,the place in the race from 0

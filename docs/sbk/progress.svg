@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="930" height="450" viewBox="0 0 930 450" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<rect width="930" height="450" fill="#ffffff"/>
+<text x="16" y="28" font-size="17" fill="#24292f" font-weight="600">Snowboard Kids: M1 100.0%, M2 99.4%</text>
+<rect x="16" y="42" width="12" height="12" fill="#1f6feb"/>
+<text x="32" y="52" font-size="11" fill="#57606a">M2: byte exact and fully named</text>
+<rect x="224" y="42" width="12" height="12" fill="#8cb4f5"/>
+<text x="240" y="52" font-size="11" fill="#57606a">byte exact, names missing</text>
+<rect x="402" y="42" width="12" height="12" fill="#6fc3a5"/>
+<text x="418" y="52" font-size="11" fill="#57606a">behaviour exact</text>
+<rect x="520" y="42" width="12" height="12" fill="#e3b341"/>
+<text x="536" y="52" font-size="11" fill="#57606a">C written, not certified</text>
+<rect x="692" y="42" width="12" height="12" fill="#d0d7de"/>
+<text x="708" y="52" font-size="11" fill="#57606a">to do</text>
+<text x="16" y="84" font-size="14" fill="#24292f" font-weight="600">Whole game</text>
+<text x="162" y="106" font-size="12" fill="#24292f" text-anchor="end">M1</text>
+<rect x="170" y="94" width="540" height="16" rx="3" fill="#e6e9ed"/>
+<rect x="170.0" y="94" width="537.0" height="16" fill="#1f6feb"/>
+<rect x="707.0" y="94" width="3.0" height="16" fill="#6fc3a5"/>
+<text x="718" y="106" font-size="11" fill="#57606a">100.0% of 639.1 KB</text>
+<text x="162" y="128" font-size="12" fill="#24292f" text-anchor="end">Byte exact</text>
+<rect x="170" y="116" width="540" height="16" rx="3" fill="#e6e9ed"/>
+<rect x="170.0" y="116" width="537.0" height="16" fill="#1f6feb"/>
+<text x="718" y="128" font-size="11" fill="#57606a">99.4% of 639.1 KB</text>
+<text x="162" y="150" font-size="12" fill="#24292f" text-anchor="end">M2</text>
+<rect x="170" y="138" width="540" height="16" rx="3" fill="#e6e9ed"/>
+<rect x="170.0" y="138" width="537.0" height="16" fill="#1f6feb"/>
+<text x="718" y="150" font-size="11" fill="#57606a">99.4% of 639.1 KB</text>
+<text x="16" y="184" font-size="14" fill="#24292f" font-weight="600">By area</text>
+<text x="162" y="206" font-size="12" fill="#24292f" text-anchor="end">Menu</text>
+<rect x="170" y="194" width="540" height="16" rx="3" fill="#e6e9ed"/>
+<rect x="170.0" y="194" width="540.0" height="16" fill="#1f6feb"/>
+<text x="718" y="206" font-size="11" fill="#57606a">M1 100.0%, M2 100.0% of 245.0 KB</text>
+<text x="162" y="228" font-size="12" fill="#24292f" text-anchor="end">Rider</text>
+<rect x="170" y="216" width="540" height="16" rx="3" fill="#e6e9ed"/>
+<rect x="170.0" y="216" width="521.2" height="16" fill="#1f6feb"/>
+<rect x="691.2" y="216" width="18.8" height="16" fill="#6fc3a5"/>
+<text x="718" y="228" font-size="11" fill="#57606a">M1 100.0%, M2 96.5% of 103.1 KB</text>
+<text x="162" y="250" font-size="12" fill="#24292f" text-anchor="end">Race</text>
+<rect x="170" y="238" width="540" height="16" rx="3" fill="#e6e9ed"/>
+<rect x="170.0" y="238" width="540.0" height="16" fill="#1f6feb"/>
+<text x="718" y="250" font-size="11" fill="#57606a">M1 100.0%, M2 100.0% of 80.4 KB</text>
+<text x="162" y="272" font-size="12" fill="#24292f" text-anchor="end">Course</text>
+<rect x="170" y="260" width="540" height="16" rx="3" fill="#e6e9ed"/>
+<rect x="170.0" y="260" width="540.0" height="16" fill="#1f6feb"/>
+<text x="718" y="272" font-size="11" fill="#57606a">M1 100.0%, M2 100.0% of 75.4 KB</text>
+<text x="162" y="294" font-size="12" fill="#24292f" text-anchor="end">Draw</text>
+<rect x="170" y="282" width="540" height="16" rx="3" fill="#e6e9ed"/>
+<rect x="170.0" y="282" width="540.0" height="16" fill="#1f6feb"/>
+<text x="718" y="294" font-size="11" fill="#57606a">M1 100.0%, M2 100.0% of 48.9 KB</text>
+<text x="162" y="316" font-size="12" fill="#24292f" text-anchor="end">Weapon</text>
+<rect x="170" y="304" width="540" height="16" rx="3" fill="#e6e9ed"/>
+<rect x="170.0" y="304" width="540.0" height="16" fill="#1f6feb"/>
+<text x="718" y="316" font-size="11" fill="#57606a">M1 100.0%, M2 100.0% of 38.3 KB</text>
+<text x="162" y="338" font-size="12" fill="#24292f" text-anchor="end">Sound</text>
+<rect x="170" y="326" width="540" height="16" rx="3" fill="#e6e9ed"/>
+<rect x="170.0" y="326" width="540.0" height="16" fill="#1f6feb"/>
+<text x="718" y="338" font-size="11" fill="#57606a">M1 100.0%, M2 100.0% of 18.5 KB</text>
+<text x="162" y="360" font-size="12" fill="#24292f" text-anchor="end">System</text>
+<rect x="170" y="348" width="540" height="16" rx="3" fill="#e6e9ed"/>
+<rect x="170.0" y="348" width="540.0" height="16" fill="#1f6feb"/>
+<text x="718" y="360" font-size="11" fill="#57606a">M1 100.0%, M2 100.0% of 16.2 KB</text>
+<text x="162" y="382" font-size="12" fill="#24292f" text-anchor="end">Math</text>
+<rect x="170" y="370" width="540" height="16" rx="3" fill="#e6e9ed"/>
+<rect x="170.0" y="370" width="540.0" height="16" fill="#1f6feb"/>
+<text x="718" y="382" font-size="11" fill="#57606a">M1 100.0%, M2 100.0% of 5.9 KB</text>
+<text x="162" y="404" font-size="12" fill="#24292f" text-anchor="end">Save</text>
+<rect x="170" y="392" width="540" height="16" rx="3" fill="#e6e9ed"/>
+<rect x="170.0" y="392" width="540.0" height="16" fill="#1f6feb"/>
+<text x="718" y="404" font-size="11" fill="#57606a">M1 100.0%, M2 100.0% of 4.9 KB</text>
+<text x="162" y="426" font-size="12" fill="#24292f" text-anchor="end">Object</text>
+<rect x="170" y="414" width="540" height="16" rx="3" fill="#e6e9ed"/>
+<rect x="170.0" y="414" width="540.0" height="16" fill="#1f6feb"/>
+<text x="718" y="426" font-size="11" fill="#57606a">M1 100.0%, M2 100.0% of 2.4 KB</text>
+</svg>
