@@ -242,7 +242,7 @@ static void *program(void *v)
 - (UIInterfaceOrientationMask)supportedInterfaceOrientations
 {
     return UIDevice.currentDevice.userInterfaceIdiom == UIUserInterfaceIdiomPad ? UIInterfaceOrientationMaskAll
-                                                                                : UIInterfaceOrientationMaskLandscape;
+                                                                                : UIInterfaceOrientationMaskAllButUpsideDown;
 }
 @end
 

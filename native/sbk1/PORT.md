@@ -195,6 +195,8 @@ Android).
   with the intent, separated by `|`: `am start -n com.strutb.snowboardkids/android.app.NativeActivity
   --es args "--script|FILE" --es env "SBK_STATS=1"`.
 - Both stand still, silent, while they are not in front.
+- Both are played upright or on the side, and turn with the device. Upright, the lens keeps the
+  width it has on the console and shows more above and below; the buttons go to the edges.
 
 ## The display
 

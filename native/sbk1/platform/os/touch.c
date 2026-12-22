@@ -355,7 +355,7 @@ static void button(Pad *p, uint16_t b, float x, float y, float r)
 static int pad_make(Pad *p)
 {
     float safe[4], x, y;
-    int w = s_pic[0], h = s_pic[1], i;
+    int w = s_pic[0], h = s_pic[1], upright = h > w, i;
     memset(p, 0, sizeof *p);
     if (w <= 0 || h <= 0 || !screen(s_pic[2], s_pic[3], &p->k, safe) || p->k <= 0)
         return 0;
@@ -372,14 +372,14 @@ static int pad_make(Pad *p)
         return 1;
     /* the buttons leave room for the course's line at the right edge, and the stick for the
      * place at the lower left */
-    x = p->edge[2] - 98;
+    x = p->edge[2] - (upright ? 66 : 98);               /* (upright, the line ends above them) */
     y = fminf(p->edge[3] - 62, p->h * 0.85f - 46);      /* (above the money and the time) */
     button(p, A, x, y, 46);
     button(p, B, x - 98, y + 12, 36);
     button(p, Z, x - 68, y - 84, 36);
     /* at the middle of the top, or beside one player's two windows, which are there */
-    button(p, START, p->w / 2 + (player_count == 1 ? p->h * 0.15f + 30 : 0), fmaxf(p->edge[1], 6) + 24, 20);
-    p->sx = p->edge[0] + 112;
+    button(p, START, p->w / 2 + (player_count == 1 ? fminf(p->h * 0.15f, p->w * 0.1125f) + 30 : 0), fmaxf(p->edge[1], 6) + 24, 20);
+    p->sx = p->edge[0] + (upright ? 88 : 112);
     p->sy = p->edge[3] - 128;
     return 1;
 }

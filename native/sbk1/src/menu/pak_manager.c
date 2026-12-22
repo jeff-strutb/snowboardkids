@@ -571,10 +571,13 @@ void PakBackdropInit(Backdrop *self) {
 /*
  * @routine 80031C6C LonePictureDraw
  * WHAT IT DOES: Draws the background of the screen LogoOpen makes.
- * HOW: Hands its tiles to TileMapDraw, with 1 where the pak screen has 0.
+ * HOW: Hands its tiles to TileMapDraw, with 1 where the pak screen has 0. The second logo
+ *   takes the first one's place in the memory while this object goes on, so the file is
+ *   looked up each time.
  * Entry: self, the background. Exit: nothing.
  */
 void LonePictureDraw(Backdrop *self) {
+    self->map.file = MemoryAddress(loaded_blocks[SHEET_BACKDROP]);
     TileMapDraw(&self->map, 1, self->columns, self->rows);
 }
 
