@@ -39,8 +39,8 @@ void rb_ready_text(int game, int target, int is_signed, char *out, size_t n)
 {
     static const char *const keys = "The arrow keys steer, X is A, Z is B, Space is Z and Return is START; a controller "
                                     "works as it is plugged in.";
-    const char *more = game == RB_SBK2 ? " Every key and button can be changed: OPTION in the title's menu, then Controls."
-                                       : " Every key and button can be changed: Tab, or View on a controller, opens the controls page.";
+    static const char *const more = " Escape, or View on a controller, opens the pause menu, where every key and button "
+                                    "can be changed.";
     const char *label = game == RB_SBK2 ? "SBK 2" : "SBK";      /* (under its icon on a phone) */
     char key[2048];
     switch (target) {

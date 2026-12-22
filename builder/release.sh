@@ -34,6 +34,8 @@ Snowboard Kids Builder makes a native build of a game from your own copy of it. 
 - **Snowboard Kids** (Nintendo 64, 1997)
 - **Snowboard Kids 2** (Nintendo 64, 1999)
 
+Both can be played by up to four over a local network, each with a whole screen, and have a pause menu where every player's keys and buttons can be changed.
+
 | The Builder on | builds for |
 |---|---|
 | macOS | the Mac, the iPhone and iPad, Android |

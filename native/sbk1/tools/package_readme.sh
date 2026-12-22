@@ -22,7 +22,12 @@ keyboard is player 1 as well, and player 2 while there is no second game control
 Escape, or View on a game controller, opens the pause menu, and so does START in a race. There
 each player's keys and buttons can be changed.
 
-Full screen: $2. The game stands still while its window is in the background.
+Playing over a local network: NETWORK in the title's menu, on up to four machines, each with its
+own screen. One is the host, the others join. The system may ask once whether the game may use
+the network; Windows' firewall has to let the host's machine through.
+
+Full screen: $2. The game stands still while its window is in the background,
+except in a game over the network.
 
 Saves and settings are in $1:
   controller-pak-1.mpk to -4.mpk   each player's Controller Pak, as a real one holds it
