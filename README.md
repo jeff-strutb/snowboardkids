@@ -12,8 +12,9 @@ original ROM byte for byte. Here the C goes further: fed to the compiler the
 game was made with, it gives back the original's own machine code, for every
 routine of both games. From there that source can run natively on today's
 hardware, with no emulation of any processor, as my Aladdin, Stunt Race FX
-and Top Gear Rally remasters do, all without losing the game your players
-remember.
+and Top Gear Rally remasters do, and as the first of these two games
+[now does here](#the-native-game-snowboard-kids-remastered), all without losing
+the game your players remember.
 
 - **Preserve** it: source you own and can read, maintain and build on,
   recovered from the code that shipped, checked against the original at
@@ -41,6 +42,121 @@ routines are byte exact. The game is decompiled twice, to one standard:
 
 It is done when every routine of the game's own code is decompiled to both,
 code nothing reaches included ([the standard](docs/sbk/STANDARD.md)).
+
+The native game, **Snowboard Kids Remastered**, is made from that C and runs on
+macOS, Windows and Linux with no emulation
+([below](#the-native-game-snowboard-kids-remastered)).
+
+## The native game: Snowboard Kids Remastered
+
+[`native/sbk1`](native/sbk1/PORT.md) is the whole first game as a native 64-bit
+program: every course, the skill games, time attack, the board shop, the
+lessons, one to four players, saves and sound, in C ported by hand from the
+decompiled source. No processor instructions run, and there is no imitated
+memory, display processor, sound processor or operating system. The game's own
+logic is the original's; everything below is added round it.
+
+| ![The title, with the riders in front of the slope](docs/sbk/native/shots/title.png)<br>The title | ![The nine courses, Ninja Land chosen](docs/sbk/native/shots/courses.png)<br>Course select |
+|---|---|
+| ![Four riders on the line under the start banner](docs/sbk/native/shots/rookie.png)<br>Rookie Mt. | ![A rider among cherry trees and lanterns](docs/sbk/native/shots/ninja.png)<br>Ninja Land |
+| ![Riders on their way down toward a low sun](docs/sbk/native/shots/sunset.png)<br>Sunset Rock | ![Four views of the start in one window](docs/sbk/native/shots/four-players.png)<br>Four players: Silver Mt. |
+
+The window's shape sets how much of the game is seen. This is 21:9:
+
+![Grass Valley in a very wide window, the farm and its pond in view](docs/sbk/native/shots/ultrawide.png)
+
+*Pictures the native game drew on Metal, run without a window on December 22,
+2026: 16:9 at 1280 x 720, the last at 2560 x 1080 and scaled down. They were taken
+in recorded runs, which step 30 times a second as the original does.*
+
+### What it adds
+
+- **A true 60 Hz tick.** The original steps 30 times a second. Every speed,
+  count, decay and chance in the source was gone through so that the game keeps
+  its pace at 60.
+- **Pictures at the display's refresh rate.** Each is blended between the last
+  two ticks. There is no other limit.
+- **The window's own pixels.** Everything is drawn at the window's resolution,
+  with four samples to each pixel, not at the console's.
+- **Any window, any shape.** A wider or taller window shows more of the course,
+  never a stretched one. The race display moves out with the window's edges, for
+  one to four players. The game opens again at the size it was left.
+- **Controllers.** Up to four, in the order they were connected; each keeps its
+  player until it is unplugged. When one comes or goes, the screen says whose is
+  whose for three seconds. The keyboard is player 1, and player 2 while there is
+  no second controller.
+- **A controls page,** opened anywhere with Tab or a controller's View button,
+  changes every key and button. The game's own texts then name them: "PUSH ENTER
+  KEY" where the cartridge says "PUSH START BUTTON".
+- **Rumble and Controller Paks for everyone.** Each player has both at once, with
+  nothing to swap.
+- **macOS (Metal), Windows (Direct3D 12, or Direct3D 11 without it) and Linux
+  (Vulkan)** from one source.
+
+### Not done
+
+- **Testing by hand.** The game has been run and compared by machine, not played
+  through.
+- **Controllers and rumble** have been tried with virtual controllers, not yet
+  with a real one.
+- **Sound** has been checked in recordings, not by ear in play.
+- **Platforms:** Windows has been run in a virtual machine on an AMD graphics
+  card, with both versions of Direct3D. Linux has been run in a virtual machine
+  whose Vulkan is passed on to Direct3D, not yet on a Linux graphics driver. The
+  macOS game has been run without showing its window. Nvidia and Intel graphics
+  and Windows 10 have not been tried.
+- **At 60 ticks a few movements are not quite the original's:** springs throw a
+  rider about 3% less high, and flights off an edge are about 7% longer.
+- **There is no builder or download yet:** the game is built from source.
+
+### Building it from source
+
+The build takes the game's data from your own ROM of Snowboard Kids (USA) and puts
+it inside the program. The ROM is not needed after that, and none of its data is
+ever committed.
+
+```sh
+native/sbk1/package_app.sh --rom "your ROM.z64"        # build/native/sbk1/macos-metal/Snowboard Kids.app
+native/sbk1/package_linux.sh --rom "your ROM.z64"      # build/native/sbk1/linux-vulkan/Snowboard Kids/
+native/sbk1/package_windows.sh --rom "your ROM.z64"    # build/native/sbk1/windows-d3d/Snowboard Kids/
+```
+
+It needs `clang` and a Python 3 with `libclang` (set `PYTHON` to it). Windows is
+built with mingw-w64. Windows and Linux also need SDL 3, and Linux built on another
+system a sysroot: both are looked for in
+[Boss Rally's](https://github.com/jeff-strutb/brally) `tools/toolchains`, in a
+checkout beside this one, or where `SBK_TOOLCHAINS` says; the `setup.sh` in its
+`linux` and `windows` folders makes them. All keys and the save folder are in the
+`README.txt` beside the Windows and Linux games.
+
+| | Controller | Keyboard, player 1 |
+|---|---|---|
+| Steer | left stick | arrows |
+| A | A | X |
+| B | X or B | Z |
+| Z | either trigger | Space or C |
+| Start | menu | Return or Escape |
+| L, R | bumpers | Q, E |
+| C buttons | right stick, Y | W, A, S, D |
+| Controls page | View | Tab |
+
+### Checks
+
+- **Against the original.** The port, set to the original's 30 steps a second, was
+  run in step with the ROM on 32 recorded runs: every course, two to four players,
+  the skill games, time attack with its ghost, the shop, the lessons, saving, the
+  rewards, and random buttons. The game's state was compared after every frame,
+  and all 368,965 frames are the same. Between them they run 1,730 of the game's
+  1,890 routines.
+- **At 60.** Every course was raced to its end, and the times and movements were
+  measured against the same races at 30.
+- **Between renderers.** Direct3D 12, Direct3D 11 and Vulkan were compared with
+  Metal, picture by picture.
+- **For bad memory use.** All 32 runs, and 40 more with random buttons, were made in a
+  build that checks each memory access and undefined operation.
+
+How the port is made, and its switches for testing:
+[native/sbk1/PORT.md](native/sbk1/PORT.md).
 
 ## Snowboard Kids 2
 
@@ -119,7 +235,7 @@ difference from the original turned out to mean. The ROM goes to `references/Sno
 *Snowboard Kids* and *Snowboard Kids 2*, their code and their assets belong to
 their rights holders. The assembly and C in this repository are a
 reconstruction of their work, recovered so that they rebuild the original
-bytes. It is not mine to own, license or give away, and nothing here says
+bytes, and the native game's C is made from it. It is not mine to own, license or give away, and nothing here says
 otherwise. No game data ships in this repository: every build starts from your
 own copy of the ROM.
 
@@ -127,7 +243,8 @@ This project exists for preservation and for love of these games, so that what
 Racdym made for the Nintendo 64 can still be read, studied, built and
 played long after the cartridges and hardware it shipped on are gone.
 
-The work that is my own (the tools) is dedicated to the public domain under
+The work that is my own (the tools and the native game's platform code) is
+dedicated to the public domain under
 [CC0 1.0 Universal](LICENSE). Anyone may use it for any purpose, with no
 permission or credit needed.
 
@@ -271,6 +388,8 @@ Query the tree; do not trust a number in this file.
 
 ## More
 
+- [native/sbk1/PORT.md](native/sbk1/PORT.md): the native game: how it is made,
+  its rules, and its switches for testing.
 - [docs/sbk/STANDARD.md](docs/sbk/STANDARD.md): the standard: what each
   decompilation must do, and how it is certified.
 - [docs/sbk/WRITING.md](docs/sbk/WRITING.md): how a routine is read, written,
@@ -352,6 +471,7 @@ check.
     asm/sbk/                the ASM decompilation, same areas and files, and Nintendo's library
     config/sbk/             the code map, names, the library's names, the compiler's checksums
     tools/sbk/              ROM reader, code map, type inference, grading, build, names, progress
+    native/sbk1/            the native game: Snowboard Kids Remastered
     */sbk2/                 the same five places for the second game
     tools/common/           the commit checks
     .githooks/              the hooks that run them

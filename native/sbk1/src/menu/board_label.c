@@ -1,0 +1,93 @@
+/* The label over the board menu for a single player. */
+#include "menu.h"
+
+enum { LABEL_FADE_IN, LABEL_HOLD, LABEL_LEAVE };
+
+#define FLOW_LEAVE 9
+#define SHEET_SELECT 0x21
+#define SHEET_SHOP 0x27
+#define FULL_SIZE 0x20
+#define OPAQUE 0x100
+
+typedef struct BoardLabel {
+    OBJECT_HEAD(BoardLabel);
+    s16 x;
+    s16 y;
+    s16 alpha;
+    u8 state;
+} BoardLabel;
+OBJECT_FITS(BoardLabel);
+
+extern u8 shop_menu_choice;
+extern MenuFlow *current_task;
+
+/*
+ * @routine 80027408 BoardLabelDraw
+ * WHAT IT DOES: Draws the label.
+ * HOW: The shop's second part (shop_menu_choice is 1) has another one, on its own sheet.
+ * Entry: the label. Exit: nothing.
+ */
+void BoardLabelDraw(Object *arg) {
+    BoardLabel *o = (BoardLabel *)arg;
+    u16 sheet;
+    u16 n;
+
+    if (shop_menu_choice == 1) {
+        n = 1;
+        sheet = SHEET_SHOP;
+    } else {
+        n = 0;
+        sheet = SHEET_SELECT;
+    }
+    SheetSpriteDrawLit(o->x, o->y, MemoryAddress(loaded_blocks[sheet]), n, FULL_SIZE, FULL_SIZE, 0, o->alpha, 0);
+}
+
+/*
+ * @routine 80027498 BoardLabelUpdate
+ * WHAT IT DOES: Fades the label in and moves it out to the right at the end.
+ * HOW: Steps by the first rider's menu_stage and the menu's flow.
+ * Entry: the label. Exit: nothing.
+ */
+void BoardLabelUpdate(Object *arg) {
+    BoardLabel *o = (BoardLabel *)arg;
+
+    switch (o->state) {
+    case LABEL_FADE_IN:
+        o->alpha += TickStep(0x26);
+        if (o->alpha >= OPAQUE) {
+            o->alpha = OPAQUE;
+            o->state = LABEL_HOLD;
+        }
+        break;
+    case LABEL_HOLD:
+        if (riders[0].menu_stage == 3 || current_task->flow == FLOW_LEAVE) {
+            o->state = LABEL_LEAVE;
+        }
+        break;
+    case LABEL_LEAVE:
+        o->x += TickStep(0x20);
+        break;
+    }
+    if (o->state == LABEL_LEAVE && o->x >= 0x94) {
+        ObjectFree(arg);
+        BoardMenuPartEnded(7);
+    } else {
+        DrawQueueAdd(&front_draw_list, BoardLabelDraw, arg);
+    }
+}
+
+/*
+ * @routine 800275A4 BoardLabelInit
+ * WHAT IT DOES: Starts the label, clear.
+ * HOW: Sets its place and state and hands it to BoardLabelUpdate.
+ * Entry: the object. Exit: nothing.
+ */
+void BoardLabelInit(Object *arg) {
+    BoardLabel *o = (BoardLabel *)arg;
+
+    o->x = -8;
+    o->y = -0x5C;
+    o->alpha = 0;
+    o->state = LABEL_FADE_IN;
+    ObjectSetUpdate(arg, BoardLabelUpdate);
+}

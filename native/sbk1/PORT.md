@@ -1,0 +1,243 @@
+# Snowboard Kids: the native port
+
+The N64 game, decompiled byte exact in `src/sbk`, as a native 64-bit program. No part
+of the console is emulated: there is no image of its memory, no model of its operating
+system, no display processor's commands, no sound processor. The game's own C runs on
+the host, on native records and pointers, and a thin platform layer gives it a window,
+controllers, sound and files. Metal on the Mac, Vulkan on Linux, Direct3D 12 on Windows
+with Direct3D 11 behind it.
+
+1. **The original game first.** What it draws, plays and computes is what the cartridge
+   does. The recorded demos and lessons replay the simulation, so its arithmetic is exact.
+2. **The player's own ROM, at build time.** Nothing derived from the cartridge is
+   committed. The build converts the ROM once into the game's native data (the pack). A
+   built game needs no ROM and converts nothing when it runs.
+3. **`src/sbk` is never edited for the port.** `src/` here is a fork of it
+   (`tools/fork.py`, `src/FORKED-FROM`), ported by hand from there.
+
+## Where things are
+
+| | |
+|---|---|
+| `include/` | what every file shares: `sbk.h` (includes the rest), `types.h`, `gbi.h` (drawing commands), `records.h` (records several files share), `files.h` (the game's files and their records), `models.h` (the models' lists), `machine.h` (what the game asks of the platform), `functions.h` (generated: one prototype of every function), `player.h`, `save.h`, `frame.h` |
+| `src/` | the game |
+| `convert/` | the converter: cartridge data to native records, when the game is built |
+| `platform/os` | the run, the pack, controllers, Controller Paks, files |
+| `platform/gfx` | the drawer: runs a display list onto a renderer |
+| `platform/render` | the renderers, behind `rdr.h` |
+| `platform/audio` | sound out |
+| `platform/host` | window, input, audio device, clock, files of each system |
+| `tools/` | `globals.py` (the game's data as native objects), `check.sh` (does it compile), build tools |
+| `tools/package_clean.sh` | what the package scripts put the program through: no function names, no folders of this machine; fails when one is left |
+| `tools/hidden_window.m` | put into the Mac program: its window is made but never shown, for a test of the window's own path |
+| `tools/box/` | `lockstep.py`: runs the original ROM and the port side by side on every script in `scripts/` and compares the game's state after each game frame, the menus' and rewards' figures with it (Python with numpy and libclang; build with `OUT=build/native/sbk1/lockstep` first). `play.py` records the scripts from `plans.py` |
+
+Output goes to `build/native/sbk1/HOST-RENDER`.
+
+## Data
+
+**Variables.** Every variable the game declares `extern` and nobody defines is given a
+native object by `tools/globals.py`, with the size and layout its declared type has on
+the host. If the cartridge has a value for it (its address is below 0x800E29C0), the
+converter fills the object from the cartridge (`platform/os/lift.c`): numbers in the
+host's order, an address of the program as a pointer to the object or function there.
+`globals.py` reads the declaration twice, as the console laid it out and as the host does.
+
+- A record of **initialised** data keeps the cartridge's fields in their order and sizes.
+  A pointer stays declared as a pointer to what it points at. Do not add, drop or
+  reorder its fields. `Mtx`, `Vtx`, `Gfx` and `Vp` in such data are converted by type.
+- A record of memory that starts out zero may be changed freely.
+- All declarations of a variable agree in type and size, in every file.
+- A variable marked `CONVERTED` has no counterpart of its kind on the cartridge; it gets
+  storage and `convert/` sets it. A new variable of the port's own is an ordinary
+  definition in the file that owns it.
+- A constant value from the cartridge is never typed into the source.
+
+**Files.** `FileLoad(FILE_X, slot)` puts a file's native record in a slot;
+`MemoryAddress(loaded_blocks[slot])` is then the record: a `SpriteSheet`, `TileMapFile`,
+`GroundFile`, `MotionFile`, `DemoInputs`. Files that come one per course, rider, demo, lesson or
+song are `FILE_COURSE_0_GROUND + course` and so on. They are const: nothing in play writes
+to a file. `MemoryTake` is for memory the game fills itself.
+
+**Models.** A list is called by name (`gSPDisplayList(gfx_next++, snowman_dl)`) or through a
+table of lists; it is a pointer. There are no segments. A list has its pictures bound in it.
+
+**Pictures.** `const SbkImage *` and `const SbkPalette *`. `SpriteFind` and its like give
+both. The loading macros in `gbi.h` keep their names and take these. A palette made for one
+frame (lit, dimmed) is allocated with its colours from the frame's heap, and its `gen` is a
+hash of its colours, so that the drawer knows it from the last one at that address. The
+game's colours in a palette are RGBA8 (`sbk_rgba`); arithmetic that was done on 5-bit
+channels is done on them (`sbk_c8to5`, `sbk_c5`) so the result is the same.
+
+**Matrices.** `Mtx` is a plain 4 by 4 of 16.16, row by row, `m[3]` the place. Use
+`MatrixMake`, `MatrixSetPlace`, `MatrixSetTurn` and so on (`draw/matrices.c`).
+
+**Heaps.** `MatrixHeapAlloc` (what a display list points at, for one frame) and
+`DrawQueueAlloc` (for this frame's notes) return `void *`, aligned to 16, and are larger
+than the console's: nothing is left out for want of room.
+
+## Objects, tasks, records
+
+- An object's record starts with `OBJECT_HEAD(T)` and is followed by `OBJECT_FITS(T);`.
+  `ObjectSetUpdate`, `ObjectMake...` and `DrawQueueAdd` take a routine with a record of its own.
+- A file's own record of the running task starts with `TASK_HEAD` and is followed by
+  `TASK_FITS(T);`; its fields come after the head in the order they had.
+- Offsets in comments (`/* 0x1C */`) are the console's. Where a record now has another
+  layout, take them out. **Padding (`u8 pad00[0x94]`) that stands for fields holding a
+  pointer or a `Mtx` is wrong on the host**: declare the real record, once. A record two
+  files use that holds a pointer is declared once, in `records.h` or a header of its area.
+- `views[]` is `View`, `cameras[]`, `current_camera` and `view_now` are `Camera`
+  (`records.h`); a file's local versions of these are gone and its field names must be theirs
+  (`look` the world's turn and place, `eye`, `ear`, `target`).
+- `scene_signal` is a number in every file.
+- Records the menus share are in `include/menu.h`, the figures' in `include/figure.h`; a file
+  that uses them includes them.
+
+## The C
+
+gnu17, 64-bit little-endian, `-fwrapv`. `s32` is `int`. `tools/check.sh FILE...` says whether
+files compile; it takes seconds.
+
+- No pointer in a number, ever; no `(s32)pointer`, no arithmetic on addresses as numbers. The
+  compiler stops the plain cases, not a cast through `u64` or `uintptr_t`.
+- No prototype of a game function in a `.c` file: `functions.h` has it. After changing a
+  signature run `python3 tools/fork.py --protos` (safe to run while others do).
+- Reading halves or bytes of a wider number through a cast pointer gives the wrong half
+  here; find and rewrite it. So does a union of the two.
+- A variable read before it is set got whatever the console's registers held; work out what
+  that was from the code (`asm/sbk`, `src/sbk` build byte exact) and set it, or show it does
+  not matter.
+- Values shifted by 32 or more, or by a negative count: the console used the low 5 bits.
+  A float out of range converted to an integer: spell out what the console gave.
+- `s16`/`u8` parameters are cut to size by the callee's declaration, as before.
+- An index past the end of an array that landed in the next variable is fixed to name it.
+- What only served the console is taken out: caches, the scheduler, messages, segments,
+  `unused` locals that shaped a stack frame.
+- Comments stay as good as they were: plain statements of what the code does. A routine's
+  header comment keeps its `@routine` line; correct what no longer holds.
+
+## The run
+
+`platform/os` starts the game on a thread of its own (`GameRun` in `system/main_thread.c`).
+A game frame runs on every other retrace, 30 a second: `TaskRunFrame`, `SoundUpdate`,
+`RumbleRun` for each pad, then the controllers are read for the next. `FrameBuild` builds
+the display list and calls `MachineFrameDraw`, which keeps a copy of it; the pictures are
+drawn on another thread (see The display). The mixer has its own thread; it and the game's calls into the sound share its state under
+`MachineSoundLock`.
+
+`snowboardkids --convert OUT` converts: `conv_models`, `sbk_lift`, `conv_program`,
+`conv_sheets`, `conv_ground`, `conv_sounds`, then the pack is written
+(`platform/os/pack.c`). The build runs it and links the game again with the pack inside.
+
+## The controllers
+
+As Top Gear Rally Remastered has them, for four players instead of two.
+
+- **Who has which.** Every game controller is a player, in the order they were connected
+  (GameController on the Mac, SDL 3 on Windows and Linux). One keeps its place until it is
+  pulled, and the next to come takes the first free place: in a race for four, one that is
+  pulled does not hand the others another rider. Remastered moves its second up. The keyboard
+  is player 1 too, and player 2 while there is no second game controller.
+- **On the screen.** For three seconds after one comes or goes, each player's is named at the
+  top left (`platform/os/controls.c`, drawn by `src/draw/controls_page.c`).
+- **The controls page.** Tab, or View on a game controller, opens and shuts it, anywhere. A
+  player's inputs, each with its keys and buttons; one that another input had is exchanged,
+  and A, B and START are never left without. It is worked by keys and buttons that are never set there. The game
+  stands still under it to the tick, its last frame drawn again, and what is held when it
+  shuts reaches the game only when it was let go. Buttons are called what they are marked with
+  on an Xbox, a PlayStation or a Nintendo controller. Kept in `keys.cfg` (`KEYS1`, `KEYS2`,
+  `PAD1` to `PAD4`).
+- **Texts.** Where the game's texts name a button ("PRESS A", "THE C BUTTONS"), they name what
+  player 1 presses for it, a key or his controller's button by what he used last
+  (`src/draw/text_buttons.c`). Not in a script without `key`, `controller` or `button` lines.
+- **Motors.** On or off at full strength, the heavy one, as the Rumble Pak's.
+- A script can bring game controllers and press keys for the page (`platform/os/si.c`).
+
+## The display
+
+The picture is drawn at the window's own pixels, with four samples to each, and fills a
+window of any shape. A new size counts from the next picture on.
+
+- **Views.** The lens opens with the shape of the window, or of a split view's share of it:
+  wider or higher than the console's, never narrower, never stretched. The game itself
+  still asks the console's view what is in sight, so races, random numbers and recorded runs
+  do not depend on the window; what only the wider view shows is marked for it
+  (`src/draw/in_sight.c`).
+- **Flat things.** `src/draw` says in the list where they belong: `GX_SPACE` (the part of
+  the screen that follows, and what kind it is), `GX_PLACE` (to a side, in the middle, over
+  everything), `GX_SCROLL` (a background that goes on past its edges; its place is in quarter
+  pixels, so that one that moves a pixel every 30th of a second goes half of one each tick).
+  `gx_fills` is 0 when the console's picture is wanted, and then none of this has an effect.
+- **Skies.** They are spheres of some hundred triangles with colours at their corners, which
+  show as creases and points where more of them is seen. A list called with `gxSkyList` is
+  drawn with a finer sphere of evened-out colours instead (`platform/gfx/sky.c`).
+- **The ending.** Its strip and the names below each get their share of a higher window; the
+  backdrops and the curtain go on to its edges (`src/menu/ending_fill.c`).
+- **Close to the eye.** The console cut what is nearer than its near plane. In a picture that
+  fills the window it is drawn up to the eye (`near_piece` in `platform/gfx/drawer.c`).
+- **Between two game frames.** `platform/gfx/frames.c` keeps the last frames with copies of
+  what may change (matrices, vertices, viewports), and finds each thing of a frame in the
+  frame before by its `GX_MARK`: who drew it, and which of its things it is. The pictures
+  thread draws one picture for each refresh of the display, everything blended between the
+  two. What has no partner is shown as it is; nothing is blended over a cut of the camera
+  or a gap. The retrace stays 60 a second by the clock, whatever the display does.
+- **Pace** (`frame_at` in `platform/gfx/gfx.c`). A frame lasts as long as its tick, one
+  retrace or two. The picture goes towards it from when it is there, and has reached it when
+  the next is due; a change of the rate shows no jump. A display that takes one picture for
+  each frame, as one of 60 does at 60 ticks, gets the frames themselves, each once, at once;
+  as its rate is never quite the clock's, one is shown twice or left out now and then. The
+  game never waits for a picture being drawn.
+
+`display.cfg` in the save folder: `original 1` for the console's picture, 4 to 3 with its
+border and bars; `tween 0` for each game frame as it is, with nothing between. The game
+writes the window's size there (`window 1280 720`, in points) and whether it filled the screen
+(`fullscreen 1`) when they have changed, and opens like that again; a scripted or headless
+run neither reads nor writes them. (`host_window_was` and `host_window_state` in
+`platform/host/host.h`.) The environment goes before it:
+
+| | |
+|---|---|
+| `SBK_ORIGINAL=1`, `SBK_TWEEN=0` | the same two |
+| `SBK_FULLSCREEN=1` or `0` | the window opens full screen, or does not, this once |
+| `SBK_STATS=1` | each second: retraces, ticks, game frames, pictures, drawing time, and how long after a tick the pictures show it |
+| `SBK_PACELOG=FILE` | each picture: the time and the moment of the game it shows, in retraces |
+| `SBK_DISPLAY=60` | with the null host: as if a display took that many pictures a second |
+| `SBK_SIZE=1920x1080`, `SBK_SCALE=3` | the size of a headless run's pictures |
+| `SBK_TWEEN=1 SBK_TWEEN_K=0.5` | headless: pictures that far from the frame before to the last (otherwise a headless run never blends) |
+| `SBK_NOACTIVATE=1` | the Mac's or Windows' window opens without coming to the front |
+| `D3D_API=11` | Windows: Direct3D 11 (or 12) and no other; `D3D_DEBUG=1` its debug layer |
+| `SBK_LOGFILE=FILE` | the log, with where a crash was. Without it: Windows `log.txt` in the save folder, Linux standard error |
+
+## Sixty ticks a second
+
+The console's game steps 30 times a second and this one 60 (`include/tick.h`, `GameRun`). A
+second holds the same in both: speeds, heights and lengths of jumps, times, how long a
+menu takes to slide in, how often a computer rider decides or a thing is made.
+
+- **At 30 nothing changes.** With `SBK_TICK=30` every expression gives the console's value to
+  the bit, random draws included, and the comparison with the cartridge (`tools/box`) stays
+  identical. Every change is checked against it.
+  A build that checks its own memory finds what that cannot, a table read past its end:
+  `GFLAG="-g -fsanitize=address,undefined -fno-sanitize=alignment,function"
+  LDFLAGS_SBK="-fsanitize=address,undefined" OUT=build/native/sbk1/asan`, and `lockstep.py
+  --game` with it.
+- **Added each frame:** `x += TickStep(d)`, for a place, a speed, a turn, a fade. Both the
+  speed's gain and the place's go through it.
+- **Counted in frames:** a timer starts at `TICKS(n)`, is compared with `TICKS(n)`, and counts
+  ticks. An index into a table by frame is `FRAMES(count)`. A test like `(count & 3) == 0`,
+  `count % 5 == 0` or `count == 7` that starts something must be true once, not in two ticks
+  running: count in the console's frames, or add `&& TICK_WHOLE`.
+- **A share taken or kept each frame** (`d >> 3`, `v - v / 16`, `v * 15 / 16`): `TickTake`,
+  `TickKeep`.
+- **Decisions, random draws, things made every so many frames** (snow behind a board, a
+  computer rider's plan): only in `TICK_WHOLE`.
+- **What a button starts** is answered in any tick; how long it was held is counted in ticks.
+- **Impulses are not steps.** A speed set once (a jump, a hit, a boost) stays as it is.
+- **Collisions** are tested every tick; what they do once is done once.
+- **An animation** moves on half a frame a tick; a pose between two is the mean of them where
+  the format allows, else it changes every other tick.
+- **A cosmetic thing that only hops from picture to picture** may step in `TICK_WHOLE` alone.
+- **Recordings made at 30** (the opening, the demos, the lessons, a run on a console's pak) are
+  played at 30 ticks (`TickSet(30)` when the scene is set up, `TickSet(60)` when it is left);
+  the display blends their pictures like all others. What this game records, it records at 60.
+- **Saved times** are in the console's unit, a 30th of a second.
