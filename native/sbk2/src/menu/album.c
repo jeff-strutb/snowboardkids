@@ -8,6 +8,10 @@ enum { PAD_A = 0x8000, PAD_B = 0x4000 };
 /* the cross and the stick */
 enum { PAD_UP = 0x10800, PAD_DOWN = 0x20400, PAD_LEFT = 0x80200, PAD_RIGHT = 0x40100 };
 
+/* the cross alone, for a tap */
+enum { TAP_UP = 0x800, TAP_DOWN = 0x400, TAP_LEFT = 0x200, TAP_RIGHT = 0x100 };
+enum { ENTRY_SIZE = 40, LINE_SIZE = 24, TUNE_HEIGHT = 16, SIGN_WIDTH = 64, SIGN_HEIGHT = 16, LIST_VIEW = 2 };
+
 enum { SOUND_OPEN = 0xD0, SOUND_CHOOSE = 0xD3, SOUND_CLOSE = 0xDB, SOUND_MOVE = 0x2B, SOUND_BACK = 0x2E, SOUND_REFUSE = 9 };
 
 /* what the menu does */
@@ -213,6 +217,42 @@ void AlbumModelMove(Album *album, s16 first, s16 then, s8 times, s16 motion_arg)
 }
 
 /*
+ * WHAT IT DOES: Names an entry or a line that can be tapped.
+ * HOW: They stand in rows, so the cursor goes there by a step that is found anew in every tick.
+ * Entry: its middle, its size, its number, whether the cursor is there, the step that leads towards it, the buttons
+ *   pressed on it. Exit: nothing.
+ */
+static void AlbumTap(s32 x, s32 y, s32 width, s32 height, s32 number, s32 there, u16 step, u16 buttons) {
+    TapPlace place;
+    s32 middle_x;
+    s32 middle_y;
+
+    ViewMiddle(LIST_VIEW, &middle_x, &middle_y);
+    place.left = middle_x + x - width / 2;
+    place.top = middle_y + y - height / 2;
+    place.right = place.left + width;
+    place.bottom = place.top + height;
+    place.buttons = buttons;
+    place.row = number;
+    place.cursor = there ? number : -1;
+    place.back = 0;
+    place.on = step;
+    MachineTapPlace(&place);
+}
+
+/*
+ * WHAT IT DOES: Finds the way from a place in the album's rows to another.
+ * HOW: Up or down to its row first, then along it.
+ * Entry: the row and the number of both. Exit: the button.
+ */
+static u16 AlbumWay(s32 row, s32 at, s32 to_row, s32 to) {
+    if (row != to_row) {
+        return row < to_row ? TAP_DOWN : TAP_UP;
+    }
+    return at < to ? TAP_RIGHT : TAP_LEFT;
+}
+
+/*
  * @routine 8000DCD8 AlbumShow
  * WHAT IT DOES: Shows the album in every tick: the model, the backdrop, and the menu while it is open.
  * HOW: Starts the tune once its wait is over. The model is turned to the viewer. The chosen entry is bigger, grows
@@ -309,6 +349,10 @@ void AlbumShow(Album *album) {
             album->labels[i].bright = album->labels[i].alpha;
             album->labels[i].frame = entry->label;
             DrawAdd(2, 5, SheetSpriteDrawScaledFaded, &album->labels[i]);
+            if (album->state == ALBUM_CHOOSE) {
+                AlbumTap(entry->x, entry->y, ENTRY_SIZE, ENTRY_SIZE, i, album->cursor == i,
+                         AlbumWay(album->cursor / 3, album->cursor, i / 3, i), PAD_A);
+            }
         }
         break;
     }
@@ -782,6 +826,42 @@ u8 AlbumLineWon(u8 index) {
     return 1;
 }
 
+/* the row of a list a line stands in */
+static s32 AlbumListRow(s32 kind, s32 index) {
+    if (kind == LIST_COURSES || kind == LIST_MORE_COURSES) {
+        return index >= 8;
+    }
+    return index / 9;
+}
+
+/*
+ * WHAT IT DOES: Names what can be tapped in a list: every line, and the sign that leads back.
+ * HOW: A tune is played too. From the sign the cursor first goes back into the list, by up.
+ * Entry: the album, the list. Exit: nothing.
+ */
+static void AlbumListTaps(Album *album, AlbumList *list) {
+    ListPage *page;
+    ListLine *line;
+    s32 kind;
+    s32 high;
+    s32 i;
+    u16 step;
+
+    kind = album->cursor;
+    page = &album_lists[kind];
+    high = kind == LIST_TUNES ? TUNE_HEIGHT : LINE_SIZE;
+    for (i = 0; i < page->count; i++) {
+        line = &page->lines[i];
+        step = TAP_UP;
+        if (list->on_back == 0) {
+            step = AlbumWay(AlbumListRow(kind, list->index), list->index, AlbumListRow(kind, i), i);
+        }
+        AlbumTap(line->x + LINE_SIZE / 2, line->y + high / 2, LINE_SIZE, high, i, list->on_back == 0 && list->index == i, step,
+                 kind == LIST_TUNES ? PAD_A : 0);
+    }
+    TapButton(LIST_VIEW, album->back_sign.x, album->back_sign.y, SIGN_WIDTH, SIGN_HEIGHT, PAD_B);
+}
+
 /*
  * @routine 8000EE88 AlbumListShow
  * WHAT IT DOES: Shows a list in every tick.
@@ -931,6 +1011,9 @@ void AlbumListShow(AlbumList *list) {
             LettersWrite(album->font, MessageFind(album->texts, group, text), -0x68, 0xC, 0xFF, 0xFF, 5, 2, 3);
         }
         DrawAdd(2, 3, TileMapDraw, &album->panel);
+        if (list->state == LIST_CHOOSE) {
+            AlbumListTaps(album, list);
+        }
         break;
     }
 }

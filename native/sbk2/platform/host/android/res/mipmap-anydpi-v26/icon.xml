@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- package_android.sh puts one with a picture in its place when it is given an icon -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/icon_sky" />
+    <foreground android:drawable="@drawable/icon_front" />
+</adaptive-icon>

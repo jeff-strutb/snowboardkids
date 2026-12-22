@@ -1,5 +1,5 @@
-/* rdr_vulkan.c: the renderer interface (render/rdr.h) on Vulkan (Linux; Windows and
- * macOS, through MoltenVK, can be built with it too).
+/* rdr_vulkan.c: the renderer interface (render/rdr.h) on Vulkan (Linux and Android; Windows
+ * and macOS, through MoltenVK, can be built with it too).
  *
  * rdr_metal.m's design, call for call: the frame is drawn offscreen, 4 samples to a
  * pixel, with a depth buffer, at the window's resolution and shape; the colour combiner, the tiles' wrap, mirror and mask rules and the
@@ -24,13 +24,30 @@
  * shaders/build.sh (it needs glslangValidator) and keep what it writes.
  *
  * The window surface is the one part of the system's own: the SDL window on Linux
- * (host/linux makes it), an HWND on Windows, the host's CAMetalLayer on macOS. Without
- * a window frames are drawn and read back for screenshots, nothing is shown. */
+ * (host/linux makes it), an HWND on Windows, the host's CAMetalLayer on macOS, the
+ * activity's ANativeWindow on Android. Without a window frames are drawn and read back for
+ * screenshots, nothing is shown.
+ *
+ * What is Android's own:
+ *   the window   comes and goes while the program runs (rdr_window, rdr_window_gone); the
+ *                surface is made from the one there is when a picture is wanted
+ *   turned       a phone's display stays upright when the phone is held sideways. The frame
+ *                is put into the window's image turned (blit_turned.vert), so that the system
+ *                can show it as it is and need not turn it with a pass of its own
+ *   one pass     its GPUs draw a tile of the picture at a time in memory of their own. All of a
+ *                frame is one pass there, the depth cleared within it, so that the 4 samples
+ *                and the depth never leave that memory and take none of the phone's */
 #if defined(__APPLE__)
 #define VK_USE_PLATFORM_METAL_EXT
 #endif
 #if defined(__linux__)
 #define VK_NO_PROTOTYPES                              /* found when the renderer starts (functions_find) */
+#endif
+#if defined(__ANDROID__)
+#define VK_USE_PLATFORM_ANDROID_KHR
+#define ONE_PASS 1
+#else
+#define ONE_PASS 0
 #endif
 #include <vulkan/vulkan.h>
 #include <stddef.h>
@@ -58,6 +75,9 @@ typedef VkResult (VKAPI_PTR *sbk_create_win32_surface)(VkInstance, const sbk_win
                                                       const VkAllocationCallbacks *, VkSurfaceKHR *);
 #define SBK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR ((VkStructureType)1000009000)
 #define SBK_KHR_WIN32_SURFACE_EXTENSION_NAME "VK_KHR_win32_surface"
+#elif defined(__ANDROID__)
+/* a failure told to the player, after which the game ends (host/android) */
+void host_android_fail(const char *text);
 #elif defined(__linux__)
 /* the Linux host (host/linux): the instance extensions its window's surface
  * needs (X11's or Wayland's), and the surface, made by SDL */
@@ -69,7 +89,15 @@ void host_linux_fail(const char *text);
 
 #if defined(__linux__)
 #include <dlfcn.h>
-#define FUNCTIONS(F) \
+#if defined(__ANDROID__)
+#include <android/api-level.h>
+#define VK_LIBRARY "libvulkan.so"
+#define FUNCTIONS_MORE(F) F(vkCmdClearAttachments) F(vkCreateAndroidSurfaceKHR) F(vkDestroySurfaceKHR)
+#else
+#define VK_LIBRARY "libvulkan.so.1"
+#define FUNCTIONS_MORE(F)
+#endif
+#define FUNCTIONS(F) FUNCTIONS_MORE(F) \
     F(vkAcquireNextImageKHR) F(vkAllocateCommandBuffers) F(vkAllocateDescriptorSets) F(vkAllocateMemory) \
     F(vkBeginCommandBuffer) F(vkBindBufferMemory) F(vkBindImageMemory) F(vkCmdBeginRenderPass) \
     F(vkCmdBindDescriptorSets) F(vkCmdBindPipeline) F(vkCmdBindVertexBuffers) F(vkCmdCopyBufferToImage) \
@@ -97,7 +125,7 @@ FUNCTIONS(F)
 /* the loader's library, which exports all of these: 1 when they are there */
 static int functions_find(void)
 {
-    void *lib = dlopen("libvulkan.so.1", RTLD_NOW | RTLD_LOCAL);
+    void *lib = dlopen(VK_LIBRARY, RTLD_NOW | RTLD_LOCAL);
     if (!lib) {
         fprintf(stderr, "rdr_vulkan: %s\n", dlerror());
         return 0;
@@ -200,7 +228,14 @@ static VkImage         *s_swap_img;
 static VkImageView     *s_swap_view;
 static VkFramebuffer   *s_swap_fb;
 static uint32_t         s_nswap, s_swap_w, s_swap_h;
+static uint32_t         s_win_w, s_win_h;             /* the window's size it was made for (the same, unless turned) */
+#if defined(__ANDROID__)
+static VkSurfaceTransformFlagBitsKHR s_turn;          /* how the swapchain's images are turned, */
+static VkSurfaceTransformFlagBitsKHR s_turn_now;      /* and how they should be (window_size) */
+#endif
 static VkSemaphore     *s_sem_done;                   /* one per swapchain image, as a present may still hold it */
+static int              s_shows;                      /* the window's next image is taken (rdr_wait): */
+static uint32_t         s_image;                      /* this one */
 static uint32_t         s_frames;                     /* the noise's seed */
 
 static VkBuffer         s_read_buf;
@@ -226,6 +261,16 @@ void rdr_window(void)
     s_window = host_window_handle();
 }
 
+#ifdef SBK_PHONE
+static void surface_drop(void);
+
+void rdr_window_gone(void)
+{
+    s_window = NULL;
+    surface_drop();
+}
+#endif
+
 /* ---- memory ---------------------------------------------------------------------------- */
 static uint32_t mem_type(uint32_t bits, VkMemoryPropertyFlags want)
 {
@@ -236,13 +281,16 @@ static uint32_t mem_type(uint32_t bits, VkMemoryPropertyFlags want)
     return UINT32_MAX;
 }
 
-static int alloc_bind_image(VkImage img, VkDeviceMemory *mem)
+/* more: what the memory should be besides the device's own, when there is such */
+static int alloc_bind_image(VkImage img, VkDeviceMemory *mem, VkMemoryPropertyFlags more)
 {
     VkMemoryRequirements rq;
     VkMemoryAllocateInfo ai = { VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO };
     vkGetImageMemoryRequirements(s_dev, img, &rq);
     ai.allocationSize = rq.size;
-    ai.memoryTypeIndex = mem_type(rq.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+    ai.memoryTypeIndex = mem_type(rq.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT | more);
+    if (ai.memoryTypeIndex == UINT32_MAX && more)
+        ai.memoryTypeIndex = mem_type(rq.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
     if (ai.memoryTypeIndex == UINT32_MAX)
         ai.memoryTypeIndex = mem_type(rq.memoryTypeBits, 0);
     if (ai.memoryTypeIndex == UINT32_MAX || !VK_OK(vkAllocateMemory(s_dev, &ai, NULL, mem)))
@@ -362,7 +410,9 @@ static int make_image(int w, int h, VkFormat fmt, VkSampleCountFlagBits samples,
     ii.tiling = VK_IMAGE_TILING_OPTIMAL;
     ii.usage = usage;
     ii.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
-    return VK_OK(vkCreateImage(s_dev, &ii, NULL, img)) && alloc_bind_image(*img, mem);
+    return VK_OK(vkCreateImage(s_dev, &ii, NULL, img)) &&
+           alloc_bind_image(*img, mem, usage & VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT
+                                           ? VK_MEMORY_PROPERTY_LAZILY_ALLOCATED_BIT : 0);
 }
 
 /* ---- textures -------------------------------------------------------------------------- */
@@ -525,9 +575,10 @@ static int targets_make(int w, int h)
     VkDescriptorImageInfo di;
     VkWriteDescriptorSet wr = { VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET };
     VkCommandBuffer c;
+    const VkImageUsageFlags kept = ONE_PASS ? VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT : 0;   /* (nowhere: tiles) */
     targets_destroy();
-    if (!make_image(w, h, FMT, SAMPLES, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT, &s_ms, &s_ms_mem) ||
-        !make_image(w, h, s_dep_fmt, SAMPLES, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, &s_dep, &s_dep_mem) ||
+    if (!make_image(w, h, FMT, SAMPLES, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | kept, &s_ms, &s_ms_mem) ||
+        !make_image(w, h, s_dep_fmt, SAMPLES, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | kept, &s_dep, &s_dep_mem) ||
         !make_image(w, h, FMT, VK_SAMPLE_COUNT_1_BIT,
                     VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT,
                     &s_color, &s_color_mem))
@@ -582,7 +633,8 @@ static int make_passes(void)
     memset(a, 0, sizeof a);
     a[0].format = FMT;
     a[0].samples = SAMPLES;
-    a[0].storeOp = VK_ATTACHMENT_STORE_OP_STORE;      /* a frame may take more than one pass */
+    /* a frame may take more than one pass */
+    a[0].storeOp = ONE_PASS ? VK_ATTACHMENT_STORE_OP_DONT_CARE : VK_ATTACHMENT_STORE_OP_STORE;
     a[0].stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
     a[0].stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
     a[0].initialLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;
@@ -779,6 +831,20 @@ static VkPipeline pipe_for(int b, int test, int write, int decal)
     return *p;
 }
 
+#if defined(__ANDROID__)
+/* The combinations the title and a race begin with, made at the start: a phone takes its time over
+ * each, and in the game several would fall into one picture */
+static void pipes_ahead(void)
+{
+    static const uint8_t k_first[][4] = {             /* [blend][test][write][decal], as s_pipes */
+        { 0, 0, 0, 0 }, { 0, 1, 1, 0 }, { 1, 0, 0, 0 }, { 1, 1, 0, 0 }, { 1, 1, 0, 1 }, { 1, 1, 1, 0 }, { 4, 1, 1, 0 },
+    };
+    size_t i;
+    for (i = 0; i < sizeof k_first / sizeof k_first[0]; i++)
+        pipe_for(k_first[i][0], k_first[i][1], k_first[i][2], k_first[i][3]);
+}
+#endif
+
 /* ---- start-up ----------------------------------------------------------------------------- */
 static int has_ext(const VkExtensionProperties *e, uint32_t n, const char *name)
 {
@@ -811,6 +877,11 @@ static int make_instance(void)
     if (has_ext(ext, n, VK_KHR_SURFACE_EXTENSION_NAME) && has_ext(ext, n, SBK_KHR_WIN32_SURFACE_EXTENSION_NAME)) {
         want[nw++] = VK_KHR_SURFACE_EXTENSION_NAME;
         want[nw++] = SBK_KHR_WIN32_SURFACE_EXTENSION_NAME;
+    }
+#elif defined(__ANDROID__)
+    if (has_ext(ext, n, VK_KHR_SURFACE_EXTENSION_NAME) && has_ext(ext, n, VK_KHR_ANDROID_SURFACE_EXTENSION_NAME)) {
+        want[nw++] = VK_KHR_SURFACE_EXTENSION_NAME;
+        want[nw++] = VK_KHR_ANDROID_SURFACE_EXTENSION_NAME;
     }
 #elif defined(__linux__)
     {
@@ -858,6 +929,14 @@ static int make_surface(void)
         si.hinstance = GetModuleHandleA(NULL);
         si.hwnd = s_window;
         return fn && fn(s_inst, &si, NULL, &s_surface) == VK_SUCCESS;
+    }
+#elif defined(__ANDROID__)
+    {
+        /* the window there is now: this is the pictures' thread, and the host takes no window
+         * away while that draws (sbk_phone_rests) */
+        VkAndroidSurfaceCreateInfoKHR si = { VK_STRUCTURE_TYPE_ANDROID_SURFACE_CREATE_INFO_KHR };
+        si.window = (struct ANativeWindow *)host_window_handle();
+        return si.window && VK_OK(vkCreateAndroidSurfaceKHR(s_inst, &si, NULL, &s_surface));
     }
 #elif defined(__linux__)
     return host_linux_vk_surface(s_window, s_inst, &s_surface);
@@ -1039,7 +1118,11 @@ static int make_layouts(void)
     if (!VK_OK(vkCreateShaderModule(s_dev, &mi, NULL, &var))) return 0;
     MODULE(s_vs, k_draw_vert)
     MODULE(s_fs, k_draw_frag)
+#if defined(__ANDROID__)
+    MODULE(s_bvs, k_blit_turned_vert)
+#else
     MODULE(s_bvs, k_blit_vert)
+#endif
     MODULE(s_bfs, k_blit_frag)
 #undef MODULE
     return 1;
@@ -1078,6 +1161,9 @@ static int start(void)
     }
     if (!make_layouts() || !make_passes())
         return 0;
+#if defined(__ANDROID__)
+    pipes_ahead();
+#endif
     s_captex = 256;
     s_tex = (vtex *)calloc((size_t)s_captex, sizeof *s_tex);
     s_ntex = 1;
@@ -1092,6 +1178,8 @@ int rdr_init(void)
 #ifdef HOST_LINUX_VULKAN
     if (s_window)                                     /* nothing can be shown: say so, and end */
         host_linux_fail("Snowboard Kids 2 needs a graphics driver with Vulkan.");
+#elif defined(__ANDROID__)
+    host_android_fail("Snowboard Kids 2 needs a graphics driver with Vulkan.");
 #endif
     return 0;
 }
@@ -1121,6 +1209,36 @@ static void swap_destroy(void)
     s_nswap = 0;
 }
 
+#ifdef SBK_PHONE
+/* the surface and all that was made for it let go; the next picture's makes another */
+static void surface_drop(void)
+{
+    if (!s_dev || !s_surface)
+        return;
+    vkDeviceWaitIdle(s_dev);
+    if (s_shows) {                                    /* an image was taken and not drawn on: its semaphore is set */
+        VkSemaphoreCreateInfo si = { VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO };
+        vkDestroySemaphore(s_dev, s_fr->acquire, NULL);
+        VK_OK(vkCreateSemaphore(s_dev, &si, NULL, &s_fr->acquire));
+        s_shows = 0;
+    }
+    swap_destroy();
+    vkDestroySurfaceKHR(s_inst, s_surface, NULL);
+    s_surface = VK_NULL_HANDLE;
+}
+#endif
+
+#if defined(__ANDROID__)
+/* what blit_turned.vert turns the frame with: a quarter, a half and three quarters clockwise */
+static const float k_turns[4][4] = { { 1, 0, 0, 1 }, { 0, 1, -1, 0 }, { -1, 0, 0, -1 }, { 0, -1, 1, 0 } };
+
+static int quarters(VkSurfaceTransformFlagBitsKHR t)
+{
+    return t == VK_SURFACE_TRANSFORM_ROTATE_90_BIT_KHR ? 1 : t == VK_SURFACE_TRANSFORM_ROTATE_180_BIT_KHR ? 2
+           : t == VK_SURFACE_TRANSFORM_ROTATE_270_BIT_KHR ? 3 : 0;
+}
+#endif
+
 /* the window's size in pixels (0 x 0 when minimised or there is none) */
 static void window_size(uint32_t *w, uint32_t *h)
 {
@@ -1128,6 +1246,16 @@ static void window_size(uint32_t *w, uint32_t *h)
     *w = *h = 0;
     if (!s_surface || vkGetPhysicalDeviceSurfaceCapabilitiesKHR(s_phys, s_surface, &caps) != VK_SUCCESS)
         return;
+#if defined(__ANDROID__)
+    {                                                 /* (the surface's size follows the window's a picture later) */
+        int fw = 0, fh = 0;
+        host_window_pixels(&fw, &fh);
+        *w = fw > 0 ? (uint32_t)fw : 0;
+        *h = fh > 0 ? (uint32_t)fh : 0;
+        s_turn_now = quarters(caps.currentTransform) ? caps.currentTransform : VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
+        return;
+    }
+#endif
     if (caps.currentExtent.width == UINT32_MAX) {     /* the window says (Wayland): its pixels */
         int fw = 0, fh = 0;
         host_window_pixels(&fw, &fh);
@@ -1150,6 +1278,14 @@ static int swap_make(void)
     window_size(&ci.imageExtent.width, &ci.imageExtent.height);
     if (!ci.imageExtent.width || !ci.imageExtent.height)
         return 0;                                     /* minimised */
+    s_win_w = ci.imageExtent.width;
+    s_win_h = ci.imageExtent.height;
+#if defined(__ANDROID__)
+    if (quarters(s_turn_now) & 1) {                   /* the image is upright, as the display is */
+        ci.imageExtent.width = s_win_h;
+        ci.imageExtent.height = s_win_w;
+    }
+#endif
     vkGetPhysicalDeviceSurfaceFormatsKHR(s_phys, s_surface, &nf, fmts);
     if (!nf)
         return 0;
@@ -1172,6 +1308,9 @@ static int swap_make(void)
     ci.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
     ci.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
     ci.preTransform = caps.currentTransform;
+#if defined(__ANDROID__)
+    ci.preTransform = s_turn = s_turn_now;
+#endif
     ci.compositeAlpha = (caps.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR)
                             ? VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR : (VkCompositeAlphaFlagBitsKHR)caps.supportedCompositeAlpha;
     ci.clipped = VK_TRUE;
@@ -1280,39 +1419,59 @@ static void pass_begin(int load_color)
 
 /* the window's next image, taken: with a queue of them that the display empties at its own
  * rate (FIFO), that is the wait */
-static int s_shows;                                   /* there is one: */
-static uint32_t s_image;
+#if defined(__ANDROID__)
+/* not for ever: the system may stop showing the window, and then waits for this thread before it
+ * says so (sbk_phone_rests). Before Android 11 no other time is understood */
+#define ACQUIRE_NS (android_get_device_api_level() >= 30 ? 500000000ull : UINT64_MAX)
+#else
+#define ACQUIRE_NS UINT64_MAX
+#endif
 
 int rdr_wait(int *w, int *h)
 {
     uint32_t ww, wh;
     int tries;
     *w = *h = 0;
+#ifdef SBK_PHONE
+    if (s_dev && !s_surface && make_surface()) {      /* the window is another one than before */
+        VkBool32 pres = VK_FALSE;
+        vkGetPhysicalDeviceSurfaceSupportKHR(s_phys, s_qfam, s_surface, &pres);
+    }
+#endif
     if (!s_dev || !s_surface)
         return 0;
     if (s_shows) {                                    /* (taken, and no picture drawn on it) */
-        *w = (int)s_swap_w;
-        *h = (int)s_swap_h;
+        *w = (int)s_win_w;
+        *h = (int)s_win_h;
         return 1;
     }
     frame_open();
     for (tries = 0; tries < 3 && !s_shows; tries++) {
         VkResult r;
         window_size(&ww, &wh);
-        if (s_swap && (ww != s_swap_w || wh != s_swap_h))
+        if (s_swap && (ww != s_win_w || wh != s_win_h))
             swap_destroy();
+#if defined(__ANDROID__)
+        if (s_swap && s_turn != s_turn_now)           /* the phone was turned round */
+            swap_destroy();
+#endif
         if (!ww || !wh || (!s_swap && !swap_make()))
             return 0;
-        r = vkAcquireNextImageKHR(s_dev, s_swap, UINT64_MAX, s_fr->acquire, VK_NULL_HANDLE, &s_image);
+        r = vkAcquireNextImageKHR(s_dev, s_swap, ACQUIRE_NS, s_fr->acquire, VK_NULL_HANDLE, &s_image);
         if (r == VK_SUCCESS || r == VK_SUBOPTIMAL_KHR)
             s_shows = 1;
         else if (r == VK_ERROR_OUT_OF_DATE_KHR)
             swap_destroy();
-        else
+        else {
+#ifdef SBK_PHONE
+            if (r == VK_ERROR_SURFACE_LOST_KHR)
+                surface_drop();
+#endif
             return 0;
+        }
     }
-    *w = (int)s_swap_w;
-    *h = (int)s_swap_h;
+    *w = (int)s_win_w;
+    *h = (int)s_win_h;
     return s_shows;
 }
 
@@ -1547,8 +1706,23 @@ void rdr_clear_depth(void)
     if (!s_in_pass)
         return;
     flush();
+#if ONE_PASS
+    {
+        VkClearAttachment a;
+        VkClearRect all;
+        memset(&a, 0, sizeof a);
+        memset(&all, 0, sizeof all);
+        a.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT;
+        a.clearValue.depthStencil.depth = 1.0f;
+        all.rect.extent.width = (uint32_t)s_tw;
+        all.rect.extent.height = (uint32_t)s_th;
+        all.layerCount = 1;
+        vkCmdClearAttachments(s_fr->cmd, 1, &a, 1, &all);
+    }
+#else
     vkCmdEndRenderPass(s_fr->cmd);
     pass_begin(1);
+#endif
 }
 
 void rdr_frame_end(void)
@@ -1593,7 +1767,12 @@ void rdr_frame_end(void)
         vkCmdSetScissor(s_fr->cmd, 0, 1, &sc);
         vkCmdBindPipeline(s_fr->cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, s_blit);
         vkCmdBindDescriptorSets(s_fr->cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, s_blit_layout, 0, 1, &s_set_blit, 0, NULL);
+#if defined(__ANDROID__)
+        vkCmdPushConstants(s_fr->cmd, s_blit_layout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof k_turns[0],
+                           k_turns[quarters(s_turn)]);
+#else
         vkCmdPushConstants(s_fr->cmd, s_blit_layout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof rdr_whole, rdr_whole);
+#endif
         vkCmdDraw(s_fr->cmd, 4, 1, 0, 0);
         vkCmdEndRenderPass(s_fr->cmd);
     }
@@ -1615,8 +1794,25 @@ void rdr_frame_end(void)
         si.pSignalSemaphores = &s_sem_done[img];
     }
     vkResetFences(s_dev, 1, &s_fr->fence);
+#if defined(__ANDROID__)
+    {
+        VkResult r = vkQueueSubmit(s_queue, 1, &si, s_fr->fence);
+        if (r == VK_ERROR_DEVICE_LOST) {              /* no picture comes after this: say so once, and end */
+            static int told;
+            if (!told++) {
+                fprintf(stderr, "rdr_vulkan: device lost\n");
+                host_android_fail("The phone's graphics driver has stopped. What was saved is kept; "
+                                  "please start Snowboard Kids 2 again.");
+            }
+            return;
+        }
+        if (!VK_OK(r))
+            return;
+    }
+#else
     if (!VK_OK(vkQueueSubmit(s_queue, 1, &si, s_fr->fence)))
         return;
+#endif
     s_fr->submitted = 1;
     s_open = 0;
     if (show) {
@@ -1628,8 +1824,17 @@ void rdr_frame_end(void)
         pr.pSwapchains = &s_swap;
         pr.pImageIndices = &img;
         r = vkQueuePresentKHR(s_queue, &pr);
+#if defined(__ANDROID__)
+        /* (VK_SUBOPTIMAL_KHR is about size and turn, which rdr_wait looks at itself, and may be said
+         * for as long as the system likes) */
+        if (r == VK_ERROR_SURFACE_LOST_KHR)
+            surface_drop();
+        else if (r == VK_ERROR_OUT_OF_DATE_KHR)
+            swap_destroy();
+#else
         if (r == VK_ERROR_OUT_OF_DATE_KHR || r == VK_SUBOPTIMAL_KHR)
             swap_destroy();
+#endif
     }
 }
 

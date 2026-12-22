@@ -421,6 +421,19 @@ static void PlayerViewsPlace(Race *race, s32 number, s32 column, s32 columns, s3
         top = row == 0 ? -0x3C : -0x3B;
         bottom = row == 0 ? 0x3B : 0x3C;
     }
+#ifdef CONSOLE_VIEWS
+    /* the console's halves and quarters, with their border: only to compare the port with the original (tools/box/lockstep.py) */
+    if (columns == 2) {
+        x = column == 0 ? -0x49 : 0x49;
+        left = -0x48;
+        right = 0x48;
+    }
+    if (rows == 2) {
+        y = row == 0 ? -0x35 : 0x35;
+        top = -0x34;
+        bottom = 0x34;
+    }
+#endif
     ViewSetPlace(&race->skies[number], x, y, left, top, right, bottom);
     ViewSetPlace(&race->worlds[number], 0, 0, left, top, right, bottom);
     ViewSetPlace(&race->panels[number], 0, 0, left, top, right, bottom);

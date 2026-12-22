@@ -100,6 +100,7 @@ static void ViewReach(View *view) {
     s32 bottom;
 
     more_left = more_top = more_right = more_bottom = 0;
+#ifndef CONSOLE_VIEWS       /* (to compare the port with the original the views end where the console's did) */
     if (view->own_left < view->own_right && view->own_top < view->own_bottom) {
         if (view->own_left <= BORDER && view->own_right >= SCREEN_WIDTH / 2 - BORDER) {
             more_left = view->own_left - window_edges.left;
@@ -114,6 +115,7 @@ static void ViewReach(View *view) {
             more_bottom = window_edges.bottom - view->own_bottom;
         }
     }
+#endif
     view->clip_left = view->own_left - more_left;
     view->clip_top = view->own_top - more_top;
     view->clip_right = view->own_right + more_right;
@@ -234,6 +236,18 @@ static const View *ViewPlaced(u16 number) {
         ViewPlaceAll();
     }
     return number < VIEW_COUNT && view_by_id[number] != NULL ? view_by_id[number] : &view_screen;
+}
+
+/*
+ * WHAT IT DOES: Tells where a view's middle, from which its sprites count, lies on the console's screen.
+ * Entry: the view's number. Exit: the two places.
+ */
+void ViewMiddle(u16 number, s32 *x, s32 *y) {
+    const View *view;
+
+    view = ViewPlaced(number);
+    *x = view->center_x;
+    *y = view->center_y;
 }
 
 /*

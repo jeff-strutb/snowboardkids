@@ -54,6 +54,9 @@ s16 PanelX(s32 player, s32 side, s32 x) {
     s32 wide;
     s32 high;
 
+#ifdef CONSOLE_VIEWS        /* (as in draw/views.c) */
+    return x;
+#endif
     view = PanelView(player, &wide, &high);
     if (view != NULL && side == PANEL_LEFT) {
         x += view->clip_left - view->center_x + wide;
@@ -74,6 +77,9 @@ s16 PanelY(s32 player, s32 side, s32 y) {
     s32 wide;
     s32 high;
 
+#ifdef CONSOLE_VIEWS        /* (as in draw/views.c) */
+    return y;
+#endif
     view = PanelView(player, &wide, &high);
     if (view != NULL && side == PANEL_TOP) {
         y += view->clip_top - view->center_y + high;

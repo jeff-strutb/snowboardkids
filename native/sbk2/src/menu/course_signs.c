@@ -12,6 +12,8 @@
 #define WON 1
 #define BLINK 32        /* steps in which the arrows fade out and in */
 
+enum { TAP_A = 0x8000, TAP_UP = 0x800, TAP_DOWN = 0x400 };
+
 typedef struct CourseSigns {
     /* 0x00 */ Sprite signs[10];
     /* 0x78 */ Sprite special;      /* on every fourth course */
@@ -140,7 +142,13 @@ void CourseSignsDraw(CourseSigns *self) {
         for (i = 0; i < 4; i++) {
             self->arrows[i].bright = self->bright;
             DrawAdd(8, 7, SheetSpriteDrawLit, &self->arrows[i]);
+            if (scene->state == COURSE_CHOOSE) {
+                TapButton(8, self->arrows[i].x - 14, self->arrows[i].y - 14, 44, 44, i < 2 ? TAP_UP : TAP_DOWN);
+            }
         }
+    }
+    if (scene->state == COURSE_CHOOSE) {
+        TapButton(8, -92, -72, 184, 160, TAP_A);        /* the course's name and its picture */
     }
 }
 
@@ -188,6 +196,7 @@ void CourseQuestionDraw(Sprite *self) {
     scene = SceneMemory();
     if (scene->state == COURSE_CONFIRM) {
         DrawAdd(8, 7, SheetSpriteDraw, self);
+        TapButton(8, self->x, self->y, 88, 40, TAP_A);
     }
 }
 

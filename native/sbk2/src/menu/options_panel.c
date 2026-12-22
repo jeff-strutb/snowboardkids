@@ -5,6 +5,8 @@
 
 enum { ROWS = OPTION_ROWS_SHOWN, SWITCH_ROWS = 3 };
 enum { OPTIONS_CHOOSE = 0, OPTIONS_LEAVE = 1, OPTIONS_CONTROLS = 2 };
+enum { TAP_A = 0x8000, TAP_RIGHT = 0x100 };
+enum { BOX_WIDTH = 136, SWITCH_WIDTH = 48, BOX_HEIGHT = 16, ROW_AROUND = 4 };   /* a row is tapped a little beyond its boxes too */
 
 typedef struct OptionsTitle {
     /* 0x00 */ Letters title;
@@ -47,6 +49,14 @@ static s32 PanelHidden(void) {
 
     scene = SceneMemory();
     return scene->state == OPTIONS_CONTROLS;
+}
+
+/* a row's place in the order in which up and down go: the Controls page comes before the way out */
+static s32 RowInOrder(s32 row) {
+    if (row == OPTION_CONTROLS) {
+        return SWITCH_ROWS;
+    }
+    return row == SWITCH_ROWS && MachineControlsShown() ? row + 1 : row;
 }
 
 /*
@@ -172,7 +182,7 @@ void OptionsSwitchesInit(OptionsSwitches *switches) {
 /*
  * @routine 80037A64 OptionsSwitchesDraw
  * WHAT IT DOES: Draws the words of the switches.
- * HOW: The word that holds in the chosen row takes the row's glow.
+ * HOW: The word that holds in the chosen row takes the row's glow. A tap on the other word turns the switch.
  * Entry: the switches. Exit: nothing.
  */
 void OptionsSwitchesDraw(OptionsSwitches *switches) {
@@ -201,6 +211,8 @@ void OptionsSwitchesDraw(OptionsSwitches *switches) {
                 switches->boxes[i].bright = 0;
                 switches->words[i].bright = 0;
             }
+            TapRow(8, switches->boxes[i].x, switches->boxes[i].y - ROW_AROUND, SWITCH_WIDTH, BOX_HEIGHT + 2 * ROW_AROUND, i / 2,
+                   RowInOrder(scene->row), on == (i & 1) ? 0 : TAP_RIGHT);
         } else {
             switches->boxes[i].bright = 0;
             switches->words[i].bright = 0;
@@ -298,6 +310,8 @@ void OptionsRowNamesDraw(OptionsNames *names) {
                 box->bright = 0;
                 name->bright = 0;
             }
+            TapRow(8, box->x, box->y - ROW_AROUND, BOX_WIDTH, BOX_HEIGHT + 2 * ROW_AROUND, RowInOrder(i), RowInOrder(scene->row),
+                   i < SWITCH_ROWS ? 0 : TAP_A);
         } else {
             if (scene->state == OPTIONS_LEAVE && scene->row == i) {
                 if (scene->timer & 1) {

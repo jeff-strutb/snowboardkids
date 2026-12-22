@@ -72,6 +72,7 @@ void TownStart(void) {
 void TownWaitLoad(void) {
     Town *town = SceneMemory();
 
+    MachineTouchScreen(TOUCH_MENU, TOUCH_NO_BACK);
     if (!TickWhole()) {
         return;
     }
@@ -92,6 +93,7 @@ void TownWaitLoad(void) {
 void TownUpdate(void) {
     Town *town = SceneMemory();
 
+    MachineTouchScreen(TOUCH_MENU, TOUCH_NO_BACK);      /* (while he walks he says otherwise) */
     if (!TickWhole()) {
         return;
     }

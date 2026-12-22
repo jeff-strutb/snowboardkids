@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The versions, the lowest Android and the name @string/app_name come from package_android.sh -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.strutb.snowboardkids2">
+
+    <!-- the phone's motor: the one thing asked for -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <uses-feature android:name="android.hardware.vulkan.version" android:version="0x400003" android:required="true" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.hardware.gamepad" android:required="false" />
+
+    <!-- The saves are in the backup the phone itself makes, when its owner has that on -->
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/icon"
+        android:theme="@style/Game"
+        android:appCategory="game"
+        android:allowBackup="true"
+        android:extractNativeLibs="false"
+        android:hasFragileUserData="true"
+        android:hardwareAccelerated="true"
+        android:enableOnBackInvokedCallback="true"
+        android:resizeableActivity="true">
+
+        <!-- Whatever changes about the phone, the activity stays: the game does not begin again -->
+        <activity
+            android:name=".GameActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:alwaysRetainTaskState="true"
+            android:screenOrientation="sensorLandscape"
+            android:preferMinimalPostProcessing="true"
+            android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|density|screenSize|smallestScreenSize|layoutDirection|colorMode|grammaticalGender|fontWeightAdjustment">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

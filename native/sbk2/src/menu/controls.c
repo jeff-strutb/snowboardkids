@@ -8,6 +8,8 @@ enum { ROW_DEFAULTS = CONTROLS, ROW_BACK, ROWS };
 enum { SOUND_MOVE = 0x2B, SOUND_ACCEPT = 0x2C, SOUND_BACK = 0x2E };
 enum { VIEW = 8, LAYER = 1, LETTER = 8, PADS = 4, KEY_PLAYERS = 2 };
 enum { LINE = 40 };
+enum { TAP_A = 0x8000, TAP_LEFT = 0x200, TAP_RIGHT = 0x100 };
+enum { PLAYER_WIDTH = 72, PLAYER_HEIGHT = 16, LAST_ROWS_WIDTH = 120 };    /* what is tapped: a half of the player's line, a row below */
 
 #define PRESSED_A 0x8000
 #define PRESSED_B 0x4000
@@ -137,6 +139,15 @@ static void ControlsDraw(const SpriteSheet *letters, s32 waiting) {
         help = page.row == ROW_DEFAULTS ? "THIS PLAYER'S AS THEY WERE" : "";
     }
     WriteMiddle(HELP_Y, 3, help);
+    if (!waiting) {
+        TapButton(VIEW, -PLAYER_WIDTH, PLAYER_Y - 4, PLAYER_WIDTH, PLAYER_HEIGHT, TAP_LEFT);
+        TapButton(VIEW, 0, PLAYER_Y - 4, PLAYER_WIDTH, PLAYER_HEIGHT, TAP_RIGHT);
+        for (i = 0; i < CONTROLS; i++) {
+            TapRow(VIEW, INPUT_X, FIRST_Y + i * LETTER, -2 * INPUT_X, LETTER, i, page.row, TAP_A);
+        }
+        TapRow(VIEW, -LAST_ROWS_WIDTH / 2, DEFAULTS_Y, LAST_ROWS_WIDTH, LETTER, ROW_DEFAULTS, page.row, TAP_A);
+        TapRow(VIEW, -LAST_ROWS_WIDTH / 2, BACK_Y, LAST_ROWS_WIDTH, 2 * LETTER, ROW_BACK, page.row, TAP_A);
+    }
 }
 
 /*

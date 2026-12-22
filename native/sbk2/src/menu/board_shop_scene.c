@@ -182,6 +182,7 @@ void BoardSaleGreeted(void) {
 void BoardSaleEmptyWait(void) {
     Shop *shop;
 
+    MachineTouchScreen(TOUCH_MENU, 0);
     if (!TickWhole()) {
         return;
     }

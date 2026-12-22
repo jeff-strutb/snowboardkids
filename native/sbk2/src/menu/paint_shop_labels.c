@@ -16,6 +16,7 @@ enum {
     PAINT_KIND = 2, PAINT_NEXT_KIND = 3, PAINT_KIND_TAKEN = 4, PAINT_LEVEL = 5, PAINT_NEXT_LEVEL = 6,
     PAINT_LEVEL_TAKEN = 7, PAINT_DESIGN = 15, PAINT_ASK = 25
 };
+enum { TAP_A = 0x8000, TAP_LEFT = 0x200, TAP_RIGHT = 0x100 };
 
 /*
  * @routine 80031D40 PaintShopArrowsStart
@@ -74,6 +75,11 @@ void PaintShopArrowsDraw(ShopArrows *a) {
                 DrawCut(&a->arrows[i]);
             }
             DrawAdd(8, 0, SheetSpriteDrawLit, &a->arrows[i]);
+        }
+        if (shop->state == PAINT_KIND || shop->state == PAINT_LEVEL) {
+            TapButton(8, a->arrows[0].x - 24, line - 16, 44, 48, TAP_LEFT);
+            TapButton(8, a->arrows[1].x - 4, line - 16, 44, 48, TAP_RIGHT);
+            TapButton(8, a->arrows[0].x + 20, -0x40, 56, 104, TAP_A);     /* the board */
         }
         if (TickLast() && shop->state != PAINT_KIND_TAKEN && shop->state != PAINT_LEVEL_TAKEN && shop->state != PAINT_NEXT_KIND) {
             a->blink = (a->blink + 1) & 0x1F;
@@ -235,6 +241,7 @@ void PaintShopQuestionDraw(Sprite *s) {
     shop = SceneMemory();
     if (shop->state == PAINT_ASK) {
         DrawAdd(8, 7, SheetSpriteDraw, s);
+        TapButton(8, s->x, s->y, 88, 40, TAP_A);
     }
 }
 

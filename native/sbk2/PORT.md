@@ -133,6 +133,44 @@ screens and its state stay the cartridge's:
 A script with `key`, `devN` and `nameN` lines (`si.c`) plays the devices themselves and has all
 three.
 
+## Phones and tablets
+
+iOS and Android are two more hosts of the same game: `platform/host/ios` with the Metal renderer,
+`platform/host/android` with the Vulkan one. Both are built with `SBK_PHONE`.
+
+- `platform/host/host.h` says what they supply beyond the others: touches, the edges no button may be under, the
+  phone's own motor, and what happens on the way into the background and back.
+- `platform/os/touch.c` (`platform/include/sbk_touch.h`) makes player 1's pad of the fingers, the same on both, after
+  the touch controls of Top Gear Rally Remastered. It knows nothing of the system and draws with the renderer, over
+  the finished picture and never into the game's own view of the window. A controller or a keyboard makes its buttons
+  go away; a finger brings them back.
+  - Menus: tap an option and it is chosen; a swipe moves on, the content following the finger; a tap on a screen that
+    only waits is A. Two fingers are START, and the button at the top left is B. The game names what can be tapped in
+    each tick beside what it draws (`src/draw/taps.c`, `MachineTapPlace`); for a row of a list the cursor is taken
+    there by presses, read anew from each tick, so that the game's own rules hold.
+  - Races: a joystick under the left thumb, wherever that lands; a green button with the first game's arrow, held to
+    crouch and let go to jump; a red one that shoots and a blue one that uses the item, each with the sign that hangs
+    over the boxes its things come from (the game's own model, `MachineTouchSigns`), dim while there is nothing to
+    use. Tricks are the joystick's: held over
+    while the jump is let go it flips or spins, as on the console; pushed while the jump is pressed again in the air it
+    takes hold of the board, which the console has the C buttons for; its arrow is a hand for as long as he is in the air. Pause and look back are at the top.
+  - The town has the joystick, and a tap is A. A scene that is played has a button at the top that ends it.
+  - The pause window is twice as large by touch, so that a finger meets its lines (`src/race/pause_window.c`).
+  - No text names a button the screen does not have: `src/system/pad_notes.c` puts "Tap the blue button", "Hold the top arrow"
+    or "tap the screen" where the cartridge's texts name a button, and the demo asks to tap, not to push START.
+  - Every screen whose code takes B has the back button. A new one that takes B but names nothing to tap calls
+    `MachineTouchScreen(TOUCH_MENU, 0)` itself.
+  - The back button is never there in play: not in a race, its start, pause, finish or windows, nor in the town. While
+    the game says nothing, as when a race loads, none comes up. With `SBK_LOG=1` each change is logged, also in a
+    recording.
+  - The game asks for no text anywhere, so the phone's keyboard is never opened.
+- The window is the whole screen, in either landscape way, and its shape is the game's as everywhere. Only the
+  buttons keep clear of cameras and rounded corners.
+- The game stands still in the background and goes on where it was. Nothing it has saved waits for its end: a phone
+  ends programs without telling them.
+- A script's `touch RETRACE FINGER X Y` puts a finger down or moves it, `touch RETRACE FINGER -` lifts it, X and Y in
+  thousandths of the window. That runs on every system, without a phone.
+
 ## The C
 
 gnu17, 64-bit little-endian, `-fwrapv`. No pointer in a number, ever, and no cast that

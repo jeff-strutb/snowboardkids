@@ -21,6 +21,7 @@ typedef struct SlotHelp {
 TASK_FITS(SlotHelp);
 
 enum { MARKS = 15, NEW_GAME = SAVE_SLOTS };
+enum { TAP_A = 0x8000, PANEL_WIDTH = 288, PANEL_HEIGHT = 48 };
 enum { TILES_ACROSS = 11, TILES_DOWN = 5, TILES = TILES_ACROSS * TILES_DOWN };
 /* of slot_row_texts; from 0 on the titles, by SaveSlots.message */
 enum { TEXT_EMPTY = 3, TEXT_PUT_IN = 4, TEXT_LEAVE_IN = 5, ROW_TEXTS = 15 };
@@ -131,6 +132,9 @@ void SlotLabelDraw(SlotLabel *label) {
             label->pieces[i].palette = 0xFF;
         }
         DrawAdd(label->slot + 9, priority, SheetSpriteDrawLit, &label->pieces[i]);
+    }
+    if (scene->state == SLOTS_CHOOSE && label->slot < NEW_GAME) {
+        TapRow(label->slot + 9, -PANEL_WIDTH / 2, -PANEL_HEIGHT / 2, PANEL_WIDTH, PANEL_HEIGHT, label->slot, scene->slot, TAP_A);
     }
 }
 

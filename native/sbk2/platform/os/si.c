@@ -30,6 +30,8 @@
  *                                  MENU L3 R3 LT RT UP RIGHT DOWN LEFT) and left stick; it
  *                                  is there from its first line on, OUT pulls it
  *     nameN TEXT                   its maker's name for it, _ for a space
+ *     touch RETRACE FINGER X Y     a finger, 0 to 9, is put down or moves; X and Y in thousandths
+ *                                  of the window. Then - for X and Y: it is lifted
  *
  * A scripted run's Controller Paks are empty ones in memory (main.c). */
 #include <math.h>
@@ -40,6 +42,7 @@
 #include "machine.h"
 #include "plat.h"
 #include "sbk_keys.h"
+#include "sbk_touch.h"
 
 #define PADS 4
 #define NO_CONTROLLER 8             /* the error the console's library gives for an empty port */
@@ -316,6 +319,7 @@ static int bind(int player, int kind, int in, int code)
 }
 
 /* a key or button was pressed while one was waited for */
+static uint16_t s_touch_was;            /* what the fingers held when the game last read */
 static void wait_take(int kind, int code)
 {
     s_wait_refused = !bind(s_wait_player, kind, s_wait_input, code);
@@ -423,7 +427,14 @@ typedef struct Keys {
     uint32_t retrace;
     uint8_t vk[4];                  /* the keys held */
 } Keys;
+typedef struct Tap {
+    uint32_t retrace;
+    int finger, up;
+    float x, y;                     /* thousandths of the window */
+} Tap;
 static int s_devices_on;            /* the script says what the devices do */
+static Tap *s_tap;
+static int s_taps;
 static Device *s_device[PADS];
 static int s_devices[PADS];
 static Keys *s_keys;
@@ -449,6 +460,22 @@ static int script_device(const char *path, int at, char **w, int n)
 {
     int key = !strcmp(w[0], "key"), i = -1, code;
     char *c, *next;
+    if (!strcmp(w[0], "touch")) {
+        Tap t;
+        if ((n != 4 || strcmp(w[3], "-")) && n != 5)
+            script_wrong(path, at, "a line is touch RETRACE FINGER X Y or touch RETRACE FINGER -");
+        t.retrace = (uint32_t)strtoul(w[1], NULL, 10);
+        t.finger = atoi(w[2]);
+        t.up = n == 4;
+        t.x = t.up ? 0 : (float)atof(w[3]);
+        t.y = t.up ? 0 : (float)atof(w[4]);
+        s_tap = (Tap *)realloc(s_tap, (size_t)(s_taps + 1) * sizeof *s_tap);
+        if (!s_tap)
+            script_wrong(path, at, "no memory");
+        s_tap[s_taps++] = t;
+        s_devices_on = 1;
+        return 1;
+    }
     if (n >= 2 && !strncmp(w[0], "name", 4) && w[0][4] >= '1' && w[0][4] < '1' + PADS && !w[0][5]) {
         for (c = w[1]; *c; c++)
             if (*c == '_')
@@ -628,6 +655,20 @@ static void script_keys(void)
             }
 }
 
+/* under the lock: the script's fingers */
+static void script_taps(void)
+{
+    static int at;
+    static uint16_t down;
+    int bit;
+    for (; at < s_taps && s_tap[at].retrace <= sbk_frame(); at++) {
+        bit = 1 << (s_tap[at].finger & 15);
+        sbk_touch_thousandths(s_tap[at].finger, s_tap[at].up ? HOST_TOUCH_UP : down & bit ? HOST_TOUCH_MOVED : HOST_TOUCH_DOWN,
+                              s_tap[at].x, s_tap[at].y);
+        down = (uint16_t)(s_tap[at].up ? down & ~bit : down | bit);
+    }
+}
+
 /* ---- what the game asks ------------------------------------------------------------ */
 u8 MachinePadsPresent(void)
 {
@@ -652,18 +693,23 @@ u8 MachinePadsPresent(void)
 static void devices_read(State s[PADS])
 {
     host_pad hp[PADS];
-    int got[PADS], i, up = 1;
+    int got[PADS], i, up = 1, touched, x, y;
     unsigned fresh;
-    if (s_devices_on)
+    uint16_t buttons;
+    if (s_devices_on) {
         script_keys();
+        script_taps();
+    }
     for (i = 0; i < PADS; i++) {
         got[i] = device_read(i, &hp[i]);
         if (got[i]) {
             s[i] = controller(i, &hp[i]);
             if (hp[i].buttons)
                 up = 0;
-            if (i == 0 && (s[i].buttons || abs(s[i].x) > 40 || abs(s[i].y) > 40))
+            if (i == 0 && (s[i].buttons || abs(s[i].x) > 40 || abs(s[i].y) > 40)) {
                 s_last_pad = 1;
+                sbk_touch_other();
+            }
         }
         if (i == 0 || (i == 1 && !got[i])) {
             State k = keyboard(i);
@@ -672,9 +718,26 @@ static void devices_read(State s[PADS])
                 s[i].x = k.x;
                 s[i].y = k.y;
             }
-            if (i == 0 && (k.buttons || k.x || k.y))
+            if (i == 0 && (k.buttons || k.x || k.y)) {
                 s_last_pad = 0;
+                sbk_touch_other();
+            }
         }
+    }
+    sbk_touch_turn();
+    touched = sbk_touch_read(&buttons, &x, &y);
+    if (touched) {                  /* the screen is player 1's */
+        s[0].buttons |= buttons;
+        if (x || y) {
+            s[0].x = x;
+            s[0].y = y;
+        }
+        if (buttons) {
+            up = 0;
+            if (!s_touch_was && s_wait_input >= 0)
+                s_wait_input = -1;  /* (no key and no button comes from there: as it was) */
+        }
+        s_touch_was = buttons;
     }
     if (!got[0])
         s_last_pad = 0;
@@ -715,6 +778,7 @@ void MachinePadsRead(OSContPad pads[4])
                 s[i].y = e->y;
             }
         }
+        sbk_touch_turn();           /* (nobody touches: for the log) */
     } else {
         sbk_os_lock();
         devices_read(s);
@@ -738,6 +802,10 @@ s32 MachineControlsShown(void) { return !s_script_on || s_devices_on; }
 
 s32 MachinePadName(s32 pad, char *name, s32 size)
 {
+    if (pad == 0 && sbk_touch_shown()) {
+        snprintf(name, (size_t)size, "Touch screen");
+        return 1;
+    }
     if (!device_there(pad))
         return 0;
     if (!s_devices_on)
@@ -786,6 +854,7 @@ void MachineControlWait(s32 player, s32 input)
     s_wait_player = player;
     s_wait_input = input;
     s_wait_was = hp.buttons;
+    s_touch_was = 0xFFFF;                   /* (the finger that asked for this is still down) */
     s_wait_hold = 1;
     s_wait_refused = 0;
     sbk_os_unlock();
@@ -807,7 +876,7 @@ s32 MachineControlPrompt(u16 button, char *name, s32 size)
         return PROMPT_NONE;
     for (in = 0; in < SBK_INPUTS && sbk_inputs[in].button != button; in++)
         ;
-    if (in == SBK_INPUTS)
+    if (in == SBK_INPUTS || sbk_touch_shown())  /* (the screen's buttons have the console's names) */
         return PROMPT_NONE;
     sbk_os_lock();
     pad = s_last_pad;
@@ -843,8 +912,13 @@ void MachineRumbleSet(s32 pad, s32 on)
         s_motor[pad] = (uint8_t)on;
         if (s_devices_on)
             sbk_log("motor %d %s at %u\n", (int)pad + 1, on ? "on" : "off", sbk_frame());
-        else
+        else {
             host_pad_rumble(pad, on);
+#ifdef SBK_PHONE
+            if (pad == 0)           /* (it stops whoever plays now) */
+                host_body_rumble(on && sbk_touch_shown());
+#endif
+        }
     }
     sbk_os_unlock();
 }
@@ -856,6 +930,7 @@ void sbk_input_release(void)
     int i;
     sbk_os_lock();
     memset(s_vk, 0, sizeof s_vk);
+    sbk_touch_release();
     sbk_os_unlock();
     for (i = 0; i < PADS; i++)
         MachineRumbleSet(i, 0);

@@ -14,6 +14,7 @@
 
 /* PaintShop.state, as far as the list looks at it */
 enum { PAINT_DESIGN = 16, PAINT_CLOSE_LIST = 17, PAINT_SCROLL = 19, PAINT_DESIGN_TAKEN = 20 };
+enum { TAP_A = 0x8000, TAP_WIDTH = 0x50 };
 
 typedef struct DesignList {
     /* 0x00 */ ScaledSprite designs[SHOWN];
@@ -173,6 +174,9 @@ void PaintListChoose(DesignList *t) {
             t->designs[i].scale_y = FULL_SIZE;
         }
         DrawAdd(8, 0, SheetSpriteDrawRow, &t->designs[i]);
+        if (shop->state == PAINT_DESIGN) {
+            TapRow(8, t->designs[i].x - TAP_WIDTH / 2, paint_list_rows[i] - ROW_HEIGHT / 2, TAP_WIDTH, ROW_HEIGHT, i, shop->row, TAP_A);
+        }
     }
     if (shop->state == PAINT_CLOSE_LIST) {
         if (TickLast()) {

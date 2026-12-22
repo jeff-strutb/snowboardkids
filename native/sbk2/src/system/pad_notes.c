@@ -7,7 +7,7 @@ enum { LOOK_TICKS = 15, SETTLE_TICKS = 120, SHOWN_TICKS = 180 };   /* 60 a secon
 enum { MARGIN = 8 };
 
 /* the letters of the game's texts: numbers, capitals, small ones */
-enum { FIRST_CAPITAL = 0x0A, FIRST_SMALL = 0x2E, NARROW = 0x8000 };
+enum { FIRST_CAPITAL = 0x0A, FIRST_SMALL = 0x2E, LETTER_COMMA = 0x4E, NARROW = 0x8000 };
 enum { TEXTS = 8, TEXT_ROOM = 256, OWN_NAME = 24 };
 
 extern Gfx draw_list_start[];
@@ -145,9 +145,95 @@ static s32 ButtonFollows(const u16 *text) {
     return TRUE;
 }
 
+/* what a text says of the console's buttons, and what it says when the game is played by touch: the
+ * colours the buttons on the screen have. A line's end is '|'. The first that fits is taken. */
+static const struct {
+    const char *says;
+    const char *instead;
+} by_touch[] = {
+    { "pressing the|A Button", "tapping the|green button" },
+    { "Press A Button", "Tap the screen" },             /* the town's: a tap anywhere is its A */
+    { "press A Button", "tap the screen" },
+    { "Press B button", "Tap the blue button" },
+    { "Press the B Button", "Tap the blue button" },
+    { "Press the Z Button", "Tap the red button" },
+    { "Press the R button", "Hold the top arrow" },     /* the look back lasts as long as it is held */
+    /* a grab is the joystick's, with the jump's button held */
+    { "Press any C Button while|in the air to do this trick", "Hold the green button and|the joystick in the air" },
+    { "Tap other C Buttons", "Hold it another way" },
+    { "Press the C Button|while doing spinning tricks", "Do a grab after|a spinning trick" },
+    { "Release the A Button, then|tap the A Button repeatedly", "Release it and tap it|again and again" },
+    { "the Control Stick", "the joystick" },
+    { "the Control|Stick", "the|joystick" },
+    { "the A Button", "the green button" }              /* in "press and hold", "release" and "tap" */
+};
+
+/*
+ * WHAT IT DOES: Tells whether a text goes on with some words.
+ * HOW: Letters are the same in any width, and so are the two spaces.
+ * Entry: the text, the words. Exit: how many of the text's codes they take, 0 when it goes on otherwise.
+ */
+static s32 WordsFollow(const u16 *text, const char *words) {
+    s32 i;
+    u16 code;
+
+    for (i = 0; words[i] != 0; i++) {
+        code = text[i];
+        if (words[i] == ' ') {
+            if (code != TEXT_SPACE && code != TEXT_THIN_SPACE) {
+                return 0;
+            }
+        } else if (words[i] == '|') {
+            if (code != TEXT_NEW_LINE) {
+                return 0;
+            }
+        } else if (words[i] == ',') {
+            if (code >= TEXT_CODES || (code & 0xFFF) != LETTER_COMMA) {
+                return 0;
+            }
+        } else if (code >= TEXT_CODES ||
+                   (code & 0xFFF) != (words[i] >= 'a' ? FIRST_SMALL + words[i] - 'a' : FIRST_CAPITAL + words[i] - 'A')) {
+            return 0;
+        }
+    }
+    return i;
+}
+
+/*
+ * WHAT IT DOES: Adds to a text what is said by touch in place of the words it goes on with.
+ * Entry: where it goes, the text; the count to add the codes to that were taken. Exit: where the
+ *   next goes, NULL when the words name no button.
+ */
+static u16 *TouchWordsAdd(u16 *to, const u16 *text, s32 *taken) {
+    const char *from;
+    char letter[2];
+    s32 count;
+    s32 i;
+
+    for (i = 0; i < (s32)(sizeof(by_touch) / sizeof(by_touch[0])); i++) {
+        count = WordsFollow(text, by_touch[i].says);
+        if (count != 0) {
+            *taken += count;
+            letter[1] = 0;
+            for (from = by_touch[i].instead; *from != 0; from++) {
+                letter[0] = *from;
+                if (*from == ' ') {
+                    *to++ = TEXT_THIN_SPACE;
+                } else if (*from == '|') {
+                    *to++ = TEXT_NEW_LINE;
+                } else {
+                    to = TextAdd(to, letter);
+                }
+            }
+            return to;
+        }
+    }
+    return NULL;
+}
+
 /*
  * WHAT IT DOES: Gives a text of the game with the first player's own buttons in it.
- * HOW: "A Button" and the same with B, Z and R becomes the name of what he presses for it, a key's or
+ * HOW: By touch the words of the table above change. Else "A Button" and the same with B, Z and R becomes the name of what he presses for it, a key's or
  *   his controller's, by what he used last. A text without them is given back as it is, else a copy,
  *   which keeps its place as long as the text is asked for. A name that has no letters leaves the text alone.
  * Entry: the text or NULL. Exit: the text to show.
@@ -165,7 +251,9 @@ const u16 *TextWithButtons(const u16 *text) {
     u16 own[TEXT_ROOM];
     char name[OWN_NAME];
     u16 *to;
+    u16 *next;
     s32 found;
+    s32 touch;
     s32 kind;
     s32 i;
     s32 k;
@@ -175,9 +263,17 @@ const u16 *TextWithButtons(const u16 *text) {
     }
     to = own;
     found = FALSE;
+    touch = MachineTouchShown();
     for (i = 0; text[i] != TEXT_END; i++) {
         if (to > own + TEXT_ROOM - 2 * OWN_NAME) {
             return text;
+        }
+        next = touch ? TouchWordsAdd(to, &text[i], &i) : NULL;
+        if (next != NULL) {
+            found = TRUE;
+            to = next;
+            i--;
+            continue;
         }
         for (k = 0; k < 4; k++) {
             if (text[i] == FIRST_CAPITAL + known[k].letter - 'A' && ButtonFollows(&text[i + 1])) {

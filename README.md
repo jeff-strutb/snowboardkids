@@ -252,9 +252,14 @@ The window's shape sets how much of the game is seen. This is 21:9:
 
 ![The beach of Turtle Island in a very wide window, green cliffs ahead](docs/sbk2/native/shots/ultrawide.png)
 
+And this is a phone's, with its touch controls:
+
+![A race on a phone: a joystick at the left, at the right a green button with an arrow and a red and a blue one with the shopkeeper's face](docs/sbk2/native/shots/phone.png)
+
 *Pictures the native game drew on Metal, run without a window on December 22,
-2026: 16:9 at 1280 x 720, the last at 2560 x 1080 and scaled down. But for the
-title they were taken in recorded runs, which step 30 times a second as the
+2026: 16:9 at 1280 x 720, the wide one at 2560 x 1080 and scaled down, the phone's at 1278 x 590,
+with an item and shots put in the rider's hands for it. But for the
+title and the phone they were taken in recorded runs, which step 30 times a second as the
 original does.*
 
 ### What it adds
@@ -276,21 +281,27 @@ original does.*
   the game's texts name A, B, Z or R, they name your own key or button for it.
 - **Rumble and Controller Paks for everyone.** Each player has both at once, with
   nothing to swap.
-- **macOS (Metal), Windows (Direct3D 12, or Direct3D 11 without it) and Linux
-  (Vulkan)** from one source.
+- **Touch.** On a phone or a tablet you tap what you want in the menus, or swipe, and a
+  button in the corner goes back. In a race there is a joystick and three buttons: hold
+  the green one to crouch and let go to jump, the red one shoots and the blue one uses
+  the item. The last two show the sign of the boxes their things come from, and are
+  faded while you have none. Tricks are the joystick's: hold it over as you let go of
+  the jump to spin, or press the jump, which shows a hand in the air, and push it to grab the board.
+  The game's texts speak of taps and of these buttons.
+- **macOS, iOS (Metal), Windows (Direct3D 12, or Direct3D 11 without it), Linux and
+  Android (Vulkan)** from one source.
 
 ### Not done
 
 - **Testing by hand.** The game has been run and compared by machine, not played
   through. Winning the story's race on six of the courses, the title's codes and
   the retry after a failed save have not been reached.
-- **The comparison with the original** is not finished; what is through is under
-  Checks, below.
 - **Controllers and rumble** have been tried with virtual controllers, not yet
   with a real one.
 - **Sound** has been checked in recordings, not by ear in play.
 - **Platforms:** Linux has been run in a virtual machine whose Vulkan is passed on
   to Direct3D, and on a software driver, not yet on a Linux graphics driver.
+  iOS and Android have been run in a simulator and an emulator, not yet on a phone.
 - **Known faults:** upright seams show in the night sky of Crazy Jungle. In very
   wide windows some scenery ends in view, such as one side of the room in Wendy's
   House and the ground of the town.
@@ -306,11 +317,14 @@ is ever committed.
 native/sbk2/package_app.sh --rom "your ROM.z64"        # build/native/sbk2/macos-metal/Snowboard Kids 2.app
 native/sbk2/package_linux.sh --rom "your ROM.z64"      # build/native/sbk2/linux-vulkan/Snowboard Kids 2/
 native/sbk2/package_windows.sh --rom "your ROM.z64"    # build/native/sbk2/windows-d3d/Snowboard Kids 2/
+native/sbk2/package_ios.sh --rom "your ROM.z64"        # build/native/sbk2/ios-metal/Snowboard Kids 2.ipa, and one for the simulator
+native/sbk2/package_android.sh --rom "your ROM.z64"    # build/native/sbk2/android-vulkan/Snowboard Kids 2.apk
 ```
 
 It needs the same tools as the first game's build, looked for in the same places: `clang`, a
 Python 3 with `libclang`, mingw-w64 for Windows, SDL 3 for Windows and Linux, and
-a sysroot for Linux built on another system.
+a sysroot for Linux built on another system. The iOS build needs Xcode, and a signature of
+your own before a device takes it; the Android build needs the Android SDK with its NDK and a JDK.
 
 | | Controller | Keyboard, player 1 |
 |---|---|---|
@@ -327,17 +341,21 @@ a sysroot for Linux built on another system.
 
 - **Against the original.** The port, set to the original's 30 steps a second, is
   run in step with the ROM on recorded runs, and the game's state is compared after
-  every step. These are the same all the way through: two of the story's
-  races (20,850 steps, and 20,027 in Linda's Castle), the lesson (7,390), the race
-  against the giant snowman (6,726), the trick game (4,856), one of the town's
-  houses (3,384), the title's demo races (3,300) and the options (2,446). The other
-  recorded runs have not been compared to their end since the last changes.
+  every step. 25 runs are the same to their last step, 282,075 steps in all: the
+  story's races and bosses, the lesson, the trick game and the other extra games,
+  the town's houses, the options and the title's demo races.
+  The five battles and one scene of the town differ in ways that change nothing in play. The
+  console leaves out a picture now and then when it is busy, so what flickers with every
+  picture is one step off after that; a few counters start from whatever was in its memory;
+  and two riders who race round the town keep their memory seven steps longer here, because the
+  original still read it after giving it back.
 - **Sound.** All 33 songs and 312 effects send the synthesizer what the original's
   player sends, and the macOS, Windows and Linux builds give the same sound.
 - **Between renderers.** Pictures drawn on Direct3D 12, Direct3D 11 and Vulkan are
   within 0.13% of Metal's.
 - **For bad memory use.** All 16 courses, all 38 cutscenes, the shops, battles and
-  saves were run in a build that checks each memory access and undefined operation.
+  saves, and the touch controls with fingers at random, were run in a build that checks
+  each memory access and undefined operation.
 
 How the port is made, and its switches for testing:
 [native/sbk2/PORT.md](native/sbk2/PORT.md).

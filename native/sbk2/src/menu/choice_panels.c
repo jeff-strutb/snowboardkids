@@ -20,6 +20,7 @@
 /* What a player is doing (RiderSelect.state). */
 enum {
     CHOOSE_GO = 0,
+    CHOOSE_GO_MOVED = 1,
     CHOOSE_ASKED = 2,
     CHOOSE_KIND = 3,
     CHOOSE_KIND_MOVED = 4,
@@ -34,6 +35,9 @@ enum {
     CHOOSE_HELP = 27,
     CHOOSE_HELP_OUT = 30
 };
+
+enum { TAP_A = 0x8000, TAP_LEFT = 0x200, TAP_RIGHT = 0x100 };
+enum { FIRST_VIEW = 12 };       /* the first player's, who alone has the touch screen */
 
 /* The board a player's window shows. */
 #define BOARD_SHOWN(scene, player) ((scene)->board[player] + (scene)->rider[player] * BOARDS_IN_KIND)
@@ -453,6 +457,7 @@ void ChoiceEntriesInit(EntryList *w) {
  */
 void ChoiceEntriesDraw(EntryList *w) {
     RiderSelect *scene;
+    const SheetPicture *picture;
     s32 i;
 
     scene = SceneMemory();
@@ -475,10 +480,15 @@ void ChoiceEntriesDraw(EntryList *w) {
             w->blink[i] = 0;
         }
         DrawAdd(w->player + 12, 0, SheetSpriteDrawLit, &w->entries[i]);
+        if (w->player == 0 && (scene->state[0] == CHOOSE_GO || scene->state[0] == CHOOSE_GO_MOVED)) {
+            picture = &w->entries[i].sheet->pictures[w->entries[i].frame];
+            TapColumn(FIRST_VIEW, w->entries[i].x, w->entries[i].y, picture->width, picture->height, i, scene->menu[0], TAP_A);
+        }
     }
     if (scene->state[w->player] == CHOOSE_ASKED) {
         TaskRunStep(ChoiceEntriesFlash);
     }
+    MachineTouchScreen(TOUCH_MENU, 0);          /* B leads back from everything here */
 }
 
 /*
@@ -643,6 +653,16 @@ static void ArrowsBlink(ArrowPairs *w, s32 player) {
 }
 
 /*
+ * WHAT IT DOES: Names the first player's two arrows and what stands between them, which A takes.
+ * Entry: the left arrow, the right one behind it. Exit: nothing.
+ */
+static void ArrowsTap(const LitSprite *arrows) {
+    TapButton(FIRST_VIEW, arrows[0].x - 24, arrows[0].y - 16, 44, 48, TAP_LEFT);
+    TapButton(FIRST_VIEW, arrows[1].x - 4, arrows[1].y - 16, 44, 48, TAP_RIGHT);
+    TapButton(FIRST_VIEW, arrows[0].x + 20, arrows[0].y - 48, arrows[1].x - arrows[0].x - 24, 96, TAP_A);
+}
+
+/*
  * @routine 800262D4 BoardArrowsDraw
  * WHAT IT DOES: Draws the arrows of the players who are choosing a kind or a board.
  * HOW: They blink in 32 steps, and stand lower for the board than for the kind. They stay lit during a move, and also when the kind holds one board only. That last mark is not set back between players, so it holds for the ones after too.
@@ -676,6 +696,9 @@ void BoardArrowsDraw(ArrowPairs *w) {
                 arrow = &w->arrows[player * 2 + side];
                 SpritePut(arrow, &arrow->x, &arrow->y, arrow->x, y);
                 DrawAdd(player + 12, 0, SheetSpriteDrawLit, arrow);
+            }
+            if (player == 0 && (scene->state[0] == CHOOSE_KIND || scene->state[0] == CHOOSE_LEFT)) {
+                ArrowsTap(w->arrows);
             }
         } else {
             ArrowsRest(w, player);
@@ -751,6 +774,9 @@ void ColorArrowsDraw(ArrowPairs *w) {
             }
             DrawAdd(player + 12, 0, SheetSpriteDrawLit, &w->arrows[player * 2]);
             DrawAdd(player + 12, 0, SheetSpriteDrawLit, &w->arrows[player * 2 + 1]);
+            if (player == 0 && scene->state[0] == CHOOSE_COLOR) {
+                ArrowsTap(w->arrows);
+            }
         } else {
             ArrowsRest(w, player);
         }

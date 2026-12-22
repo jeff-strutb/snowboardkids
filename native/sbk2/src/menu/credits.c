@@ -144,6 +144,7 @@ void CreditsRun(void) {
     Credits *w;
 
     w = SceneMemory();
+    MachineTouchScreen(TOUCH_MENU, TOUCH_NO_BACK);
     if (w->frame == LAST_FRAME) {
         SongFadeOut(4);
         ViewFade(&w->views[0], 255, 30);
@@ -178,6 +179,7 @@ void CreditsFadeOut(void) {
     s32 i;
 
     w = SceneMemory();
+    MachineTouchScreen(TOUCH_MENU, TOUCH_NO_BACK);
     if (w->frame == END_FRAME) {
         ViewRemove(&w->views[4]);
         ViewRemove(&w->views[3]);

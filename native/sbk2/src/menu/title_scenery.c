@@ -27,6 +27,8 @@ TASK_FITS(Prompt);
 
 TASK_FITS(Backdrop);                /* the scenery */
 
+enum { TAP_A = 0x8000, LINE_WIDTH = 112, LINE_HEIGHT = 16 };
+
 extern u8 pads_present;
 
 /*
@@ -125,9 +127,13 @@ void TitleLinesStart(MenuLines *lines) {
  */
 void TitleLinesDraw(MenuLines *lines) {
     TitleMenu *menu = SceneMemory();
+    LitSprite *line;
     s32 count;
     s32 i;
 
+    if (menu->page == 0) {
+        MachineTouchScreen(TOUCH_MENU, TOUCH_NO_BACK);
+    }
     if (pads_present != 0) {
         if (menu->page == 0) {
             count = menu->line_count;
@@ -140,7 +146,9 @@ void TitleLinesDraw(MenuLines *lines) {
             } else {
                 lines->line[i + menu->page * 4].bright = 0x80;
             }
-            DrawAdd(8, 1, SheetSpriteDrawFaded, &lines->line[i + menu->page * 4]);
+            line = &lines->line[i + menu->page * 4];
+            DrawAdd(8, 1, SheetSpriteDrawFaded, line);
+            TapRow(8, line->x, line->y, LINE_WIDTH, LINE_HEIGHT, i, menu->cursor, TAP_A);
         }
     }
     DrawAdd(8, 1, SheetSpriteDraw, &lines->rights[0]);

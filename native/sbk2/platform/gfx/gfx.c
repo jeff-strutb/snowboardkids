@@ -22,6 +22,7 @@
 #include "plat.h"
 #include "machine.h"
 #include "drawer.h"
+#include "sbk_touch.h"
 #include "frames.h"
 #include "screen.h"
 #include "host.h"
@@ -108,6 +109,7 @@ void sbk_gfx_init(const char *dir)
         int w, h;
         size_asked(&w, &h);
         screen_window(w, h);
+        sbk_touch_size(w, h);
     }
 }
 
@@ -383,11 +385,12 @@ static Frame *frame_at(double t, float *k)
     return g;
 }
 
+static int shown_w, shown_h;        /* the window's size at the last picture */
+
 /* The pictures' thread: one for the window, when it takes one. */
-void sbk_gfx_picture(void)
+static void picture_next(void)
 {
     static uint32_t shot_done, shown;
-    static int shown_w, shown_h;
     uint32_t newest, frame;
     int w = 0, h = 0, shot = 0, there;
     float k = 1;
@@ -447,6 +450,29 @@ void sbk_gfx_picture(void)
     picture_out(shot ? (uint32_t)shot : sbk_frame(), shot != 0, !rdr_presents());
     sbk_gfx_unlock();
 }
+
+#ifdef SBK_PHONE
+static _Atomic int s_at_picture;    /* the pictures' thread is somewhere in picture_next */
+
+void sbk_gfx_picture(void)
+{
+    s_at_picture = 1;
+    if (host_window_seen())         /* (asked after that is set: sbk_phone_rests counts on it) */
+        picture_next();
+    s_at_picture = 0;
+    if (!host_window_seen())
+        host_sleep_ms(10);
+}
+
+void sbk_phone_rests(void)
+{
+    while (s_at_picture)
+        host_sleep_ms(1);
+    shown_w = shown_h = 0;          /* a new window has nothing on it, though its size be the same */
+}
+#else
+void sbk_gfx_picture(void) { picture_next(); }
+#endif
 
 void sbk_gfx_counts(uint32_t *frames, uint32_t *pictures, uint64_t *ns, uint64_t *most)
 {

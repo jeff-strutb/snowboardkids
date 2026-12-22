@@ -17,6 +17,7 @@
 #define FALL_TO (-0x1C)
 
 enum { VIEW_SPRITES = 8 };
+enum { TAP_A = 0x8000, NUMBER_SIZE = 0x40, SIGN_WIDTH = 88, SIGN_HEIGHT = 40, LINE_WIDTH = 160, LINE_TALL = 32 };
 /* CountScene.state */
 enum { STATE_CHOOSING = 0, STATE_CHOSEN = 1, STATE_ASKED = 2, STATE_MARKED = 10 };
 /* CountNumber.step */
@@ -84,14 +85,20 @@ void CountNumberStart(CountNumber *work) {
 }
 
 /*
- * WHAT IT DOES: Draws a number's two halves.
+ * WHAT IT DOES: Draws a number's two halves, and names it as what can be tapped while the number is chosen.
  * Entry: the task. Exit: nothing.
  */
 static void CountNumberDraw(CountNumber *work) {
+    CountScene *scene;
     s32 i;
 
+    scene = SceneMemory();
     for (i = 0; i < HALVES; i++) {
         DrawAdd(VIEW_SPRITES, 0, SheetSpriteDrawScaledLit, &work->halves[i]);
+    }
+    if (scene->state == STATE_CHOOSING && work->number < scene->pads) {
+        TapColumn(VIEW_SPRITES, work->halves[0].x - NUMBER_SIZE / 2, -0xC - NUMBER_SIZE / 2, NUMBER_SIZE, NUMBER_SIZE, work->number,
+                  scene->count, TAP_A);
     }
 }
 
@@ -304,6 +311,7 @@ void CountLineDraw(Sprite *work) {
     if (scene->state == STATE_MARKED) {
         CountSignPut(work, -0x50, work->y);
         work->frame = 7;
+        TapButton(VIEW_SPRITES, work->x, work->y - 8, LINE_WIDTH, LINE_TALL, TAP_A);
     } else {
         CountSignPut(work, -0x60, work->y);
         work->frame = 6;
@@ -397,6 +405,7 @@ void CountAskedSignDraw(Sprite *work) {
     scene = SceneMemory();
     if (scene->state == STATE_ASKED) {
         DrawAdd(VIEW_SPRITES, 7, SheetSpriteDraw, work);
+        TapButton(VIEW_SPRITES, work->x, work->y, SIGN_WIDTH, SIGN_HEIGHT, TAP_A);
     }
 }
 

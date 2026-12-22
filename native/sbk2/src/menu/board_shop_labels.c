@@ -15,6 +15,7 @@
 #define FRAME_QUESTION 0xD
 
 enum { SHOP_CHOOSE = 1, SHOP_SLIDE = 2, SHOP_PICKED = 3, SHOP_ASK = 4, SHOP_OPENING = 20 };
+enum { TAP_A = 0x8000, TAP_LEFT = 0x200, TAP_RIGHT = 0x100 };
 
 extern u16 special_board_name_widths[]; /* how wide the names of the special boards are */
 extern u16 special_board_name_shifts[]; /* and how far they are moved to the left */
@@ -79,6 +80,14 @@ void BoardShopArrowsDraw(ShopArrows *a) {
         }
         for (i = 0; i < 2; i++) {
             DrawAdd(8, 0, SheetSpriteDrawLit, &a->arrows[i]);
+        }
+        if (shop->state == SHOP_CHOOSE) {       /* an arrow and the board beyond it */
+            if (shop->count >= 3 || shop->cursor != 0) {
+                TapButton(8, -112, -0x40, 64, 112, TAP_LEFT);
+            }
+            if (shop->count >= 3 || shop->cursor == 0) {
+                TapButton(8, 32, -0x40, 82, 112, TAP_RIGHT);
+            }
         }
     }
 }
@@ -267,15 +276,19 @@ void BoardShopQuestionStart(Sprite *s) {
 /*
  * @routine 80030238 BoardShopQuestionDraw
  * WHAT IT DOES: Draws the sign that asks whether to buy the board, while the shop asks.
- * HOW: Looks at the shop's state.
+ * HOW: Looks at the shop's state. It is there whatever is for sale, so it also names the board that can be tapped.
  * Entry: the task. Exit: nothing.
  */
 void BoardShopQuestionDraw(Sprite *s) {
     Shop *shop;
 
     shop = SceneMemory();
+    if (shop->state == SHOP_CHOOSE) {
+        TapButton(8, -46, -0x40, 76, 0x90, TAP_A);      /* the board in the middle and what is written about it */
+    }
     if (shop->state == SHOP_ASK) {
         DrawAdd(8, 7, SheetSpriteDraw, s);
+        TapButton(8, s->x, s->y, 88, 40, TAP_A);
     }
 }
 

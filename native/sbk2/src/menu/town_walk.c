@@ -132,6 +132,7 @@ void TownWalkUpdate(TownWalk *walk) {
     s32 step;
     s32 i;
 
+    MachineTouchScreen(TOUCH_WALK, 0);
     if (ABS(stick_x) < STICK_WALK && ABS(stick_y) < STICK_WALK) {
         limit = 15;
         motion = MOTION_RUN;

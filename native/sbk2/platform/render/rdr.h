@@ -95,6 +95,10 @@ typedef struct RdrVtx {
 /* ---- what a renderer implements ----------------------------------------- */
 int  rdr_init(void);                                   /* 1 on success */
 void rdr_window(void);      /* the host's window is open (called on the main thread) */
+#ifdef SBK_PHONE
+void rdr_window_gone(void); /* the host's window is being taken away: what was made for it is let go before this
+                               returns (rdr_window tells of the next one). No picture is being drawn */
+#endif
 int  rdr_presents(void);    /* 1: frames reach the window by themselves (rdr_frame_end);
                                0: the platform presents rdr_frame_pixels */
 /* waits until the window takes another picture (its display's rate is the rate of this) and

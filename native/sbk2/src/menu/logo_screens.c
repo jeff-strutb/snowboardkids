@@ -245,6 +245,7 @@ void LogoSceneUpdate(void) {
     s32 i;
 
     logos = SceneMemory();
+    MachineTouchScreen(TOUCH_MENU, TOUCH_NO_BACK);
     if (TickWhole()) {
         switch (logos->step) {
         case LOGO_READY:

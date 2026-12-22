@@ -438,6 +438,7 @@ s32 LiftRideCarrierGoOn(Player *p) {
         p->rider_state_part = 1;
     }
     if (TickLast() && p->rider_state_part != 0) {
+        p->rider_state_part = 0;
         p->state_wait = 6;
         p->rider_state_step++;
     }

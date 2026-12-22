@@ -14,6 +14,7 @@
 #include "packrt.h"
 #include "host.h"
 #include "plat.h"
+#include "sbk_touch.h"
 #include "../render/rdr.h"
 
 #define END_MS 2000             /* how long the game may take to come to its end */
@@ -50,6 +51,11 @@ static void window_run(void)
 {
     host_event ev;
     while (!sbk_os_finished() && !sbk_os_ending()) {
+#ifdef SBK_PHONE
+        int unsafe[4];
+        host_window_unsafe(unsafe);     /* (the phone may have been turned) */
+        sbk_touch_window(unsafe, host_window_dpi());
+#endif
         if (!host_poll_event(&ev, 10))
             continue;
         switch (ev.type) {
@@ -67,12 +73,20 @@ static void window_run(void)
             sbk_input_key(ev.vk, ev.down);
             sbk_os_unlock();
             break;
+        case HOST_EV_TOUCH:
+            sbk_os_lock();
+            sbk_touch(ev.vk, ev.down, ev.x, ev.y);
+            sbk_os_unlock();
+            break;
         }
     }
     sbk_os_end();
     sbk_os_wait(END_MS);
 }
 
+#ifdef SBK_PHONE
+#define main sbk_main           /* (a phone's system has the program's start for itself: host.h) */
+#endif
 int main(int argc, char **argv)
 {
     int i, keep;

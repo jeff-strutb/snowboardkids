@@ -7,7 +7,9 @@
  *   host/macos    a Cocoa window, keyboard and game controllers, Core Audio
  *   host/windows  a Win32 window and keyboard, WASAPI
  *   host/linux    window, keyboard and sound over SDL 3
- *   host/sdl      game controllers through SDL 3 (host/windows, host/linux)
+ *   host/ios      a UIKit view, touches, game controllers, the phone's motor, Core Audio
+ *   host/android  an activity, touches and sound; game controllers as host/sdl
+ *   host/sdl      game controllers through SDL 3 (host/windows, host/linux, host/android)
  *
  * Environment, for all of them:
  *   SBK_SAVEDIR     the save folder
@@ -62,11 +64,15 @@ enum {
     HOST_EV_NONE,
     HOST_EV_KEY,          /* vk (a Win32 virtual key), down */
     HOST_EV_FOCUS,        /* down: 1 gained, 0 lost */
-    HOST_EV_CLOSE         /* the window is to be closed, or the program to quit */
+    HOST_EV_CLOSE,        /* the window is to be closed, or the program to quit */
+    HOST_EV_TOUCH         /* a finger (host/ios, host/android): vk which one, any number that stays its
+                             own while it is down; down as below; x, y where, in the window's pixels */
 };
+enum { HOST_TOUCH_UP, HOST_TOUCH_DOWN, HOST_TOUCH_MOVED };
 typedef struct host_event {
     int type;
     int vk, down;
+    float x, y;
 } host_event;
 
 /* a window that opens at width x height points or up to twice that, and takes any size
@@ -77,7 +83,7 @@ void host_window_close(void);
 int  host_poll_event(host_event *ev, uint32_t wait_ms);
 void host_message_box(const char *text, const char *caption);
 /* what a GPU renderer draws into: the window's HWND on Windows, its CAMetalLayer on
- * macOS, its SDL_Window on Linux; NULL without a window */
+ * macOS and iOS, its SDL_Window on Linux, its ANativeWindow on Android; NULL without a window */
 void *host_window_handle(void);
 /* the window's drawing area in pixels, the layer kept to it on macOS (0 x 0 without a
  * window) */
@@ -86,6 +92,29 @@ void host_window_pixels(int *w, int *h);
 int  host_window_seen(void);
 /* a finished frame of ARGB pixels (0xAARRGGBB), top row first, for the window */
 void host_present(const uint32_t *argb, int w, int h);
+
+/* ---- phones and tablets (host/ios, host/android; the others have no touch screen, and
+ * platform/os/touch.c does without these there) ------------------------------------------ */
+/* Built with SBK_PHONE. The program's main is sbk_main there, which the host calls once its
+ * window can be opened, on the thread that is to keep the window: the one that calls
+ * host_poll_event from then on.
+ *
+ * Into the background: HOST_EV_FOCUS 0, and before the system is told that the program is
+ * ready for it, host_window_seen says 0 and sbk_phone_rests() has returned: then no picture
+ * is being drawn and none will be. Back: host_window_seen 1 and HOST_EV_FOCUS 1. A window
+ * that the system took away meanwhile and gives back is told to the renderer by
+ * rdr_window_gone() and rdr_window(). */
+#ifdef SBK_PHONE
+int  sbk_main(int argc, char **argv);   /* platform/os/main.c */
+void sbk_phone_rests(void);             /* platform/gfx/gfx.c: returns when no picture is being drawn */
+#endif
+/* how much of the window's edges, in pixels, is under a camera, a rounded corner or the
+ * system's own bars: left, top, right, bottom. The picture goes there, no button does */
+void host_window_unsafe(int edges[4]);
+/* the window's pixels to an inch, for buttons of a finger's size (0: not known) */
+float host_window_dpi(void);
+/* the phone's own motor, held until changed; 1 when it has one */
+int  host_body_rumble(int on);
 
 /* ---- sound out --------------------------------------------------------------------- */
 /* the callback fills frames of interleaved stereo float */

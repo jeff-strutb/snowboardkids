@@ -8,6 +8,39 @@ typedef struct PausePanel {
 } PausePanel;
 TASK_FITS(PausePanel);
 
+enum { TAP_START = 0x1000, TAP_WIDTH = 144, TAP_HEIGHT = 24, TWICE = 0x200 };
+
+/*
+ * WHAT IT DOES: Draws the pause window for a finger: twice as large, its lines far enough apart to tap one of them.
+ * HOW: The lines and the frame are those of the small window. A tap on a line goes there and takes it.
+ * Entry: the panel, the line under the cursor. Exit: nothing.
+ */
+static void PauseWindowShowLarge(PausePanel *panel, s32 choice) {
+    ScaledSprite *line;
+    s32 i;
+
+    MachineTouchScreen(TOUCH_MENU, TOUCH_NO_BACK);
+    for (i = 0; i < 3; i++) {
+        line = NodeAllocAny(sizeof(ScaledSprite));
+        if (line != NULL) {
+            line->x = 0;
+            line->y = (i - 1) * TAP_HEIGHT;
+            line->sheet = panel->lines[i].sheet;
+            line->frame = panel->lines[i].frame;
+            line->scale_x = TWICE;
+            line->scale_y = TWICE;
+            line->turn = 0;
+            line->bright = 0xFF;
+            line->flip = 0;
+            line->palette = choice == i ? 19 : 18;     /* (as 18 and 17 below, but counted from 1) */
+            line->alpha = 0xFF;
+            DrawAdd(VIEW_SCREEN, 6, SheetSpriteDrawScaledLit, line);
+        }
+        TapRow(VIEW_SCREEN, -TAP_WIDTH / 2, i * TAP_HEIGHT - 36, TAP_WIDTH, TAP_HEIGHT, i, choice, TAP_START);
+    }
+    WindowFrameDrawColour(panel->window, -0x40, -0x20, 8, 4, 0, 0x80, 0, 0, 0xFF, 0x80, VIEW_SCREEN, 6);
+}
+
 /*
  * @routine 8004E6F8 PauseWindowInit
  * WHAT IT DOES: Starts the pause window.
@@ -35,7 +68,7 @@ void PauseWindowInit(PausePanel *panel) {
 /*
  * @routine 8004E794 PauseWindowShow
  * WHAT IT DOES: Draws the pause window while the race is paused.
- * HOW: The line under the cursor has another palette.
+ * HOW: The line under the cursor has another palette. On a touch screen it is larger.
  * Entry: the panel. Exit: nothing.
  */
 void PauseWindowShow(PausePanel *panel) {
@@ -43,7 +76,9 @@ void PauseWindowShow(PausePanel *panel) {
     s32 i;
 
     race = SceneMemory();
-    if (race->paused == PAUSE_MENU) {
+    if (race->paused == PAUSE_MENU && MachineTouchShown()) {
+        PauseWindowShowLarge(panel, race->choice);
+    } else if (race->paused == PAUSE_MENU) {
         for (i = 0; i < 3; i++) {
             if (race->choice == i) {
                 panel->lines[i].palette = 18;

@@ -28,6 +28,7 @@ typedef struct QuestionPointer {
 TASK_FITS(QuestionPointer);
 
 enum { QUESTIONS_WITH_TITLE = 8, QUESTION_AGAIN = 10, WINDOW_TEXTS = 10 };
+enum { TAP_A = 0x8000, WAIT_WIDTH = 88, WAIT_HEIGHT = 40, ANSWER_WIDTH = 192, ANSWER_HEIGHT = 24 };
 
 extern s16 slot_arrows_x[];
 extern s16 slot_arrows_y[];
@@ -44,6 +45,38 @@ static const u16 *QuestionLine(s32 number) {
         return slot_window_texts[number];
     }
     return slot_row_texts[number - WINDOW_TEXTS - 2];
+}
+
+/* The window is up: names an answer, which the cursor goes to with up and down. */
+static void AnswerTap(const SaveSlots *scene, s32 answer) {
+    if (scene->state == SLOTS_WINDOW) {
+        TapRow(8, -ANSWER_WIDTH / 2, answer * ANSWER_HEIGHT - 20, ANSWER_WIDTH, ANSWER_HEIGHT, answer, scene->choice, TAP_A);
+    }
+}
+
+/* Whether B leads back, now or as soon as what moves has come to rest: not while it speaks of the Rumble Pak,
+ * reads or writes. */
+static s32 SlotsTakeB(const SaveSlots *scene) {
+    switch (scene->state) {
+    case SLOTS_NAME_START:
+    case SLOTS_NAME_RISE:
+    case SLOTS_NAME_WAIT:
+    case SLOTS_NAME_SHOW:
+    case SLOTS_NAME_TAKEN:
+    case SLOTS_NAME_BACK:
+    case SLOTS_NAME_AGAIN:
+    case SLOTS_LEAVE:
+    case SLOTS_WRITE:
+    case SLOTS_WRITING:
+    case SLOTS_WRITTEN:
+    case SLOTS_COPY:
+    case SLOTS_READ:
+    case SLOTS_READING:
+    case SLOTS_WINDOW_NOTE:
+    case SLOTS_NO_MEMORY:
+        return FALSE;
+    }
+    return TRUE;
 }
 
 /*
@@ -185,6 +218,10 @@ void SlotWaitPictureDraw(Sprite *picture) {
     scene = SceneMemory();
     if (scene->state == SLOTS_ASK || scene->state == SLOTS_CONFIRM || scene->state == SLOTS_GO_ON) {
         DrawAdd(8, 7, SheetSpriteDraw, picture);
+        TapButton(8, picture->x, picture->y, WAIT_WIDTH, WAIT_HEIGHT, TAP_A);
+    }
+    if (!SlotsTakeB(scene)) {
+        MachineTouchScreen(TOUCH_MENU, TOUCH_NO_BACK);
     }
 }
 
@@ -332,6 +369,7 @@ void SlotQuestionDraw(QuestionWindow *window) {
                     }
                     LettersWrite(window->letters, QuestionLine(scene->window * 3 + i), -64, i * 24 - 16, shade,
                                   0xFF, palette, 8, 7);
+                    AnswerTap(scene, i);
                 }
             } else if (scene->window == QUESTION_AGAIN) {
                 for (i = 0; i < 2; i++) {
@@ -345,6 +383,7 @@ void SlotQuestionDraw(QuestionWindow *window) {
                         shade = 0x60;
                     }
                     LettersWrite(window->letters, slot_window_answers[i], -64, i * 24 - 16, shade, 0xFF, palette, 8, 7);
+                    AnswerTap(scene, i);
                 }
             } else {
                 x = scene->tries != SLOTS_SAVE_FAILED ? -88 : -96;

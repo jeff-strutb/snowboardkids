@@ -56,6 +56,11 @@ SKIP = [
 # Files of the port whose variables are not compared
 SKIP_FILES = ('src/sound/',)
 NO_PART = 'a figure without a board or a thing in his hand, or that does not show it: the place of the part, which is not drawn, comes of nothing'
+BUSY = 'set by the drawing: the console leaves a picture out while it is busy with the last one, as with four views'
+NOT_DRAWN = 'set by the drawing, and still 0 there: ' + BUSY.split(': ')[1]
+TURNS = 'changes with every picture there and with every step here: one step off once the console has left out a picture'
+SLOW_TURNS = 'the same, with every fourth picture and step'
+PHASE = 1                   # the original's count of pictures runs so far ahead of the steps while it leaves none out
 # Fields that differ and do not matter: (pattern of the whole name, why)
 # (a pattern of 'name = the port\'s value', why)
 MASK = [
@@ -71,8 +76,16 @@ MASK = [
     (r'(PlacedCoins|TargetBoards)Run\(\d+\)\.file(->.*)? = .*', 'the port gives the list back once it has its copy'),
     (r'Town\w+\(\d+\)\.kept_face = .*', 'the original kept the state before a talk in the same place'),
     (r'CoinThiefSwoop\(\d+\)\.fresh = .*', 'a mark of the port: its picture is not drawn between the two places'),
+    (r'RoundsWonShow\(\d+\)\.amount = 0 .*', 'the original has the rider in the same place'),
     (r'CoinsWonShow\(\d+\)\.rider = .*', 'the original kept the amount in the same place'),
     (r'PaintList\w+\(\d+\)\.price\.text-> = 0 .*', 'the port writes the price when it is first shown'),
+    (r'(.*\.)?(riders\[\d\]|rider->|target->)\.?shadow_is_new = 0 .*', BUSY),
+    (r'PlacedCoinsRun\(\d+\)\.coins->(\[\d+\])?\.(seen|shown) = .*', BUSY),
+    (r'EnclosingModelHold\(\d+\)\.model\.at\.t\.[xyz] = .*', NOT_DRAWN),
+    (r'WornRocket(Carry|FallOff)\(\d+\)\.flame\.lists leads = .*', TURNS),
+    (r'WornModelCarry\(\d+\)\.body\.lists leads = .*', SLOW_TURNS),
+    (r'(.*\.)?(riders\[\d\]|rider->|target->)\.?parts\[(0|16)\]\.(light|shade)\[\d\] = .*', TURNS),
+    (r'CoinPanelShowSmall\(\d+\)\.line\.palette = 0 .*', 'the port gives a panel its colour when it is first shown'),
 ]
 MADE = 'not written yet'
 # Counters which nobody sets at the start: the original counts on from what stood in the memory, the port from 0. The two
@@ -92,6 +105,8 @@ COUNTERS = [
     (r'TumblingFlyer\w+\(\d+\)\.(pitch|turn)', 0x2000, r'TumblingFlyer\w+\(\d+\)\.body\.at\.m.*'),
     (r'SpringPost\w+\(\d+\)\.turn', 0x2000, r'SpringPost\w+\(\d+\)\.(post|top)\.at\.m.*'),
     (r'LiftGateDraw\(\d+\)\.wheel_turn', 0x2000, r'LiftGateDraw\(\d+\)\.wheel\.at\.m.*'),
+    (r'LiftFlyer\w+\(\d+\)\.beat', 0x2000, r'LiftFlyer\w+\(\d+\)\.(left|right)_wing\.at\.m.*'),
+    (r'FallingPicture\w+\(\d+\)\.step', 4, r'FallingPicture\w+\(\d+\)\.sprite\.frame'),
     (r'BobbingSpriteRun\(\d+\)\.angle', 0x2000, r'BobbingSpriteRun\(\d+\)\.sprite\.at\.y'),
 ]
 FROM = 'counted on from what stood in the memory, by the same steps, and what is made from it'
@@ -188,7 +203,7 @@ class Game:
             n = self.L.hsize(t)
             if n:
                 self.vars.append((name, va, t, self.region(name, n)))
-        for name in ('scene_pool', 'scene_list'):
+        for name in ('scene_pool', 'scene_list', 'frame_counter'):
             self.region(name, self.L.hsize(self.L.vars[name][0]))
 
     def region(self, name, size):
@@ -319,7 +334,7 @@ class Run:
         if name in self.now:
             return
         for p, why in self.mask:
-            if p.fullmatch('%s = %s' % (name, ours)) and (why != NO_PART or self.no_part(name, at)):
+            if p.fullmatch('%s = %s' % (name, ours)) and self.excused(why, name, theirs, at):
                 self.masked.setdefault(p.pattern, [0, why])[0] += 1
                 return
         for p, round_, made_from in self.counters:
@@ -338,6 +353,22 @@ class Run:
         if name not in self.differs:
             self.differs[name] = [self.n, self.box.retrace, theirs, ours, who or self.box.wrote(at), 0]
         self.differs[name][5] += 1
+
+    def excused(self, why, name, theirs, at):
+        """whether what a reason speaks of is so just now"""
+        if why == NO_PART:
+            return self.no_part(name, at)
+        if why == NOT_DRAWN:
+            return str(theirs).startswith('0 ')
+        if why == SLOW_TURNS:
+            return self.left_out() % 8 != 0
+        return why != TURNS or self.left_out() % 2 != 0
+
+    def left_out(self):
+        """how many pictures the original has left out so far"""
+        made = self.u32(self.g.names.va['frame_made'])
+        steps = self.g.regions['frame_counter'][2]
+        return int.from_bytes(self.image[steps:steps + 2], 'little') + PHASE - made
 
     def no_part(self, name, at):
         """whether the part of a figure whose place this is has no model"""

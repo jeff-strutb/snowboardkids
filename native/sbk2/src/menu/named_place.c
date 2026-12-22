@@ -37,6 +37,7 @@ void NamedPlaceWait(void) {
     NamedPlace *place;
 
     place = SceneMemory();
+    MachineTouchScreen(TOUCH_MENU, TOUCH_NO_BACK);
     if (!TickWhole()) {
         return;
     }

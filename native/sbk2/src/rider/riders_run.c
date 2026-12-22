@@ -15,6 +15,8 @@ typedef struct UseOdds {
 } UseOdds;
 
 extern const ModelLists empty_model;        /* a model with nothing in it */
+extern ModelLists shot_sign_model;          /* the signs over the boxes of shots and of items */
+extern ModelLists item_sign_model;
 extern u16 frame_counter;                   /* counts steps */
 extern s8 pads_stick_y[];                   /* each controller's stick, up */
 extern s8 pads_stick_x[];                   /* and across */
@@ -182,6 +184,39 @@ static void RiderTakeBlow(Player *p, const Race *race) {
     p->rider_flags &= ~(IN_TRICK | IN_FLIP | IN_GRAB);
 }
 
+/* What the first player has on a touch screen: the race's joystick and buttons while he rides, a tap for A once he
+ * is through the goal. The pause and the windows of a lesson are menus, and so is a demo. */
+static void RaceTouchTell(const Race *race) {
+    const Player *p;
+    s32 shows;
+
+    p = race->riders;
+    if (race->mode >= MODE_DEMO || race->paused != 0) {
+        MachineTouchScreen(TOUCH_MENU, TOUCH_NO_BACK);
+        return;
+    }
+    if (p->rider_flags & AT_GOAL) {
+        MachineTouchScreen(TOUCH_SCENE, 0);
+        return;
+    }
+    shows = 0;
+    if ((p->rider_flags & AIRBORNE) && p->rider_state == STATE_RIDE &&
+        (p->rider_state_kind == RIDE_IN_AIR || p->rider_state_kind == RIDE_JUMP)) {
+        shows |= TOUCH_IN_AIR;
+        if (!(p->rider_flags & IN_FLIP)) {
+            shows |= TOUCH_CAN_GRAB;
+        }
+    }
+    if (p->item != 0) {
+        shows |= TOUCH_HAS_ITEM;
+    }
+    if (p->weapon_shots != 0) {
+        shows |= TOUCH_HAS_SHOTS;
+    }
+    MachineTouchSigns(&shot_sign_model, &item_sign_model);
+    MachineTouchScreen(TOUCH_RACE, shows);
+}
+
 /*
  * @routine 820B0334 RidersRun
  * WHAT IT DOES: Runs all riders of the race for a tick.
@@ -203,6 +238,7 @@ void RidersRun(void *task) {
     if (TickWhole() && race->lift == LIFT_READY) {
         race->lift = LIFT_FREE;
     }
+    RaceTouchTell(race);
     if (race->paused != 0) {
         return;
     }

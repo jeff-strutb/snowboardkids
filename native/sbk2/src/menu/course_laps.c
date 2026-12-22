@@ -7,6 +7,8 @@
 #define TEXT_END 0xFFFF
 #define BLINK 32         /* steps in which the arrows fade out and in */
 
+enum { TAP_A = 0x8000, TAP_LEFT = 0x200, TAP_RIGHT = 0x100 };
+
 typedef struct LapsWindow {
     LitSprite arrows[2];
     Letters title;
@@ -100,6 +102,11 @@ void LapsWindowDraw(LapsWindow *self) {
         }
         self->digits[0] = scene->laps;
         DrawAdd(8, 1, LettersDrawLine, &self->number);
+    }
+    if (scene->state == COURSE_LAPS) {
+        TapButton(8, self->arrows[0].x - 24, self->arrows[0].y - 12, 44, 40, TAP_LEFT);
+        TapButton(8, self->arrows[1].x - 4, self->arrows[1].y - 12, 44, 40, TAP_RIGHT);
+        TapButton(8, self->arrows[0].x + 20, self->arrows[0].y - 12, 40, 40, TAP_A);
     }
 }
 

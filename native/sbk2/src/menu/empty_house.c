@@ -37,6 +37,7 @@ void EmptyHouseStart(void) {
 void EmptyHouseWait(void) {
     EmptyHouse *house = SceneMemory();
 
+    MachineTouchScreen(TOUCH_MENU, TOUCH_NO_BACK);
     if (!TickWhole()) {
         return;
     }

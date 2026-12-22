@@ -54,6 +54,45 @@ s32 MachineControlPrompt(u16 button, char *name, s32 size);
 /* the name a pad's maker gave it; 0 when none is there */
 s32 MachinePadName(s32 pad, char *name, s32 size);
 
+/* ---- the touch screen (platform/os/touch.c) ----
+ * What fingers do depends on what the game shows. A menu names what can be tapped in each tick
+ * while it draws (draw/taps.c); a tap or a swipe is then pressed on player 0's pad as a quick
+ * thumb would. A race has a joystick on the left and its own few buttons on the right. All of it holds
+ * for the picture of this tick only, and does nothing where nobody touches a screen. */
+enum {
+    TOUCH_MENU,         /* taps, swipes and a button for B; a tap is A and START where nothing is named */
+    TOUCH_SCENE,        /* a scene is played: a tap is A, the button at the top START, which ends it */
+    TOUCH_WALK,         /* the town: the joystick, a tap is A */
+    TOUCH_RACE          /* the joystick and the race's buttons */
+};
+enum {                  /* what the buttons show */
+    TOUCH_CAN_GRAB = 1, /* in the air and in no flip: JUMP and the joystick take hold of the board */
+    TOUCH_HAS_ITEM = 2,
+    TOUCH_HAS_SHOTS = 4,
+    TOUCH_IN_AIR = 16,  /* the jump button shows a hand */
+    TOUCH_NO_BACK = 8   /* a menu in which B does nothing: no button for it */
+};
+void MachineTouchScreen(s32 kind, s32 shows);
+/* the models whose pictures stand on the red and the blue button of a race */
+struct ModelLists;
+void MachineTouchSigns(const struct ModelLists *shots, const struct ModelLists *items);
+s32 MachineTouchShown(void);     /* the touch screen is what player 0 plays on: small lines are drawn larger */
+/* a place on the console's screen of 320 by 240, which a wide window goes beyond: a tap on it
+ * presses `buttons`. With a row the cursor goes there first: from `cursor`, which the next ticks
+ * tell anew, by the buttons `back` and `on`, one press at a time */
+typedef struct TapPlace {
+    s16 left;
+    s16 top;
+    s16 right;
+    s16 bottom;
+    u16 buttons;        /* pressed on the place itself, 0 for nothing */
+    s16 row;            /* -1: no row */
+    s16 cursor;
+    u16 back;           /* what takes the cursor to a lower row */
+    u16 on;             /* and to a higher one */
+} TapPlace;
+void MachineTapPlace(const TapPlace *place);
+
 /* ---- the cartridge's own memory, 512 bytes (platform/os/save.c) ----
  * It is a file in the player's folder with the bytes a cartridge holds. */
 #define MACHINE_SAVE_BYTES 0x200

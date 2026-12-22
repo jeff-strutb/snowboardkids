@@ -1,4 +1,4 @@
-/* rdr_metal.m: the renderer interface (render/rdr.h) on Metal (macOS).
+/* rdr_metal.m: the renderer interface (render/rdr.h) on Metal (macOS, iOS).
  *
  * Frames are drawn offscreen, 4 samples to a pixel, with a depth buffer, at the
  * window's resolution and shape, so that geometry and texture filtering are worked out
@@ -10,7 +10,11 @@
  *
  * Consecutive draws under the same state are one draw (rdr_batch.h), their
  * vertices written straight into the frame's buffer, one of three frames' in
- * flight: the CPU never waits for the GPU unless it is three frames ahead. */
+ * flight: the CPU never waits for the GPU unless it is three frames ahead.
+ *
+ * On iOS a frame is one pass from start to end, its depth cleared by a draw where the Mac
+ * begins another pass. The samples and their depth then never leave the GPU's own tile
+ * memory and have none elsewhere, which at a phone's resolution would be 100 MB and more. */
 #import <Metal/Metal.h>
 #import <QuartzCore/CAMetalLayer.h>
 #include <TargetConditionals.h>
@@ -109,6 +113,23 @@ static const char *k_shader =
 "fragment float4 bfs(BOut i [[stage_in]], texture2d<float> t [[texture(0)]]) {\n"
 "  constexpr sampler s(filter::linear); return t.sample(s, i.uv); }\n";
 
+#if TARGET_OS_IPHONE
+/* the whole picture at the farthest depth */
+static const char *k_shader_far =
+"#include <metal_stdlib>\n"
+"using namespace metal;\n"
+"vertex float4 far_vs(uint vid [[vertex_id]]) {\n"
+"  return float4((vid & 1) ? 3.0 : -1.0, (vid & 2) ? 3.0 : -1.0, 1.0, 1.0); }\n";
+static id<MTLRenderPipelineState> s_far;
+#if TARGET_OS_SIMULATOR
+#define TILE_MEMORY MTLStorageModePrivate             /* (it has no other) */
+#else
+#define TILE_MEMORY MTLStorageModeMemoryless
+#endif
+#else
+#define TILE_MEMORY MTLStorageModePrivate
+#endif
+
 typedef struct { simd_float4 org; simd_int4 size; simd_int4 wrap; simd_int4 cl; } TileU;
 typedef struct {
     simd_int4 cc[4];
@@ -169,6 +190,29 @@ void rdr_window(void)
     s_layer = (__bridge CAMetalLayer *)host_window_handle();
 }
 
+#if TARGET_OS_IPHONE
+/* the GPU has finished all it was given (the host asks this before the program goes into the
+ * background, where it must not use it; no picture is being drawn) */
+void rdr_metal_rests(void)
+{
+    int k;
+    s_next = nil;
+    if (!s_inflight)
+        return;
+    for (k = 0; k < NF; k++)
+        dispatch_semaphore_wait(s_inflight, DISPATCH_TIME_FOREVER);
+    for (k = 0; k < NF; k++)
+        dispatch_semaphore_signal(s_inflight);
+}
+
+void rdr_window_gone(void)
+{
+    rdr_metal_rests();
+    s_layer = nil;
+    s_color = s_ms = s_depth = nil;
+}
+#endif
+
 int rdr_init(void)
 {
     @autoreleasepool {
@@ -225,6 +269,20 @@ int rdr_init(void)
         d.fragmentFunction = [lib newFunctionWithName:@"bfs"];
         d.colorAttachments[0].pixelFormat = MTLPixelFormatBGRA8Unorm;
         s_blit = [s_dev newRenderPipelineStateWithDescriptor:d error:&err];
+#if TARGET_OS_IPHONE
+        lib = [s_dev newLibraryWithSource:[NSString stringWithUTF8String:k_shader_far] options:nil error:&err];
+        d = [MTLRenderPipelineDescriptor new];
+        d.vertexFunction = [lib newFunctionWithName:@"far_vs"];
+        d.colorAttachments[0].pixelFormat = MTLPixelFormatBGRA8Unorm;
+        d.colorAttachments[0].writeMask = MTLColorWriteMaskNone;
+        d.depthAttachmentPixelFormat = MTLPixelFormatDepth32Float;
+        d.rasterSampleCount = SAMPLES;
+        s_far = lib ? [s_dev newRenderPipelineStateWithDescriptor:d error:&err] : nil;
+        if (!s_far) {
+            NSLog(@"rdr_metal: %@", err);
+            return 0;
+        }
+#endif
         for (t = 0; t < 2; t++)
             for (w = 0; w < 2; w++)
                 for (k = 0; k < 2; k++) {
@@ -263,6 +321,9 @@ static void begin_pass(MTLLoadAction color, MTLLoadAction depth)
     p.depthAttachment.clearDepth = 1.0;
     p.depthAttachment.storeAction = MTLStoreActionDontCare;   /* (each pass clears its own) */
     s_enc = [s_cb renderCommandEncoderWithDescriptor:p];
+#if TARGET_OS_IPHONE
+    if ([s_dev supportsFamily:MTLGPUFamilyApple4])    /* (the simulator and the oldest iPads have none) */
+#endif
     [s_enc setDepthClipMode:MTLDepthClipModeClamp];   /* the drawer has clipped already */
     [s_enc setViewport:(MTLViewport){ 0, 0, s_tw, s_th, 0, 1 }];
     s_bound.mode = -1;                                /* a new encoder: nothing bound */
@@ -319,13 +380,16 @@ void rdr_frame_begin(float fb_w, float fb_h, int tw, int th)
             td.textureType = MTLTextureType2DMultisample;
             td.sampleCount = SAMPLES;
             td.usage = MTLTextureUsageRenderTarget;
+#if TARGET_OS_IPHONE
+            td.storageMode = TILE_MEMORY;
+#endif
             s_ms = [s_dev newTextureWithDescriptor:td];
             td = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatDepth32Float width:tw
                                                                    height:th mipmapped:NO];
             td.textureType = MTLTextureType2DMultisample;
             td.sampleCount = SAMPLES;
             td.usage = MTLTextureUsageRenderTarget;
-            td.storageMode = MTLStorageModePrivate;
+            td.storageMode = TILE_MEMORY;
             s_depth = [s_dev newTextureWithDescriptor:td];
             s_tw = tw;
             s_th = th;
@@ -522,8 +586,18 @@ void rdr_clear_depth(void)
     if (!s_enc)
         return;
     flush();
+#if TARGET_OS_IPHONE
+    [s_enc setRenderPipelineState:s_far];
+    [s_enc setDepthStencilState:s_ds[0][1][0]];
+    [s_enc setScissorRect:(MTLScissorRect){ 0, 0, (NSUInteger)s_tw, (NSUInteger)s_th }];
+    [s_enc drawPrimitives:MTLPrimitiveTypeTriangle vertexStart:0 vertexCount:3];
+    s_bound.mode = -1;                                /* these are bound anew */
+    s_bound.sc[0] = -1;
+    memset(s_bound.tex, -1, sizeof s_bound.tex);
+#else
     end_pass(0);
     begin_pass(MTLLoadActionLoad, MTLLoadActionClear);
+#endif
 }
 
 void rdr_frame_end(void)

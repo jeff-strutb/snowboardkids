@@ -21,7 +21,9 @@ enum { MODEL_RIDER = 0, MODEL_SHAPE = 1, MODEL_ABSENT = 2 };
 /* CharacterModel.motion */
 enum { MOTION_STAND = 0, MOTION_CHOSEN = 1, MOTION_STAYS = 2, MOTION_BACK = 3, MOTION_SHAPE = 0x90 };
 enum { VIEW_BACK = 9, VIEW_SPRITES = 8 };
-enum { BUTTON_UP = 0x800, BUTTON_DOWN = 0x400, BUTTON_LEFT = 0x200, BUTTON_RIGHT = 0x100 };
+enum { BUTTON_UP = 0x800, BUTTON_DOWN = 0x400, BUTTON_LEFT = 0x200, BUTTON_RIGHT = 0x100, BUTTON_A = 0x8000 };
+enum { PLACES = CHOICE_RIDERS, FIRST_BELOW = 4 };       /* 0 to 3 stand above, 4 to 8 below */
+enum { TAP_WIDTH = 40, ABOVE_HEIGHT = 92, BELOW_HEIGHT = 102 };
 
 typedef struct Spot {
     s16 x;
@@ -375,6 +377,46 @@ void CharacterModelEnd(CharacterModel *work) {
 }
 
 /*
+ * WHAT IT DOES: Names the riders the first player can tap.
+ * HOW: A rider and the place of his mark, which is over the upper row and under the lower one. The cursor goes by up and
+ *   down to the other row first and then along it, so each rider's next step is found anew in every tick.
+ * Entry: the scene. Exit: nothing.
+ */
+static void CharacterTaps(const RiderChoice *scene) {
+    TapPlace place;
+    s32 middle_x;
+    s32 middle_y;
+    s32 at;
+    s32 i;
+
+    at = scene->at[0];
+    ViewMiddle(VIEW_SPRITES, &middle_x, &middle_y);
+    for (i = 0; i < PLACES; i++) {
+        if (scene->open[i] == LOCKED) {
+            continue;
+        }
+        place.left = middle_x + character_mark_places[i].x - 4;
+        place.right = place.left + TAP_WIDTH;
+        place.top = middle_y + character_mark_places[i].y;
+        place.bottom = place.top + ABOVE_HEIGHT;
+        if (i >= FIRST_BELOW) {
+            place.bottom = place.top + 0x20;
+            place.top = place.bottom - BELOW_HEIGHT;
+        }
+        place.buttons = BUTTON_A;
+        place.row = i;
+        place.cursor = at == i ? i : -1;
+        place.back = 0;
+        if ((at < FIRST_BELOW) != (i < FIRST_BELOW)) {
+            place.on = at < FIRST_BELOW ? BUTTON_DOWN : BUTTON_UP;
+        } else {
+            place.on = i < at ? BUTTON_LEFT : BUTTON_RIGHT;
+        }
+        MachineTapPlace(&place);
+    }
+}
+
+/*
  * @routine 830B0980 CharacterMarksStart
  * WHAT IT DOES: Makes the players' marks.
  * HOW: Loads their pictures and puts each at the rider its player points at. It is seen from the next step on, so this is done in the last tick of one.
@@ -440,6 +482,11 @@ void CharacterMarksUpdate(PlayerMarks *work) {
             work->sprites[i].bright = ALPHA_FULL;
         }
         DrawAdd(VIEW_SPRITES, 0, SheetSpriteDrawLit, &work->sprites[i]);
+    }
+    if (scene->state[0] == PLAYER_CHOOSING) {
+        CharacterTaps(scene);
+    } else {
+        MachineTouchScreen(TOUCH_MENU, 0);      /* nothing to tap while the others choose, but a way back */
     }
 }
 
@@ -578,6 +625,7 @@ void CharacterReadySignDraw(Sprite *work) {
     scene = SceneMemory();
     if (scene->state[0] == PLAYER_READY) {
         DrawAdd(VIEW_SPRITES, 0, SheetSpriteDraw, work);
+        TapButton(VIEW_SPRITES, work->x, work->y, 88, 40, BUTTON_A);
     } else {
         TaskEnd();
     }
@@ -623,6 +671,7 @@ void CharacterAskedSignDraw(Sprite *work) {
     scene = SceneMemory();
     if (scene->state[0] == PLAYER_ASKED) {
         DrawAdd(VIEW_SPRITES, 0, SheetSpriteDraw, work);
+        TapButton(VIEW_SPRITES, work->x, work->y - 8, 152, 32, BUTTON_A);
     } else {
         TaskEnd();
     }

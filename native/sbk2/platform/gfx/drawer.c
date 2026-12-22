@@ -29,6 +29,7 @@
 #include "sbk2.h"
 #include "plat.h"
 #include "drawer.h"
+#include "sbk_touch.h"
 #include "frames.h"
 #include "screen.h"
 #include "../render/rdr.h"
@@ -1723,6 +1724,7 @@ void sbk_draw_frame(const Frame *f, const Frame *older, float k, int w, int h)
                 s_seen[0], s_seen[1], s_seen[2], s_seen[3]);
     rdr_frame_begin(across, down, w, h);
     run(f->list);
+    sbk_touch_draw(w, h, across, down);
     rdr_frame_end();
     textures_trim();
 }

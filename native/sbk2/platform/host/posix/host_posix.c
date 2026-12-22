@@ -1,4 +1,4 @@
-/* host_posix.c: time, threads and files for POSIX systems (macOS, Linux). */
+/* host_posix.c: time, threads and files for POSIX systems (macOS, iOS, Linux, Android). */
 #define _GNU_SOURCE
 #include <errno.h>
 #include <pthread.h>
@@ -6,6 +6,9 @@
 #include <stdlib.h>
 #include <sys/stat.h>
 #include <time.h>
+#ifdef __ANDROID__
+#include <sys/resource.h>
+#endif
 
 #include "host.h"
 
@@ -84,6 +87,8 @@ void host_thread_interactive(void)
 {
 #ifdef __APPLE__
     pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0);
+#elif defined(__ANDROID__)
+    setpriority(PRIO_PROCESS, 0, -8);       /* (0 is the calling thread; as the system's own that draw) */
 #endif
 }
 

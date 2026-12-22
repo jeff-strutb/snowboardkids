@@ -5,9 +5,12 @@
 #   HOST=macos RENDER=metal native/sbk2/link.sh      build/native/sbk2/macos-metal/snowboardkids2
 #   HOST=windows RENDER=d3d native/sbk2/link.sh      .../windows-d3d/snowboardkids2.exe
 #   HOST=linux RENDER=vulkan native/sbk2/link.sh     .../linux-vulkan/snowboardkids2
+#   HOST=ios RENDER=metal native/sbk2/link.sh        .../ios-metal/snowboardkids2 (package_ios.sh makes the app)
+#   HOST=android RENDER=vulkan native/sbk2/link.sh   .../android-vulkan/libsnowboardkids2.so (package_android.sh
+#                                                    makes the app)
 #
-#   env: HOST     null (default: no window, no sound) | macos | linux | windows
-#        RENDER   null (default) | metal (macos, null) | vulkan (linux) | d3d (windows: Direct3D 12,
+#   env: HOST     null (default: no window, no sound) | macos | linux | windows | ios | android
+#        RENDER   null (default) | metal (macos, ios, null) | vulkan (linux, android) | d3d (windows: Direct3D 12,
 #                 else 11)
 #        OUT      the build's folder (default build/native/sbk2/HOST-RENDER)
 #        SBK_ROM  your ROM of Snowboard Kids 2 (USA) (default references/Snowboard Kids 2 (USA).z64)
@@ -16,6 +19,11 @@
 #        SBK_TOOLCHAINS  where linux/ (sysroot, SDL 3) and windows/ (SDL 3) are (default Boss
 #                 Rally's tools/toolchains, beside this repository). Without a Wayland driver
 #                 in that Linux SDL, one is built from its source, once (tools/linux_sdl.sh)
+#        IOS_SDK  iphoneos (default) | iphonesimulator, for HOST=ios (tools/ioscc.sh); give each its OUT
+#        ANDROID_HOME, ANDROID_NDK_HOME  the SDK and NDK, for HOST=android (tools/androidcc.sh); its SDL 3
+#                 is built once from the source in SBK_TOOLCHAINS' linux/ (tools/android_sdl.sh)
+#        NULLOUT  where the build for this machine is that makes the pack for another system
+#                 (default build/native/sbk2/null-null)
 #        CC, JOBS, GFLAG, PYTHON  as build.sh
 #
 # The data (the pack, platform/os/pack.c) is made by the game itself: it is linked, run with
@@ -44,6 +52,8 @@ case "$THIS" in MINGW*|MSYS*|CYGWIN*) THIS=Windows;; esac
 if [ -z "$CC" ]; then
   case "$HOST-$THIS" in
     windows-*) CC=$S/tools/wincc.sh;;
+    ios-*) CC=$S/tools/ioscc.sh;;
+    android-*) CC=$S/tools/androidcc.sh;;
     linux-Linux) CC=clang;;
     linux-*) CC=$S/tools/linuxcc.sh;;
     *) CC=clang;;
@@ -54,16 +64,19 @@ SBK_TARGET=$("$CC" -dumpmachine)
 export SBK_TARGET
 case "$SBK_TARGET" in
   *mingw*|*windows*) TOS=Windows; EXE=.exe;;
+  *linux-android*) TOS=Android; EXE=.so;; # (its kernel is Linux's; nothing of it runs here)
   *linux*) TOS=Linux; EXE=;;
+  *apple-ios*) TOS=iOS; EXE=;;            # (a phone, or the simulator of one: neither runs its programs here)
   *apple*|*darwin*) TOS=Darwin; EXE=;;
   *) echo "link: $SBK_TARGET is no system the game is built for" >&2; exit 2;;
 esac
 case "$HOST-$TOS" in
-  null-*|macos-Darwin|linux-Linux|windows-Windows) ;;
+  null-*|macos-Darwin|linux-Linux|windows-Windows|ios-iOS|android-Android) ;;
   *) echo "link: HOST=$HOST cannot be built by $CC ($SBK_TARGET)" >&2; exit 2;;
 esac
 case "$RENDER-$HOST" in
-  null-*|metal-macos|vulkan-linux|d3d-windows) ;;
+  null-ios) echo "link: HOST=ios is built with RENDER=metal" >&2; exit 2;;
+  null-*|metal-macos|metal-ios|vulkan-linux|vulkan-android|d3d-windows) ;;
   metal-null) [ $TOS = Darwin ] || { echo "link: RENDER=metal is macOS's" >&2; exit 2; };;
   *) echo "link: no RENDER=$RENDER with HOST=$HOST" >&2; exit 2;;
 esac
@@ -85,13 +98,18 @@ LD=$CC
 case $TOS in
   Windows) OSSRC=$P/host/win32/host_win32.c; LD=${LD_WINDOWS:-x86_64-w64-mingw32-gcc}; OSLIBS="-static -lws2_32";;
   Linux)   OSSRC=$P/host/posix/host_posix.c; OSLIBS="-static-libgcc -lpthread -ldl -lm -lrt";;
-  Darwin)  OSSRC=$P/host/posix/host_posix.c; OSLIBS=;;
+  Android) OSSRC=$P/host/posix/host_posix.c
+           OSLIBS="-shared -Wl,-soname,libsnowboardkids2.so -Wl,-z,max-page-size=16384 -Wl,--no-undefined -Wl,--gc-sections
+                   -Wl,--version-script=$P/host/android/exports.map -nostdlib++ -landroid -llog -lOpenSLES -ldl -lm";;
+  Darwin|iOS) OSSRC=$P/host/posix/host_posix.c; OSLIBS=;;
 esac
 MAC="-framework Foundation -framework Metal -framework QuartzCore"
 case $HOST in
   null)  OSSRC="$OSSRC $P/host/null/*.c"; [ $RENDER = metal ] && LIBS=$MAC;;
   macos) OSSRC="$OSSRC $P/host/macos/*.m"
          LIBS="$MAC -framework Cocoa -framework AudioToolbox -framework CoreAudio -framework GameController -framework CoreHaptics -framework AVFoundation";;
+  ios)   OSSRC="$OSSRC $P/host/ios/*.m"
+         LIBS="$MAC -framework UIKit -framework CoreGraphics -framework AudioToolbox -framework AVFAudio -framework GameController -framework CoreHaptics";;
   linux) OSSRC="$OSSRC $P/host/linux/*.c $P/host/sdl/*.c"
          [ $RENDER = vulkan ] && OSINC="$OSINC -DHOST_LINUX_VULKAN"
          SDL=$TL/sdl3
@@ -105,6 +123,10 @@ case $HOST in
          else
            echo "link: no SDL 3 at $TL/sdl3 (SBK_TOOLCHAINS; its linux/setup.sh makes it)" >&2; exit 2
          fi;;
+  android) OSSRC="$OSSRC $P/host/android/*.c $P/host/sdl/*.c"
+         $S/tools/android_sdl.sh
+         SDL=build/native/sbk2/android-sdl3
+         OSINC="$OSINC -I$P/host/sdl -I$SDL/include"; LIBS="$SDL/lib/libSDL3.a -lc++_static -lc++abi";;
   windows) OSSRC="$OSSRC $P/host/windows/*.c $P/host/sdl/*.c"
          [ -f "$TW/sdl3/lib/libSDL3.a" ] || { echo "link: no SDL 3 at $TW/sdl3 (SBK_TOOLCHAINS; its windows/setup.sh makes it)" >&2; exit 2; }
          OSINC="$OSINC -I$P/host/sdl -I$TW/sdl3/include"
@@ -115,19 +137,21 @@ RSRC=
 case $RENDER in
   null)   RSRC="$P/render/null/*.c";;
   metal)  RSRC="$P/render/metal/*.m";;
-  vulkan) RSRC="$P/render/vulkan/*.c";;     # (libvulkan.so.1 is looked for when it runs)
+  vulkan) RSRC="$P/render/vulkan/*.c";;     # (its library is looked for when it runs)
   d3d)    RSRC="$P/render/d3d/*.c"; LIBS="$LIBS -ld3d11 -ldxgi -luuid";;    # (d3d12.dll is loaded at start-up)
 esac
+PHONE=                                  # (host.h: the phones' part)
+case $HOST in ios|android) PHONE=-DSBK_PHONE;; esac
 # what is compiled with which of the game's headers in sight: the system's side with none
 line() { printf '%s' "$1"; shift; for f in "$@"; do printf '\t%s' "$f"; done; printf '\n'; }
 {
   for f in $P/os/*.c $P/gfx/*.c $P/audio/*.c $P/render/*.c; do
-    [ -f "$f" ] && line "$f" -I$P/host -I$P/render -I$P/gfx -I$P/audio -Wno-error=format
+    [ -f "$f" ] && line "$f" -I$P/host -I$P/render -I$P/gfx -I$P/audio -Wno-error=format $PHONE
   done
   for f in $OSSRC $RSRC; do
     X=; case "$f" in *.m) X=-fobjc-arc;; esac
     case "$f" in $P/host/macos/*) X=;; esac       # (the window's side counts its references itself)
-    [ -f "$f" ] && line "$f" $OSINC -Wno-error=format $X
+    [ -f "$f" ] && line "$f" $OSINC -Wno-error=format $X $PHONE
   done
 } > "$OUT/platform.txt"
 python3 $S/tools/compile.py "$OUT/plat" < "$OUT/platform.txt"
@@ -138,6 +162,7 @@ if [ $TOS = Windows ]; then             # its name, version and manifest
   OBJS="$OBJS $OUT/plat/game.res.o"
 fi
 GAME=$OUT/snowboardkids2$EXE
+[ $TOS != Android ] || GAME=$OUT/libsnowboardkids2.so   # (an activity loads it)
 PACK=$OUT/sbkdata.bin
 
 # ---- the data
@@ -147,7 +172,7 @@ if [ -n "$RUNS" ]; then
   rm -f "$PACK"
   SBK_ROMDATA="$(pwd)/$OUT/assets/romdata.bin" "$OUT/convert$EXE" --convert "$PACK"
 else
-  N=build/native/sbk2/null-null
+  N=${NULLOUT:-build/native/sbk2/null-null}
   echo "link: the data for $SBK_TARGET is made by this machine's build, $N"
   env -u SBK_TARGET CC="${NATIVE_CC:-clang}" HOST=null RENDER=null OUT=$N ROMDATA=file LDFLAGS_SBK= $S/link.sh
   if ! cmp -s "$N/gen/layout.hash" "$OUT/gen/layout.hash"; then

@@ -192,10 +192,13 @@ void CourseSelectUpdate(void) {
     s32 i;
     u8 old;
 
+    scene = SceneMemory();
+    if (scene->state == COURSE_LOOK || scene->state == COURSE_PAGE) {
+        MachineTouchScreen(TOUCH_MENU, 0);      /* nothing to tap, but a way back */
+    }
     if (!TickWhole()) {
         return;
     }
-    scene = SceneMemory();
     switch (scene->state) {
     case COURSE_CHOOSE:
         old = scene->cursor;

@@ -131,6 +131,7 @@ void CutsceneNextPart(void) {
     Cutscene *w;
 
     w = SceneMemory();
+    MachineTouchScreen(TOUCH_SCENE, 0);
     if (w->part >= CutsceneScriptCount(cutscene_course, cutscene_scene) || w->skipped) {
         if (cutscene_course == 11 && cutscene_scene == 1) {
             ViewFade(&w->over, 0, 0);
@@ -181,6 +182,7 @@ void CutscenePlayPart(void) {
     Cutscene *w;
 
     w = SceneMemory();
+    MachineTouchScreen(w->skipped ? TOUCH_MENU : TOUCH_SCENE, w->skipped ? TOUCH_NO_BACK : 0);
     if (!TickWhole() && w->step != STEP_PLAY && w->step != STEP_SKIP && w->step != STEP_FADE) {
         return;
     }
@@ -289,6 +291,7 @@ void CutsceneWaitAnswer(void) {
     Cutscene *w;
 
     w = SceneMemory();
+    MachineTouchScreen(TOUCH_MENU, TOUCH_NO_BACK);
     if (w->answer.ended != 0) {
         ViewRemove(&w->behind);
         ViewRemove(&w->over);

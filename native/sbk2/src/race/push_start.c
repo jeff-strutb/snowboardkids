@@ -13,7 +13,7 @@ typedef struct PushStart {
 } PushStart;
 TASK_FITS(PushStart);
 
-enum { WORDS_X = -0x68, PLAIN_X = -0x44 };
+enum { WORDS_X = -0x68, PLAIN_X = -0x44, TOUCH_X = -0x30 };
 
 extern u16 push_start_letters[]; /* the words, in the numbers of the sheet's letters */
 extern u8 pads_present;    /* bit 0: the plain letters are wanted */
@@ -42,13 +42,17 @@ void PushStartInit(PushStart *words) {
 
 /*
  * @routine 80040E00 PushStartShowPlain
- * WHAT IT DOES: Shows PUSH START BUTTON in the plain letters.
+ * WHAT IT DOES: Shows PUSH START BUTTON in the plain letters, or TAP TO START when the game is played by touch.
  * HOW: On for eight steps, off for eight.
  * Entry: its work. Exit: nothing.
  */
 void PushStartShowPlain(PushStart *words) {
     if (frame_counter & 8) {
-        SmallLettersShow(PLAIN_X, words->y, 0, "PUSH START BUTTON", words->view, words->layer);
+        if (MachineTouchShown()) {
+            SmallLettersShow(TOUCH_X, words->y, 0, "TAP TO START", words->view, words->layer);
+        } else {
+            SmallLettersShow(PLAIN_X, words->y, 0, "PUSH START BUTTON", words->view, words->layer);
+        }
     }
 }
 
