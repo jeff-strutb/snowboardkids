@@ -66,6 +66,10 @@ made: [builder/README.md](builder/README.md).
 
 ## The native game: Snowboard Kids Remastered
 
+https://github.com/user-attachments/assets/218d2b92-5acf-47ce-83fc-63e6c759fe5a
+
+https://github.com/user-attachments/assets/fccc1d07-516e-4bce-9486-afdb62926a28
+
 [`native/sbk1`](native/sbk1/PORT.md) is the whole first game as a native 64-bit
 program: every course, the skill games, time attack, the board shop, the
 lessons, one to four players, saves and sound, in C ported by hand from the
