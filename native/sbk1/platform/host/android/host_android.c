@@ -14,6 +14,7 @@
  * intent that starts it, parted by |: am start ... --es args "--script|FILE" --es env "A=1|B=2" */
 #define _GNU_SOURCE
 #include <aaudio/AAudio.h>
+#include <android/asset_manager.h>
 #include <android/configuration.h>
 #include <android/input.h>
 #include <android/keycodes.h>
@@ -36,6 +37,7 @@
 
 #include "host.h"
 #include "host_android.h"
+#include "../../os/packrt.h"
 
 #define TAG "snowboardkids"
 #define STACK (16u << 20)
@@ -891,6 +893,25 @@ const char *host_resource_dir(void)
 {
     const char *e = getenv("SBK_RESDIR");
     return e ? e : s_dir;
+}
+
+uint8_t *host_asset_read(const char *name, size_t *n)
+{
+    AAsset *a = AAssetManager_open(s_act->assetManager, name, AASSET_MODE_STREAMING);
+    off64_t len = a ? AAsset_getLength64(a) : 0;
+    uint8_t *p = len > 0 ? (uint8_t *)malloc((size_t)len) : NULL;
+    size_t got = 0;
+    int k;
+    while (p && got < (size_t)len && (k = AAsset_read(a, p + got, (size_t)len - got)) > 0)
+        got += (size_t)k;
+    if (a)
+        AAsset_close(a);
+    if (p && got != (size_t)len) {
+        free(p);
+        p = NULL;
+    }
+    *n = got;
+    return p;
 }
 
 /* what the program says on stderr and stdout is in the system's log */

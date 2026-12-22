@@ -7,7 +7,7 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.hardware.gamepad" android:required="false" />
     <application
-        android:label="Snowboard Kids"
+        android:label="SBK"
         android:icon="@mipmap/icon"
         android:hasCode="false"
         android:appCategory="game"

@@ -103,7 +103,7 @@ package() {
 <plist version="1.0">
 <dict>
     <key>CFBundleName</key><string>$NAME</string>
-    <key>CFBundleDisplayName</key><string>$NAME</string>
+    <key>CFBundleDisplayName</key><string>SBK 2</string>
     <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
     <key>CFBundleExecutable</key><string>snowboardkids2</string>
     <key>CFBundlePackageType</key><string>APPL</string>

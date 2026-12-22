@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Snowboard Kids 2</string>
+    <string name="app_name">SBK 2</string>
     <color name="icon_sky">#3D7BC8</color>
     <!-- black until the first picture, and nothing of the system's round it -->
     <style name="Game" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">

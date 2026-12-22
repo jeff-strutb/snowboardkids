@@ -790,7 +790,11 @@ int sbk_pack_load(void)
         snprintf(path, sizeof path, "%s/%s", host_resource_dir(), SBK_PACK_NAME);
 #endif
     if (path[0]) {
-        if (!(own = read_all(path, &n))) {
+#ifdef __ANDROID__
+        if (!e)
+            own = host_asset_read(SBK_PACK_NAME, &n);
+#endif
+        if (!own && !(own = read_all(path, &n))) {
             fprintf(stderr, "snowboardkids2: no game data at %s\n", path);
             return 0;
         }

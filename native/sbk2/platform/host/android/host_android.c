@@ -33,6 +33,7 @@
 
 #include "host.h"
 #include "sdl_pads.h"
+#include "../../os/packrt.h"
 #include "../../render/rdr.h"
 
 #define APP_NAME "Snowboard Kids 2"
@@ -177,6 +178,22 @@ const char *host_resource_dir(void)
 {
     const char *e = getenv("SBK_RESDIR");
     return e ? e : s_files;
+}
+
+/* (SDL looks for a name without a folder among the package's assets) */
+uint8_t *host_asset_read(const char *name, size_t *n)
+{
+    SDL_IOStream *f = SDL_IOFromFile(name, "rb");
+    Sint64 len = f ? SDL_GetIOSize(f) : 0;
+    uint8_t *p = len > 0 ? (uint8_t *)malloc((size_t)len) : NULL;
+    *n = p ? SDL_ReadIO(f, p, (size_t)len) : 0;
+    if (f)
+        SDL_CloseIO(f);
+    if (p && *n != (size_t)len) {
+        free(p);
+        p = NULL;
+    }
+    return p;
 }
 
 void host_init(int argc, char **argv)

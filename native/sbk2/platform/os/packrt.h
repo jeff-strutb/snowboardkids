@@ -5,7 +5,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define SBK_PACK_NAME "sbkdata.bin"         /* beside the game (host_resource_dir), when it is not inside it */
+#define SBK_PACK_NAME "sbkdata.bin"         /* beside the game (host_resource_dir; Android: in its package's
+                                             * assets), when it is not inside it */
 #define SBK_PACK_ENV  "SBK_DATA"            /* names another file */
 
 /* snowboardkids2 --convert OUT (OUT a file, or a folder the pack is made in), and its
@@ -17,6 +18,11 @@ int sbk_pack_load(void);
 /* play: the overlays' variables as the pack has them, kept for OverlayEnter (os/overlays.c);
  * 0: no memory for them */
 int sbk_overlays_keep(void);
+
+#ifdef __ANDROID__
+/* play: a file of the package's assets, in malloc's memory (host/android); NULL: there is none */
+uint8_t *host_asset_read(const char *name, size_t *n);
+#endif
 
 /* convert: the cartridge's data (os/romdata.c); 1 when it is there */
 int sbk_romdata_load(void);

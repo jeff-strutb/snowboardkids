@@ -32,7 +32,7 @@ targets:
     info:
       path: Info.plist
       properties:
-        CFBundleDisplayName: "Snowboard Kids"
+        CFBundleDisplayName: "SBK"
         CFBundleShortVersionString: "${SBK_VERSION}"
         CFBundleVersion: "${SBK_VERSION}"
         LSApplicationCategoryType: public.app-category.racing-games

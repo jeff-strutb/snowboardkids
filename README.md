@@ -48,6 +48,22 @@ The native game, **Snowboard Kids Remastered**, is made from that C and runs on
 macOS, Windows and Linux with no emulation
 ([below](#the-native-game-snowboard-kids-remastered)).
 
+## Play them: Snowboard Kids Builder
+
+[Snowboard Kids Builder](https://github.com/jeff-strutb/snowboardkids/releases) makes either native
+game for your devices from your own cartridge ROM. It is an app of a few clicks: choose the game,
+what to build it for, and your ROM.
+
+| The Builder on | builds for |
+|---|---|
+| macOS | the Mac, the iPhone and iPad, Android |
+| Windows | Windows, Android |
+| Linux | Linux, Android |
+
+There is no game data in it: the ROM is yours, it is checked by its MD5, and the finished game does
+not need it any more. What each system needs, how a phone's build is signed, and how the Builder is
+made: [builder/README.md](builder/README.md).
+
 ## The native game: Snowboard Kids Remastered
 
 [`native/sbk1`](native/sbk1/PORT.md) is the whole first game as a native 64-bit
@@ -108,11 +124,10 @@ in recorded runs, which step 30 times a second as the original does.*
   and Windows 10 have not been tried.
 - **At 60 ticks a few movements are not quite the original's:** springs throw a
   rider about 3% less high, and flights off an edge are about 7% longer.
-- **There is no builder or download yet:** the game is built from source.
 
 ### Building it from source
 
-The build takes the game's data from your own ROM of Snowboard Kids (USA) and puts
+[Snowboard Kids Builder](#play-them-snowboard-kids-builder) does this without any tools. From source, the build takes the game's data from your own ROM of Snowboard Kids (USA) and puts
 it inside the program. The ROM is not needed after that, and none of its data is
 ever committed.
 
@@ -310,11 +325,10 @@ original does.*
 - **Known faults:** upright seams show in the night sky of Crazy Jungle. In very
   wide windows some scenery ends in view, such as one side of the room in Wendy's
   House and the ground of the town.
-- **There is no builder or download yet:** the game is built from source.
 
 ### Building it from source
 
-The build takes the game's data from your own ROM of Snowboard Kids 2 (USA) and
+[Snowboard Kids Builder](#play-them-snowboard-kids-builder) does this without any tools. From source, the build takes the game's data from your own ROM of Snowboard Kids 2 (USA) and
 puts it inside the program. The ROM is not needed after that, and none of its data
 is ever committed.
 
