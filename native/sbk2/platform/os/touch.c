@@ -10,8 +10,8 @@
  * Races: the left thumb has a joystick, which begins wherever the thumb lands on its side and
  * goes along when the thumb leaves its ring. The right one has a green button with an arrow up
  * below: held to crouch and gather strength, let go to jump. In the air the arrow is a hand. Above it are a red button that shoots
- * and a blue one that uses the item. Each shows the sign that hangs over the boxes the thing comes
- * from, and is dim while the rider has none. Tricks are the joystick's:
+ * and a blue one that uses the item. They are signs with what the rider has on them, empty and dim
+ * while he has none. Tricks are the joystick's:
  * held over while JUMP is let go it is a flip or a spin, the game's own rule; and with JUMP pressed
  * again in the air it takes hold of the board, which the pad has the C buttons for. The pause and the look back are at the top. The town
  * has the joystick too, and a tap there is A.
@@ -29,7 +29,7 @@
 #include "host.h"
 #include "plat.h"
 #include "sbk_touch.h"
-#include "sbk_image.h"
+#include "touch_art.h"
 #include "../gfx/screen.h"
 #include "../render/rdr.h"
 
@@ -91,7 +91,7 @@ static struct {
     int steps, gone;
     TapPlace place;
 } s_play = { 0, 0, -1, 0, 0, { 0, 0, 0, 0, 0, 0, 0, 0, 0 } };
-static const ModelLists *s_signs[2];    /* what the red and the blue button show */
+static struct { int weapon, item, count; } s_holds;     /* what the red and the blue button show */
 #ifdef SBK_PHONE
 static int s_shown = 1;                 /* the screen is what is played on */
 #else
@@ -391,11 +391,12 @@ int sbk_touch_shown(void) { return s_shown; }
 /* ---- what the game tells and reads (its thread) --------------------------------------- */
 s32 MachineTouchShown(void) { return s_shown; }
 
-void MachineTouchSigns(const ModelLists *shots, const ModelLists *items)
+void MachineTouchHolds(s32 weapon, s32 item, s32 count)
 {
     sbk_os_lock();
-    s_signs[0] = shots;
-    s_signs[1] = items;
+    s_holds.weapon = weapon;
+    s_holds.item = item;
+    s_holds.count = count;
     sbk_os_unlock();
 }
 
@@ -528,26 +529,9 @@ void sbk_touch_window(const int unsafe[4], float dpi)
 }
 
 /* ---- the drawing (the pictures' thread) ------------------------------------------------ */
-#define ROUND 40                        /* corners of a circle */
-#define TRIANGLES 512
-#define DARK 0x101418
+#define HELD 1.08f                      /* a button under a finger is so much larger */
 
-static RdrVtx s_v[TRIANGLES * 3];
-static int s_n;
 static float s_dx, s_dy;                /* the picture's dots to a pixel */
-
-static void corner(float x, float y, uint32_t rgb, float a)
-{
-    RdrVtx *v = &s_v[s_n++];
-    memset(v, 0, sizeof *v);
-    v->x = x * s_dx;
-    v->y = y * s_dy;
-    v->w = 1;
-    v->r = (float)(rgb >> 16 & 255) / 255;
-    v->g = (float)(rgb >> 8 & 255) / 255;
-    v->b = (float)(rgb & 255) / 255;
-    v->a = a;
-}
 
 /* the corners' own colour and alpha over the picture: (0 - 0) * 0 + shade */
 static void state_plain(RdrState *st)
@@ -566,280 +550,51 @@ static void state_plain(RdrState *st)
     st->scissor[3] = (float)s_h * s_dy;
 }
 
-static void flush(void)
+/* one of the pictures (touch_art.c) about x, y; grow: 1, or how much larger than it was painted for */
+static void art(int which, float x, float y, float grow, float a)
 {
+    static const float k_at[6][2] = { { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 0 }, { 1, 1 }, { 0, 1 } };
     RdrState st;
-    if (!s_n)
+    RdrVtx v[6];
+    float points[2], p = point(), w, h, off;
+    int i, texels[2], tex = touch_art(which, points, texels), plain;
+    if (!tex)
         return;
     state_plain(&st);
-    rdr_triangles(&st, s_v, s_n);
-    s_n = 0;
-}
-
-static void triangle(const float p[6], uint32_t rgb, float a)
-{
-    int i;
-    if (s_n + 3 > TRIANGLES * 3)
-        flush();
-    for (i = 0; i < 3; i++)
-        corner(p[i * 2], p[i * 2 + 1], rgb, a);
-}
-
-/* a ring from r0 to r1, its alpha a0 at the inner edge and a1 at the outer; r0 0: a disc */
-static void ring(float x, float y, float r0, float r1, uint32_t rgb, float a0, float a1)
-{
-    int i;
-    for (i = 0; i < ROUND; i++) {
-        float t0 = (float)i * 6.2831853f / ROUND, t1 = (float)(i + 1) * 6.2831853f / ROUND;
-        float c0 = cosf(t0), n0 = sinf(t0), c1 = cosf(t1), n1 = sinf(t1);
-        if (s_n + 6 > TRIANGLES * 3)
-            flush();
-        corner(x + c0 * r0, y + n0 * r0, rgb, a0);
-        corner(x + c0 * r1, y + n0 * r1, rgb, a1);
-        corner(x + c1 * r1, y + n1 * r1, rgb, a1);
-        if (r0 > 0) {
-            corner(x + c0 * r0, y + n0 * r0, rgb, a0);
-            corner(x + c1 * r1, y + n1 * r1, rgb, a1);
-            corner(x + c1 * r0, y + n1 * r0, rgb, a0);
-        }
+    for (i = 0; i < 2; i++) {           /* the picture, its alpha times the corners' */
+        st.cc.rgb[i][3] = RDR_CC_TEXEL0;
+        st.cc.a[i][0] = RDR_CC_TEXEL0;
+        st.cc.a[i][2] = RDR_CC_SHADE;
+        st.cc.a[i][3] = RDR_CC_ZERO;
     }
-}
-
-/* a disc whose edge fades over a pixel, so that it is smooth without more samples */
-static void disc(float x, float y, float r, uint32_t rgb, float a)
-{
-    ring(x, y, 0, r - 0.5f, rgb, a, a);
-    ring(x, y, r - 0.5f, r + 0.5f, rgb, a, 0);
-}
-
-static void stroke(float x0, float y0, float x1, float y1, float half, uint32_t rgb, float a)
-{
-    float dx = x1 - x0, dy = y1 - y0, d = hypotf(dx, dy), nx, ny;
-    if (d <= 0)
-        return;
-    nx = -dy / d * half;
-    ny = dx / d * half;
-    dx = dx / d * half;                 /* (square ends, so that strokes meet) */
-    dy = dy / d * half;
-    x0 -= dx, y0 -= dy, x1 += dx, y1 += dy;
-    triangle((float[]){ x0 + nx, y0 + ny, x1 + nx, y1 + ny, x1 - nx, y1 - ny }, rgb, a);
-    triangle((float[]){ x0 + nx, y0 + ny, x1 - nx, y1 - ny, x0 - nx, y0 - ny }, rgb, a);
-}
-
-/* ---- the signs on the red and the blue button: the game's own models, drawn flat ---- */
-#define SIGN_PARTS 4
-#define SIGN_VERTICES 16
-
-typedef struct Sign {
-    const ModelLists *of;               /* the one that was read */
-    int n;                              /* its vertices, three to a triangle */
-    struct { float x, y, s, t; int part; } v[SIGN_PARTS * 6];       /* x, y: -1 to 1, y down */
-    int parts;
-    struct { int tex, w, h; } part[SIGN_PARTS];
-} Sign;
-
-static int sign_texture(const SbkImage *im)
-{
-    uint32_t *c = (uint32_t *)malloc((size_t)im->w * (size_t)im->h * 4);
-    int x, y, tex;
-    if (!c)
-        return 0;
-    for (y = 0; y < im->h; y++)
-        for (x = 0; x < im->w; x++)
-            c[y * im->w + x] = sbk_image_pixel(im, x, y);
-    tex = rdr_texture((const uint8_t *)c, im->w, im->h);
-    free(c);
-    return tex;
-}
-
-/* a triangle, unless it faces away: a sign has the boards of a closed box on its back */
-static void sign_triangle(Sign *g, const Vtx *v, int a, int b, int c, const float scale[2], const int at[2])
-{
-    const Vtx_t *p[3] = { &v[a % SIGN_VERTICES].v, &v[b % SIGN_VERTICES].v, &v[c % SIGN_VERTICES].v };
-    int i;
-    if (g->n + 3 > (int)(sizeof g->v / sizeof g->v[0]) || !g->parts ||
-        (p[1]->ob[0] - p[0]->ob[0]) * (p[2]->ob[1] - p[0]->ob[1]) <= (p[2]->ob[0] - p[0]->ob[0]) * (p[1]->ob[1] - p[0]->ob[1]))
-        return;
-    for (i = 0; i < 3; i++) {
-        g->v[g->n].x = p[i]->ob[0];
-        g->v[g->n].y = -(float)p[i]->ob[1];
-        g->v[g->n].s = (float)p[i]->tc[0] * scale[0] / 32 - (float)at[0];
-        g->v[g->n].t = (float)p[i]->tc[1] * scale[1] / 32 - (float)at[1];
-        g->v[g->n++].part = g->parts - 1;
+    w = points[0] * p * s_dx * grow;    /* in the picture's dots, from one of them on: a texel for each */
+    h = points[1] * p * s_dy * grow;
+    plain = fabsf(w - (float)texels[0]) < 0.5f && fabsf(h - (float)texels[1]) < 0.5f;
+    if (plain) {
+        w = (float)texels[0];
+        h = (float)texels[1];
     }
-}
-
-/* what a model's list draws, seen from the front, brought to a square of 2 by 2 about its middle */
-static void sign_read(Sign *g, const ModelLists *of)
-{
-    const Gfx *c = NULL;
-    Vtx v[SIGN_VERTICES];
-    float scale[2] = { 1, 1 }, x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f, half;
-    int at[2] = { 0, 0 }, i;
-    memset(g, 0, sizeof *g);
+    x = roundf(x * s_dx - w / 2);
+    y = roundf(y * s_dy - h / 2);
+    off = plain ? 0 : -0.5f;            /* (between texels it is their corners that count) */
+    st.holes = 1;
+    st.filter = plain ? RDR_POINT : RDR_BILINEAR;
+    st.tile[0].tex = tex;
+    st.tile[0].w = st.tile[0].clamp_w = (int16_t)texels[0];
+    st.tile[0].h = st.tile[0].clamp_h = (int16_t)texels[1];
+    st.tile[0].clamp_s = st.tile[0].clamp_t = 1;
+    st.tile[0].sscale = st.tile[0].tscale = 1;
     memset(v, 0, sizeof v);
-    g->of = of;
-    for (i = 0; i < 3 && !c; i++)
-        c = of->pass[i];
-    for (; c && c->op != GX_END; c++)
-        switch (c->op) {
-        case GX_TEXTURE:
-            scale[0] = (float)(c->a >> 16) / 65536;
-            scale[1] = (float)(c->a & 0xFFFF) / 65536;
-            break;
-        case GX_VTX:
-            if (c->p && c->x + c->y <= SIGN_VERTICES)
-                memcpy(&v[c->y], c->p, c->x * sizeof v[0]);
-            break;
-        case GX_BIND:
-            if (c->x || !c->p || g->parts == SIGN_PARTS)
-                break;
-            at[0] = 0;
-            at[1] = 0;
-            g->part[g->parts].tex = sign_texture((const SbkImage *)c->p);
-            g->part[g->parts].w = ((const SbkImage *)c->p)->w;
-            g->part[g->parts++].h = ((const SbkImage *)c->p)->h;
-            break;
-        case GX_WINDOW:
-            if (!c->x) {
-                at[0] = (int16_t)(c->a & 0xFFFF) / 4;
-                at[1] = (int16_t)(c->a >> 16) / 4;
-            }
-            break;
-        case GX_TRI1:
-        case GX_TRI2:
-            sign_triangle(g, v, c->x, c->y, c->z, scale, at);
-            if (c->op == GX_TRI2)
-                sign_triangle(g, v, c->a >> 16 & 255, c->a >> 8 & 255, c->a & 255, scale, at);
-            break;
-        }
-    for (i = 0; i < g->n; i++) {
-        x0 = fminf(x0, g->v[i].x);
-        x1 = fmaxf(x1, g->v[i].x);
-        y0 = fminf(y0, g->v[i].y);
-        y1 = fmaxf(y1, g->v[i].y);
+    for (i = 0; i < 6; i++) {
+        v[i].s = k_at[i][0] * (float)texels[0] + off;
+        v[i].t = k_at[i][1] * (float)texels[1] + off;
+        v[i].x = x + k_at[i][0] * w;
+        v[i].y = y + k_at[i][1] * h;
+        v[i].w = 1;
+        v[i].r = v[i].g = v[i].b = 1;
+        v[i].a = a;
     }
-    half = fmaxf(x1 - x0, y1 - y0) / 2;
-    for (i = 0; i < g->n && half > 0; i++) {
-        g->v[i].x = (g->v[i].x - (x0 + x1) / 2) / half;
-        g->v[i].y = (g->v[i].y - (y0 + y1) / 2) / half;
-    }
-}
-
-/* one of the two at x, y, `half' pixels to each side */
-static void sign(int which, const ModelLists *of, float x, float y, float half, float a)
-{
-    static Sign read[2];
-    Sign *g = &read[which];
-    RdrState st;
-    RdrVtx v[SIGN_PARTS * 6];
-    int i, k, n;
-    if (!of)
-        return;
-    if (g->of != of)                    /* (once: the game has one of each) */
-        sign_read(g, of);
-    flush();
-    for (k = 0; k < g->parts; k++) {
-        state_plain(&st);
-        for (i = 0; i < 2; i++) {       /* the picture, its alpha times the corners' */
-            st.cc.rgb[i][3] = RDR_CC_TEXEL0;
-            st.cc.a[i][0] = RDR_CC_TEXEL0;
-            st.cc.a[i][2] = RDR_CC_SHADE;
-            st.cc.a[i][3] = RDR_CC_ZERO;
-        }
-        st.holes = 1;
-        st.filter = RDR_BILINEAR;
-        st.tile[0].tex = g->part[k].tex;
-        st.tile[0].w = st.tile[0].clamp_w = (int16_t)g->part[k].w;
-        st.tile[0].h = st.tile[0].clamp_h = (int16_t)g->part[k].h;
-        st.tile[0].clamp_s = st.tile[0].clamp_t = 1;
-        st.tile[0].sscale = st.tile[0].tscale = 1;
-        for (i = n = 0; i < g->n; i++)
-            if (g->v[i].part == k) {
-                memset(&v[n], 0, sizeof v[n]);
-                v[n].x = (x + g->v[i].x * half) * s_dx;
-                v[n].y = (y + g->v[i].y * half) * s_dy;
-                v[n].w = 1;
-                v[n].s = g->v[i].s;
-                v[n].t = g->v[i].t;
-                v[n].r = v[n].g = v[n].b = 1;
-                v[n++].a = a;
-            }
-        if (g->part[k].tex && n)
-            rdr_triangles(&st, v, n);
-    }
-}
-
-static void arrow(float x, float y, float dx, float dy, float r, uint32_t rgb, float a)
-{
-    float p[6] = { x + dx * r, y + dy * r, x - dx * r * 0.6f - dy * r * 0.9f, y - dy * r * 0.6f + dx * r * 0.9f,
-                   x - dx * r * 0.6f + dy * r * 0.9f, y - dy * r * 0.6f - dx * r * 0.9f };
-    triangle(p, rgb, a);
-}
-
-#define WHITE 0xFFFFFF
-
-/* a line with round ends */
-static void limb(float x0, float y0, float x1, float y1, float half)
-{
-    float dx = x1 - x0, dy = y1 - y0, d = hypotf(dx, dy) / half;
-    if (d > 2)                          /* (stroke's ends stand out by half its width) */
-        stroke(x0 + dx / d, y0 + dy / d, x1 - dx / d, y1 - dy / d, half, WHITE, 1);
-    disc(x0, y0, half, WHITE, 1);
-    disc(x1, y1, half, WHITE, 1);
-}
-
-/* an open hand, what takes hold of the board: four fingers, the thumb and the palm */
-static void hand_open(float x, float y, float q)
-{
-    static const float k_tip[4][2] = { { -0.72f, -0.78f }, { -0.25f, -1.22f }, { 0.25f, -1.16f }, { 0.70f, -0.74f } };
-    int i;
-    for (i = 0; i < 4; i++)
-        limb(x + (-0.51f + 0.34f * (float)i) * q, y + 0.35f * q, x + k_tip[i][0] * q, y + k_tip[i][1] * q, 0.17f * q);
-    limb(x - 0.35f * q, y + 0.80f * q, x - 1.12f * q, y + 0.08f * q, 0.19f * q);
-    limb(x - 0.30f * q, y + 0.50f * q, x + 0.30f * q, y + 0.50f * q, 0.38f * q);
-    limb(x - 0.18f * q, y + 0.82f * q, x + 0.20f * q, y + 0.82f * q, 0.38f * q);
-}
-
-/* one of the race's buttons, dim while there is nothing to do with it */
-static void round_button(int which, float x, float y, float r, const ModelLists *of, float p, int held, int live,
-                         int in_air)
-{
-    static const uint32_t k_colours[BUTTONS] = { 0x43B85F, 0xE53A30, 0x2F6BF0 };
-    float q = r * 0.42f, edge = live || held ? 0.8f : 0.3f;
-    disc(x, y, r + 1.5f * p, DARK, live || held ? 0.45f : 0.20f);     /* (the courses are white: dark under light) */
-    disc(x, y, r, k_colours[which], held ? 1 : live ? 0.60f : 0.18f);
-    ring(x, y, r - 2.5f * p, r, WHITE, edge, edge);
-    if (which == JUMP && in_air) {
-        hand_open(x, y, q);
-    } else if (which == JUMP) {         /* the arrow up of the first game's */
-        y -= q * 0.2f;
-        triangle((float[]){ x, y - q * 1.35f, x - q, y + q * 0.15f, x + q, y + q * 0.15f }, WHITE, 1);
-        triangle((float[]){ x - q * 0.31f, y + q * 0.15f, x + q * 0.31f, y + q * 0.15f, x + q * 0.31f, y + q * 0.9f }, WHITE, 1);
-        triangle((float[]){ x - q * 0.31f, y + q * 0.15f, x + q * 0.31f, y + q * 0.9f, x - q * 0.31f, y + q * 0.9f }, WHITE, 1);
-        disc(x, y + q * 0.9f, q * 0.31f, WHITE, 1);
-    } else {
-        sign(which - SHOOT, of, x, y, r * (held ? 0.92f : 0.84f), live || held ? 1 : 0.30f);
-    }
-}
-
-static void top_button(int i, float x, float y, float p, int kind, int held)
-{
-    float r = TOP_R * p;
-    disc(x, y, r, DARK, held ? 0.70f : 0.45f);
-    ring(x, y, r - 1.5f * p, r, WHITE, 0.6f, 0.6f);
-    if (i == TOP_BACK) {
-        stroke(x - 7 * p, y, x + 2 * p, y - 9 * p, 1.8f * p, WHITE, 1);
-        stroke(x - 7 * p, y, x + 2 * p, y + 9 * p, 1.8f * p, WHITE, 1);
-    } else if (i == TOP_LOOK) {         /* back towards who looks */
-        arrow(x, y + 1 * p, 0, 1, 10 * p, WHITE, 1);
-    } else if (kind == TOUCH_SCENE) {   /* on to the end */
-        arrow(x - 5 * p, y, 1, 0, 8 * p, WHITE, 1);
-        arrow(x + 5 * p, y, 1, 0, 8 * p, WHITE, 1);
-    } else {
-        stroke(x - 5 * p, y - 6 * p, x - 5 * p, y + 6 * p, 2.2f * p, WHITE, 1);
-        stroke(x + 5 * p, y - 6 * p, x + 5 * p, y + 6 * p, 2.2f * p, WHITE, 1);
-    }
+    rdr_triangles(&st, v, 6);
 }
 
 void sbk_touch_draw(int w, int h, float fb_w, float fb_h)
@@ -848,10 +603,11 @@ void sbk_touch_draw(int w, int h, float fb_w, float fb_h)
     float at[BUTTONS][3], tx[TOPS], ty[TOPS], mx, my, p, kx, ky;
     int there[TOPS], i, on, kind, shows, hand;
     uint16_t held = 0;
-    const ModelLists *signs[2];
+    int weapon, item, count;
     sbk_os_lock();
-    signs[0] = s_signs[0];
-    signs[1] = s_signs[1];
+    weapon = s_holds.weapon;
+    item = s_holds.item;
+    count = s_holds.count;
     s_w = w;                            /* (the size the fingers are measured in too) */
     s_h = h;
     on = s_shown;
@@ -876,20 +632,25 @@ void sbk_touch_draw(int w, int h, float fb_w, float fb_h)
         return;
     s_dx = fb_w / (float)w;
     s_dy = fb_h / (float)h;
-    s_n = 0;
+    touch_art_turn(p * s_dx);
     for (i = 0; i < TOPS; i++)
         if (there[i])
-            top_button(i, tx[i], ty[i], p, kind, (held & k_top[i]) != 0);
+            art(i == TOP_BACK ? ART_BACK : i == TOP_LOOK ? ART_LOOK : kind == TOUCH_SCENE ? ART_SKIP : ART_PAUSE,
+                tx[i], ty[i], held & k_top[i] ? HELD : 1, 1);
     if (kind == TOUCH_RACE || kind == TOUCH_WALK) {
-        disc(mx, my, STICK_R * p, DARK, 0.32f);
-        ring(mx, my, (STICK_R - 2.5f) * p, STICK_R * p, WHITE, 0.65f, 0.65f);
-        disc(mx + kx * STICK_R * p, my + ky * STICK_R * p, 27.5f * p, DARK, 0.45f);
-        disc(mx + kx * STICK_R * p, my + ky * STICK_R * p, 26 * p, WHITE, hand ? 0.75f : 0.50f);
+        art(ART_RING, mx, my, 1, hand ? 1 : 0.85f);
+        art(hand ? ART_KNOB_HELD : ART_KNOB, mx + kx * STICK_R * p, my + ky * STICK_R * p, 1, 1);
     }
-    if (kind == TOUCH_RACE) {
-        for (i = 0; i < BUTTONS; i++)
-            round_button(i, at[i][0], at[i][1], at[i][2], i == JUMP ? NULL : signs[i - SHOOT], p,
-                         (held & k_button[i]) != 0, i == JUMP || (shows & k_needs[i]), shows & TOUCH_IN_AIR);
+    if (kind != TOUCH_RACE)
+        return;
+    art(shows & TOUCH_IN_AIR ? ART_HAND : ART_JUMP, at[JUMP][0], at[JUMP][1], held & k_button[JUMP] ? HELD : 1, 1);
+    for (i = SHOOT; i <= ITEM; i++) {   /* with what he has on them; faint while he has none */
+        int live = (shows & k_needs[i]) != 0, down = (held & k_button[i]) != 0;
+        float x = at[i][0], y = at[i][1], grow = down ? HELD : 1;
+        art(i == SHOOT ? ART_RED : ART_BLUE, x, y, grow, live || down ? 1 : 0.45f);
+        if (live)
+            art(ART_GOODS + (i == SHOOT ? weapon : item + 7), x, y, grow, 1);
+        if (live && i == SHOOT && count < 10)
+            art(ART_DIGITS + count, x + 27 * p * grow, y + 23 * p * grow, grow, 1);
     }
-    flush();
 }

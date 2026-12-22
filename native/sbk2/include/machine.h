@@ -76,9 +76,8 @@ enum {                  /* what the buttons show */
     TOUCH_NO_BACK = 8   /* a menu in which B does nothing: no button for it */
 };
 void MachineTouchScreen(s32 kind, s32 shows);
-/* the models whose pictures stand on the red and the blue button of a race */
-struct ModelLists;
-void MachineTouchSigns(const struct ModelLists *shots, const struct ModelLists *items);
+/* what the red and the blue button of a race show: the rider's weapon and item, as he has them, and how many shots */
+void MachineTouchHolds(s32 weapon, s32 item, s32 count);
 s32 MachineTouchShown(void);     /* the touch screen is what player 0 plays on: small lines are drawn larger */
 /* a place on the console's screen of 320 by 240, which a wide window goes beyond: a tap on it
  * presses `buttons`. With a row the cursor goes there first: from `cursor`, which the next ticks

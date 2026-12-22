@@ -151,11 +151,14 @@ iOS and Android are two more hosts of the same game: `platform/host/ios` with th
     each tick beside what it draws (`src/draw/taps.c`, `MachineTapPlace`); for a row of a list the cursor is taken
     there by presses, read anew from each tick, so that the game's own rules hold.
   - Races: a joystick under the left thumb, wherever that lands; a green button with the first game's arrow, held to
-    crouch and let go to jump; a red one that shoots and a blue one that uses the item, each with the sign that hangs
-    over the boxes its things come from (the game's own model, `MachineTouchSigns`), dim while there is nothing to
-    use. Tricks are the joystick's: held over
+    crouch and let go to jump; a red one that shoots and a blue one that uses the item, each with the
+    picture of what he holds (`MachineTouchHolds`), empty and dim while there is nothing to use. Tricks are the joystick's: held over
     while the jump is let go it flips or spins, as on the console; pushed while the jump is pressed again in the air it
     takes hold of the board, which the console has the C buttons for; its arrow is a hand for as long as he is in the air. Pause and look back are at the top.
+  - The buttons are painted at the screen's own sharpness in the game's manner (`os/touch_art.c`): the round badges of the
+    menu that asks how many play, one of them, the snowman, on the joystick; the tiles of 1P to 4P; the colours of 1ST and
+    4TH; and the race's item pictures without the box round them. A thread of its own paints them once the window's size
+    is known, so that no picture of the game waits for it.
   - The town has the joystick, and a tap is A. A scene that is played has a button at the top that ends it.
   - The pause window is twice as large by touch, so that a finger meets its lines (`src/race/pause_window.c`).
   - No text names a button the screen does not have: `src/system/pad_notes.c` puts "Tap the blue button", "Hold the top arrow"

@@ -254,7 +254,7 @@ The window's shape sets how much of the game is seen. This is 21:9:
 
 And this is a phone's, with its touch controls, on its side and upright:
 
-![A race on a phone: a joystick at the left, at the right a green button with an arrow and a red and a blue one with the shopkeeper's face](docs/sbk2/native/shots/phone.png)
+![A race on a phone: a joystick at the left, at the right a green button with an arrow and a red and a blue one with a parachute and ghosts](docs/sbk2/native/shots/phone.png)
 
 <img src="docs/sbk2/native/shots/phone-upright.png" width="300" alt="The same course on a phone held upright, the rider in the air and a hand on the green button">
 
@@ -288,8 +288,9 @@ original does.*
 - **Touch.** On a phone or a tablet you tap what you want in the menus, or swipe, and a
   button in the corner goes back. In a race there is a joystick and three buttons: hold
   the green one to crouch and let go to jump, the red one shoots and the blue one uses
-  the item. The last two show the sign of the boxes their things come from, and are
-  faded while you have none. Tricks are the joystick's: hold it over as you let go of
+  the item. The last two show the very thing you hold and
+  are faded while you hold none. All of them are drawn in the game's own style, after
+  its round snowman badges, its 1P to 4P tiles and the colours of its race lettering. Tricks are the joystick's: hold it over as you let go of
   the jump to spin, or press the jump, which shows a hand in the air, and push it to grab the board.
   The game's texts speak of taps and of these buttons.
 - **macOS, iOS (Metal), Windows (Direct3D 12, or Direct3D 11 without it), Linux and

@@ -15,8 +15,6 @@ typedef struct UseOdds {
 } UseOdds;
 
 extern const ModelLists empty_model;        /* a model with nothing in it */
-extern ModelLists shot_sign_model;          /* the signs over the boxes of shots and of items */
-extern ModelLists item_sign_model;
 extern u16 frame_counter;                   /* counts steps */
 extern s8 pads_stick_y[];                   /* each controller's stick, up */
 extern s8 pads_stick_x[];                   /* and across */
@@ -213,7 +211,7 @@ static void RaceTouchTell(const Race *race) {
     if (p->weapon_shots != 0) {
         shows |= TOUCH_HAS_SHOTS;
     }
-    MachineTouchSigns(&shot_sign_model, &item_sign_model);
+    MachineTouchHolds(p->weapon, p->item, p->weapon_shots);
     MachineTouchScreen(TOUCH_RACE, shows);
 }
 
