@@ -13,7 +13,8 @@
  * so that the thumb never runs out of room. Under the right one are the jump (A): the rider
  * crouches while it is held and jumps when it is let go; the red button, which fires what
  * comes from the red shop (Z); and the blue one, for what comes from the blue shop (B). Those
- * two bear the letters of the boxes it comes from, and are faint while there is nothing to use. A finger that is pulled off the jump, or that swipes beside the buttons,
+ * two show what he holds, as the panel's windows do; while there is nothing to use they are
+ * faint, with the letter of the boxes it comes from. A finger that is pulled off the jump, or that swipes beside the buttons,
  * holds the C button of that way: those take hold of the board in the air. Two bars at the top
  * are the pause.
  *
@@ -114,7 +115,7 @@ static uint16_t s_fresh;        /* pressed since the game last read: a short tap
 static int s_shown = 1, s_script;
 static int s_scene;
 static uint32_t s_scene_at;
-static int s_red, s_blue;       /* there is something for these buttons to use */
+static int s_red, s_blue;       /* what these buttons use: its picture in the panel's sheet, 0 nothing */
 static int s_pic[4];            /* the last picture's size, and its window's */
 
 static Tap s_new[TAPS], s_tap[TAPS];    /* told in this tick; and what there is */
@@ -373,7 +374,7 @@ static int pad_make(Pad *p)
     /* the buttons leave room for the course's line at the right edge, and the stick for the
      * place at the lower left */
     x = p->edge[2] - (upright ? 66 : 98);               /* (upright, the line ends above them) */
-    y = fminf(p->edge[3] - 62, p->h * 0.85f - 46);      /* (above the money and the time) */
+    y = fminf(p->edge[3] - 62, p->h * 0.85f - 68);      /* (above the money and the time) */
     button(p, A, x, y, 46);
     button(p, B, x - 98, y + 12, 36);
     button(p, Z, x - 68, y - 84, 36);
@@ -615,6 +616,7 @@ static int s_n;
 static RdrState s_st;
 static float s_tx, s_ty;        /* the picture's own pixels to a unit */
 static float s_rgba[4];
+static struct { float rgb[3], y0, y1; } s_low;  /* the colour goes over to this one from y0 to y1 */
 
 static void put_out(void)
 {
@@ -626,13 +628,14 @@ static void put_out(void)
 static void corner(float x, float y)
 {
     RdrVtx *v = &s_v[s_n++];
+    float low = s_low.y1 > s_low.y0 ? fminf(fmaxf((y - s_low.y0) / (s_low.y1 - s_low.y0), 0), 1) : 0;
     memset(v, 0, sizeof *v);
     v->x = x * s_tx;
     v->y = y * s_ty;
     v->w = 1;
-    v->r = s_rgba[0];
-    v->g = s_rgba[1];
-    v->b = s_rgba[2];
+    v->r = s_rgba[0] + (s_low.rgb[0] - s_rgba[0]) * low;
+    v->g = s_rgba[1] + (s_low.rgb[1] - s_rgba[1]) * low;
+    v->b = s_rgba[2] + (s_low.rgb[2] - s_rgba[2]) * low;
     v->a = s_rgba[3];
 }
 
@@ -649,6 +652,17 @@ static void colour(const float rgb[3], float a)
 {
     memcpy(s_rgba, rgb, 3 * sizeof rgb[0]);
     s_rgba[3] = a;
+    s_low.y0 = s_low.y1 = 0;
+}
+
+/* the first colour above, the second below, as the game's lettering is painted */
+typedef struct Paint { float high[3], low[3]; } Paint;
+static void paint(const Paint *p, float y0, float y1, float a)
+{
+    colour(p->high, a);
+    memcpy(s_low.rgb, p->low, sizeof s_low.rgb);
+    s_low.y0 = y0;
+    s_low.y1 = y1;
 }
 
 /* a ring from r0 to r1 around x, y; a disc when r0 is 0 */
@@ -691,9 +705,9 @@ static void head(float x, float y, float dx, float dy, float size)
              x - dx * size * 0.5f + dy * size, y - dy * size * 0.5f - dx * size);
 }
 
-/* The red and the blue button bear the letters of the boxes that what they use comes from, in
- * white as the jump's arrow: their shape is what is white within the round sign on the game's
- * own sheet. */
+/* With nothing to use the red and the blue button bear the letters of the boxes that it comes
+ * from, in white as the jump's arrow: their shape is what is white within the round sign on
+ * the game's own sheet. */
 #define FACE_RED 32             /* in FILE_EFFECT_SPRITES */
 #define FACE_BLUE 33
 #define FACE_AT 15.5f           /* the middle of the sign, in texels, and how far its ground goes */
@@ -728,94 +742,185 @@ static int face(int which, int *w, int *h)
     return made[n].tex;
 }
 
-static void face_draw(int which, float x, float y, float r, float alpha)
+/* What somebody holds is shown with the panel's own picture of it, its count in the corner,
+ * without the window that is drawn into it: what is as in the empty window's picture. */
+#define PICTURES 40
+#define WINDOW 4
+
+static int held_picture(int which, int *w, int *h, const Sprite **sprite)
+{
+    static struct { int tex, w, h; const Sprite *s; } made[PICTURES];
+    const SpriteSheet *sheet;
+    const Sprite *s, *empty;
+    const SbkImage *m, *e;
+    uint32_t *rgba;
+    int i;
+    if (which <= 0 || which >= PICTURES)
+        return 0;
+    if (!made[which].tex) {
+        sheet = (const SpriteSheet *)FileRecord(FILE_PANEL_SPRITES);
+        if (which >= sheet->count)
+            return 0;
+        s = &sheet->sprites[which];
+        empty = &sheet->sprites[WINDOW];
+        m = s->image;
+        e = empty->image;
+        rgba = (uint32_t *)malloc((size_t)m->w * (size_t)m->h * 4);
+        if (!rgba)
+            return 0;
+        for (i = 0; i < m->w * m->h; i++) {
+            rgba[i] = sheet->palettes[s->palette].c[m->idx[i]];
+            if (m->w == e->w && m->h == e->h && rgba[i] == sheet->palettes[empty->palette].c[e->idx[i]])
+                rgba[i] = 0;
+        }
+        made[which].tex = rdr_texture((const uint8_t *)rgba, m->w, m->h);
+        made[which].w = m->w;
+        made[which].h = m->h;
+        made[which].s = s;
+        free(rgba);
+    }
+    *w = made[which].w;
+    *h = made[which].h;
+    *sprite = made[which].s;            /* (it is that large: the image has a column and a row more) */
+    return made[which].tex;
+}
+
+/* a picture's texels s0, t0 to s1, t1 around x, y, the longer side r to each side of it */
+static void picture(int tex, int w, int h, float s0, float t0, float s1, float t1, float x, float y, float r, int filter, float alpha)
 {
     static const float white[3] = { 1, 1, 1 };
     RdrState plain = s_st;
-    int i, w, h, tex = face(which, &w, &h);
+    float longer = fmaxf(s1 - s0, t1 - t0), rx = r * (s1 - s0) / longer, ry = r * (t1 - t0) / longer;
+    int i;
     if (!tex)
         return;
     put_out();
     s_st.cc.rgb[0][0] = s_st.cc.a[0][0] = RDR_CC_TEXEL0;
     s_st.cc.rgb[0][2] = s_st.cc.a[0][2] = RDR_CC_SHADE;
-    s_st.cc.a[0][0] = RDR_CC_TEXEL0;
     s_st.cc.rgb[0][3] = s_st.cc.a[0][3] = RDR_CC_ZERO;
-    s_st.filter = RDR_BILINEAR;
+    s_st.filter = filter;
     s_st.tile[0].tex = tex;
     s_st.tile[0].w = s_st.tile[0].clamp_w = (int16_t)w;
     s_st.tile[0].h = s_st.tile[0].clamp_h = (int16_t)h;
     s_st.tile[0].sscale = s_st.tile[0].tscale = 1;
     s_st.tile[0].clamp_s = s_st.tile[0].clamp_t = 1;
     colour(white, alpha);
-    ring(x, y, 0, r, 40);
+    box(x - rx, y - ry, x + rx, y + ry);
     for (i = 0; i < s_n; i++) {
-        s_v[i].s = FACE_AT + (s_v[i].x / s_tx - x) / r * FACE_R;
-        s_v[i].t = FACE_AT + (s_v[i].y / s_ty - y) / r * FACE_R;
+        s_v[i].s = s0 + (s_v[i].x / s_tx - x + rx) / (2 * rx) * (s1 - s0);
+        s_v[i].t = t0 + (s_v[i].y / s_ty - y + ry) / (2 * ry) * (t1 - t0);
     }
     put_out();
     s_st = plain;
 }
 
+/* The colours are the game's: the yellow that goes over to orange of its lettering, the red
+ * and the blue of the two shops' signs, the snow; and around each the rim of the panel's
+ * windows, white between two black lines. */
+static const float white[3] = { 1, 1, 1 }, black[3] = { 0.03f, 0.03f, 0.06f };
+static const Paint gold = { { 1.00f, 0.90f, 0.16f }, { 0.96f, 0.36f, 0.04f } };
+static const Paint red = { { 1.00f, 0.36f, 0.26f }, { 0.70f, 0.02f, 0.06f } };
+static const Paint blue = { { 0.28f, 0.66f, 1.00f }, { 0.06f, 0.14f, 0.74f } };
+static const Paint snow = { { 1.00f, 1.00f, 1.00f }, { 0.52f, 0.76f, 0.98f } };
+#define RIM 6.0f                /* how wide the rim is */
+
+static void rim(float x, float y, float r, float alpha)
+{
+    colour(black, alpha);
+    ring(x, y, r - 1.8f, r, 48);
+    ring(x, y, r - RIM, r - 4.6f, 48);
+    colour(white, alpha);
+    ring(x, y, r - 4.6f, r - 1.8f, 48);
+}
+
+static void round_button(const Paint *p, float x, float y, float r, float body, float edge)
+{
+    paint(p, y - r * 0.8f, y + r * 0.8f, body);
+    ring(x, y, 0, r - RIM, 48);
+    rim(x, y, r, edge);
+}
+
+/* a sign of up to 7 corners, white with a black line around it */
+static void sign(const float (*at)[2], int n, float x, float y, float size)
+{
+    int i;
+    colour(black, 1);
+    for (i = 0; i < n; i++)
+        line(x + at[i][0] * size, y + at[i][1] * size, x + at[(i + 1) % n][0] * size, y + at[(i + 1) % n][1] * size, 5.0f);
+}
+
 static void button_draw(const Button *b, int down, uint16_t way)
 {
-    static const float blue[3] = { 0.14f, 0.34f, 0.96f }, red[3] = { 0.90f, 0.12f, 0.12f }, gold[3] = { 0.98f, 0.70f, 0.10f }, dark[3] = { 0.10f, 0.11f, 0.14f }, white[3] = { 1, 1, 1 };
-    float r = down ? b->r * 1.08f : b->r, x = b->x, y = b->y, q = r * 0.42f;
-    float faint;
-    int i;
-    if (b->button == START) {           /* two bars, and their shadow */
-        for (i = 0; i < 4; i++) {
-            float s = i < 2 ? 1.5f : 0, at = x + (i & 1 ? 7.0f : -7.0f);
-            colour(i < 2 ? dark : white, i < 2 ? 0.45f : down ? 1.0f : 0.75f);
-            box(at - 4 - s, y - 12 - s, at + 4 + s, y + 12 + s);
+    static const float arrow[7][2] = { { 0, -1.30f }, { 1, 0.10f }, { 0.38f, 0.10f }, { 0.38f, 1.05f }, { -0.38f, 1.05f }, { -0.38f, 0.10f }, { -1, 0.10f } };
+    float r = down ? b->r * 1.08f : b->r, x = b->x, y = b->y, q = r * 0.42f, faint;
+    const Sprite *held;
+    int i, w, h, tex, what;
+    if (b->button == START) {           /* two bars, painted as the letters beside them */
+        for (i = 0; i < 2; i++) {
+            float at = x + (i ? 7.5f : -7.5f);
+            colour(black, 0.95f);
+            box(at - 6, y - 14, at + 6, y + 14);
+            if (down)
+                colour(white, 1);
+            else
+                paint(&gold, y - 11, y + 11, 1);
+            box(at - 4, y - 12, at + 4, y + 12);
         }
         return;
     }
-    /* the red and the blue one are faint while there is nothing for them to use */
-    faint = (b->button == Z && !s_red) || (b->button == B && !s_blue) ? 0.40f : 1.0f;
-    colour(b->button == A ? gold : b->button == B ? blue : red, (down ? 0.85f : 0.46f) * faint);
-    ring(x, y, 0, r, 40);
-    colour(white, (down ? 0.95f : 0.55f) * faint);
-    ring(x, y, r - 2.2f, r, 40);
     if (b->button != A) {
-        face_draw(b->button == Z ? FACE_RED : FACE_BLUE, x, y, r * 0.70f, (down ? 1.0f : 0.85f) * faint);
+        /* faint while there is nothing to use */
+        what = b->button == Z ? s_red : s_blue;
+        tex = held_picture(what, &w, &h, &held);
+        faint = what ? 1.0f : 0.42f;
+        round_button(b->button == Z ? &red : &blue, x, y, r, (down ? 1.0f : 0.80f) * faint, faint);
+        if (tex) {
+            picture(tex, w, h, 0, 0, held->width, held->height, x, y, r * 0.66f, RDR_POINT, 1);
+        } else {
+            tex = face(b->button == Z ? FACE_RED : FACE_BLUE, &w, &h);
+            picture(tex, w, h, FACE_AT - FACE_R, FACE_AT - FACE_R, FACE_AT + FACE_R, FACE_AT + FACE_R, x, y, r * 0.66f, RDR_BILINEAR, faint);
+        }
         return;
     }
-    colour(white, down ? 1.0f : 0.85f);
-    /* up; and the four ways to pull */
-    head(x, y - q * 0.35f, 0, -1, q);
-    box(x - q * 0.31f, y + q * 0.15f, x + q * 0.31f, y + q * 1.1f);
-    for (i = 0; i < 4; i++) {
+    round_button(&gold, x, y, r, down ? 1.0f : 0.80f, 1);
+    sign(arrow, 7, x, y, q);
+    colour(white, 1);
+    triangle(x + arrow[0][0] * q, y + arrow[0][1] * q, x + arrow[1][0] * q, y + arrow[1][1] * q, x + arrow[6][0] * q, y + arrow[6][1] * q);
+    box(x + arrow[5][0] * q, y + arrow[5][1] * q, x + arrow[3][0] * q, y + arrow[3][1] * q);
+    for (i = 0; i < 4; i++) {           /* the four ways to pull */
         static const signed char to[4][2] = { { 0, -1 }, { 0, 1 }, { -1, 0 }, { 1, 0 } };
         int on = way == (CU >> i);
-        colour(white, on ? 0.95f : 0.35f);
-        head(x + to[i][0] * (r + 11), y + to[i][1] * (r + 11), to[i][0], to[i][1], on ? 9 : 5);
+        float ax = x + to[i][0] * (r + 11), ay = y + to[i][1] * (r + 11), size = on ? 9 : 5;
+        colour(black, on ? 1.0f : 0.70f);
+        head(ax, ay, to[i][0], to[i][1], size + 2.4f);
+        if (on)
+            colour(white, 1);
+        else
+            paint(&gold, ay - size, ay + size, 1);
+        head(ax, ay, to[i][0], to[i][1], size);
     }
 }
 
 static void back_draw(const Pad *p)
 {
-    static const float dark[3] = { 0.10f, 0.11f, 0.14f }, white[3] = { 1, 1, 1 };
-    float x = p->edge[0] + BACK_AT, y = p->edge[1] + BACK_AT, q = BACK_R * 0.42f;
-    colour(dark, 0.50f);
-    ring(x, y, 0, BACK_R, 36);
-    colour(white, 0.60f);
-    ring(x, y, BACK_R - 2, BACK_R, 36);
-    colour(white, 0.95f);
-    line(x + q * 0.4f, y - q, x - q * 0.6f, y, 3.4f);
-    line(x - q * 0.6f, y, x + q * 0.4f, y + q, 3.4f);
+    float x = p->edge[0] + BACK_AT, y = p->edge[1] + BACK_AT, q = BACK_R * 0.40f;
+    int i;
+    round_button(&gold, x, y, BACK_R, 0.90f, 1);
+    for (i = 0; i < 2; i++) {
+        colour(i ? white : black, 1);
+        line(x + q * 0.4f, y - q, x - q * 0.6f, y, i ? 3.4f : 6.6f);
+        line(x - q * 0.6f, y, x + q * 0.4f, y + q, i ? 3.4f : 6.6f);
+    }
 }
 
 static void ride_draw(const Pad *p, const Finger *stick, uint16_t down, float x, float y)
 {
-    static const float white[3] = { 1, 1, 1 }, black[3] = { 0, 0, 0 };
     float cx = stick ? stick->cx : p->sx, cy = stick ? stick->cy : p->sy;
     int i;
-    colour(black, stick ? 0.30f : 0.18f);
-    ring(cx, cy, 0, BASE, 56);
-    colour(white, stick ? 0.70f : 0.40f);
-    ring(cx, cy, BASE - 2.5f, BASE, 56);
-    colour(white, stick ? 0.75f : 0.42f);
-    ring(cx + x * TILT, cy + y * TILT, 0, KNOB, 40);
+    colour(black, stick ? 0.38f : 0.26f);
+    ring(cx, cy, 0, BASE - RIM, 56);
+    rim(cx, cy, BASE, stick ? 0.95f : 0.70f);
+    round_button(&snow, cx + x * TILT, cy + y * TILT, KNOB, stick ? 1.0f : 0.80f, stick ? 1.0f : 0.85f);
     for (i = 0; i < p->n; i++)
         button_draw(&p->b[i], (down & p->b[i].button) != 0, down & (CU | CD | CL | CR));
 }

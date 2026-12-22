@@ -1783,6 +1783,7 @@ void PanelSpeedGameDraw(void *unused);
 void PanelSpeedGameWords(void *unused);
 void PanelTimeAttackDraw(void *unused);
 void PanelTimeAttackWords(void *unused);
+void PanelHoldsTell(const Player *p);
 void PanelOneDraw(void *unused);
 void PanelOneWords(void *unused);
 void PanelShortDraw(void *unused);

@@ -15,7 +15,7 @@ extern s32 scene_signal;       /* what the race waits for, one bit each */
 static void ControlsShow(void) {
     if (riders[0].run_playing == 0) {
         MachineScene(SCENE_RIDES);
-        MachineHolds(riders[0].shot_count != 0 || riders[0].shots_left != 0, riders[0].item != 0);
+        PanelHoldsTell(&riders[0]);
     }
 }
 

@@ -374,6 +374,23 @@ void PanelTimeAttackWords(void *unused) {
 }
 
 /*
+ * WHAT IT DOES: Tells the machine what a rider has to use, by its picture: the shot with
+ *   its count, or the bullet of the shot game; and the item.
+ * Entry: the rider. Exit: nothing.
+ */
+void PanelHoldsTell(const Player *p) {
+    s32 shot;
+
+    shot = 0;
+    if (p->shot_count != 0) {
+        shot = shot_pictures[p->shot] - 1 + p->shot_count;
+    } else if (p->shots_left != 0) {
+        shot = 0x21;
+    }
+    MachineHolds(shot, p->item != 0 ? item_pictures[p->item] : 0);
+}
+
+/*
  * @routine 80079438 PanelOneDraw
  * WHAT IT DOES: Draws the panel of a race with one player: coins, shot, item,
  *   place and lap.

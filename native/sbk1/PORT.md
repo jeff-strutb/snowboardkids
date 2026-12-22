@@ -170,9 +170,11 @@ Android).
   is START in a race.
 - **Races.** A stick under the left thumb, where it lands; under the right one the jump (held
   the rider crouches, let go he jumps, pulled off it he takes hold of the board that way), the
-  red button and the blue one. Those two bear the letters of the boxes that weapons and
-  items come from, in white, their shapes out of the game's own sheet, and are faint while
-  there is nothing to use (`MachineHolds`). Two bars at the top, or a tap with two fingers, are the pause. All of it is
+  red button and the blue one. Those two show the weapon with its count and the item that the
+  rider holds, with the panel's own pictures; with nothing to use they are faint and bear the
+  letter of the boxes it comes from, its shape out of the game's own sheet (`PanelHoldsTell`,
+  `MachineHolds`). They are painted as the game is: the rims are the panel's windows', white
+  between black lines, the yellow and orange its lettering's. Two bars at the top, or a tap with two fingers, are the pause. All of it is
   there from READY to the goal, and goes away while a game controller or a keyboard is used.
 - **Texts.** "PRESS A", "PRESS START" and the like speak of taps (`FingerWordsSay` in
   `src/draw/text_buttons.c`); "PRESS B TO CANCEL", a picture, is a text for the first player.
