@@ -165,17 +165,21 @@ Android).
   in. A tap moves the menu's own cursor there and takes the line, so the menu does all it does
   for a pad. A swipe is one move, the list following the finger. Where there is nothing to
   choose a tap goes on.
-- **The way back.** An arrow in the upper left corner is B, on every screen that B backs out
+- **The way back.** The arrow in the upper left corner is B, on every screen that B backs out
   of (`MachineTapBack`). There is never one in a race. Android's own Back does the same, and
   is START in a race.
 - **Races.** A stick under the left thumb, where it lands; under the right one the jump (held
   the rider crouches, let go he jumps, pulled off it he takes hold of the board that way), the
   red button and the blue one. Those two show the weapon with its count and the item that the
-  rider holds, with the panel's own pictures; with nothing to use they are faint and bear the
-  letter of the boxes it comes from, its shape out of the game's own sheet (`PanelHoldsTell`,
-  `MachineHolds`). They are painted as the game is: the rims are the panel's windows', white
-  between black lines, the yellow and orange its lettering's. Two bars at the top, or a tap with two fingers, are the pause. All of it is
-  there from READY to the goal, and goes away while a game controller or a keyboard is used.
+  rider holds, with the panel's own pictures; with nothing to use they are faint
+  (`PanelHoldsTell`, `MachineHolds`). The button at the top, or a tap with two fingers, is the
+  pause. All of it is there from READY to the goal, and goes away while a game controller or a
+  keyboard is used.
+- **How they look.** As in the second game (`platform/os/touch_art.c`): round badges with a
+  bright rim, a green one with an arrow for the jump, a joystick, tiles at the top. On them is
+  what this game has: the shot game's snowman on the stick, and the panel's pictures of what is
+  held, without their window. In the air the arrow is a hand, with a small arrow for each way
+  to pull. A thread paints them as sharp as the screen, once its size is known.
 - **Texts.** "PRESS A", "PRESS START" and the like speak of taps (`FingerWordsSay` in
   `src/draw/text_buttons.c`); "PRESS B TO CANCEL", a picture, is a text for the first player.
   The A button that goes down and up where a window waits is a blinking "TAP" (`GoOnDraw`).

@@ -26,8 +26,8 @@ void MachineViewOpens(f32 *across, f32 *down);
 enum { SCENE_MENU, SCENE_RIDES, SCENE_RACE, SCENE_PAUSED };
 void MachineScene(s32 scene);
 /* what he who rides has to use, with the red button and with the blue one: its picture in
- * the panel's sheet, 0 for nothing */
-void MachineHolds(s32 red, s32 blue);
+ * the panel's sheet, 0 for nothing; and whether he is in the air */
+void MachineHolds(s32 red, s32 blue, s32 air);
 /* What a menu has to tap, told every tick that it can be taken: its number in the menu; the
  * button that moves the cursor a step closer, 0 when it is there; the buttons that take it
  * then, 0 while the menu does not heed them yet; and where it is, from the middle of the

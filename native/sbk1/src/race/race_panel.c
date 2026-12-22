@@ -375,7 +375,7 @@ void PanelTimeAttackWords(void *unused) {
 
 /*
  * WHAT IT DOES: Tells the machine what a rider has to use, by its picture: the shot with
- *   its count, or the bullet of the shot game; and the item.
+ *   its count, or the bullet of the shot game; the item; and whether he is in the air.
  * Entry: the rider. Exit: nothing.
  */
 void PanelHoldsTell(const Player *p) {
@@ -387,7 +387,7 @@ void PanelHoldsTell(const Player *p) {
     } else if (p->shots_left != 0) {
         shot = 0x21;
     }
-    MachineHolds(shot, p->item != 0 ? item_pictures[p->item] : 0);
+    MachineHolds(shot, p->item != 0 ? item_pictures[p->item] : 0, (p->flags & 0x200) != 0);
 }
 
 /*
