@@ -7,7 +7,7 @@
 #     snowboardkids             the game, its data and SDL 3 inside
 #     snowboard-kids.desktop    a desktop entry; install.sh puts it in the menu
 #     install.sh                writes the entry for where the folder is
-#     icon.png                  the icon, when one is given
+#     icon.png                  the icon
 #     README.txt                the controls, and where the saves are
 #
 # Saves (the Controller Paks) and keys.cfg are in ~/.local/share/Snowboard Kids
@@ -16,12 +16,12 @@
 # Usage: native/sbk1/package_linux.sh [--rom FILE] [--icon FILE] [--no-build]
 #   --rom FILE   the ROM to build from (default: $SBK_ROM, else references/Snowboard Kids
 #                (USA).z64)
-#   --icon FILE  the icon, .png (none is in the repository; default: $SBK_ICON)
+#   --icon FILE  the icon, .png (default: $SBK_ICON, else icon/icon_linux.png)
 #   --no-build   package what link.sh built last
 set -e
 cd "$(dirname "$0")/../.."
 BUILD=1
-ICON=$SBK_ICON
+ICON=${SBK_ICON:-native/sbk1/icon/icon_linux.png}
 while [ $# -gt 0 ]; do
     case $1 in
         --rom) SBK_ROM=${2:?package_linux: --rom names no file}; export SBK_ROM; shift 2 ;;
@@ -30,7 +30,7 @@ while [ $# -gt 0 ]; do
         *) echo "package_linux: unknown argument $1" >&2; exit 2 ;;
     esac
 done
-[ -z "$ICON" ] || [ -f "$ICON" ] || { echo "package_linux: no icon at $ICON" >&2; exit 1; }
+[ -f "$ICON" ] || { echo "package_linux: no icon at $ICON" >&2; exit 1; }
 
 OUT=build/native/sbk1/linux-vulkan
 DIR="$OUT/Snowboard Kids"
@@ -48,7 +48,7 @@ chmod 755 "$DIR/snowboardkids"
 if ! nm $OUT/snowboardkids 2>/dev/null | grep -q ' sbk_pack_blob$'; then
     cp $OUT/sbkdata.bin "$DIR/sbkdata.bin"
 fi
-[ -z "$ICON" ] || cp "$ICON" "$DIR/icon.png"
+cp "$ICON" "$DIR/icon.png"
 cat > "$DIR/snowboard-kids.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application

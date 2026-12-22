@@ -12,7 +12,7 @@
 #                                   [--sim | --unsigned | --team ID [--install [--device ID]]]
 #   --rom FILE    the ROM to build from (default: $SBK_ROM, else references/Snowboard Kids
 #                 (USA).z64)
-#   --icon FILE   the icon, .png, square (none is in the repository; default: $SBK_ICON)
+#   --icon FILE   the icon, .png, square (default: $SBK_ICON, else icon/icon.png)
 #   --no-build    package what link.sh built last
 #   --sim         for the Simulator
 #   --unsigned    for a device, but not signed: to be signed by other means
@@ -26,7 +26,7 @@
 # Needs Xcode and xcodegen.
 set -e
 cd "$(dirname "$0")/../.."
-BUILD=1 SIM= UNSIGNED= INSTALL= DEVICE= ICON=$SBK_ICON
+BUILD=1 SIM= UNSIGNED= INSTALL= DEVICE= ICON=${SBK_ICON:-native/sbk1/icon/icon.png}
 while [ $# -gt 0 ]; do
     case $1 in
         --rom) SBK_ROM=${2:?package_ios: --rom names no file}; export SBK_ROM; shift 2 ;;
@@ -40,7 +40,7 @@ while [ $# -gt 0 ]; do
         *) echo "package_ios: unknown argument $1" >&2; exit 2 ;;
     esac
 done
-[ -z "$ICON" ] || [ -f "$ICON" ] || { echo "package_ios: no icon at $ICON" >&2; exit 1; }
+[ -f "$ICON" ] || { echo "package_ios: no icon at $ICON" >&2; exit 1; }
 command -v xcodegen >/dev/null || { echo "package_ios: no xcodegen (brew install xcodegen)" >&2; exit 1; }
 if [ -z "$SIM$UNSIGNED$SBK_TEAM" ]; then
     echo "package_ios: name the team that signs the app (--team ID), or --unsigned, or --sim" >&2; exit 2
@@ -62,20 +62,17 @@ fi
 
 # ---- the icon: one picture of 1024 points without transparency; Xcode makes the rest
 rm -rf $OUT/Assets.xcassets
-SBK_ICON_NAME=
-if [ -n "$ICON" ]; then
-    SBK_ICON_NAME=AppIcon
-    IC=$OUT/Assets.xcassets/AppIcon.appiconset
-    mkdir -p $IC
-    sips -s format jpeg -s formatOptions best -z 1024 1024 "$ICON" --out $IC/icon.jpg >/dev/null
-    sips -s format png $IC/icon.jpg --out $IC/icon.png >/dev/null
-    rm $IC/icon.jpg
-    echo '{ "info" : { "author" : "xcode", "version" : 1 } }' > $OUT/Assets.xcassets/Contents.json
-    cat > $IC/Contents.json <<EOF
+SBK_ICON_NAME=AppIcon
+IC=$OUT/Assets.xcassets/AppIcon.appiconset
+mkdir -p $IC
+sips -s format jpeg -s formatOptions best -z 1024 1024 "$ICON" --out $IC/icon.jpg >/dev/null
+sips -s format png $IC/icon.jpg --out $IC/icon.png >/dev/null
+rm $IC/icon.jpg
+echo '{ "info" : { "author" : "xcode", "version" : 1 } }' > $OUT/Assets.xcassets/Contents.json
+cat > $IC/Contents.json <<EOF
 { "images" : [ { "filename" : "icon.png", "idiom" : "universal", "platform" : "ios", "size" : "1024x1024" } ],
   "info" : { "author" : "xcode", "version" : 1 } }
 EOF
-fi
 
 # ---- the app
 SBK_ROOT=$(pwd) SBK_VERSION=${VERSION:-1.0} SBK_BUNDLE_ID=${BUNDLE_ID:-com.strutb.snowboardkids}

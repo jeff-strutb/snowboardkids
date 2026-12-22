@@ -44,7 +44,9 @@ the first game's can be merged.
 
 `include/` the shared headers; `src/` the game; `convert/` the converter; `platform/`
 `os` (run, pack, pads, files), `gfx` (the drawer), `render` (renderers behind `rdr.h`),
-`audio`, `host` (window, input, sound out, clock); `tools/`. Output: `build/native/sbk2`.
+`audio`, `host` (window, input, sound out, clock); `tools/`; `icon/` the app's
+icon for each system, made from `icon/art.jpg` by `tools/icons.py` (Android's is in
+`platform/host/android/res`). Output: `build/native/sbk2`.
 
 Shared headers have owners. `sbk2.h` includes all of them; a game file includes only it
 and its area's header.

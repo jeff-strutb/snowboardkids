@@ -11,7 +11,7 @@
 #                                       [--install [--device SERIAL]]
 #   --rom FILE    the ROM to build from (default: $SBK_ROM, else references/Snowboard Kids
 #                 (USA).z64)
-#   --icon FILE   the icon, .png, square (none is in the repository; default: $SBK_ICON)
+#   --icon FILE   the icon, .png, square (default: $SBK_ICON, else the one in android/res)
 #   --no-build    package what link.sh built last
 #   --debuggable  for checks: the program's options come with the intent (host_android.c)
 #   --install     put it on the device adb finds, or on --device's
@@ -61,10 +61,10 @@ $S/tools/package_clean.sh "$NDKBIN/llvm-strip" $W/lib/arm64-v8a/libsnowboardkids
 
 cp -R $S/android/res/. $W/res/
 cp $S/android/AndroidManifest.xml $W/AndroidManifest.xml
-if [ -n "$ICON" ]; then
+if [ -n "$ICON" ]; then             # in place of the one in android/res
+    rm -r $W/res/mipmap-anydpi-v26 $W/res/drawable-nodpi
     mkdir -p $W/res/mipmap-xxxhdpi
     sips -s format png -z 192 192 "$ICON" --out $W/res/mipmap-xxxhdpi/icon.png >/dev/null 2>&1 || cp "$ICON" $W/res/mipmap-xxxhdpi/icon.png
-    sed -i.bak 's#android:label="Snowboard Kids"#& android:icon="@mipmap/icon"#' $W/AndroidManifest.xml
 fi
 "${BT}aapt2" compile --dir $W/res -o $W/res.zip
 "${BT}aapt2" link -o $W/base.apk -I "${PLATFORM}android.jar" --manifest $W/AndroidManifest.xml \

@@ -13,4 +13,6 @@ cat > "$D/game_rc.h" <<EOH
 #define GAME_VER_MAJOR ${V%%.*}
 #define GAME_VER_MINOR $(echo "${V#*.}" | sed 's/^0*\([0-9]\)/\1/')
 EOH
+P=$(dirname "$0")/../../..
+python3 "$P/tools/ico.py" "$D/icon.ico" "$P"/icon/windows/*.png
 x86_64-w64-mingw32-windres -I"$D" -I"$(dirname "$0")" "$(dirname "$0")/game.rc" -O coff -o "$O"

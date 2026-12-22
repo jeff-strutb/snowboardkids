@@ -13,7 +13,7 @@
  *             controllers alone, read on a thread of its own)
  *   F11, Alt+Enter   full screen: the window without its frame over its monitor
  *
- * icon.ico beside the exe is the window's icon when it is there. */
+ * The window's icon is the exe's, or icon.ico beside it when it is there. */
 #define WIN32_LEAN_AND_MEAN
 #define COBJMACROS
 #define CINTERFACE
@@ -408,6 +408,14 @@ static void window_size(int width, int height)
     SetWindowPos(s_win, NULL, at.left, at.top, w, h, SWP_NOZORDER | SWP_NOACTIVATE);
 }
 
+/* the icon of that file, else the exe's own (game.rc) */
+static HANDLE window_icon(const char *file, int cx, int cy)
+{
+    int w = GetSystemMetrics(cx), h = GetSystemMetrics(cy);
+    HANDLE icon = LoadImageA(NULL, file, IMAGE_ICON, w, h, LR_LOADFROMFILE);
+    return icon ? icon : LoadImageA(GetModuleHandleA(NULL), MAKEINTRESOURCEA(1), IMAGE_ICON, w, h, 0);
+}
+
 int host_window_open(int width, int height, const char *title)
 {
     WNDCLASSA wc;
@@ -430,10 +438,10 @@ int host_window_open(int width, int height, const char *title)
         return 0;
     window_size(width, height);
     snprintf(ico, sizeof ico, "%s\\icon.ico", host_resource_dir());
-    icon = LoadImageA(NULL, ico, IMAGE_ICON, GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), LR_LOADFROMFILE);
+    icon = window_icon(ico, SM_CXICON, SM_CYICON);
     if (icon)
         SendMessageA(s_win, WM_SETICON, ICON_BIG, (LPARAM)icon);
-    icon = LoadImageA(NULL, ico, IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_LOADFROMFILE);
+    icon = window_icon(ico, SM_CXSMICON, SM_CYSMICON);
     if (icon)
         SendMessageA(s_win, WM_SETICON, ICON_SMALL, (LPARAM)icon);
     ShowWindow(s_win, env_is_1("SBK_NOACTIVATE") ? SW_SHOWNOACTIVATE : SW_SHOW);

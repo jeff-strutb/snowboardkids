@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The Android app: a native activity (platform/host/android), no code in Java.
-     package_android.sh fills in the version, and the icon when there is one. -->
+     package_android.sh fills in the version. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.strutb.snowboardkids">
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-feature android:name="android.hardware.vulkan.version" android:version="0x400003" android:required="true" />
@@ -8,6 +8,7 @@
     <uses-feature android:name="android.hardware.gamepad" android:required="false" />
     <application
         android:label="Snowboard Kids"
+        android:icon="@mipmap/icon"
         android:hasCode="false"
         android:appCategory="game"
         android:isGame="true"

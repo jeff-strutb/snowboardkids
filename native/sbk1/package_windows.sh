@@ -4,8 +4,8 @@
 # ROM while it builds and is part of the executable.
 #
 #   build/native/sbk1/windows-d3d/Snowboard Kids/
-#     snowboardkids.exe     the game, its data inside; Windows' own DLLs are all it uses
-#     icon.ico              the window's icon, when one is given
+#     snowboardkids.exe     the game, its data and icon inside; Windows' own DLLs are all it uses
+#     icon.ico              the window's icon, when another is given
 #     README.txt            the controls, and where the saves are
 #
 # Saves (the Controller Paks) and keys.cfg are in %APPDATA%\Snowboard Kids.
@@ -13,7 +13,7 @@
 # Usage: native/sbk1/package_windows.sh [--rom FILE] [--icon FILE] [--no-build]
 #   --rom FILE   the ROM to build from (default: $SBK_ROM, else references/Snowboard Kids
 #                (USA).z64)
-#   --icon FILE  the window's icon, .ico (none is in the repository; default: $SBK_ICON)
+#   --icon FILE  the window's icon, .ico (default: $SBK_ICON, else the exe's, icon/windows)
 #   --no-build   package what link.sh built last
 #   VERSION=1.0  the version the exe says it is
 set -e

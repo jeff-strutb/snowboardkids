@@ -5,20 +5,20 @@
 #
 #   build/native/sbk1/macos-metal/Snowboard Kids.app
 #     Contents/MacOS/snowboardkids        the game, its data inside
-#     Contents/Resources/icon.icns        the icon, when one is given
+#     Contents/Resources/icon.icns        the icon
 #
 # Saves (the Controller Paks) and keys.cfg are in ~/Library/Application Support/Snowboard Kids.
 #
 # Usage: native/sbk1/package_app.sh [--rom FILE] [--icon FILE] [--no-build]
 #   --rom FILE   the ROM to build from (default: $SBK_ROM, else references/Snowboard Kids
 #                (USA).z64)
-#   --icon FILE  the app's icon, .icns or .png (none is in the repository; default: $SBK_ICON)
+#   --icon FILE  the app's icon, .icns or .png (default: $SBK_ICON, else icon/icon_mac.png)
 #   --no-build   package what link.sh built last
 #   VERSION=1.0  the version the app says it is
 set -e
 cd "$(dirname "$0")/../.."
 BUILD=1
-ICON=$SBK_ICON
+ICON=${SBK_ICON:-native/sbk1/icon/icon_mac.png}
 while [ $# -gt 0 ]; do
     case $1 in
         --rom) SBK_ROM=${2:?package_app: --rom names no file}; export SBK_ROM; shift 2 ;;
@@ -27,7 +27,7 @@ while [ $# -gt 0 ]; do
         *) echo "package_app: unknown argument $1" >&2; exit 2 ;;
     esac
 done
-[ -z "$ICON" ] || [ -f "$ICON" ] || { echo "package_app: no icon at $ICON" >&2; exit 1; }
+[ -f "$ICON" ] || { echo "package_app: no icon at $ICON" >&2; exit 1; }
 
 OUT=build/native/sbk1/macos-metal
 APP="$OUT/Snowboard Kids.app"
@@ -44,9 +44,7 @@ native/sbk1/tools/package_clean.sh strip "$APP/Contents/MacOS/snowboardkids"    
 if ! nm "$OUT/snowboardkids" 2>/dev/null | grep -q ' _sbk_pack_blob$'; then
     cp $OUT/sbkdata.bin "$APP/Contents/Resources/sbkdata.bin"
 fi
-ICONKEY=
 case "$ICON" in
-    '') ;;
     *.icns) cp "$ICON" "$APP/Contents/Resources/icon.icns" ;;
     *) SET=$OUT/icon.iconset
        rm -rf "$SET"
@@ -58,7 +56,6 @@ case "$ICON" in
        iconutil -c icns "$SET" -o "$APP/Contents/Resources/icon.icns"
        rm -rf "$SET" ;;
 esac
-[ -z "$ICON" ] || ICONKEY="<key>CFBundleIconFile</key><string>icon</string>"
 cat > "$APP/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -76,7 +73,7 @@ cat > "$APP/Contents/Info.plist" <<EOF
     <key>NSHighResolutionCapable</key><true/>
     <key>NSPrincipalClass</key><string>NSApplication</string>
     <key>GCSupportsControllerUserInteraction</key><true/>
-    $ICONKEY
+    <key>CFBundleIconFile</key><string>icon</string>
 </dict>
 </plist>
 EOF

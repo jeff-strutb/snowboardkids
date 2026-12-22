@@ -29,6 +29,7 @@ and Android, Direct3D 12 on Windows with Direct3D 11 behind it.
 | `platform/host` | window, input, audio device, clock, files of each system |
 | `tools/` | `globals.py` (the game's data as native objects), `check.sh` (does it compile), build tools |
 | `ios/`, `android/` | what those apps need beside the C: the iOS app's entry and Xcode project (made by xcodegen), Android's manifest |
+| `icon/` | the app's icon for each system, made from `icon/art.jpg` by `tools/icons.py` (Android's is in `android/res`); the package scripts' `--icon` takes another |
 | `tools/package_clean.sh` | what the package scripts put the program through: no function names, no folders of this machine; fails when one is left |
 | `tools/hidden_window.m` | put into the Mac program: its window is made but never shown, for a test of the window's own path |
 | `tools/box/` | `lockstep.py`: runs the original ROM and the port side by side on every script in `scripts/` and compares the game's state after each game frame, the menus' and rewards' figures with it (Python with numpy and libclang; build with `OUT=build/native/sbk1/lockstep` first). `play.py` records the scripts from `plans.py` |

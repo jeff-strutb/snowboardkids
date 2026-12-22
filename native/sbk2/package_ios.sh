@@ -19,8 +19,8 @@
 #                                   [--identity NAME --profile FILE] [--no-build]
 #   --rom FILE       the ROM to build from (default: $SBK_ROM, else references/Snowboard Kids 2
 #                    (USA).z64)
-#   --icon FILE      the app's icon, .png or .icns, square (none is in the repository; default:
-#                    $SBK_ICON)
+#   --icon FILE      the app's icon, .png or .icns, square (default: $SBK_ICON, else
+#                    icon/icon.png)
 #   --sim, --device  one of the two only
 #   --identity NAME  sign the app for a device with this identity of your keychain, as
 #                    `security find-identity -p codesigning` lists it
@@ -34,7 +34,7 @@ set -e
 cd "$(dirname "$0")/../.."
 BUILD=1
 KINDS="sim device"
-ICON=$SBK_ICON
+ICON=${SBK_ICON:-native/sbk2/icon/icon.png}
 IDENTITY=
 PROFILE=
 while [ $# -gt 0 ]; do
@@ -49,7 +49,7 @@ while [ $# -gt 0 ]; do
         *) echo "package_ios: unknown argument $1" >&2; exit 2 ;;
     esac
 done
-[ -z "$ICON" ] || [ -f "$ICON" ] || { echo "package_ios: no icon at $ICON" >&2; exit 1; }
+[ -f "$ICON" ] || { echo "package_ios: no icon at $ICON" >&2; exit 1; }
 [ -z "$PROFILE" ] || [ -f "$PROFILE" ] || { echo "package_ios: no profile at $PROFILE" >&2; exit 1; }
 if [ -n "$IDENTITY$PROFILE" ] && { [ -z "$IDENTITY" ] || [ -z "$PROFILE" ]; }; then
     echo "package_ios: --identity and --profile go together" >&2
@@ -86,17 +86,14 @@ package() {
         cp $OUT/sbkdata.bin "$APP/sbkdata.bin"
     fi
     strip -x "$APP/snowboardkids2" 2>/dev/null          # (the names of the game's functions)
-    ICONKEYS=
-    if [ -n "$ICON" ]; then
-        icon 120 AppIcon60x60@2x.png
-        icon 180 AppIcon60x60@3x.png
-        icon 152 AppIcon76x76@2x~ipad.png
-        icon 167 AppIcon83.5x83.5@2x~ipad.png
-        ICONKEYS="<key>CFBundleIcons</key><dict><key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key>
+    icon 120 AppIcon60x60@2x.png
+    icon 180 AppIcon60x60@3x.png
+    icon 152 AppIcon76x76@2x~ipad.png
+    icon 167 AppIcon83.5x83.5@2x~ipad.png
+    ICONKEYS="<key>CFBundleIcons</key><dict><key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key>
         <array><string>AppIcon60x60</string></array></dict></dict>
     <key>CFBundleIcons~ipad</key><dict><key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key>
         <array><string>AppIcon60x60</string><string>AppIcon76x76</string><string>AppIcon83.5x83.5</string></array></dict></dict>"
-    fi
     # UILaunchScreen without anything in it is the system's plain background, black as the
     # app's style is dark. Without UIRequiresFullScreen an iPad with iPadOS 26 or later gives
     # the game a window of any shape when the player wants one.

@@ -17,8 +17,8 @@
 #                                       [--debuggable] [--no-build]
 #   --rom FILE       the ROM to build from (default: $SBK_ROM, else references/Snowboard Kids 2
 #                    (USA).z64)
-#   --icon FILE      the app's icon, .png or .icns, square (none is in the repository; default:
-#                    $SBK_ICON)
+#   --icon FILE      the app's icon, .png or .icns, square (default: $SBK_ICON, else
+#                    the one in platform/host/android/res)
 #   --keystore FILE  sign with this key instead; its password is asked for, or is in $KEYSTORE_PASS
 #   --alias NAME     which one of that file
 #   --debuggable     for tests: the program's arguments and environment can be given when it is
@@ -88,7 +88,8 @@ find "$W/classes" -name '*.class' > "$W/classes.txt"
 # ---- the icon, the names and the manifest
 cp -R $A/res/. "$W/res/"
 if [ -n "$ICON" ]; then             # the whole of it inside the part every launcher shows, 72 of 108
-    mkdir -p "$W/res/drawable-nodpi"
+    rm "$W/res/drawable-nodpi/icon_front.png"
+    mkdir -p "$W/res/drawable"
     if command -v sips >/dev/null; then
         sips -s format png -z 432 432 "$ICON" --out "$W/res/drawable-nodpi/icon_picture.png" >/dev/null
     else

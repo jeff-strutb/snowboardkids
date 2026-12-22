@@ -1,5 +1,5 @@
 # The iPhone and iPad app (xcodegen): main.m over libsnowboardkids.a (link.sh, HOST=ios) and
-# the icon, when there is one. package_ios.sh writes it out with the values in ${...}, makes
+# the icon. package_ios.sh writes it out with the values in ${...}, makes
 # the project in the build's folder from it and builds that.
 name: SnowboardKids
 options:
