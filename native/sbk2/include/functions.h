@@ -594,6 +594,7 @@ s32 EmptyWindowPartAnswer(void);
 /* draw/frame_build.c */
 void PictureInit(void);
 void PictureBuild(void);
+void PictureBuildPaused(void);
 
 /* draw/frame_memory.c */
 void PictureMemoryTake(void);
@@ -760,6 +761,7 @@ void SlidingFadedAdd(u16 view, SlidingPart *m);
 
 /* draw/small_letters.c */
 void SmallLettersSet(const struct SpriteSheet *sheet);
+s32 SmallLettersThere(void);
 void SmallLettersDraw(Label *label);
 void SmallLettersShow(s16 x, s16 y, u16 palette, const char *text, s32 view, s32 layer);
 void SmallLettersDrawDark(Label *label);
@@ -1294,10 +1296,6 @@ void ChoiceBoardSetLight(struct ShownBoard *w, u8 player);
 u8 BoardFirstQuality(u8 board);
 u8 BoardSecondQuality(u8 board);
 u8 BoardThirdQuality(u8 board);
-
-/* menu/controls.c */
-void ControlsOpen(void);
-s32 ControlsRun(const struct SpriteSheet *letters);
 
 /* menu/course_flyover.c */
 void CourseFlightInit(struct Flight *self);
@@ -2020,6 +2018,14 @@ void PaintShopWindowStart(LitSprite *pieces);
 void PaintShopWindowDraw(LitSprite *pieces);
 void PaintShopWindowEnd(LitSprite *pieces);
 
+/* menu/pause_menu.c */
+void PauseMenuAsk(s32 player);
+s32 PauseMenuShown(void);
+s32 PauseMenuHolds(void);
+void PauseMenuLook(void);
+s32 PauseMenuLeft(void);
+void PauseMenuRun(void);
+
 /* menu/picture_row.c */
 void PlaceDrawTaskMake(struct CutscenePlayer *stage, struct Backdrop *place);
 void PlaceDrawTaskUpdate(struct PlaceTask *t);
@@ -2554,6 +2560,7 @@ void RaceSceneMakeSignals(void);
 void RaceSceneStart(void);
 void RaceSceneTakeSnapshot(void);
 s32 RaceGoes(void);
+void RaceForget(void);
 u32 RaceSum(u32 sum);
 void RaceSceneRun(void);
 void BossRaceEndCourse7(void);
@@ -3286,6 +3293,7 @@ void SongTaskStart(void *task);
 void SongTaskPlaying(void *task);
 void SongTaskFading(void *task);
 void SongTaskStopped(void *task);
+void SongDrop(s32 speed);
 void SongPlay(s32 song);
 void SongPlayWithEcho(s32 song, s32 reverb);
 void SongPlaySwelling(s32 song, s32 volume, s32 steps);
@@ -3351,6 +3359,8 @@ void FirstSceneEndOnResult(void);
 void FirstSceneNext(void);
 
 /* system/front_flow.c */
+void FrontFlowAgain(void);
+s32 FrontTitleShown(void);
 void FrontFlowStart(void);
 void FrontFlowFromLogos(void);
 void FrontFlowFromTitle(void);
@@ -3375,6 +3385,7 @@ void MainThread(void);
 
 /* system/memory_blocks.c */
 void BlockReset(void);
+void BlockReleaseAll(void);
 void *BlockGet(s32 size);
 void *BlockRelease(const void *memory);
 void BlockSweep(void);

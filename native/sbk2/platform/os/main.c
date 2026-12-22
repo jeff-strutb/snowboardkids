@@ -8,11 +8,13 @@
  *                       keyboard until the window is closed, and then waits for the game
  *                       to come to its end. */
 #include <stdarg.h>
+#include <stdatomic.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "packrt.h"
 #include "host.h"
+#include "machine.h"
 #include "net.h"
 #include "plat.h"
 #include "sbk_touch.h"
@@ -60,6 +62,43 @@ static int goes_on_behind(void)
 #endif
 }
 
+/* ---- what the pause menu asks of the window (its thread) ------------------------------ */
+#ifdef SBK_PHONE
+s32 MachineWindowKinds(void) { return 0; }
+s32 MachineWindowFull(void) { return 1; }
+void MachineWindowFullSet(s32 on) { (void)on; }
+#else
+enum { AS_IT_IS = -1 };
+static _Atomic int s_full;              /* the window is full screen, */
+static _Atomic int s_full_asked = AS_IT_IS;     /* and is to be */
+
+s32 MachineWindowKinds(void) { return MachineLocalPlayers() > 1; }     /* (SBK_LOCAL_PLAYERS=1: as on a phone) */
+s32 MachineWindowFull(void) { return s_full; }
+
+void MachineWindowFullSet(s32 on)
+{
+    if (sbk_config.headless)
+        s_full = on != 0;
+    else
+        s_full_asked = on != 0;
+}
+
+/* the window's thread does it, and keeps how the player left the window for the next time */
+static void window_asked(void)
+{
+    int full = host_window_full(), asked = atomic_exchange(&s_full_asked, AS_IT_IS);
+    host_pointer_show(sbk_menu_open());
+    if (full != s_full) {
+        s_full = full;
+        sbk_gfx_full_is(full);
+    }
+    if (asked != AS_IT_IS)
+        host_window_full_set(asked);
+}
+#endif
+
+void MachineRunEnd(void) { sbk_os_end(); }
+
 /* the window's events until the run ends */
 static void window_run(void)
 {
@@ -69,6 +108,8 @@ static void window_run(void)
         int unsafe[4];
         host_window_unsafe(unsafe);     /* (the phone may have been turned) */
         sbk_touch_window(unsafe, host_window_dpi());
+#else
+        window_asked();
 #endif
         if (!host_poll_event(&ev, 10))
             continue;
@@ -85,6 +126,12 @@ static void window_run(void)
         case HOST_EV_KEY:
             sbk_os_lock();
             sbk_input_key(ev.vk, ev.down);
+            sbk_os_unlock();
+            break;
+        case HOST_EV_MOUSE:
+            sbk_os_lock();
+            if (sbk_menu_open())
+                sbk_input_mouse(ev.x, ev.y, ev.down);
             sbk_os_unlock();
             break;
         case HOST_EV_TOUCH:
@@ -144,6 +191,11 @@ int main(int argc, char **argv)
             return 1;
         }
         rdr_window();
+#ifndef SBK_PHONE
+        if (sbk_gfx_full())
+            host_window_full_set(1);
+        s_full = host_window_full();
+#endif
     }
     sbk_os_start(MainThread);
     if (sbk_config.headless)

@@ -60,12 +60,29 @@ static void NotesLook(void) {
 }
 
 /*
- * WHAT IT DOES: Draws the lines about the controllers over the finished picture, at its top left.
+ * WHAT IT DOES: Draws a line of the small letters on a black strip.
+ */
+static void NoteDraw(s32 x, s32 y, const char *text) {
+    Label label;
+
+    gxClearColour(draw_list_end++, x - 2, y - 1, x + (s32)strlen(text) * LETTER + 1, y + LETTER + 1, 0, 0, 0);
+    label.x = x;
+    label.y = y;
+    label.palette = 0;
+    label.bright = 0xFF;
+    label.text = text;
+    SmallLettersDraw(&label);
+}
+
+/*
+ * WHAT IT DOES: Draws the lines about the controllers over the finished picture, at its top left, and the pictures a
+ *   second at its top right when they are asked for.
  * HOW: On a black strip each, over all views and their fades.
  * Entry: nothing. Exit: draw_list_end moves on.
  */
 void PadNotesDraw(void) {
-    Label label;
+    char fps[LINE];
+    s32 fps_shown;
     s32 left;
     s32 top;
     s32 right;
@@ -81,10 +98,11 @@ void PadNotesDraw(void) {
         NotesLook();
     }
     notes.ticks++;
-    if (notes.left == 0) {
+    fps_shown = MachineFpsShown();
+    /* the pause menu has its own words there, and names the controller itself: a line waits until it is closed */
+    if ((notes.left == 0 && !fps_shown) || PauseMenuShown() || !SmallLettersThere()) {
         return;
     }
-    notes.left--;
     MachinePictureEdges(&left, &top, &right, &bottom);
     MachinePictureHidden(&over, &under);
     gSPDisplayList(draw_list_end++, draw_list_start);
@@ -98,15 +116,15 @@ void PadNotesDraw(void) {
     clip_middle.y = 0;
     view_now_kind = 0;
     drawn_last = -1;
-    for (i = 0; i < notes.count; i++) {
-        label.x = left + MARGIN;
-        label.y = top + over + MARGIN + i * (LETTER + 2);
-        gxClearColour(draw_list_end++, label.x - 2, label.y - 1, label.x + (s32)strlen(notes.lines[i]) * LETTER + 1,
-                      label.y + LETTER + 1, 0, 0, 0);
-        label.palette = 0;
-        label.bright = 0xFF;
-        label.text = notes.lines[i];
-        SmallLettersDraw(&label);
+    if (fps_shown) {
+        sprintf(fps, "%d FPS", (int)MachineFps());
+        NoteDraw(right - MARGIN - (s32)strlen(fps) * LETTER, top + over + MARGIN, fps);
+    }
+    if (notes.left != 0) {
+        notes.left--;
+        for (i = 0; i < notes.count; i++) {
+            NoteDraw(left + MARGIN, top + over + MARGIN + i * (LETTER + 2), notes.lines[i]);
+        }
     }
 }
 

@@ -26,6 +26,7 @@ int  sbk_touch_shown(void);
  * (the pictures' thread, before rdr_frame_end) */
 void sbk_touch_draw(int w, int h, float fb_w, float fb_h);
 void sbk_touch_size(int w, int h);      /* the window's pixels, before the first picture */
+void sbk_touch_window_size(int *w, int *h);     /* what they are now (under the input's lock) */
 /* the window's edges no button may be under, and its pixels to an inch (0: not known) */
 void sbk_touch_window(const int unsafe[4], float dpi);
 

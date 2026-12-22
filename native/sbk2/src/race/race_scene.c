@@ -732,6 +732,13 @@ s32 RaceGoes(void) {
 }
 
 /*
+ * WHAT IT DOES: Forgets the race that was on, when all scenes are dropped at once.
+ */
+void RaceForget(void) {
+    race_now = NULL;
+}
+
+/*
  * WHAT IT DOES: Sums up the race as it stands, for the machines of a network to compare (system/net_play.c).
  * HOW: Of what decides how it goes on: where the riders are, how fast they are, what they have, and the race's own
  *   counts. Nothing that has to do with who looks on, and no address.
@@ -925,7 +932,11 @@ void RaceSceneRun(void) {
                 }
                 break;
             }
-            if (pressed & BUTTON_START) {
+            if ((pressed & BUTTON_START) && MachineControlsShown()) {
+                for (i = 0; !(pads_pressed[i] & BUTTON_START); i++) {
+                }
+                PauseMenuAsk(i);
+            } else if (pressed & BUTTON_START) {
                 race->choice = 0;
                 race->paused = race->paused == PAUSE_NONE;
                 SoundOnceFullLowEcho(0x2B);

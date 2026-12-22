@@ -296,8 +296,11 @@ original does.*
   player until it is unplugged. When one comes or goes, the screen says whose is
   whose for three seconds. The keyboard is player 1 too, and player 2 while there
   is no second controller.
-- **A Controls page** in the options changes each player's keys and buttons. Where
-  the game's texts name A, B, Z or R, they name your own key or button for it.
+- **A pause menu** at any time, with Start in a race, Escape or a controller's View. It changes
+  the keys and buttons of each of the four players, named by what they do: Jump, Shoot, Use
+  Item. It also has the default controls, full screen, an FPS counter and the ways out, to the
+  title or out of the game. On a phone or a tablet the controls are there while a controller is
+  attached. Where the game's texts name A, B, Z or R, they name your own key or button for it.
 - **Rumble and Controller Paks for everyone.** Each player has both at once, with
   nothing to swap.
 - **Upright or on its side.** A phone or a tablet can be held either way and turned while
@@ -354,7 +357,8 @@ your own before a device takes it; the Android build needs the Android SDK with 
 | B: use an item, go back | X or B | Z |
 | Z: shoot | either trigger | Space or C |
 | R: look back | right bumper | E |
-| Start: pause | menu | Return or Escape |
+| Start: pause a race | menu | Return |
+| Pause menu, anywhere | view | Escape |
 | C buttons: tricks in the air | right stick, Y | W, A, S, D |
 | Full screen | | F11 or Alt+Enter; Control-Command-F on a Mac |
 

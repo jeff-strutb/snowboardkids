@@ -53,7 +53,8 @@ typedef struct TitleRider {
 
 /* ---- the options ------------------------------------------------------------------ */
 
-enum { OPTION_ROWS = 4, OPTION_CONTROLS = 4, OPTION_ROWS_SHOWN = 5 };  /* the row of the Controls page is not the cartridge's */
+enum { PAUSE_VIEW = 16 };         /* the number of the pause menu's view: nothing else has it */
+enum { OPTION_ROWS = 4, OPTION_CONTROLS = 4, OPTION_ROWS_SHOWN = 5 };  /* the row of the controls is not the cartridge's */
 typedef struct OptionsScene {
     /* 0x000 */ View view;
     /* 0x1D8 */ const SpriteSheet *sheet;
@@ -63,7 +64,7 @@ typedef struct OptionsScene {
     /* 0x1E4 */ u8 blink[OPTION_ROWS];
     /* 0x1E8 */ u8 glow[OPTION_ROWS];
     /* 0x1EC */ u8 row;
-    u8 controls_blink;                      /* the same for the row of the Controls page */
+    u8 controls_blink;                      /* the same for the row of the controls */
     u8 controls_glow;
 } OptionsScene; /* 0x1F0 */
 

@@ -22,6 +22,8 @@ void MachineStateLog(void);
  * it calls with all they name, are the pack's or stay for good. The display is not waited for.
  * The window's shape (ScreenLeft and the others, gbi.h) is taken anew for the next tick */
 void MachineFrameDraw(const Gfx *list);
+/* the window's shape: left, top, right, bottom in dots, for gxShape */
+void MachinePictureShape(float seen[4]);
 /* what the window shows, in the console's dots, rounded outwards: 0, 0, 320, 240 at 4 by 3 */
 void MachinePictureEdges(s32 *left, s32 *top, s32 *right, s32 *bottom);
 /* how many dots at the top and at the bottom lie under a phone's camera and its bar, while it is
@@ -42,7 +44,14 @@ void MachineRumbleSet(s32 pad, s32 on);
  * of its buttons or one of its stick's four ways, in the order the console's pad is told
  * below. Players 0 and 1 have keys, all four a controller's buttons. */
 enum { CONTROLS = 18 };                 /* A B Z START L R, the C buttons, the cross, the stick */
+enum {
+    CONTROL_A, CONTROL_B, CONTROL_Z, CONTROL_START, CONTROL_L, CONTROL_R,
+    CONTROL_C_UP, CONTROL_C_DOWN, CONTROL_C_LEFT, CONTROL_C_RIGHT,
+    CONTROL_CROSS_UP, CONTROL_CROSS_DOWN, CONTROL_CROSS_LEFT, CONTROL_CROSS_RIGHT,
+    CONTROL_STICK_UP, CONTROL_STICK_DOWN, CONTROL_STICK_LEFT, CONTROL_STICK_RIGHT
+};
 enum { CONTROL_SET, CONTROL_WAITING, CONTROL_REFUSED };
+enum { CONTROL_BY_NONE, CONTROL_BY_KEYS, CONTROL_BY_PAD };
 enum { PROMPT_NONE = -1, PROMPT_KEY, PROMPT_BUTTON };
 /* how many can play at this machine: four on a desktop; on a phone or a tablet one, and more over the network only */
 s32 MachineLocalPlayers(void);
@@ -54,10 +63,36 @@ void MachineControlsReset(s32 player);  /* the defaults again */
  * then, and until all is let go, the pads are at rest */
 void MachineControlWait(s32 player, s32 input);
 s32 MachineControlWaiting(void);        /* CONTROL_REFUSED: another input needs the one pressed; still waiting */
+void MachineControlCancel(void);        /* it is not waited for any more */
+s32 MachineControlDevice(s32 player);   /* CONTROL_BY_: what he plays with, player 0 what he used last */
 /* what player 0 presses for a button of the console's, by the device used last */
 s32 MachineControlPrompt(u16 button, char *name, s32 size);
 /* the name a pad's maker gave it; 0 when none is there */
 s32 MachinePadName(s32 pad, char *name, s32 size);
+/* the same of a controller that is plugged in, also while fingers play */
+s32 MachineControllerName(s32 pad, char *name, s32 size);
+
+/* ---- the pause menu's keys, buttons and mouse (platform/os/si.c) ----
+ * They are the same whatever the players have chosen: the arrows, Return and Escape, the cross,
+ * the stick and the lowest button. While it is open the pads are at rest. */
+enum {
+    MENU_UP = 1, MENU_DOWN = 2, MENU_LEFT = 4, MENU_RIGHT = 8, MENU_CHOOSE = 16, MENU_BACK = 32,
+    MENU_BEFORE = 64, MENU_NEXT = 128   /* the player before, the next one */
+};
+enum { MENU_POINT_NONE, MENU_POINT_MOVED, MENU_POINT_CLICK };
+s32 MachineMenuAsked(void);             /* Escape or a View button was pressed since this was last asked */
+void MachineMenuOpen(s32 on);           /* what shuts it is nothing in the game until it is let go */
+u32 MachineMenuRead(void);              /* what is held, of all devices */
+s32 MachineMenuPoint(s32 *x, s32 *y);   /* where the mouse went or a finger tapped, in dots */
+
+/* ---- the window (platform/os/main.c, platform/gfx/gfx.c) ---- */
+s32 MachineWindowKinds(void);           /* 1: it can be full screen and the game can be quit; 0 on a phone */
+s32 MachineWindowFull(void);
+void MachineWindowFullSet(s32 on);
+s32 MachineFpsShown(void);              /* the pictures a second are to be shown; kept in display.cfg */
+void MachineFpsShow(s32 on);
+s32 MachineFps(void);
+void MachineRunEnd(void);               /* quit the game */
 
 /* ---- the touch screen (platform/os/touch.c) ----
  * What fingers do depends on what the game shows. A menu names what can be tapped in each tick

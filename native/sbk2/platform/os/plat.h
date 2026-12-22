@@ -47,6 +47,8 @@ void sbk_script_load(const char *path);     /* the controllers from a script fro
 int  sbk_scripted(void);
 void sbk_keys_load(const char *dir);        /* the keys, and keys.cfg in that folder over them (NULL: none) */
 void sbk_input_key(int vk, int down);       /* a key (a Win32 virtual key) went down or up */
+void sbk_input_mouse(float x, float y, int clicked);        /* the mouse moved, in the window's pixels (under the lock) */
+int  sbk_menu_open(void);                   /* the pause menu is: the mouse is seen and a finger is one */
 void sbk_input_release(void);               /* nothing held any more, the motors stopped */
 
 /* ---- the saved games (os/save.c) --------------------------------------------- */
@@ -57,6 +59,8 @@ void sbk_paks_init(const char *dir);        /* where their files are; NULL: kept
 
 /* ---- the picture (gfx/gfx.c) ---------------------------------------------- */
 void sbk_gfx_init(const char *dir);         /* display.cfg in that folder (NULL: none) */
+int  sbk_gfx_full(void);                    /* the window is to open full screen */
+void sbk_gfx_full_is(int on);               /* it is full screen, or no more: kept in display.cfg */
 void sbk_gfx_present(void);                 /* a retrace without a window: a picture if one is asked for */
 void sbk_gfx_picture(void);                 /* with one: the next picture for it, when it takes one */
 /* so far: the game's frames, the pictures, the time their drawing took and the most one took

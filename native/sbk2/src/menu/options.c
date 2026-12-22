@@ -4,7 +4,7 @@
 #include "menu.h"
 
 enum { ROW_COINS = 0, ROW_SHOPS = 1, ROW_LAPS = 2, ROW_EXIT = 3, ROW_CONTROLS = OPTION_CONTROLS, ROWS = OPTION_ROWS_SHOWN };
-enum { OPTIONS_CHOOSE = 0, OPTIONS_LEAVE = 1, OPTIONS_CONTROLS = 2 };
+enum { OPTIONS_CHOOSE = 0, OPTIONS_LEAVE = 1 };
 enum { SOUND_MOVE = 0x2B, SOUND_ACCEPT = 0x2C, SOUND_BACK = 0x2E };
 
 #define PRESSED_B 0x4000
@@ -74,8 +74,8 @@ void OptionsWaitFade(void) {
  * HOW: Up and down change the row, left, right and A its switch, B leaves at once and A or START on the
  *      last row after 17 frames. When the laps can no longer be chosen they go back to three. The row's
  *      glow rises for 16 frames and falls for 16. All of it is counted and pressed, so it runs on whole steps;
- *      the panel draws in every tick. Between the switches and the way out a row leads to the Controls page
- *      (controls.c), which then runs in the panel's place.
+ *      the panel draws in every tick. Between the switches and the way out a row opens the pause menu
+ *      (pause_menu.c), which has the controls.
  * Entry: nothing. Exit: nothing.
  */
 void OptionsRun(void) {
@@ -87,10 +87,6 @@ void OptionsRun(void) {
     s32 i;
 
     scene = SceneMemory();
-    if (scene->state == OPTIONS_CONTROLS && ControlsRun(scene->letters)) {
-        scene->state = OPTIONS_CHOOSE;
-        return;
-    }
     if (!TickWhole()) {
         return;
     }
@@ -125,8 +121,7 @@ void OptionsRun(void) {
             scene->state = OPTIONS_LEAVE;
         } else if ((pads_pressed[0] & PRESSED_A_OR_START) && scene->row == ROW_CONTROLS) {
             SoundOnceFullLowEcho(SOUND_ACCEPT);
-            ControlsOpen();
-            scene->state = OPTIONS_CONTROLS;
+            PauseMenuAsk(0);
         } else if (pads_pressed[0] & PRESSED_SIDEWAYS) {
             if (scene->row != ROW_EXIT && scene->row != ROW_CONTROLS) {
                 if (scene->row == ROW_COINS) {

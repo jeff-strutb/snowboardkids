@@ -49,6 +49,21 @@ static void qpush(int type, int vk, int down)
     }
 }
 
+/* the pointer's moves: only the last of those that nobody has asked for yet counts */
+static void mouse_push(float x, float y, int down)
+{
+    int last = (s_qt + QMAX - 1) % QMAX;
+    if (s_qh == s_qt || s_q[last].type != HOST_EV_MOUSE || s_q[last].down) {
+        last = s_qt;
+        qpush(HOST_EV_MOUSE, 0, down);
+        if (last == s_qt)
+            return;                     /* (it is full) */
+    }
+    s_q[last].down = down;
+    s_q[last].x = x;
+    s_q[last].y = y;
+}
+
 /* ---- process -------------------------------------------------------------------- */
 static host_mutex *s_pads_lock;
 static void pads_close(void);
@@ -217,6 +232,8 @@ static void key_event(uint16_t mac, int down)
 static NSWindow *s_win;
 static SbkView *s_view;
 static SbkWindowDelegate *s_delegate;
+static int s_pointer;                   /* the pointer is shown over the view */
+static int s_turns;                     /* it is on its way to the whole screen or back */
 static CGColorSpaceRef s_rgb;
 static CAMetalLayer *s_metal;           /* the view's layer, once a renderer has asked for it */
 
@@ -256,16 +273,31 @@ static void window_note(void)
 }
 - (BOOL)acceptsFirstResponder { return YES; }
 - (BOOL)wantsUpdateLayer { return YES; }
-/* the game has no use for the pointer: it is hidden over the view */
+/* the game has no use for the pointer but in its pause menu: else it is hidden over the view */
 - (void)resetCursorRects
 {
     static NSCursor *blank;
+    if (s_pointer) {
+        [self addCursorRect:[self bounds] cursor:[NSCursor arrowCursor]];
+        return;
+    }
     if (!blank) {
         NSImage *img = [[NSImage alloc] initWithSize:NSMakeSize(1, 1)];
         blank = [[NSCursor alloc] initWithImage:img hotSpot:NSZeroPoint];
     }
     [self addCursorRect:[self bounds] cursor:blank];
 }
+- (void)mouse:(NSEvent *)ev down:(int)down
+{
+    NSPoint at = [self convertPoint:[ev locationInWindow] fromView:nil];
+    NSSize size = [self bounds].size;
+    CGFloat sc = [s_win backingScaleFactor];
+    if (s_pointer && at.x >= 0 && at.y >= 0 && at.x < size.width && at.y < size.height)
+        mouse_push((float)(at.x * sc), (float)((size.height - at.y) * sc), down);
+}
+- (void)mouseMoved:(NSEvent *)ev { [self mouse:ev down:0]; }
+- (void)mouseDragged:(NSEvent *)ev { [self mouse:ev down:0]; }
+- (void)mouseDown:(NSEvent *)ev { [self mouse:ev down:1]; }
 - (void)keyDown:(NSEvent *)ev
 {
     if (!([ev modifierFlags] & NSEventModifierFlagCommand))      /* (those are the menu's) */
@@ -295,6 +327,12 @@ static void window_note(void)
     qpush(HOST_EV_CLOSE, 0, 0);
     return NO;                /* host_shutdown closes it, when the run has ended */
 }
+- (void)windowWillEnterFullScreen:(NSNotification *)n { (void)n; s_turns = 1; }
+- (void)windowDidEnterFullScreen:(NSNotification *)n { (void)n; s_turns = 0; }
+- (void)windowWillExitFullScreen:(NSNotification *)n { (void)n; s_turns = 1; }
+- (void)windowDidExitFullScreen:(NSNotification *)n { (void)n; s_turns = 0; }
+- (void)windowDidFailToEnterFullScreen:(NSWindow *)w { (void)w; s_turns = 0; }
+- (void)windowDidFailToExitFullScreen:(NSWindow *)w { (void)w; s_turns = 0; }
 - (void)windowDidChangeOcclusionState:(NSNotification *)n
 {
     (void)n;
@@ -356,6 +394,7 @@ int host_window_open(int width, int height, const char *title)
             [NSApp activateIgnoringOtherApps:YES];
         }
         [s_win makeFirstResponder:s_view];
+        [s_win setAcceptsMouseMovedEvents:YES];
         if (env_is_1("SBK_FULLSCREEN"))
             [s_win toggleFullScreen:nil];
         window_note();
@@ -413,6 +452,26 @@ void host_window_pixels(int *w, int *h)
 }
 
 int host_window_seen(void) { return atomic_load(&s_seen); }
+
+int host_window_full(void) { return s_win && ([s_win styleMask] & NSWindowStyleMaskFullScreen) != 0; }
+
+void host_window_full_set(int on)
+{
+    @autoreleasepool {
+        if (s_win && !s_turns && host_window_full() != (on != 0))
+            [s_win toggleFullScreen:nil];
+    }
+}
+
+void host_pointer_show(int on)
+{
+    if (s_pointer == on)
+        return;
+    s_pointer = on;
+    @autoreleasepool {
+        [s_win invalidateCursorRectsForView:s_view];
+    }
+}
 
 /* a frame of ARGB pixels (0xAARRGGBB, top row first) onto the window */
 void host_present(const uint32_t *argb, int w, int h)

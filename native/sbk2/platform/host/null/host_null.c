@@ -41,6 +41,9 @@ void host_window_close(void) {}
 void *host_window_handle(void) { return NULL; }
 void host_window_pixels(int *w, int *h) { *w = *h = 0; }
 int host_window_seen(void) { return 0; }
+int host_window_full(void) { return 0; }
+void host_window_full_set(int on) { (void)on; }
+void host_pointer_show(int on) { (void)on; }
 
 #ifdef __linux__
 /* (host/linux's: no window, so no Vulkan surface; the renderer draws offscreen) */

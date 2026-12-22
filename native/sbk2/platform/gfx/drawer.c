@@ -116,6 +116,7 @@ static double mixd(double a, double b) { return a + (b - a) * (double)s_k; }
 static float s_seen[4] = { 0, 0, SCREEN_W, SCREEN_H };   /* what is seen: left, top, right, bottom */
 static float s_wide = 1, s_tall = 1;                /* that, against the console's screen */
 static float s_finer = 1;                           /* the picture's pixels to a dot */
+static float s_grow = 1;                            /* this window's dots to one of the list's (GX_SHAPE) */
 
 /* a vertex as it was loaded. cx, cy, cz: clip space before the viewport, for clipping;
  * in v, x and y are dots of the picture times w */
@@ -982,6 +983,43 @@ static int grow(const RdrVtx v[3], RdrVtx out[8])
 }
 
 /* a convex polygon of up to 9 corners */
+/* what reaches the renderer, larger when it is of a window of another shape (GX_SHAPE) */
+static RdrState grown(const RdrState *st)
+{
+    RdrState out = *st;
+    int i;
+    for (i = 0; i < 4; i++)
+        out.scissor[i] *= s_grow;
+    return out;
+}
+
+static void triangles(const RdrState *st, RdrVtx *v, int n)
+{
+    RdrState big;
+    int i;
+    if (s_grow == 1) {
+        rdr_triangles(st, v, n);
+        return;
+    }
+    big = grown(st);
+    for (i = 0; i < n; i++) {
+        v[i].x *= s_grow;
+        v[i].y *= s_grow;
+    }
+    rdr_triangles(&big, v, n);
+}
+
+static void rect(const RdrState *st, const float r[4], float s, float t, float dsdx, float dtdy, int fill, const float rgba[4])
+{
+    RdrState big;
+    if (s_grow == 1) {
+        rdr_rect(st, r[0], r[1], r[2], r[3], s, t, dsdx, dtdy, fill, rgba);
+        return;
+    }
+    big = grown(st);
+    rdr_rect(&big, r[0] * s_grow, r[1] * s_grow, r[2] * s_grow, r[3] * s_grow, s, t, dsdx / s_grow, dtdy / s_grow, fill, rgba);
+}
+
 #define CORNERS 12
 static void polygon(const RdrState *st, const RdrVtx *p, int n)
 {
@@ -993,7 +1031,7 @@ static void polygon(const RdrState *st, const RdrVtx *p, int n)
         out[m++] = p[k + 1];
     }
     if (m)
-        rdr_triangles(st, out, m);
+        triangles(st, out, m);
 }
 
 /* how far a vertex lies inside one side of the view. The left, right, top and bottom are
@@ -1311,7 +1349,7 @@ static void rect_tex(const Gfx *c, const Gfx *o, uint32_t st0, uint32_t steps)
         fprintf(stderr, "texrect %.2f,%.2f-%.2f,%.2f st %.2f,%.2f step %.3f,%.3f omh %08X oml %08X cc %06X %08X slot %d tex %d %dx%d filter %d blend %d ac %d\n",
                 r[0], r[1], r[2], r[3], s, t, dsdx, dtdy, S.omh, S.oml, S.cc0, S.cc1,
                 tile, st.tile[0].tex, st.tile[0].w, st.tile[0].h, st.filter, st.blend_mode, st.alpha_compare);
-    rdr_rect(&st, r[0], r[1], r[2], r[3], s, t, dsdx, dtdy, 0, NULL);
+    rect(&st, r, s, t, dsdx, dtdy, 0, NULL);
 }
 
 /* one colour, inside the scissor or everywhere */
@@ -1326,7 +1364,7 @@ static void rect_colour(const float r[4], const float c[4], int scissor)
         memcpy(st.scissor, r, sizeof st.scissor);
     if (s_log)
         fprintf(stderr, "colour %.2f,%.2f-%.2f,%.2f %.2f %.2f %.2f\n", r[0], r[1], r[2], r[3], c[0], c[1], c[2]);
-    rdr_rect(&st, r[0], r[1], r[2], r[3], 0, 0, 0, 0, 1, c);
+    rect(&st, r, 0, 0, 0, 0, 1, c);
 }
 
 /* the combiner's colour, without a texture; rest: only where the depth is as it was cleared */
@@ -1356,7 +1394,7 @@ static void rect_fill(const Gfx *c, const Gfx *o, int rest)
     if (s_log)
         fprintf(stderr, "%s %.2f,%.2f-%.2f,%.2f oml %08X cc %06X %08X prim %.2f %.2f %.2f %.2f\n", rest ? "rest" : "fillrect",
                 r[0], r[1], r[2], r[3], S.oml, S.cc0, S.cc1, S.prim[0], S.prim[1], S.prim[2], S.prim[3]);
-    rdr_rect(&st, r[0], r[1], r[2], r[3], 0, 0, 0, 0, 2, NULL);
+    rect(&st, r, 0, 0, 0, 0, 2, NULL);
 }
 
 /* the depth of a part of the picture, to the farthest */
@@ -1378,7 +1416,7 @@ static void clear_depth(const Gfx *c)
     st.blend_mode = RDR_BLEND_MEM;
     st.z_write = 1;
     st.rect_z = 1;
-    rdr_rect(&st, r[0], r[1], r[2], r[3], 0, 0, 0, 0, 2, NULL);
+    rect(&st, r, 0, 0, 0, 0, 2, NULL);
 }
 
 static void clear_colour(const Gfx *c)
@@ -1513,6 +1551,27 @@ static void light_colour(const Gfx *c)
     memcpy(S.light[c->x - 1].c, f, sizeof S.light[0].c);
 }
 
+/* From here on the list is of a window that showed across by down dots, or of this one. The
+ * middle stays where it is; what is seen of the other is as much of it as has this one's shape */
+static void shape(float across, float down)
+{
+    const float *own = s_frame->seen;
+    float w = own[2] - own[0], h = own[3] - own[1], cx = (own[0] + own[2]) / 2, cy = (own[1] + own[3]) / 2;
+    s_finer /= s_grow;
+    s_grow = across > 0 && down > 0 ? fmaxf(w / across, h / down) : 1;
+    s_finer *= s_grow;
+    s_seen[0] = cx - w / s_grow / 2;
+    s_seen[1] = cy - h / s_grow / 2;
+    s_seen[2] = cx + w / s_grow / 2;
+    s_seen[3] = cy + h / s_grow / 2;
+    if (s_grow == 1)
+        memcpy(s_seen, own, sizeof s_seen);
+    s_wide = (across > 0 ? across : w) / SCREEN_W;
+    s_tall = (down > 0 ? down : h) / SCREEN_H;
+    memcpy(S.scissor, s_seen, sizeof S.scissor);
+    s_tri_old = 1;
+}
+
 static void run(const Gfx *g)
 {
     const Gfx *stack[STACK];
@@ -1552,6 +1611,9 @@ static void run(const Gfx *g)
             continue;
         case GX_CLEAR_COLOUR:
             clear_colour(c);
+            continue;
+        case GX_BLUR:
+            rdr_blur();
             continue;
         case GX_SHADES:
             shades(c);
@@ -1659,6 +1721,11 @@ static void run(const Gfx *g)
             S.tex.ts = (float)(c->a & 0xFFFF);
             s_tri_old = 1;
             continue;
+        case GX_SHAPE: {
+            union { uint32_t bits; float f; } across = { c->a }, down = { c->b };
+            shape(across.f, down.f);
+            continue;
+        }
         case GX_SCISSOR: corners(c, S.scissor); s_tri_old = 1; continue;
         case GX_BIND: bind_texture(c); s_tri_old = 1; continue;
         case GX_BIND_WRAP: bind_wrap(c); s_tri_old = 1; continue;
@@ -1752,6 +1819,7 @@ void sbk_draw_frame(const Frame *f, const Frame *older, float k, int w, int h)
     s_wide = across / SCREEN_W;
     s_tall = down / SCREEN_H;
     s_finer = fminf((float)w / across, (float)h / down);
+    s_grow = 1;
     s_frame = f;
     s_older = older;
     s_k = older ? k : 1;

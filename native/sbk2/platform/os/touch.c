@@ -329,8 +329,27 @@ static void finger_leaves(Finger *f)
 
 void sbk_touch(int id, int what, float x, float y)
 {
+    static int menu_finger = -1;        /* the one that began on the pause menu, */
+    static float menu_x, menu_y;        /* where, */
+    static int menu_away;               /* and whether it went elsewhere: then it is no tap */
     Finger *f = NULL;
     int i, down = 0;
+    if (sbk_menu_open()) {              /* a tap is a click there, and nothing else is anything */
+        s_shown = 1;
+        if (what == HOST_TOUCH_DOWN) {
+            menu_finger = id;
+            menu_x = x;
+            menu_y = y;
+            menu_away = 0;
+        } else if (id == menu_finger && what == HOST_TOUCH_MOVED)
+            menu_away |= hypotf(x - menu_x, y - menu_y) > 2 * TAP_NEAR * point();
+        else if (id == menu_finger) {
+            menu_finger = -1;
+            if (what == HOST_TOUCH_UP && !menu_away)
+                sbk_input_mouse(menu_x, menu_y, 1);
+        }
+        return;
+    }
     for (i = 0; i < FINGERS; i++) {
         if (s_finger[i].there && s_finger[i].id == id)
             f = &s_finger[i];
@@ -511,6 +530,12 @@ int sbk_touch_read(uint16_t *buttons, int *x, int *y)
             *buttons |= s_play.buttons;
     }
     return s_shown;
+}
+
+void sbk_touch_window_size(int *w, int *h)
+{
+    *w = s_w;
+    *h = s_h;
 }
 
 void sbk_touch_size(int w, int h)

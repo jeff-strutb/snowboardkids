@@ -90,6 +90,9 @@ enum {
     GX_CLEAR_COLOUR,    /* the same; x, y, z: the colour */
     GX_SHADES,          /* p: x columns by y rows of Vtx, whose places are dots: the colours and alphas run over
                            from each to the next (gxShades) */
+    GX_SHAPE,           /* a, b: from here on the list is of a window that showed so many dots across and
+                           down, floats; 0, 0: of this one again (gxShape) */
+    GX_BLUR,            /* what is drawn so far is blurred, and its depth the farthest (gxBlur) */
     GX_OPS
 };
 
@@ -404,6 +407,12 @@ typedef union {
 #define gxDepthOnly(pkt, on)        GX_CMD(pkt, GX_DEPTHONLY, on, 0, 0, 0, 0, NULL)
 #define gxFillRest(pkt, x0, y0, x1, y1) \
     GX_CMD(pkt, GX_REST, 0, 0, 0, GX_PAIR((x0) * 4, (y0) * 4), GX_PAIR((x1) * 4, (y1) * 4), NULL)
+
+/* What follows was made for a window of another shape, across by down dots of it (as floats' bits),
+ * about the same middle: it is drawn as large as it takes to fill this one, and what then lies
+ * outside is cut off. 0, 0: what follows is this window's own again */
+#define gxShape(pkt, across, down)  GX_CMD(pkt, GX_SHAPE, 0, 0, 0, across, down, NULL)
+#define gxBlur(pkt)                 GX_CMD(pkt, GX_BLUR, 0, 0, 0, 0, 0, NULL)
 
 /* 0: what lies beyond the far plane of the lens is seen all the same; 1: it is cut off, as at
  * the start of every list */

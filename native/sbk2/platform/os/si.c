@@ -22,7 +22,7 @@
  *     # ...        a comment, also after a line
  *
  * A script can also say what the devices do, for a check of what is between them and the
- * game. Then the run is as a player's: with keys.cfg, the options' Controls and the notes
+ * game. Then the run is as a player's: with keys.cfg, the pause menu and the notes
  * about controllers, which are left out of other scripted runs. Its lines are
  *
  *     key RETRACE KEYS             the keyboard's keys that are held, as keys.cfg names them
@@ -32,6 +32,12 @@
  *     nameN TEXT                   its maker's name for it, _ for a space
  *     touch RETRACE FINGER X Y     a finger, 0 to 9, is put down or moves; X and Y in thousandths
  *                                  of the window. Then - for X and Y: it is lifted
+ *
+ *     mouse RETRACE X Y [-]        the mouse, in thousandths too; it is clicked there unless a - follows
+ *
+ * Escape and a game controller's View button are the pause menu's (src/menu/pause_menu.c) and
+ * can be nothing else. The menu goes by keys and buttons of its own (menu_held), whatever the
+ * players have chosen, so that nobody can lock himself out of it.
  *
  * A scripted run's Controller Paks are empty ones in memory (main.c). */
 #include <math.h>
@@ -43,6 +49,7 @@
 #include "plat.h"
 #include "sbk_keys.h"
 #include "sbk_touch.h"
+#include "../gfx/screen.h"
 
 #define PADS 4
 #define NO_CONTROLLER 8             /* the error the console's library gives for an empty port */
@@ -59,7 +66,7 @@ const SbkInput sbk_inputs[SBK_INPUTS] = {
     { "A",          0x8000, { { 'X', 0 },                      { 'K', SBK_NUM(0) } },             { SBK_PAD_A, N } },
     { "B",          0x4000, { { 'Z', 0 },                      { 'J', SBK_KEY_NUMPOINT } },       { SBK_PAD_X, SBK_PAD_B } },
     { "Z",          0x2000, { { SBK_KEY_SPACE, 'C' },          { 'L', SBK_KEY_NUMPLUS } },        { SBK_PAD_LT, SBK_PAD_RT } },
-    { "START",      0x1000, { { SBK_KEY_RETURN, SBK_KEY_ESCAPE }, { 'P', SBK_KEY_NUMTIMES } },    { SBK_PAD_MENU, N } },
+    { "START",      0x1000, { { SBK_KEY_RETURN, 0 },            { 'P', SBK_KEY_NUMTIMES } },    { SBK_PAD_MENU, N } },
     { "L",          0x0020, { { 'Q', 0 },                      { 'Y', SBK_KEY_NUMSLASH } },       { SBK_PAD_LB, N } },
     { "R",          0x0010, { { 'E', 0 },                      { SBK_KEY_SEMICOLON, SBK_KEY_NUMMINUS } }, { SBK_PAD_RB, N } },
     { "CU",         0x0008, { { 'W', 0 },                      { 'I', SBK_NUM(9) } },             { SBK_PAD_Y, N } },
@@ -177,8 +184,9 @@ static void keys_write(void)
                "# KEYS1 is player 1's keys, KEYS2 player 2's while there is no second game controller,\n"
                "# PAD1 to PAD4 the buttons of each player's game controller (PAD: of all four). Each line\n"
                "# names an input and one or two keys or buttons for it. A game controller's left stick is\n"
-               "# always the stick and its right stick the C buttons. The game's options change these too,\n"
-               "# under Controls. Delete this file to have the defaults again.\n"
+               "# always the stick and its right stick the C buttons. The game's pause menu changes these\n"
+               "# too. ESCAPE and VIEW open it and can be nothing else. Delete this file to have the\n"
+               "# defaults again.\n"
                "# Keys: letters, digits, NUM0 to NUM9, F1 to F12, NONE");
     for (in = 0; in < (int)(sizeof k_keys / sizeof k_keys[0]); in++)
         fprintf(f, "%s%s", in % 12 ? " " : "\n#   ", k_keys[in].name);
@@ -261,6 +269,13 @@ void sbk_keys_load(const char *dir)
             fprintf(stderr, "sbk: %s: not understood: %s\n", s_keys_path, line);
             continue;
         }
+        for (n = 0; n < 2; n++)     /* (a file from before the pause menu may have its two) */
+            if (set < 2 ? v[n] == SBK_KEY_ESCAPE : v[n] == SBK_PAD_VIEW)
+                v[n] = set < 2 ? 0 : -1;
+        if (v[0] == (set < 2 ? 0 : -1)) {
+            v[0] = v[1];
+            v[1] = set < 2 ? 0 : -1;
+        }
         for (n = 0; n < 2; n++)
             if (set < 2)
                 s_key[set][in][n] = v[n];
@@ -272,10 +287,11 @@ void sbk_keys_load(const char *dir)
     fclose(f);
 }
 
-/* ---- choosing them in the game (src/menu/controls.c) -------------------------------- */
+/* ---- choosing them in the game (src/menu/pause_menu.c) ------------------------------ */
 enum { KEY, BUTTON };               /* the two kinds of code */
 static int s_wait_player, s_wait_input = -1;    /* whose input waits for its new key or button */
 static int s_wait_hold;             /* what ended the wait may still be held */
+static int s_wait_keys;             /* a key will do, not only a button */
 static int s_wait_refused;          /* the last one pressed could not be taken */
 static unsigned s_wait_was;         /* the buttons that were held already */
 static int s_last_pad;              /* player 1 used his controller last, not the keys */
@@ -286,36 +302,60 @@ static int *codes(int player, int kind, int in) { return kind == KEY ? s_key[pla
 static int needed(int in) { return in == SBK_IN_A || in == SBK_IN_B || in == SBK_IN_START; }
 
 /* the input takes this key or button, alone. Another input that had it gets in exchange what
- * this one had. 0: that would leave a needed one with nothing, so it is not done */
+ * this one had; the two players at the keyboard share its keys, so there it may be the other's. 0:
+ * that would leave a needed one with nothing, so it is not done */
 static int bind(int player, int kind, int in, int code)
 {
     int none = kind == KEY ? 0 : -1, *mine = codes(player, kind, in), *his;
-    int old = mine[0] != code ? mine[0] : mine[1], give = old, o, k;
-    for (o = 0; o < SBK_INPUTS; o++) {      /* (keys.cfg may give one key to several inputs, or twice to one) */
-        his = codes(player, kind, o);
-        if (o == in || (his[0] != code && his[1] != code))
-            continue;
-        if (give != none)
-            give = none;                    /* the first has what this one had */
-        else if (needed(o) && (his[0] == code || his[0] == none) && (his[1] == code || his[1] == none))
-            return 0;
-    }
-    for (o = 0; o < SBK_INPUTS; o++) {
-        his = codes(player, kind, o);
-        for (k = 0; k < 2 && o != in; k++)
-            if (his[k] == code) {
-                his[k] = old;
-                old = none;
-            }
-        if (his[0] == none) {
-            his[0] = his[1];
-            his[1] = none;
+    int first = kind == KEY ? 0 : player, last = kind == KEY ? 1 : player;
+    int old = mine[0] != code ? mine[0] : mine[1], give = old, o, k, p;
+    for (p = first; p <= last; p++)
+        for (o = 0; o < SBK_INPUTS; o++) {  /* (keys.cfg may give one key to several inputs, or twice to one) */
+            his = codes(p, kind, o);
+            if (his == mine || (his[0] != code && his[1] != code))
+                continue;
+            if (give != none)
+                give = none;                /* the first has what this one had */
+            else if (needed(o) && (his[0] == code || his[0] == none) && (his[1] == code || his[1] == none))
+                return 0;
         }
-    }
+    for (p = first; p <= last; p++)
+        for (o = 0; o < SBK_INPUTS; o++) {
+            his = codes(p, kind, o);
+            for (k = 0; k < 2 && his != mine; k++)
+                if (his[k] == code) {
+                    his[k] = old;
+                    old = none;
+                }
+            if (his[0] == none) {
+                his[0] = his[1];
+                his[1] = none;
+            }
+        }
     mine[0] = code;
     mine[1] = none;
     keys_write();
     return 1;
+}
+
+/* a player's defaults again. The other at the keyboard gives back the keys that are among them,
+ * for his own defaults */
+static void player_default(int player)
+{
+    int in, o, n, k, *his;
+    keys_default(player);
+    for (o = 0; o < SBK_INPUTS && player < 2; o++) {
+        his = s_key[1 - player][o];
+        for (n = 0; n < 2; n++)
+            for (in = 0; in < SBK_INPUTS; in++)
+                for (k = 0; k < 2; k++)
+                    if (his[n] && his[n] == s_key[player][in][k])
+                        his[n] = sbk_inputs[o].key[1 - player][n];
+        if (!his[0]) {
+            his[0] = his[1];
+            his[1] = 0;
+        }
+    }
 }
 
 /* a key or button was pressed while one was waited for */
@@ -327,15 +367,86 @@ static void wait_take(int kind, int code)
         s_wait_input = -1;
 }
 
+/* ---- the pause menu's own ----------------------------------------------------------- */
+static _Atomic int s_menu_on;           /* it is open: the pads are at rest */
+static int s_menu_asked;                /* Escape or View was pressed for it */
+static uint32_t s_menu_held;            /* what is pressed in it, MENU_ (include/machine.h) */
+static uint32_t s_menu_read;            /* the retrace the devices were last read in */
+static uint8_t s_quiet_vk[256];         /* what shut it is nothing in the game until it is let go */
+static unsigned s_quiet_pad[PADS], s_pad_was[PADS];
+static struct { float x, y; int moved, clicked; } s_mouse;      /* the window's pixels */
+
+#define PAD_BIT(b) (1u << (b))
+static const struct { uint8_t vk; uint8_t menu; } k_menu_keys[] = {
+    { SBK_KEY_UP, MENU_UP }, { SBK_KEY_DOWN, MENU_DOWN }, { SBK_KEY_LEFT, MENU_LEFT }, { SBK_KEY_RIGHT, MENU_RIGHT },
+    { SBK_KEY_RETURN, MENU_CHOOSE }, { SBK_KEY_SPACE, MENU_CHOOSE }, { SBK_KEY_BACKSPACE, MENU_BACK },
+    { SBK_KEY_ESCAPE, MENU_BACK }, { SBK_KEY_TAB, MENU_NEXT },
+};
+static const struct { uint8_t button; uint8_t menu; } k_menu_buttons[] = {
+    { SBK_PAD_UP, MENU_UP }, { SBK_PAD_DOWN, MENU_DOWN }, { SBK_PAD_LEFT, MENU_LEFT }, { SBK_PAD_RIGHT, MENU_RIGHT },
+    { SBK_PAD_A, MENU_CHOOSE }, { SBK_PAD_B, MENU_BACK }, { SBK_PAD_VIEW, MENU_BACK }, { SBK_PAD_MENU, MENU_BACK },
+    { SBK_PAD_LB, MENU_BEFORE }, { SBK_PAD_RB, MENU_NEXT },
+};
+
+/* the keys held in it. A player's own for jump and item, with which he goes through the game's menus,
+ * choose and go back here too, unless they are one of the menu's for something else */
+static uint32_t menu_keys(void)
+{
+    static const struct { uint8_t in, menu; } own[] = { { SBK_IN_A, MENU_CHOOSE }, { SBK_IN_B, MENU_BACK } };
+    uint32_t held = 0;
+    size_t i, k;
+    int set, n, vk;
+    for (i = 0; i < sizeof k_menu_keys / sizeof k_menu_keys[0]; i++)
+        if (s_vk[k_menu_keys[i].vk])
+            held |= k_menu_keys[i].menu;
+    for (set = 0; set < 2; set++)
+        for (i = 0; i < 2; i++)
+            for (n = 0; n < 2; n++) {
+                vk = s_key[set][own[i].in][n];
+                for (k = 0; k < sizeof k_menu_keys / sizeof k_menu_keys[0] && k_menu_keys[k].vk != vk; k++)
+                    ;
+                if (vk && s_vk[vk] && k == sizeof k_menu_keys / sizeof k_menu_keys[0])
+                    held |= own[i].menu;
+            }
+    return held;
+}
+
+static uint32_t menu_buttons(const host_pad *p)
+{
+    uint32_t held = 0;
+    size_t i;
+    for (i = 0; i < sizeof k_menu_buttons / sizeof k_menu_buttons[0]; i++)
+        if (p->buttons & PAD_BIT(k_menu_buttons[i].button))
+            held |= k_menu_buttons[i].menu;
+    if (p->y < -0.6f) held |= MENU_UP;
+    if (p->y > 0.6f)  held |= MENU_DOWN;
+    if (p->x < -0.6f) held |= MENU_LEFT;
+    if (p->x > 0.6f)  held |= MENU_RIGHT;
+    return held;
+}
+
+void sbk_input_mouse(float x, float y, int clicked)
+{
+    s_mouse.x = x;
+    s_mouse.y = y;
+    s_mouse.moved = 1;
+    s_mouse.clicked |= clicked;
+}
+
+int sbk_menu_open(void) { return s_menu_on; }
+
 /* ---- the keyboard ------------------------------------------------------------------ */
 void sbk_input_key(int vk, int down)
 {
     if (vk <= 0 || vk > 255)
         return;
-    if (down && !(s_vk[vk] & KEY_HELD) && s_wait_input >= 0) {
-        if (vk == SBK_KEY_ESCAPE)
+    if (down && !(s_vk[vk] & KEY_HELD)) {
+        if (s_wait_input < 0) {
+            if (vk == SBK_KEY_ESCAPE && !s_menu_on)
+                s_menu_asked = 1;
+        } else if (vk == SBK_KEY_ESCAPE)
             s_wait_input = -1;      /* as it was */
-        else if (s_wait_player < 2 && key_known(vk))
+        else if (s_wait_keys && key_known(vk))
             wait_take(KEY, vk);
     }
     if (!down)
@@ -354,12 +465,14 @@ static void stick_from_ways(State *s, int up, int down, int left, int right)
     }
 }
 
+static int key_down(int vk) { return vk && s_vk[vk] && !s_quiet_vk[vk]; }
+
 static State keyboard(int set)
 {
     State s = { 0, 0, 0 };
     int in, held[SBK_INPUTS];
     for (in = 0; in < SBK_INPUTS; in++) {
-        held[in] = (s_key[set][in][0] && s_vk[s_key[set][in][0]]) || (s_key[set][in][1] && s_vk[s_key[set][in][1]]);
+        held[in] = key_down(s_key[set][in][0]) || key_down(s_key[set][in][1]);
         if (held[in])
             s.buttons |= sbk_inputs[in].button;
     }
@@ -435,6 +548,8 @@ typedef struct Tap {
 static int s_devices_on;            /* the script says what the devices do */
 static Tap *s_tap;
 static int s_taps;
+static Tap *s_point;                /* the mouse's; up: it only moves there */
+static int s_points;
 static Device *s_device[PADS];
 static int s_devices[PADS];
 static Keys *s_keys;
@@ -473,6 +588,22 @@ static int script_device(const char *path, int at, char **w, int n)
         if (!s_tap)
             script_wrong(path, at, "no memory");
         s_tap[s_taps++] = t;
+        s_devices_on = 1;
+        return 1;
+    }
+    if (!strcmp(w[0], "mouse")) {
+        Tap t;
+        if (n != 4 && (n != 5 || strcmp(w[4], "-")))
+            script_wrong(path, at, "a line is mouse RETRACE X Y [-]");
+        t.retrace = (uint32_t)strtoul(w[1], NULL, 10);
+        t.finger = 0;
+        t.up = n == 5;
+        t.x = (float)atof(w[2]);
+        t.y = (float)atof(w[3]);
+        s_point = (Tap *)realloc(s_point, (size_t)(s_points + 1) * sizeof *s_point);
+        if (!s_point)
+            script_wrong(path, at, "no memory");
+        s_point[s_points++] = t;
         s_devices_on = 1;
         return 1;
     }
@@ -655,10 +786,11 @@ static void script_keys(void)
             }
 }
 
-/* under the lock: the script's fingers */
+/* under the lock: the script's fingers and its mouse */
 static void script_taps(void)
 {
-    static int at;
+    static int at, mouse;
+    int w, h;
     static uint16_t down;
     int bit;
     for (; at < s_taps && s_tap[at].retrace <= sbk_frame(); at++) {
@@ -666,6 +798,10 @@ static void script_taps(void)
         sbk_touch_thousandths(s_tap[at].finger, s_tap[at].up ? HOST_TOUCH_UP : down & bit ? HOST_TOUCH_MOVED : HOST_TOUCH_DOWN,
                               s_tap[at].x, s_tap[at].y);
         down = (uint16_t)(s_tap[at].up ? down & ~bit : down | bit);
+    }
+    for (; mouse < s_points && s_point[mouse].retrace <= sbk_frame(); mouse++) {
+        sbk_touch_window_size(&w, &h);
+        sbk_input_mouse(s_point[mouse].x * (float)w / 1000, s_point[mouse].y * (float)h / 1000, !s_point[mouse].up);
     }
 }
 
@@ -694,18 +830,35 @@ static void devices_read(State s[PADS])
 {
     host_pad hp[PADS];
     int got[PADS], i, up = 1, touched, x, y;
-    unsigned fresh;
+    unsigned fresh, pressed;
     uint16_t buttons;
+    uint32_t menu = 0;
+    s_menu_read = sbk_frame() + 1;
     if (s_devices_on) {
         script_keys();
         script_taps();
     }
     for (i = 0; i < PADS; i++) {
         got[i] = device_read(i, &hp[i]);
+        pressed = got[i] ? hp[i].buttons & ~s_pad_was[i] : 0;
+        s_pad_was[i] = got[i] ? hp[i].buttons : 0;
+        if ((pressed & PAD_BIT(SBK_PAD_VIEW)) && s_wait_input >= 0)
+            s_wait_input = -1;      /* as it was */
+        else if ((pressed & PAD_BIT(SBK_PAD_VIEW)) && !s_menu_on)
+            s_menu_asked = 1;
         if (got[i]) {
+            unsigned all = hp[i].buttons;
+            menu |= menu_buttons(&hp[i]);
+            s_quiet_pad[i] &= all;
+            hp[i].buttons &= ~s_quiet_pad[i];
             s[i] = controller(i, &hp[i]);
-            if (hp[i].buttons)
+            hp[i].buttons = all;
+            if (all)
                 up = 0;
+            if (i == 0 && s_menu_on && menu) {
+                s_last_pad = 1;
+                sbk_touch_other();
+            }
             if (i == 0 && (s[i].buttons || abs(s[i].x) > 40 || abs(s[i].y) > 40)) {
                 s_last_pad = 1;
                 sbk_touch_other();
@@ -723,6 +876,11 @@ static void devices_read(State s[PADS])
                 sbk_touch_other();
             }
         }
+    }
+    if (s_menu_on && menu_keys()) {
+        menu |= menu_keys();
+        s_last_pad = 0;
+        sbk_touch_other();
     }
     sbk_touch_turn();
     touched = sbk_touch_read(&buttons, &x, &y);
@@ -742,7 +900,7 @@ static void devices_read(State s[PADS])
     if (!got[0])
         s_last_pad = 0;
     if (s_wait_input >= 0) {
-        fresh = got[s_wait_player] ? hp[s_wait_player].buttons & ~s_wait_was : 0;
+        fresh = got[s_wait_player] ? hp[s_wait_player].buttons & ~s_wait_was & ~PAD_BIT(SBK_PAD_VIEW) : 0;
         s_wait_was &= hp[s_wait_player].buttons;        /* (one let go may be pressed again) */
         for (i = 0; i < SBK_PAD_BUTTONS && !(fresh >> i & 1); i++)
             ;
@@ -755,12 +913,16 @@ static void devices_read(State s[PADS])
         if (s_vk[i]) {
             up = 0;
             s_vk[i] &= (uint8_t)~KEY_FRESH;     /* (read) */
-        }
-    if (s_wait_input < 0 && !s_wait_hold)
+        } else
+            s_quiet_vk[i] = 0;
+    s_menu_held = s_menu_on ? menu : 0;
+    if (s_wait_input < 0 && !s_wait_hold && !s_menu_on)
         return;
+    memset(s, 0, PADS * sizeof s[0]);
+    if (s_wait_input >= 0 || s_wait_hold)
+        s_menu_held = 0;
     if (s_wait_input < 0 && up)
         s_wait_hold = 0;
-    memset(s, 0, PADS * sizeof s[0]);
 }
 
 void MachinePadsRead(OSContPad pads[4])
@@ -817,6 +979,11 @@ s32 MachinePadName(s32 pad, char *name, s32 size)
         snprintf(name, (size_t)size, "Touch screen");
         return 1;
     }
+    return MachineControllerName(pad, name, size);
+}
+
+s32 MachineControllerName(s32 pad, char *name, s32 size)
+{
     if (!device_there(pad))
         return 0;
     if (!s_devices_on)
@@ -852,7 +1019,7 @@ void MachineControlButtons(s32 player, s32 input, char *text, s32 size)
 void MachineControlsReset(s32 player)
 {
     sbk_os_lock();
-    keys_default(player);
+    player_default(player);
     keys_write();
     sbk_os_unlock();
 }
@@ -864,6 +1031,7 @@ void MachineControlWait(s32 player, s32 input)
     sbk_os_lock();
     s_wait_player = player;
     s_wait_input = input;
+    s_wait_keys = player == 0 || (player == 1 && !device_there(1));
     s_wait_was = hp.buttons;
     s_touch_was = 0xFFFF;                   /* (the finger that asked for this is still down) */
     s_wait_hold = 1;
@@ -876,6 +1044,85 @@ s32 MachineControlWaiting(void)
     s32 r;
     sbk_os_lock();
     r = s_wait_input < 0 ? CONTROL_SET : s_wait_refused ? CONTROL_REFUSED : CONTROL_WAITING;
+    sbk_os_unlock();
+    return r;
+}
+
+void MachineControlCancel(void)
+{
+    sbk_os_lock();
+    s_wait_input = -1;
+    sbk_os_unlock();
+}
+
+s32 MachineControlDevice(s32 player)
+{
+    s32 pad = device_there(player);
+    if (player == 0 && MachineLocalPlayers() == 1)      /* a phone: whatever was used last */
+        return pad ? CONTROL_BY_PAD : sbk_touch_shown() ? CONTROL_BY_NONE : CONTROL_BY_KEYS;
+    if (player == 0)
+        return pad && s_last_pad ? CONTROL_BY_PAD : !sbk_touch_shown() ? CONTROL_BY_KEYS : pad ? CONTROL_BY_PAD : CONTROL_BY_NONE;
+    return pad ? CONTROL_BY_PAD : player == 1 ? CONTROL_BY_KEYS : CONTROL_BY_NONE;
+}
+
+/* ---- the pause menu's keys, buttons and mouse --------------------------------------- */
+s32 MachineMenuAsked(void)
+{
+    s32 r;
+    sbk_os_lock();
+    r = s_menu_asked;
+    s_menu_asked = 0;
+    sbk_os_unlock();
+    return r && MachineControlsShown();
+}
+
+void MachineMenuOpen(s32 on)
+{
+    size_t i;
+    int k;
+    sbk_os_lock();
+    if (on)
+        sbk_touch_release();
+    for (i = 0; i < sizeof k_menu_keys / sizeof k_menu_keys[0] && !on; i++)     /* (not the ways: a rider may steer already) */
+        if (k_menu_keys[i].menu & (MENU_CHOOSE | MENU_BACK))
+            s_quiet_vk[k_menu_keys[i].vk] = s_vk[k_menu_keys[i].vk] != 0;
+    for (k = 0; k < PADS && !on; k++)
+        s_quiet_pad[k] = s_pad_was[k] & (PAD_BIT(SBK_PAD_A) | PAD_BIT(SBK_PAD_B) | PAD_BIT(SBK_PAD_MENU) | PAD_BIT(SBK_PAD_VIEW));
+    s_menu_on = on;
+    s_menu_held = on ? ~0u : 0;     /* (until the devices are read again: what opened it is no press in it) */
+    s_menu_asked = 0;
+    s_wait_input = -1;
+    memset(&s_mouse, 0, sizeof s_mouse);
+    sbk_os_unlock();
+}
+
+u32 MachineMenuRead(void)
+{
+    State s[PADS];
+    u32 r;
+    sbk_os_lock();
+    if (s_menu_read != sbk_frame() + 1) {   /* (else the game has read them in this tick, over a network) */
+        memset(s, 0, sizeof s);
+        devices_read(s);
+    }
+    r = s_menu_held;
+    sbk_os_unlock();
+    return r;
+}
+
+s32 MachineMenuPoint(s32 *x, s32 *y)
+{
+    float seen[4];
+    int w, h, r = MENU_POINT_NONE;
+    sbk_os_lock();
+    sbk_touch_window_size(&w, &h);
+    if (s_mouse.moved && w > 0 && h > 0) {
+        screen_seen(w, h, seen);
+        *x = (s32)floorf(seen[0] + s_mouse.x / (float)w * (seen[2] - seen[0]));
+        *y = (s32)floorf(seen[1] + s_mouse.y / (float)h * (seen[3] - seen[1]));
+        r = s_mouse.clicked ? MENU_POINT_CLICK : MENU_POINT_MOVED;
+    }
+    s_mouse.moved = s_mouse.clicked = 0;
     sbk_os_unlock();
     return r;
 }
@@ -941,6 +1188,7 @@ void sbk_input_release(void)
     int i;
     sbk_os_lock();
     memset(s_vk, 0, sizeof s_vk);
+    memset(s_quiet_vk, 0, sizeof s_quiet_vk);
     sbk_touch_release();
     sbk_os_unlock();
     for (i = 0; i < PADS; i++)

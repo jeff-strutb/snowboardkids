@@ -65,6 +65,8 @@ enum {
     HOST_EV_KEY,          /* vk (a Win32 virtual key), down */
     HOST_EV_FOCUS,        /* down: 1 gained, 0 lost */
     HOST_EV_CLOSE,        /* the window is to be closed, or the program to quit */
+    HOST_EV_MOUSE,        /* the pointer moved in the window or, down, its first button was pressed there:
+                             x, y where, in the window's pixels */
     HOST_EV_TOUCH         /* a finger (host/ios, host/android): vk which one, any number that stays its
                              own while it is down; down as below; x, y where, in the window's pixels */
 };
@@ -90,6 +92,14 @@ void *host_window_handle(void);
 void host_window_pixels(int *w, int *h);
 /* 0: nothing of the window is on the screen (minimised, or all behind others) */
 int  host_window_seen(void);
+#ifndef SBK_PHONE
+/* the whole screen or a window; the player may change it by himself too (F11, the window's own
+ * button). Both on the thread that keeps the window, and the first may lag behind the second */
+int  host_window_full(void);
+void host_window_full_set(int on);
+/* the mouse's pointer over the window: hidden until this is asked for (the same thread) */
+void host_pointer_show(int on);
+#endif
 /* a finished frame of ARGB pixels (0xAARRGGBB), top row first, for the window */
 void host_present(const uint32_t *argb, int w, int h);
 

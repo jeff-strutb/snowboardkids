@@ -116,6 +116,9 @@ void rdr_triangles(const RdrState *st, const RdrVtx *v, int n);   /* n vertices,
 void rdr_rect(const RdrState *st, float x0, float y0, float x1, float y1,
               float s, float t, float dsdx, float dtdy, int fill, const float rgba[4]);
 void rdr_clear_depth(void);
+/* what is drawn so far, blurred: as if it had only RDR_BLUR_ROWS rows (rdr_batch.h). What comes after lies over it,
+ * and the depth is the farthest again */
+void rdr_blur(void);
 void rdr_frame_end(void);                              /* the finished frame, to the window if rdr_wait had one */
 /* the last finished frame, 0xAARRGGBB, top row first (for screenshots and
  * hosts that present pixels); NULL if the renderer cannot read it back */

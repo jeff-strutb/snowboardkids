@@ -185,6 +185,42 @@ static void fullscreen_toggle(void)
     }
 }
 
+int host_window_full(void) { return s_full; }
+
+void host_window_full_set(int on)
+{
+    if (s_win && s_full != (on != 0))
+        fullscreen_toggle();
+}
+
+static int s_pointer;                 /* the pointer is shown over the window */
+
+void host_pointer_show(int on)
+{
+    POINT at;
+    RECT r;
+    if (s_pointer == on)
+        return;
+    s_pointer = on;
+    if (s_win && GetCursorPos(&at) && ScreenToClient(s_win, &at) && GetClientRect(s_win, &r) && PtInRect(&r, at))
+        SetCursor(on ? LoadCursor(NULL, IDC_ARROW) : NULL);
+}
+
+/* the pointer's moves: only the last of those that nobody has asked for yet counts */
+static void mouse_push(float x, float y, int down)
+{
+    int last = (s_qt + QMAX - 1) % QMAX;
+    if (s_qh == s_qt || s_q[last].type != HOST_EV_MOUSE || s_q[last].down) {
+        last = s_qt;
+        qpush(HOST_EV_MOUSE, 0, down);
+        if (last == s_qt)
+            return;                   /* (it is full) */
+    }
+    s_q[last].down = down;
+    s_q[last].x = x;
+    s_q[last].y = y;
+}
+
 static LRESULT CALLBACK wnd_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
 {
     switch (m) {
@@ -230,9 +266,14 @@ static LRESULT CALLBACK wnd_proc(HWND h, UINT m, WPARAM wp, LPARAM lp)
         return 0;                     /* host_shutdown closes it, when the run has ended */
     case WM_ERASEBKGND:
         return 1;
+    case WM_MOUSEMOVE:
+    case WM_LBUTTONDOWN:
+        if (s_pointer)
+            mouse_push((float)(short)LOWORD(lp), (float)(short)HIWORD(lp), m == WM_LBUTTONDOWN);
+        return 0;
     case WM_SETCURSOR:
-        if (LOWORD(lp) == HTCLIENT) { /* the game has no use for it */
-            SetCursor(NULL);
+        if (LOWORD(lp) == HTCLIENT) { /* the game has no use for it but in its pause menu */
+            SetCursor(s_pointer ? LoadCursor(NULL, IDC_ARROW) : NULL);
             return TRUE;
         }
         break;

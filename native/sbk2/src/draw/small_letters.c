@@ -83,6 +83,13 @@ void SmallLettersSet(const SpriteSheet *sheet) {
 }
 
 /*
+ * WHAT IT DOES: Tells whether the letters are loaded: they are not when the game has only just begun.
+ */
+s32 SmallLettersThere(void) {
+    return small_letters != NULL;
+}
+
+/*
  * @routine 80068128 SmallLettersDraw
  * WHAT IT DOES: Draws a text in the small letters.
  * HOW: Binds their picture unless letters were drawn just before. Each letter from '!' to '_' is a rectangle; one that

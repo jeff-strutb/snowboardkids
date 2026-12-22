@@ -57,6 +57,21 @@ void BlockReset(void) {
 }
 
 /*
+ * WHAT IT DOES: Gives every block back, as BlockRelease does.
+ * Entry: nothing. Exit: nothing.
+ */
+void BlockReleaseAll(void) {
+    Block *b;
+
+    for (b = block_first; b != NULL; b = b->next) {
+        if (b->used) {
+            b->used = FALSE;
+            b->freed_at = block_ticks;
+        }
+    }
+}
+
+/*
  * @routine 8006A258 BlockGet
  * WHAT IT DOES: Gives a block of memory.
  * HOW: Takes it from the host, cleared. The run ends when the host has none left.

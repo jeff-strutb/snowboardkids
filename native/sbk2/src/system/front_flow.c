@@ -18,10 +18,46 @@ typedef struct FlowWork {
 } FlowWork; /* 0x4 */
 
 extern u8 story_quit;
+extern Scene scene_list;
+
+static struct {
+    u8 title;               /* 1: the front begins with the title, */
+    u8 no_coins;            /* and with these options */
+    u8 no_shops;
+    u8 choose_laps;
+    u8 chosen_laps;
+} front_again;
+
+/*
+ * WHAT IT DOES: Has the next FrontFlowStart begin with the title and keep the options.
+ * Entry: nothing. Exit: the session is no more.
+ */
+void FrontFlowAgain(void) {
+    front_again.title = TRUE;
+    front_again.no_coins = session->no_coins;
+    front_again.no_shops = session->no_shops;
+    front_again.choose_laps = session->choose_laps;
+    front_again.chosen_laps = session->chosen_laps;
+    session = NULL;
+}
+
+/*
+ * WHAT IT DOES: Tells whether the title is on the screen.
+ */
+s32 FrontTitleShown(void) {
+    Scene *scene;
+
+    for (scene = scene_list.next; scene != NULL; scene = scene->next) {
+        if (scene->update == FrontFlowTitle || scene->update == FrontFlowWaitTitle) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
 
 /*
  * @routine 80014480 FrontFlowStart
- * WHAT IT DOES: Starts the front of the game for the first time.
+ * WHAT IT DOES: Starts the front of the game for the first time, or again when the player quit to the title.
  * HOW: Takes the memory of the session and of the saved game, which every scene uses, and clears the session.
  * Entry: nothing. Exit: nothing.
  */
@@ -30,6 +66,15 @@ void FrontFlowStart(void) {
     saved_game = BlockGet(sizeof(SaveData));
     story_quit = 0;
     SessionReset();
+    if (front_again.title) {
+        front_again.title = FALSE;
+        session->no_coins = front_again.no_coins;
+        session->no_shops = front_again.no_shops;
+        session->choose_laps = front_again.choose_laps;
+        session->chosen_laps = front_again.chosen_laps;
+        SceneRunStep(FrontFlowFromTitle);
+        return;
+    }
     SceneRunStep(FrontFlowFromLogos);
 }
 

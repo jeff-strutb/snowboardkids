@@ -100,7 +100,7 @@ void host_linux_fail(const char *text);
 #define FUNCTIONS(F) FUNCTIONS_MORE(F) \
     F(vkAcquireNextImageKHR) F(vkAllocateCommandBuffers) F(vkAllocateDescriptorSets) F(vkAllocateMemory) \
     F(vkBeginCommandBuffer) F(vkBindBufferMemory) F(vkBindImageMemory) F(vkCmdBeginRenderPass) \
-    F(vkCmdBindDescriptorSets) F(vkCmdBindPipeline) F(vkCmdBindVertexBuffers) F(vkCmdCopyBufferToImage) \
+    F(vkCmdBindDescriptorSets) F(vkCmdBindPipeline) F(vkCmdBindVertexBuffers) F(vkCmdBlitImage) F(vkCmdCopyBufferToImage) \
     F(vkCmdCopyImageToBuffer) F(vkCmdDraw) F(vkCmdEndRenderPass) F(vkCmdPipelineBarrier) F(vkCmdPushConstants) \
     F(vkCmdSetScissor) F(vkCmdSetViewport) F(vkCreateBuffer) F(vkCreateCommandPool) F(vkCreateDescriptorPool) \
     F(vkCreateDescriptorSetLayout) F(vkCreateDevice) F(vkCreateFence) F(vkCreateFramebuffer) \
@@ -211,6 +211,12 @@ static VkDescriptorSetLayout s_lay_ubo, s_lay_tex, s_lay_blit;
 static VkPipelineLayout s_playout, s_blit_layout;
 static VkDescriptorPool s_pool_fixed;
 static VkDescriptorSet  s_set_blit, s_set_last;
+static VkDescriptorSet  s_set_blur;                   /* the blur's largest picture (rdr_blur), */
+static VkPipeline       s_blur;                       /* and what draws it into the frame's samples */
+static VkImage          s_small[RDR_BLUR_MOST];       /* its pictures, made when there is one */
+static VkDeviceMemory   s_small_mem[RDR_BLUR_MOST];
+static VkImageView      s_small_view;                 /* the largest's */
+static int              s_small_size[RDR_BLUR_MOST][2], s_nsmall;
 static int              s_last_tex[NTEX];
 static VkSampler        s_nearest, s_linear;
 static VkShaderModule   s_vs, s_fs, s_bvs, s_bfs;
@@ -550,11 +556,30 @@ static void reap(vframe *f)
 }
 
 /* ---- targets ------------------------------------------------------------------------------ */
+/* the blur's pictures let go (the GPU is done with them) */
+static void small_destroy(void)
+{
+    int k;
+    if (s_small_view)
+        vkDestroyImageView(s_dev, s_small_view, NULL);
+    for (k = 0; k < RDR_BLUR_MOST; k++) {
+        if (s_small[k])
+            vkDestroyImage(s_dev, s_small[k], NULL);
+        if (s_small_mem[k])
+            vkFreeMemory(s_dev, s_small_mem[k], NULL);
+        s_small[k] = VK_NULL_HANDLE;
+        s_small_mem[k] = VK_NULL_HANDLE;
+    }
+    s_small_view = VK_NULL_HANDLE;
+    s_nsmall = 0;
+}
+
 static void targets_destroy(void)
 {
     if (!s_color)
         return;
     vkDeviceWaitIdle(s_dev);
+    small_destroy();
     vkDestroyFramebuffer(s_dev, s_fb, NULL);
     vkDestroyImageView(s_dev, s_ms_view, NULL);
     vkDestroyImageView(s_dev, s_dep_view, NULL);
@@ -1072,8 +1097,8 @@ static int make_layouts(void)
     ps[0].type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC;
     ps[0].descriptorCount = FRAMES;
     ps[1].type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-    ps[1].descriptorCount = 1;
-    pi.maxSets = FRAMES + 1;
+    ps[1].descriptorCount = 2;                        /* the frame, the blur */
+    pi.maxSets = FRAMES + 2;
     pi.poolSizeCount = 2;
     pi.pPoolSizes = ps;
     if (!VK_OK(vkCreateDescriptorPool(s_dev, &pi, NULL, &s_pool_fixed)))
@@ -1102,7 +1127,8 @@ static int make_layouts(void)
         vkUpdateDescriptorSets(s_dev, 1, &wr, 0, NULL);
     }
     da.pSetLayouts = &s_lay_blit;
-    if (!VK_OK(vkAllocateDescriptorSets(s_dev, &da, &s_set_blit)))
+    if (!VK_OK(vkAllocateDescriptorSets(s_dev, &da, &s_set_blit)) ||
+        !VK_OK(vkAllocateDescriptorSets(s_dev, &da, &s_set_blur)))
         return 0;
 
     si.magFilter = si.minFilter = VK_FILTER_NEAREST;   /* (texels are fetched, not sampled) */
@@ -1723,6 +1749,105 @@ void rdr_clear_depth(void)
     vkCmdEndRenderPass(s_fr->cmd);
     pass_begin(1);
 #endif
+}
+
+/* the blur's pictures for this size of frame: 1 when they are there */
+static int small_make(void)
+{
+    VkDescriptorImageInfo di;
+    VkWriteDescriptorSet wr = { VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET };
+    int k, n;
+    if (s_nsmall)
+        return 1;
+    if (!s_blur && !(s_blur = make_pipe(s_pass[0], s_blit_layout, s_bvs, s_bfs, 0, SAMPLES, RDR_BLEND_OPAQUE, 0,
+                                        0, 0, 0, 0)))
+        return 0;
+    n = rdr_blur_sizes(s_tw, s_th, s_small_size);
+    for (k = 0; k < n; k++)
+        if (!make_image(s_small_size[k][0], s_small_size[k][1], FMT, VK_SAMPLE_COUNT_1_BIT,
+                        VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
+                        &s_small[k], &s_small_mem[k])) {
+            small_destroy();
+            return 0;
+        }
+    if (!(s_small_view = make_view(s_small[0], FMT, VK_IMAGE_ASPECT_COLOR_BIT))) {
+        small_destroy();
+        return 0;
+    }
+    di.sampler = s_linear;
+    di.imageView = s_small_view;
+    di.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+    wr.dstSet = s_set_blur;
+    wr.descriptorCount = 1;
+    wr.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+    wr.pImageInfo = &di;
+    vkUpdateDescriptorSets(s_dev, 1, &wr, 0, NULL);
+    s_nsmall = n;
+    return 1;
+}
+
+/* one picture copied into another of another size, bilinear. The first is there to be read, and so is the other then;
+ * what that one held is lost */
+static void small_copy(VkImage to, int tw, int th, VkImage from, int fw, int fh)
+{
+    VkImageBlit b;
+    barrier(s_fr->cmd, to, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+            0, VK_ACCESS_TRANSFER_WRITE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT | VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
+            VK_PIPELINE_STAGE_TRANSFER_BIT);
+    memset(&b, 0, sizeof b);
+    b.srcSubresource.aspectMask = b.dstSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    b.srcSubresource.layerCount = b.dstSubresource.layerCount = 1;
+    b.srcOffsets[1].x = fw;
+    b.srcOffsets[1].y = fh;
+    b.dstOffsets[1].x = tw;
+    b.dstOffsets[1].y = th;
+    b.srcOffsets[1].z = b.dstOffsets[1].z = 1;
+    vkCmdBlitImage(s_fr->cmd, from, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, to, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &b,
+                   VK_FILTER_LINEAR);
+    barrier(s_fr->cmd, to, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+            VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_ACCESS_TRANSFER_WRITE_BIT, VK_ACCESS_TRANSFER_READ_BIT,
+            VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT);
+}
+
+/* The pass ends as a frame does, and another begins with the blurred picture */
+void rdr_blur(void)
+{
+    VkRect2D sc;
+    int k;
+    if (!s_in_pass || !small_make())
+        return;
+    flush();
+    vkCmdEndRenderPass(s_fr->cmd);
+    barrier(s_fr->cmd, s_color, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+            VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT, VK_ACCESS_TRANSFER_READ_BIT,
+            VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT);
+    small_copy(s_small[0], s_small_size[0][0], s_small_size[0][1], s_color, s_tw, s_th);
+    for (k = 1; k < s_nsmall; k++)
+        small_copy(s_small[k], s_small_size[k][0], s_small_size[k][1], s_small[k - 1], s_small_size[k - 1][0],
+                   s_small_size[k - 1][1]);
+    for (k = s_nsmall - 1; k > 0; k--)
+        small_copy(s_small[k - 1], s_small_size[k - 1][0], s_small_size[k - 1][1], s_small[k], s_small_size[k][0],
+                   s_small_size[k][1]);
+    barrier(s_fr->cmd, s_small[0], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+            VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_ACCESS_TRANSFER_WRITE_BIT, VK_ACCESS_SHADER_READ_BIT,
+            VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT);
+    pass_begin(0);                                    /* (it takes s_color as it is: it writes all of it) */
+    sc.offset.x = sc.offset.y = 0;
+    sc.extent.width = (uint32_t)s_tw;
+    sc.extent.height = (uint32_t)s_th;
+    vkCmdSetScissor(s_fr->cmd, 0, 1, &sc);
+    vkCmdBindPipeline(s_fr->cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, s_blur);
+    vkCmdBindDescriptorSets(s_fr->cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, s_blit_layout, 0, 1, &s_set_blur, 0, NULL);
+#if defined(__ANDROID__)
+    vkCmdPushConstants(s_fr->cmd, s_blit_layout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof k_turns[0], k_turns[0]);
+#else
+    vkCmdPushConstants(s_fr->cmd, s_blit_layout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof rdr_whole, rdr_whole);
+#endif
+    vkCmdDraw(s_fr->cmd, 4, 1, 0, 0);
+    s_bound.pipe = VK_NULL_HANDLE;                    /* these are bound anew */
+    s_bound.set = VK_NULL_HANDLE;
+    s_bound.uo = -1;
+    memset(s_bound.sc, 0, sizeof s_bound.sc);
 }
 
 void rdr_frame_end(void)

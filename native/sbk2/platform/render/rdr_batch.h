@@ -38,6 +38,25 @@ static inline int rdr_mode(const RdrState *st, int depth)
  * -1..1 both ways, y down. All of it, whatever its shape: the frame was drawn for it. */
 static const float rdr_whole[4] = { -1, -1, 2, 2 };
 
+/* The blur (rdr_blur): the picture is drawn smaller and smaller, each time by half with the filter between, down to so
+ * few rows (or columns, in a tall one), and then larger again through the same sizes. So it is as blurred in a window
+ * of any size, and most of the work is on small pictures. The sizes, the largest first; how many */
+#define RDR_BLUR_ROWS 32
+#define RDR_BLUR_MOST 10
+static inline int rdr_blur_sizes(int w, int h, int size[RDR_BLUR_MOST][2])
+{
+    int least = w < h ? w : h, rows = least < RDR_BLUR_ROWS ? least : RDR_BLUR_ROWS, n = 1, k;
+    while (n < RDR_BLUR_MOST && rows * 2 < least) {
+        rows *= 2;
+        n++;
+    }
+    for (k = 0; k < n; k++, rows /= 2) {
+        size[k][0] = (int)((long long)w * rows / least);
+        size[k][1] = (int)((long long)h * rows / least);
+    }
+    return n;
+}
+
 /* The output's first pixel column (or row) at or past x, k of them to a pixel of the
  * picture. Every edge of a rectangle and of the scissor goes through this one rule: two
  * rectangles that meet on the console meet here, with no gap and no pixel drawn twice. */

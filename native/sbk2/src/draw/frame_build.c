@@ -2,6 +2,7 @@
  * display with all it points at. The display draws between the last two, so the memory of
  * three is used by turns. */
 #include "sbk2.h"
+#include "menu.h"
 
 #define FLAT 0
 #define TURN_UP 3                /* from 3.13 to 16.16 */
@@ -10,7 +11,15 @@ extern Gfx draw_list_first[];               /* sets the drawing up, */
 extern Gfx draw_list_start[];               /* and again for each view */
 extern Gfx draw_list_fade[];               /* sets up for a rectangle of the primitive colour */
 extern s32 draw_list_now;                 /* which of the pictures' memory is used */
+extern View *view_by_id[];
 extern s32 draw_count;                 /* how many things were drawn */
+
+/* the last picture of the game, for the pause menu to stand on */
+static struct {
+    s32 list;                   /* which of the pictures' memory it is in */
+    s32 length;                 /* its commands, without the lines over it */
+    float seen[4];              /* the window's shape it was made for */
+} picture_last;
 
 Edges clip_edges;
 Middle clip_middle;
@@ -207,6 +216,18 @@ static void ViewsLook(void) {
 }
 
 /*
+ * WHAT IT DOES: Ends the picture's list with the lines over it, hands it to the display and goes on to the next memory.
+ */
+static void PictureEnd(void) {
+    PadNotesDraw();
+    gSPEndDisplayList(draw_list_end++);
+    MachineFrameDraw(draw_list_memory[draw_list_now]);
+    draw_list_now = (draw_list_now + 1) % PICTURES;
+    frame_made = (frame_made + 1) & 0x0FFFFFFF;
+    NodeMemoryEmpty();
+}
+
+/*
  * @routine 8006E054 PictureBuild
  * WHAT IT DOES: Builds the picture from the lists of all views and hands it to the display.
  * HOW: First the fades go on. Then the views are drawn by priority into one list. The whole
@@ -240,10 +261,48 @@ void PictureBuild(void) {
         ViewLayFade(&view_screen);
     }
     view_now = NULL;
-    PadNotesDraw();
-    gSPEndDisplayList(draw_list_end++);
-    MachineFrameDraw(draw_list_memory[draw_list_now]);
-    draw_list_now = (draw_list_now + 1) % PICTURES;
-    frame_made = (frame_made + 1) & 0x0FFFFFFF;
-    NodeMemoryEmpty();
+    picture_last.list = draw_list_now;
+    picture_last.length = draw_list_end - draw_list_memory[draw_list_now];
+    MachinePictureShape(picture_last.seen);
+    PictureEnd();
+}
+
+/*
+ * WHAT IT DOES: Builds a picture while the pause menu holds the game: the game's last one again, and the menu over it.
+ * HOW: Its commands are copied; what they point at stays as it is, for the game does not run and its memory is left out
+ *   when the pictures take turns. When the window has another shape by now the old picture is made to fill it (gxShape).
+ * Entry: nothing. Exit: the menu's list is empty.
+ */
+void PictureBuildPaused(void) {
+    float seen[4];
+    View *view;
+
+    if (draw_list_now == picture_last.list) {
+        draw_list_now = (draw_list_now + 1) % PICTURES;
+    }
+    PictureMemoryEmpty(draw_list_now);
+    DrawListBegin(draw_list_now);
+    ViewPlaceAll();
+    MachinePictureShape(seen);
+    if (memcmp(seen, picture_last.seen, sizeof(seen)) != 0) {
+        union {
+            f32 value;
+            u32 bits;
+        } across, down;
+
+        across.value = picture_last.seen[2] - picture_last.seen[0];
+        down.value = picture_last.seen[3] - picture_last.seen[1];
+        gxShape(draw_list_end++, across.bits, down.bits);
+    }
+    memcpy(draw_list_end, draw_list_memory[picture_last.list], picture_last.length * sizeof(Gfx));
+    draw_list_end += picture_last.length;
+    gxShape(draw_list_end++, 0, 0);
+    view = view_by_id[PAUSE_VIEW];
+    if (view != NULL) {
+        view_now = view;
+        ViewDraw(view);
+        ViewEmpty(view);
+        view_now = NULL;
+    }
+    PictureEnd();
 }

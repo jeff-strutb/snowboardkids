@@ -75,6 +75,9 @@ static ID3D11Texture2D         *s_ms, *s_dep, *s_color, *s_stage;
 static ID3D11RenderTargetView  *s_ms_rtv;
 static ID3D11DepthStencilView  *s_dsv;
 static ID3D11ShaderResourceView *s_color_srv;
+static struct { ID3D11Texture2D *t; ID3D11RenderTargetView *rtv; ID3D11ShaderResourceView *srv; int w, h; }
+                                 s_small[RDR_BLUR_MOST];   /* the blur's pictures, made when there is one */
+static int                      s_nsmall;
 static int                      s_tw, s_th, s_stage_w, s_stage_h;
 static float                    s_fb_w, s_fb_h, s_scale = 1, s_sx = 1, s_sy = 1;
 static uint32_t                 s_frames;
@@ -164,8 +167,20 @@ static void d11_texture_free(int tex)
 }
 
 /* ---- targets ------------------------------------------------------------------------ */
+static void small_destroy(void)
+{
+    int k;
+    for (k = 0; k < RDR_BLUR_MOST; k++) {
+        REL(s_small[k].rtv);
+        REL(s_small[k].srv);
+        REL(s_small[k].t);
+    }
+    s_nsmall = 0;
+}
+
 static void targets_destroy(void)
 {
+    small_destroy();
     REL(s_ms_rtv);
     REL(s_dsv);
     REL(s_color_srv);
@@ -567,26 +582,11 @@ static int d11_wait(int *w, int *h)
     return 1;
 }
 
-static void d11_frame_begin(float fb_w, float fb_h, int tw, int th)
+/* what every draw of a frame needs, bound; the rest is flush's */
+static void frame_bind(void)
 {
-    static ID3D11ShaderResourceView *const unbound[1] = { NULL };
-    static const float black[4] = { 0, 0, 0, 1 };
     D3D11_VIEWPORT v;
     UINT stride = VSTRIDE, off = 0;
-    if (!s_dev)
-        return;
-    if (s_rec)                                        /* (a frame never ended: what it gathered, drawn) */
-        flush();
-    s_frames++;
-    s_fb_w = fb_w;
-    s_fb_h = fb_h;
-    if (!s_color || tw != s_tw || th != s_th)
-        if (!targets_make(tw, th))
-            return;
-    s_sx = (float)s_tw / fb_w;
-    s_sy = (float)s_th / fb_h;
-    s_scale = s_sy;
-    ID3D11DeviceContext_PSSetShaderResources(s_ctx, 0, 1, unbound);   /* (the frame, which the resolve writes) */
     ID3D11DeviceContext_IASetInputLayout(s_ctx, s_il);
     ID3D11DeviceContext_IASetPrimitiveTopology(s_ctx, D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
     ID3D11DeviceContext_IASetVertexBuffers(s_ctx, 0, 1, &s_vb, &stride, &off);
@@ -604,11 +604,33 @@ static void d11_frame_begin(float fb_w, float fb_h, int tw, int th)
     v.MaxDepth = 1;
     ID3D11DeviceContext_RSSetViewports(s_ctx, 1, &v);
     ID3D11DeviceContext_OMSetRenderTargets(s_ctx, 1, &s_ms_rtv, s_dsv);
+    s_mode_bound = -1;
+    s_tab_ok = 0;
+}
+
+static void d11_frame_begin(float fb_w, float fb_h, int tw, int th)
+{
+    static ID3D11ShaderResourceView *const unbound[1] = { NULL };
+    static const float black[4] = { 0, 0, 0, 1 };
+    if (!s_dev)
+        return;
+    if (s_rec)                                        /* (a frame never ended: what it gathered, drawn) */
+        flush();
+    s_frames++;
+    s_fb_w = fb_w;
+    s_fb_h = fb_h;
+    if (!s_color || tw != s_tw || th != s_th)
+        if (!targets_make(tw, th))
+            return;
+    s_sx = (float)s_tw / fb_w;
+    s_sy = (float)s_th / fb_h;
+    s_scale = s_sy;
+    ID3D11DeviceContext_PSSetShaderResources(s_ctx, 0, 1, unbound);   /* (the frame, which the resolve writes) */
+    frame_bind();
     ID3D11DeviceContext_ClearDepthStencilView(s_ctx, s_dsv, D3D11_CLEAR_DEPTH, 1.0f, 0);
     ID3D11DeviceContext_ClearRenderTargetView(s_ctx, s_ms_rtv, black);
     s_b.open = 0;
-    s_mode_bound = -1;
-    s_ubound_ok = s_tab_ok = s_sc_ok = 0;
+    s_ubound_ok = s_sc_ok = 0;
     s_rec = 1;
 }
 
@@ -739,16 +761,15 @@ static void d11_clear_depth(void)
     ID3D11DeviceContext_ClearDepthStencilView(s_ctx, s_dsv, D3D11_CLEAR_DEPTH, 1.0f, 0);
 }
 
-static void blit(void)
+/* a whole picture drawn into a target of w by h, bilinear. (The target is bound first: from may have been one) */
+static void quad(ID3D11RenderTargetView *to, int w, int h, ID3D11ShaderResourceView *from)
 {
-    static const float black[4] = { 0, 0, 0, 1 };
     D3D11_VIEWPORT v;
     RdrdBlit b;
-    ID3D11DeviceContext_OMSetRenderTargets(s_ctx, 1, &s_bb_rtv, NULL);
-    ID3D11DeviceContext_ClearRenderTargetView(s_ctx, s_bb_rtv, black);
+    ID3D11DeviceContext_OMSetRenderTargets(s_ctx, 1, &to, NULL);
     v.TopLeftX = v.TopLeftY = 0;
-    v.Width = (float)s_sw;
-    v.Height = (float)s_sh;
+    v.Width = (float)w;
+    v.Height = (float)h;
     v.MinDepth = 0;
     v.MaxDepth = 1;
     ID3D11DeviceContext_RSSetViewports(s_ctx, 1, &v);
@@ -763,9 +784,53 @@ static void blit(void)
     ID3D11DeviceContext_PSSetShader(s_ctx, s_bps, NULL, 0);
     ID3D11DeviceContext_VSSetConstantBuffers(s_ctx, 1, 1, &s_bcb);
     ID3D11DeviceContext_PSSetConstantBuffers(s_ctx, 1, 1, &s_bcb);
-    ID3D11DeviceContext_PSSetShaderResources(s_ctx, 0, 1, &s_color_srv);
+    ID3D11DeviceContext_PSSetShaderResources(s_ctx, 0, 1, &from);
     ID3D11DeviceContext_PSSetSamplers(s_ctx, 0, 1, &s_lin);
     ID3D11DeviceContext_Draw(s_ctx, 4, 0);
+}
+
+/* the blur's pictures for this size of frame: 1 when they are there */
+static int small_make(void)
+{
+    D3D11_TEXTURE2D_DESC d;
+    int size[RDR_BLUR_MOST][2], k, n;
+    if (s_nsmall)
+        return 1;
+    n = rdr_blur_sizes(s_tw, s_th, size);
+    memset(&d, 0, sizeof d);
+    d.MipLevels = d.ArraySize = 1;
+    d.Format = FMT;
+    d.SampleDesc.Count = 1;
+    d.Usage = D3D11_USAGE_DEFAULT;
+    d.BindFlags = D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE;
+    for (k = 0; k < n; k++) {
+        d.Width = (UINT)(s_small[k].w = size[k][0]);
+        d.Height = (UINT)(s_small[k].h = size[k][1]);
+        if (!OK(ID3D11Device_CreateTexture2D(s_dev, &d, NULL, &s_small[k].t)) ||
+            !OK(ID3D11Device_CreateRenderTargetView(s_dev, (ID3D11Resource *)s_small[k].t, NULL, &s_small[k].rtv)) ||
+            !OK(ID3D11Device_CreateShaderResourceView(s_dev, (ID3D11Resource *)s_small[k].t, NULL, &s_small[k].srv))) {
+            small_destroy();
+            return 0;
+        }
+    }
+    s_nsmall = n;
+    return 1;
+}
+
+static void d11_blur(void)
+{
+    int k;
+    if (!s_rec || !small_make())
+        return;
+    flush();
+    ID3D11DeviceContext_ResolveSubresource(s_ctx, (ID3D11Resource *)s_color, 0, (ID3D11Resource *)s_ms, 0, FMT);
+    for (k = 0; k < s_nsmall; k++)
+        quad(s_small[k].rtv, s_small[k].w, s_small[k].h, k ? s_small[k - 1].srv : s_color_srv);
+    for (k = s_nsmall - 1; k > 0; k--)
+        quad(s_small[k - 1].rtv, s_small[k - 1].w, s_small[k - 1].h, s_small[k].srv);
+    quad(s_ms_rtv, s_tw, s_th, s_small[0].srv);
+    frame_bind();
+    ID3D11DeviceContext_ClearDepthStencilView(s_ctx, s_dsv, D3D11_CLEAR_DEPTH, 1.0f, 0);
 }
 
 /* the swap chain, at the window's size: 1 when there is one to present to */
@@ -806,7 +871,7 @@ static void d11_frame_end(void)
     show = s_shows && s_swap;
     s_shows = 0;
     if (show) {
-        blit();
+        quad(s_bb_rtv, s_sw, s_sh, s_color_srv);
         present();
     } else {
         ID3D11DeviceContext_Flush(s_ctx);             /* (headless: the frame goes to the GPU now) */
@@ -854,6 +919,6 @@ static const uint32_t *d11_frame_pixels(int *w, int *h)
 }
 
 const rdr_d3d_api rdr_d3d11_api = {
-    "direct3d 11", d11_init, d11_wait, d11_frame_begin, d11_texture, d11_texture_free, d11_draw, d11_clear_depth,
+    "direct3d 11", d11_init, d11_wait, d11_frame_begin, d11_texture, d11_texture_free, d11_draw, d11_clear_depth, d11_blur,
     d11_frame_end, d11_frame_pixels,
 };

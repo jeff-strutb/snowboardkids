@@ -179,7 +179,8 @@ s32 NetPauseLine(void) {
 
 /*
  * WHAT IT DOES: Runs the pause window of the player at this machine.
- * HOW: The race does not stand still for it: START opens it here alone, and as long as it is open he presses nothing in the
+ * HOW: Only a scripted run has it: else START opens the pause menu (menu/pause_menu.c).
+ *   The race does not stand still for it: START opens it here alone, and as long as it is open he presses nothing in the
  *   race. When he quits, his race ends here, and the others go on with his rider in the computer's hands.
  * Entry: his pad; what it holds is taken off. Exit: nothing.
  */
@@ -197,7 +198,9 @@ static void PauseRun(OSContPad *pad) {
     net.held = held;
     if (net.menu == PAUSE_SHUT) {
         pad->button &= ~BUTTON_START;
-        if ((pressed & BUTTON_START) && RaceGoes()) {
+        if ((pressed & BUTTON_START) && RaceGoes() && MachineControlsShown()) {
+            PauseMenuAsk(0);
+        } else if ((pressed & BUTTON_START) && RaceGoes()) {
             net.menu = PAUSE_GOES_ON;
             SoundOnceFullLowEcho(0x2B);
         }

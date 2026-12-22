@@ -125,17 +125,29 @@ while there is no second controller. Everything between a device and the console
 `platform/os/si.c`: each player's keys and buttons, kept in `keys.cfg`; the wait for a new one;
 the motors, which are the pad's heavy one, on or off, as the Rumble Pak's was.
 
-The game shows three things the cartridge did not. A scripted run has none of them, so that its
+The game shows four things the cartridge did not. A scripted run has none of them, so that its
 screens and its state stay the cartridge's:
 
-- Options > Controls (`src/menu/controls.c`): A on an input, then the key or button that is to be
-  it. One that another input had is exchanged; A, B and START are never left without one.
+- The pause menu (`src/menu/pause_menu.c`), the same one everywhere: START in a race, Escape or a
+  controller's View at any time, Options > Controls. Its buttons are Resume, Default Controls, Full Screen or
+  Windowed, FPS Counter, Quit to Title (not on the title) and Quit Game; the two ways out ask first. The cartridge's own
+  pause window is there in a scripted run only.
+  - Above them are the controls of each of the four players, named by what they do in a race. Choose one, then press
+    the key or button that is to be it. One that another had is exchanged; Jump, Use Item and Pause are never left
+    without one. A player with nothing to press has nothing to change.
+  - Keys, a controller, the mouse and a finger all work in it. What can be chosen is one list of places, for all of them.
+  - The game stands still under it (`PauseMenuRun` in `main_loop.c`), but not over a network.
+  - The picture behind it is blurred: `gxBlur(list)` in a list, `rdr_blur` in each renderer. What the list
+    draws after that is sharp. The blur is as wide in a window of any size.
+- The pictures a second, in the corner, when FPS Counter is on.
 - For three seconds when a controller comes or goes, whose is whose (`src/system/pad_notes.c`).
 - A text that says "A Button" (B, Z, R) names what player 1 presses for it, by what he used
   last, a key or a button (`TextWithButtons`).
 
-A script with `key`, `devN` and `nameN` lines (`si.c`) plays the devices themselves and has all
-three.
+A script with `key`, `devN`, `nameN` and `mouse` lines (`si.c`) plays the devices themselves and has all
+four. `mouse RETRACE X Y` clicks there, in thousandths of the window, and with ` -` after it only moves there.
+
+Full screen, the counter and the blending of pictures are kept in `display.cfg`, beside `keys.cfg`.
 
 ## Phones and tablets
 
@@ -162,7 +174,8 @@ iOS and Android are two more hosts of the same game: `platform/host/ios` with th
     4TH; and the race's item pictures without the box round them. A thread of its own paints them once the window's size
     is known, so that no picture of the game waits for it.
   - The town has the joystick, and a tap is A. A scene that is played has a button at the top that ends it.
-  - The pause window is twice as large by touch, so that a finger meets its lines (`src/race/pause_window.c`).
+  - The pause menu has no controls to change by touch alone: they come when a controller is attached and go with it
+    (`MachineControlDevice`). A phone has no window and does not quit a program, so those two buttons are not there.
   - No text names a button the screen does not have: `src/system/pad_notes.c` puts "Tap the blue button", "Hold the top arrow"
     or "tap the screen" where the cartridge's texts name a button, and the demo asks to tap, not to push START.
   - Every screen whose code takes B has the back button. A new one that takes B but names nothing to tap calls
@@ -197,7 +210,7 @@ page has the line NET PLAY, which the cartridge has not; a scripted run of the c
 - In such a race each player has a view with the whole screen, on all machines, for the race goes by them in places; the
   views of the others are not drawn (`View.hidden`). `race->sharers` is how many share this screen, `views_shown` how many
   views are seen: 1 each.
-- One who leaves, or is lost for five seconds, is played on by the computer (`LeaversTakeOver`). START opens a pause window
+- One who leaves, or is lost for five seconds, is played on by the computer (`LeaversTakeOver`). START opens the pause menu
   on his machine alone, and the race goes on under it.
 - `src/menu/net_flow.c` leads through it: `net_menu.c` (host or join, the list of games), `net_lobby.c` (places, riders, the
   course, start, leave), the game's own choice of a course for the host, the race, and the lobby again. The host gives out

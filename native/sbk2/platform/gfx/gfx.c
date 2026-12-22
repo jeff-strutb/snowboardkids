@@ -13,7 +13,10 @@
  *
  * Settings: display.cfg in the save folder, or the environment, which goes before it:
  *   tween 0      SBK_TWEEN=0      each tick shown as it is, nothing between
+ *   fullscreen 1 SBK_FULLSCREEN=1 the window opens full screen; it is kept as the player left it
+ *   fps 1                         the pictures a second are shown (the pause menu's FPS counter)
  * For checks without a window: SBK_SIZE=1920x1080 (pixels) or SBK_SCALE=3 (times 320 by 240),
+ * SBK_SIZE_AT=900:640x480 (another size from that retrace on, as if the window had changed),
  * SBK_TWEEN=1 with SBK_TWEEN_K=0.5 (pictures that far from the tick before to the last). */
 #include <math.h>
 #include <stdio.h>
@@ -51,38 +54,96 @@ static uint64_t s_draw_ns, s_draw_most;
 static const char *s_hash;
 
 /* display.cfg: lines of a name and a number */
+static char s_settings[1100];       /* its path; "" for nowhere */
+static _Atomic int s_set_tween = 1, s_set_full, s_set_fps;
+
+static void settings_write(void)
+{
+    FILE *f = s_settings[0] ? fopen(s_settings, "w") : NULL;
+    if (!f)
+        return;
+    fprintf(f, "# tween 1: moves at the display's rate; tween 0: each of the game's ticks as it is\n"
+               "tween %d\n"
+               "# fullscreen 1: the game opens on the whole screen\n"
+               "fullscreen %d\n"
+               "# fps 1: the pictures a second are shown\n"
+               "fps %d\n", s_set_tween, s_set_full, s_set_fps);
+    fclose(f);
+}
+
 static void settings_read(const char *dir)
 {
-    char path[1100], line[256], name[16];
+    char line[256], name[16];
     int v;
     FILE *f;
     if (!dir)
         return;
-    snprintf(path, sizeof path, "%s/display.cfg", dir);
-    if (!(f = fopen(path, "r"))) {
-        if ((f = fopen(path, "w")) != NULL) {
-            fputs("# tween 1: moves at the display's rate; tween 0: each of the game's ticks as it is\n"
-                  "tween 1\n", f);
-            fclose(f);
-        }
+    snprintf(s_settings, sizeof s_settings, "%s/display.cfg", dir);
+    if (!(f = fopen(s_settings, "r"))) {
+        settings_write();
         return;
     }
     while (fgets(line, sizeof line, f)) {
         if (line[0] == '#' || sscanf(line, "%15s %d", name, &v) != 2)
             continue;
         if (!strcmp(name, "tween"))
-            s_tween = v != 0;
+            s_tween = s_set_tween = v != 0;
+        else if (!strcmp(name, "fullscreen"))
+            s_set_full = v != 0;
+        else if (!strcmp(name, "fps"))
+            s_set_fps = v != 0;
         else
-            fprintf(stderr, "sbk: %s: not understood: %s", path, line);
+            fprintf(stderr, "sbk: %s: not understood: %s", s_settings, line);
     }
     fclose(f);
+}
+
+int sbk_gfx_full(void) { return s_set_full; }
+
+void sbk_gfx_full_is(int on)
+{
+    if (s_set_full != on && !getenv("SBK_FULLSCREEN")) {
+        s_set_full = on;
+        settings_write();
+    }
+}
+
+s32 MachineFpsShown(void) { return s_set_fps; }
+
+void MachineFpsShow(s32 on)
+{
+    s_set_fps = on != 0;
+    settings_write();
+}
+
+/* counted over half a second and more, on the game's thread */
+s32 MachineFps(void)
+{
+    static uint64_t since;
+    static uint32_t before;
+    static s32 fps;
+    uint64_t now = host_ticks_ns();
+    uint32_t pictures;
+    host_mutex_lock(s_places);
+    pictures = s_pictures;
+    host_mutex_unlock(s_places);
+    if (now - since >= 500000000ull) {
+        fps = now - since > 2000000000ull ? 0 : (s32)((pictures - before) * 1000000000.0 / (double)(now - since) + 0.5);
+        since = now;
+        before = pictures;
+    }
+    return fps;
 }
 
 /* the pictures' size without a window */
 static void size_asked(int *w, int *h)
 {
-    const char *e = getenv("SBK_SIZE");
+    const char *e = getenv("SBK_SIZE_AT");
+    unsigned at;
     double k;
+    if (e && sscanf(e, "%u:%dx%d", &at, w, h) == 3 && sbk_frame() >= at && *w > 0 && *h > 0 && *w <= 16384 && *h <= 16384)
+        return;
+    e = getenv("SBK_SIZE");
     if (e && sscanf(e, "%dx%d", w, h) == 2 && *w > 0 && *h > 0 && *w <= 16384 && *h <= 16384)
         return;
     e = getenv("SBK_SCALE");
@@ -190,6 +251,14 @@ void MachineFrameDraw(const Gfx *list)
         host_mutex_unlock(s_places);
     }
     s_cuts = 0;
+    if (sbk_config.headless && getenv("SBK_SIZE_AT")) {
+        int w, h;
+        size_asked(&w, &h);
+        screen_window(w, h);
+        sbk_os_lock();
+        sbk_touch_size(w, h);
+        sbk_os_unlock();
+    }
     screen_tick();
 }
 

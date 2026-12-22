@@ -146,6 +146,9 @@ static id<MTLDevice> s_dev;
 static id<MTLCommandQueue> s_q;
 #define SAMPLES 4                                     /* multisampling: the console's edge coverage */
 static id<MTLRenderPipelineState> s_pipe[5], s_blit;   /* opaque, alpha, add, keep; alpha to coverage */
+static id<MTLRenderPipelineState> s_blit_ms;           /* the blit into the frame's own samples (rdr_blur) */
+static id<MTLTexture> s_small[RDR_BLUR_MOST];          /* the blur's pictures, made when there is one */
+static int s_nsmall;
 static id<MTLDepthStencilState> s_ds[2][2][2];       /* [test][write][decal] */
 static id<MTLTexture> s_color, s_depth, s_dummy, s_ms;   /* s_ms: the multisampled colour, resolved into s_color */
 static id<MTLCommandBuffer> s_cb;
@@ -269,6 +272,13 @@ int rdr_init(void)
         d.fragmentFunction = [lib newFunctionWithName:@"bfs"];
         d.colorAttachments[0].pixelFormat = MTLPixelFormatBGRA8Unorm;
         s_blit = [s_dev newRenderPipelineStateWithDescriptor:d error:&err];
+        d.depthAttachmentPixelFormat = MTLPixelFormatDepth32Float;
+        d.rasterSampleCount = SAMPLES;
+        s_blit_ms = [s_dev newRenderPipelineStateWithDescriptor:d error:&err];
+        if (!s_blit || !s_blit_ms) {
+            NSLog(@"rdr_metal: %@", err);
+            return 0;
+        }
 #if TARGET_OS_IPHONE
         lib = [s_dev newLibraryWithSource:[NSString stringWithUTF8String:k_shader_far] options:nil error:&err];
         d = [MTLRenderPipelineDescriptor new];
@@ -391,6 +401,7 @@ void rdr_frame_begin(float fb_w, float fb_h, int tw, int th)
             td.usage = MTLTextureUsageRenderTarget;
             td.storageMode = TILE_MEMORY;
             s_depth = [s_dev newTextureWithDescriptor:td];
+            s_nsmall = 0;
             s_tw = tw;
             s_th = th;
         }
@@ -600,6 +611,62 @@ void rdr_clear_depth(void)
 #endif
 }
 
+/* a whole picture drawn into what e draws into, bilinear */
+static void quad(id<MTLRenderCommandEncoder> e, id<MTLRenderPipelineState> pipe, id<MTLTexture> from)
+{
+    [e setRenderPipelineState:pipe];
+    [e setVertexBytes:rdr_whole length:sizeof rdr_whole atIndex:0];
+    [e setFragmentTexture:from atIndex:0];
+    [e drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:4];
+}
+
+static void small_draw(id<MTLTexture> to, id<MTLTexture> from)
+{
+    MTLRenderPassDescriptor *p = [MTLRenderPassDescriptor renderPassDescriptor];
+    id<MTLRenderCommandEncoder> e;
+    p.colorAttachments[0].texture = to;
+    p.colorAttachments[0].loadAction = MTLLoadActionDontCare;
+    p.colorAttachments[0].storeAction = MTLStoreActionStore;
+    e = [s_cb renderCommandEncoderWithDescriptor:p];
+    quad(e, s_blit, from);
+    [e endEncoding];
+}
+
+/* The pass ends as a frame does, and another begins with the blurred picture */
+void rdr_blur(void)
+{
+    int k;
+    if (!s_enc)
+        return;
+    @autoreleasepool {
+        flush();
+        end_pass(1);
+        if (!s_nsmall) {
+            int size[RDR_BLUR_MOST][2];
+            s_nsmall = rdr_blur_sizes(s_tw, s_th, size);
+            for (k = 0; k < RDR_BLUR_MOST; k++) {
+                MTLTextureDescriptor *td;
+                s_small[k] = nil;
+                if (k >= s_nsmall)
+                    continue;
+                td = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm
+                                                                        width:(NSUInteger)size[k][0]
+                                                                       height:(NSUInteger)size[k][1] mipmapped:NO];
+                td.usage = MTLTextureUsageRenderTarget | MTLTextureUsageShaderRead;
+                td.storageMode = MTLStorageModePrivate;
+                s_small[k] = [s_dev newTextureWithDescriptor:td];
+            }
+        }
+        for (k = 0; k < s_nsmall; k++)
+            small_draw(s_small[k], k ? s_small[k - 1] : s_color);
+        for (k = s_nsmall - 1; k > 0; k--)
+            small_draw(s_small[k - 1], s_small[k]);
+        begin_pass(MTLLoadActionClear, MTLLoadActionClear);
+        [s_enc setDepthStencilState:s_ds[0][0][0]];
+        quad(s_enc, s_blit_ms, s_small[0]);           /* (begin_pass has told that nothing is bound) */
+    }
+}
+
 void rdr_frame_end(void)
 {
     @autoreleasepool {
@@ -617,10 +684,7 @@ void rdr_frame_end(void)
             p.colorAttachments[0].clearColor = MTLClearColorMake(0, 0, 0, 1);
             p.colorAttachments[0].storeAction = MTLStoreActionStore;
             e = [s_cb renderCommandEncoderWithDescriptor:p];
-            [e setRenderPipelineState:s_blit];
-            [e setVertexBytes:rdr_whole length:sizeof rdr_whole atIndex:0];
-            [e setFragmentTexture:s_color atIndex:0];
-            [e drawPrimitives:MTLPrimitiveTypeTriangleStrip vertexStart:0 vertexCount:4];
+            quad(e, s_blit, s_color);
             [e endEncoding];
             if (getenv("SBK_STATS")) {     /* the frames the screen showed */
                 if (sbk_frames_shown < 0)

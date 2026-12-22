@@ -121,6 +121,11 @@ void MachinePictureEdges(s32 *left, s32 *top, s32 *right, s32 *bottom)
     *bottom = (s32)ceilf(s_seen[3]);
 }
 
+void MachinePictureShape(float seen[4])
+{
+    screen_ticks_own(seen);
+}
+
 void MachinePictureHidden(s32 *top, s32 *bottom)
 {
     running();

@@ -151,6 +151,21 @@ static void qpush(int type, int vk, int down)
     }
 }
 
+/* the pointer's moves: only the last of those that nobody has asked for yet counts */
+static void mouse_push(float x, float y, int down)
+{
+    int last = (s_qt + QMAX - 1) % QMAX;
+    if (s_qh == s_qt || s_q[last].type != HOST_EV_MOUSE || s_q[last].down) {
+        last = s_qt;
+        qpush(HOST_EV_MOUSE, 0, down);
+        if (last == s_qt)
+            return;                   /* (it is full) */
+    }
+    s_q[last].down = down;
+    s_q[last].x = x;
+    s_q[last].y = y;
+}
+
 static void key_event(SDL_Scancode sc, int down)
 {
     size_t i;
@@ -231,7 +246,7 @@ int host_window_open(int width, int height, const char *title)
         SDL_SetWindowIcon(s_win, icon);
         SDL_DestroySurface(icon);
     }
-    SDL_HideCursor();                  /* the game has no use for it */
+    SDL_HideCursor();                  /* the game has no use for it but in its pause menu */
     if (!env_is_1("SBK_NOACTIVATE"))
         SDL_RaiseWindow(s_win);
     return 1;
@@ -253,6 +268,27 @@ void host_window_pixels(int *w, int *h)
     *w = *h = 0;
     if (s_win && !SDL_GetWindowSizeInPixels(s_win, w, h))
         *w = *h = 0;
+}
+
+int host_window_full(void) { return s_win && (SDL_GetWindowFlags(s_win) & SDL_WINDOW_FULLSCREEN) != 0; }
+
+void host_window_full_set(int on)
+{
+    if (s_win && host_window_full() != (on != 0))
+        SDL_SetWindowFullscreen(s_win, on != 0);
+}
+
+static int s_pointer;                  /* the pointer is shown over the window */
+
+void host_pointer_show(int on)
+{
+    if (s_pointer == on)
+        return;
+    s_pointer = on;
+    if (on)
+        SDL_ShowCursor();
+    else
+        SDL_HideCursor();
 }
 
 int host_window_seen(void)
@@ -327,6 +363,14 @@ static void translate(const SDL_Event *ev)
         break;
     case SDL_EVENT_KEY_UP:
         key_event(ev->key.scancode, 0);
+        break;
+    case SDL_EVENT_MOUSE_MOTION:
+        if (s_pointer)                 /* (its places are the window's points, not its pixels) */
+            mouse_push(ev->motion.x * SDL_GetWindowPixelDensity(s_win), ev->motion.y * SDL_GetWindowPixelDensity(s_win), 0);
+        break;
+    case SDL_EVENT_MOUSE_BUTTON_DOWN:
+        if (s_pointer && ev->button.button == SDL_BUTTON_LEFT)
+            mouse_push(ev->button.x * SDL_GetWindowPixelDensity(s_win), ev->button.y * SDL_GetWindowPixelDensity(s_win), 1);
         break;
     case SDL_EVENT_WINDOW_FOCUS_GAINED:
         qpush(HOST_EV_FOCUS, 0, 1);

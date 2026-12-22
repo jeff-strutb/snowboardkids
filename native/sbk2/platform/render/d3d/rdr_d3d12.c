@@ -101,17 +101,17 @@ static ID3D12RootSignature   *s_rs;
 static void                  *s_vs, *s_ps, *s_bvs, *s_bps;
 static size_t                 s_vsn, s_psn, s_bvsn, s_bpsn;
 static ID3D12PipelineState   *volatile s_pso[RDR_MODES];
-static ID3D12PipelineState   *s_blit;
+static ID3D12PipelineState   *s_blit, *s_blit_ms;     /* into the window or a small picture, and into the frame */
 static HANDLE                 s_warm;                 /* the thread making the pipelines */
 
-static ID3D12DescriptorHeap  *s_heap;                 /* shader visible: [0..9] the blit's table, then the frames' */
+static ID3D12DescriptorHeap  *s_heap;                 /* shader visible: [0..9] the blit's table, then the frames', then the blur's */
 static D3D12_CPU_DESCRIPTOR_HANDLE s_heap_cpu;
 static D3D12_GPU_DESCRIPTOR_HANDLE s_heap_gpu;
 static UINT                   s_inc, s_rtv_inc;
 static ID3D12DescriptorHeap  *s_srv;                  /* CPU only: each texture's descriptor, by handle */
 static D3D12_CPU_DESCRIPTOR_HANDLE s_srv_cpu;
 static int                    s_srv_cap;
-static ID3D12DescriptorHeap  *s_rtvh, *s_dsvh;        /* rtv: [0] the multisampled target, [1..] the swap chain's */
+static ID3D12DescriptorHeap  *s_rtvh, *s_dsvh;        /* rtv: [0] the multisampled target, then the swap chain's, then the blur's */
 static D3D12_CPU_DESCRIPTOR_HANDLE s_rtv0, s_dsv;
 
 static tex12                 *s_tex;                  /* handle -> texture; [0]: the empty 1x1 */
@@ -120,6 +120,9 @@ static tpool                  s_pool[NCLS];
 
 /* the targets: s_ms (multisampled colour) and s_dep, resolved into s_color */
 static ID3D12Resource        *s_ms, *s_dep, *s_color;
+static struct { ID3D12Resource *res; int w, h; } s_small[RDR_BLUR_MOST];   /* the blur's, made when there is one */
+static int                    s_nsmall;
+#define SMALL_TABLES ((UINT)(NTEX + NF * TABLES * NTEX))   /* their tables in s_heap */
 static int                    s_tw, s_th;
 static float                  s_fb_w, s_fb_h, s_scale = 1, s_sx = 1, s_sy = 1;
 static uint32_t               s_frames;               /* the noise's seed */
@@ -494,12 +497,16 @@ static void d12_texture_free(int tex)
 /* ---- targets ------------------------------------------------------------------------- */
 static void targets_destroy(void)
 {
+    int k;
     if (!s_color && !s_ms && !s_dep)
         return;
     gpu_idle();
     REL(s_ms);
     REL(s_dep);
     REL(s_color);
+    for (k = 0; k < RDR_BLUR_MOST; k++)
+        REL(s_small[k].res);
+    s_nsmall = 0;
 }
 
 static int targets_make(int w, int h)
@@ -556,6 +563,7 @@ static int targets_make(int w, int h)
 }
 
 /* ---- pipelines ------------------------------------------------------------------------- */
+/* blit 1: a picture into the window or a small picture; 2: into the frame itself, over all of it */
 static ID3D12PipelineState *make_pso(int mode, int blit)
 {
     static const D3D12_INPUT_ELEMENT_DESC ie[3] = {
@@ -589,6 +597,11 @@ static ID3D12PipelineState *make_pso(int mode, int blit)
         d.PS.BytecodeLength = s_bpsn;
         d.RasterizerState.DepthClipEnable = TRUE;
         d.SampleDesc.Count = 1;
+        if (blit == 2) {
+            d.RasterizerState.MultisampleEnable = TRUE;
+            d.SampleDesc.Count = SAMPLES;
+            d.DSVFormat = DFMT;                       /* (neither tested nor written) */
+        }
     } else {
         d.VS.pShaderBytecode = s_vs;
         d.VS.BytecodeLength = s_vsn;
@@ -827,6 +840,7 @@ static void d12_release_all(void)
     for (i = 0; i < RDR_MODES; i++)
         REL(s_pso[i]);
     REL(s_blit);
+    REL(s_blit_ms);
     REL(s_rs);
     REL(s_list);
     REL(s_up);
@@ -954,7 +968,7 @@ static int d12_init(void *hwnd, char *gpu, int ngpu)
 
     memset(&hd, 0, sizeof hd);
     hd.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
-    hd.NumDescriptors = NTEX + NF * TABLES * NTEX;
+    hd.NumDescriptors = SMALL_TABLES + RDR_BLUR_MOST * NTEX;
     hd.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
     if (!OK(ID3D12Device_CreateDescriptorHeap(s_dev, &hd, &IID_ID3D12DescriptorHeap, (void **)&s_heap)))
         goto fail;
@@ -962,7 +976,7 @@ static int d12_init(void *hwnd, char *gpu, int ngpu)
     s_heap->lpVtbl->GetGPUDescriptorHandleForHeapStart(s_heap, &s_heap_gpu);
     s_inc = ID3D12Device_GetDescriptorHandleIncrementSize(s_dev, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
     hd.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
-    hd.NumDescriptors = 1 + NBACK;
+    hd.NumDescriptors = 1 + NBACK + RDR_BLUR_MOST;
     hd.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
     if (!OK(ID3D12Device_CreateDescriptorHeap(s_dev, &hd, &IID_ID3D12DescriptorHeap, (void **)&s_rtvh)))
         goto fail;
@@ -979,7 +993,7 @@ static int d12_init(void *hwnd, char *gpu, int ngpu)
         !(s_bvs = d3dc_compile(rdrd_hlsl, "vs_blit", "vs_5_0", &s_bvsn)) ||
         !(s_bps = d3dc_compile(rdrd_hlsl, "ps_blit", "ps_5_0", &s_bpsn)))
         goto fail;
-    if (!make_root() || !(s_blit = make_pso(0, 1)))
+    if (!make_root() || !(s_blit = make_pso(0, 1)) || !(s_blit_ms = make_pso(0, 2)))
         goto fail;
 
     s_captex = 256;
@@ -1026,12 +1040,32 @@ static int d12_wait(int *w, int *h)
     return 1;
 }
 
+/* what every draw of a frame needs, bound; the rest is flush's */
+static void frame_bind(void)
+{
+    fslot *f = &s_slot[s_cur];
+    D3D12_VERTEX_BUFFER_VIEW vb;
+    D3D12_VIEWPORT v;
+    ID3D12GraphicsCommandList_IASetPrimitiveTopology(s_list, D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    vb.BufferLocation = f->gpu;                       /* the frame's vertex ring, bound once */
+    vb.SizeInBytes = VTX_RING / VSTRIDE * VSTRIDE;
+    vb.StrideInBytes = VSTRIDE;
+    ID3D12GraphicsCommandList_IASetVertexBuffers(s_list, 0, 1, &vb);
+    v.TopLeftX = v.TopLeftY = 0;
+    v.Width = (float)s_tw;
+    v.Height = (float)s_th;
+    v.MinDepth = 0;
+    v.MaxDepth = 1;
+    ID3D12GraphicsCommandList_RSSetViewports(s_list, 1, &v);
+    ID3D12GraphicsCommandList_OMSetRenderTargets(s_list, 1, &s_rtv0, FALSE, &s_dsv);
+    s_mode_bound = -1;
+    s_tab_ok = s_sc_ok = 0;
+}
+
 static void d12_frame_begin(float fb_w, float fb_h, int tw, int th)
 {
     static const float black[4] = { 0, 0, 0, 1 };
     fslot *f;
-    D3D12_VERTEX_BUFFER_VIEW vb;
-    D3D12_VIEWPORT v;
     if (!s_dev)
         return;
     if (s_rec) {                                      /* (a frame never ended: dropped) */
@@ -1052,23 +1086,11 @@ static void d12_frame_begin(float fb_w, float fb_h, int tw, int th)
     ID3D12GraphicsCommandList_Reset(s_list, f->alloc, NULL);
     ID3D12GraphicsCommandList_SetDescriptorHeaps(s_list, 1, &s_heap);
     ID3D12GraphicsCommandList_SetGraphicsRootSignature(s_list, s_rs);
-    ID3D12GraphicsCommandList_IASetPrimitiveTopology(s_list, D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-    vb.BufferLocation = f->gpu;                       /* the frame's vertex ring, bound once */
-    vb.SizeInBytes = VTX_RING / VSTRIDE * VSTRIDE;
-    vb.StrideInBytes = VSTRIDE;
-    ID3D12GraphicsCommandList_IASetVertexBuffers(s_list, 0, 1, &vb);
-    v.TopLeftX = v.TopLeftY = 0;
-    v.Width = (float)s_tw;
-    v.Height = (float)s_th;
-    v.MinDepth = 0;
-    v.MaxDepth = 1;
-    ID3D12GraphicsCommandList_RSSetViewports(s_list, 1, &v);
-    ID3D12GraphicsCommandList_OMSetRenderTargets(s_list, 1, &s_rtv0, FALSE, &s_dsv);
+    frame_bind();
     ID3D12GraphicsCommandList_ClearDepthStencilView(s_list, s_dsv, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, NULL);
     ID3D12GraphicsCommandList_ClearRenderTargetView(s_list, s_rtv0, black, 0, NULL);
     s_b.open = 0;
-    s_mode_bound = -1;
-    s_ubound_ok = s_tab_ok = s_sc_ok = 0;
+    s_ubound_ok = 0;
     s_rec = 1;
 }
 
@@ -1168,33 +1190,121 @@ static void d12_clear_depth(void)
     ID3D12GraphicsCommandList_ClearDepthStencilView(s_list, s_dsv, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, NULL);
 }
 
-/* the resolved frame into the swap chain's buffer, pixel on pixel */
-static void blit_record(UINT bb)
+/* the samples, each pixel's mean into s_color */
+static void resolve(void)
 {
-    static const float black[4] = { 0, 0, 0, 1 };
-    D3D12_CPU_DESCRIPTOR_HANDLE rtv = cpu_at(s_rtv0, 1 + bb, s_rtv_inc);
+    D3D12_RESOURCE_BARRIER b[2];
+    transition(NULL, s_ms, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_RESOLVE_SOURCE, &b[0]);
+    transition(NULL, s_color, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RESOLVE_DEST, &b[1]);
+    ID3D12GraphicsCommandList_ResourceBarrier(s_list, 2, b);
+    ID3D12GraphicsCommandList_ResolveSubresource(s_list, s_color, 0, s_ms, 0, FMT);
+    transition(NULL, s_ms, D3D12_RESOURCE_STATE_RESOLVE_SOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET, &b[0]);
+    transition(NULL, s_color, D3D12_RESOURCE_STATE_RESOLVE_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, &b[1]);
+    ID3D12GraphicsCommandList_ResourceBarrier(s_list, 2, b);
+}
+
+/* a whole picture drawn into a target of w by h, bilinear: that whose table of descriptors this is */
+static void quad(ID3D12PipelineState *pso, D3D12_CPU_DESCRIPTOR_HANDLE to, int w, int h, UINT table)
+{
+    D3D12_GPU_DESCRIPTOR_HANDLE g;
     D3D12_VIEWPORT v;
     D3D12_RECT sc;
     RdrdBlit b;
-    transition(s_list, s_back[bb], D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET, NULL);
-    ID3D12GraphicsCommandList_OMSetRenderTargets(s_list, 1, &rtv, FALSE, NULL);
-    ID3D12GraphicsCommandList_ClearRenderTargetView(s_list, rtv, black, 0, NULL);
+    ID3D12GraphicsCommandList_OMSetRenderTargets(s_list, 1, &to, FALSE, pso == s_blit_ms ? &s_dsv : NULL);
     v.TopLeftX = v.TopLeftY = 0;
-    v.Width = (float)s_sw;
-    v.Height = (float)s_sh;
+    v.Width = (float)w;
+    v.Height = (float)h;
     v.MinDepth = 0;
     v.MaxDepth = 1;
     sc.left = sc.top = 0;
-    sc.right = s_sw;
-    sc.bottom = s_sh;
+    sc.right = w;
+    sc.bottom = h;
     ID3D12GraphicsCommandList_RSSetViewports(s_list, 1, &v);
     ID3D12GraphicsCommandList_RSSetScissorRects(s_list, 1, &sc);
-    ID3D12GraphicsCommandList_SetPipelineState(s_list, s_blit);
-    ID3D12GraphicsCommandList_SetGraphicsRootDescriptorTable(s_list, 1, s_heap_gpu);
+    ID3D12GraphicsCommandList_SetPipelineState(s_list, pso);
+    g.ptr = s_heap_gpu.ptr + (UINT64)table * s_inc;
+    ID3D12GraphicsCommandList_SetGraphicsRootDescriptorTable(s_list, 1, g);
     memcpy(b.r, rdr_whole, sizeof b.r);
     ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(s_list, 2, sizeof b / 4, &b, 0);
     ID3D12GraphicsCommandList_IASetPrimitiveTopology(s_list, D3D_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
     ID3D12GraphicsCommandList_DrawInstanced(s_list, 4, 1, 0, 0);
+}
+
+/* the blur's pictures for this size of frame, their targets and tables: 1 when they are there. (No frame in flight
+ * reads the tables: they are new, or targets_destroy has waited) */
+static int small_make(void)
+{
+    D3D12_HEAP_PROPERTIES hp;
+    D3D12_RESOURCE_DESC d;
+    D3D12_SHADER_RESOURCE_VIEW_DESC sd;
+    int size[RDR_BLUR_MOST][2], k, i, n;
+    if (s_nsmall)
+        return 1;
+    n = rdr_blur_sizes(s_tw, s_th, size);
+    memset(&hp, 0, sizeof hp);
+    hp.Type = D3D12_HEAP_TYPE_DEFAULT;
+    memset(&d, 0, sizeof d);
+    d.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
+    d.DepthOrArraySize = 1;
+    d.MipLevels = 1;
+    d.Format = FMT;
+    d.SampleDesc.Count = 1;
+    d.Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN;
+    d.Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
+    memset(&sd, 0, sizeof sd);
+    sd.Format = FMT;
+    sd.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+    sd.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+    sd.Texture2D.MipLevels = 1;
+    for (k = 0; k < n; k++) {
+        d.Width = (UINT64)(s_small[k].w = size[k][0]);
+        d.Height = (UINT)(s_small[k].h = size[k][1]);
+        if (!OK(ID3D12Device_CreateCommittedResource(s_dev, &hp, D3D12_HEAP_FLAG_NONE, &d,
+                                                     D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, NULL, &IID_ID3D12Resource,
+                                                     (void **)&s_small[k].res))) {
+            while (k-- > 0)
+                REL(s_small[k].res);
+            return 0;
+        }
+        ID3D12Device_CreateRenderTargetView(s_dev, s_small[k].res, NULL, cpu_at(s_rtv0, (UINT)(1 + NBACK + k), s_rtv_inc));
+        ID3D12Device_CreateShaderResourceView(s_dev, s_small[k].res, &sd,
+                                              cpu_at(s_heap_cpu, SMALL_TABLES + (UINT)k * NTEX, s_inc));
+        for (i = 1; i < NTEX; i++)
+            ID3D12Device_CopyDescriptorsSimple(s_dev, 1, cpu_at(s_heap_cpu, SMALL_TABLES + (UINT)(k * NTEX + i), s_inc),
+                                               s_srv_cpu, D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
+    }
+    s_nsmall = n;
+    return 1;
+}
+
+static void small_draw(int to, UINT table)
+{
+    transition(s_list, s_small[to].res, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET, NULL);
+    quad(s_blit, cpu_at(s_rtv0, (UINT)(1 + NBACK + to), s_rtv_inc), s_small[to].w, s_small[to].h, table);
+    transition(s_list, s_small[to].res, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, NULL);
+}
+
+static void d12_blur(void)
+{
+    int k;
+    if (!s_rec || !small_make())
+        return;
+    flush();
+    resolve();
+    for (k = 0; k < s_nsmall; k++)
+        small_draw(k, k ? SMALL_TABLES + (UINT)(k - 1) * NTEX : 0);
+    for (k = s_nsmall - 1; k > 0; k--)
+        small_draw(k - 1, SMALL_TABLES + (UINT)k * NTEX);
+    quad(s_blit_ms, s_rtv0, s_tw, s_th, SMALL_TABLES);
+    frame_bind();
+    ID3D12GraphicsCommandList_ClearDepthStencilView(s_list, s_dsv, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, NULL);
+}
+
+/* the resolved frame into the swap chain's buffer, pixel on pixel */
+static void blit_record(UINT bb)
+{
+    transition(s_list, s_back[bb], D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET, NULL);
+    quad(s_blit, cpu_at(s_rtv0, 1 + bb, s_rtv_inc), s_sw, s_sh, 0);
     transition(s_list, s_back[bb], D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT, NULL);
 }
 
@@ -1227,18 +1337,11 @@ static void present(void)
 
 static void d12_frame_end(void)
 {
-    D3D12_RESOURCE_BARRIER b[2];
     int show;
     if (!s_rec)
         return;
     flush();
-    transition(NULL, s_ms, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_RESOLVE_SOURCE, &b[0]);
-    transition(NULL, s_color, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RESOLVE_DEST, &b[1]);
-    ID3D12GraphicsCommandList_ResourceBarrier(s_list, 2, b);
-    ID3D12GraphicsCommandList_ResolveSubresource(s_list, s_color, 0, s_ms, 0, FMT);
-    transition(NULL, s_ms, D3D12_RESOURCE_STATE_RESOLVE_SOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET, &b[0]);
-    transition(NULL, s_color, D3D12_RESOURCE_STATE_RESOLVE_DEST, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, &b[1]);
-    ID3D12GraphicsCommandList_ResourceBarrier(s_list, 2, b);
+    resolve();
     show = s_shows && s_swap;
     s_shows = 0;
     if (show)
@@ -1315,6 +1418,6 @@ static const uint32_t *d12_frame_pixels(int *w, int *h)
 }
 
 const rdr_d3d_api rdr_d3d12_api = {
-    "direct3d 12", d12_init, d12_wait, d12_frame_begin, d12_texture, d12_texture_free, d12_draw, d12_clear_depth,
+    "direct3d 12", d12_init, d12_wait, d12_frame_begin, d12_texture, d12_texture_free, d12_draw, d12_clear_depth, d12_blur,
     d12_frame_end, d12_frame_pixels,
 };

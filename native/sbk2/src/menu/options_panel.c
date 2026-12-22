@@ -4,7 +4,7 @@
 #include "menu.h"
 
 enum { ROWS = OPTION_ROWS_SHOWN, SWITCH_ROWS = 3 };
-enum { OPTIONS_CHOOSE = 0, OPTIONS_LEAVE = 1, OPTIONS_CONTROLS = 2 };
+enum { OPTIONS_CHOOSE = 0, OPTIONS_LEAVE = 1 };
 enum { TAP_A = 0x8000, TAP_RIGHT = 0x100 };
 enum { BOX_WIDTH = 136, SWITCH_WIDTH = 48, BOX_HEIGHT = 16, ROW_AROUND = 4 };   /* a row is tapped a little beyond its boxes too */
 
@@ -25,7 +25,7 @@ typedef struct OptionsNames {
     /* 0x00 */ LitSprite boxes[OPTION_ROWS];
     /* 0x40 */ Letters names[OPTION_ROWS];
     /* 0x90 */ const SpriteSheet *letters;
-    LitSprite controls_box;     /* the row of the Controls page */
+    LitSprite controls_box;     /* the row of the controls */
     Letters controls_name;
 } OptionsNames;
 TASK_FITS(OptionsNames);
@@ -41,17 +41,14 @@ extern const u16 options_word_second[];
 extern const u16 options_word_third[];
 extern const u16 options_word_fourth[];
 extern const u16 *options_names[OPTION_ROWS];
-extern const u16 controls_word[];
 
-/* the Controls page is shown in the panel's place */
-static s32 PanelHidden(void) {
-    OptionsScene *scene;
+/* a letter of the game's own, as a text has them */
+#define BIG(c) (0x0A + (c) - 'A')
+#define SMALL(c) (0x802E + (c) - 'a')
 
-    scene = SceneMemory();
-    return scene->state == OPTIONS_CONTROLS;
-}
+static const u16 controls_word[] = { BIG('C'), SMALL('o'), SMALL('n'), SMALL('t'), SMALL('r'), SMALL('o'), SMALL('l'), SMALL('s'), TEXT_END };
 
-/* a row's place in the order in which up and down go: the Controls page comes before the way out */
+/* a row's place in the order in which up and down go: the controls come before the way out */
 static s32 RowInOrder(s32 row) {
     if (row == OPTION_CONTROLS) {
         return SWITCH_ROWS;
@@ -105,9 +102,6 @@ void OptionsTitleInit(OptionsTitle *title) {
 void OptionsTitleDraw(OptionsTitle *title) {
     s32 i;
 
-    if (PanelHidden()) {
-        return;
-    }
     DrawAdd(8, 0, LettersDrawLine, &title->title);
     for (i = 0; i < 2; i++) {
         DrawAdd(8, 0, SheetSpriteDrawLit, &title->ends[i]);
@@ -191,9 +185,6 @@ void OptionsSwitchesDraw(OptionsSwitches *switches) {
     s32 i;
 
     scene = SceneMemory();
-    if (PanelHidden()) {
-        return;
-    }
     for (i = 0; i < 2 * SWITCH_ROWS; i++) {
         if (i < 2) {
             on = session->no_coins;
@@ -238,7 +229,7 @@ void OptionsSwitchesEnd(OptionsSwitches *switches) {
  * @routine 80037BFC OptionsRowNamesInit
  * WHAT IT DOES: Starts the names of the rows.
  * HOW: Three stand below one another at the left; the last, the way out, is moved to the middle below, and
- *      farther down when the row of the Controls page stands over it.
+ *      farther down when the row of the controls stands over it.
  * Entry: the names. Exit: nothing.
  */
 void OptionsRowNamesInit(OptionsNames *names) {
@@ -293,9 +284,6 @@ void OptionsRowNamesDraw(OptionsNames *names) {
     s32 i;
 
     scene = SceneMemory();
-    if (PanelHidden()) {
-        return;
-    }
     for (i = 0; i < ROWS; i++) {
         if (i == OPTION_CONTROLS && !MachineControlsShown()) {
             break;

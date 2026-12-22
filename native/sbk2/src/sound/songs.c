@@ -154,6 +154,14 @@ void SongTaskStopped(void *task) {
 }
 
 /*
+ * WHAT IT DOES: Stops the song although its task does not run any more.
+ * Entry: how slowly it fades. Exit: nothing.
+ */
+void SongDrop(s32 speed) {
+    MusicStop(sound_state->song_handle, speed);
+}
+
+/*
  * @routine 800574A0 SongPlay
  * WHAT IT DOES: Asks for a song.
  * HOW: At full volume and with the song's own echo.
