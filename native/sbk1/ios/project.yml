@@ -46,3 +46,4 @@ targets:
         UIRequiredDeviceCapabilities: [arm64, metal]
         CADisableMinimumFrameDurationOnPhone: true
         GCSupportsControllerUserInteraction: true
+        NSLocalNetworkUsageDescription: To race with others on your local network.

@@ -47,6 +47,7 @@ extern RaceTime lap_time;     /* the last lap's time */
 extern u8 lap_timed;           /* the lap was timed */
 extern u8 time_up;           /* the time is up */
 extern s32 scene_signal;          /* bits 0 and 1: the race is held */
+extern u8 net_race;              /* everyone has a whole screen, with one player's panel */
 extern u8 view_number;           /* whose part of the screen is drawn */
 extern s16 frames_built;          /* counts ticks */
 
@@ -63,7 +64,7 @@ void PanelInit(void) {
     FileLoad(FILE_PANEL_SPRITES, PANEL_SHEET);
     panel_kind = -1;
     coin_frame = 0;
-    if (player_count == 1) {
+    if (player_count == 1 || net_race != 0) {
         if (menu_mode == 0) {
             panel_kind = PANEL_ONE;
         }
@@ -399,14 +400,15 @@ void PanelHoldsTell(const Player *p) {
  * Entry: its word, unused. Exit: nothing.
  */
 void PanelOneDraw(void *unused) {
+    const Player *p = RiderHere();
     s32 x;
     s32 i;
     s32 palette;
     char text[32];
 
-    sprintf(text, "%5d", riders[0].coins);
+    sprintf(text, "%5d", p->coins);
     x = 80;
-    if (riders[0].coins < 100) {
+    if (p->coins < 100) {
         palette = 16;
     } else {
         palette = 14;
@@ -418,19 +420,19 @@ void PanelOneDraw(void *unused) {
         x += 8;
     }
     SpriteDraw(120, 80, MemoryAddress(loaded_blocks[COIN_SHEET]), (FRAMES(coin_frame) >> 1) + 4);
-    if (FRAMES(riders[0].shot_new) != 0) {
-        SpriteDrawShrunk(-32, -96, MemoryAddress(loaded_blocks[PANEL_SHEET]), shot_pictures[riders[0].shot] + riders[0].shot_count - 1, FRAMES(riders[0].shot_new));
+    if (FRAMES(p->shot_new) != 0) {
+        SpriteDrawShrunk(-32, -96, MemoryAddress(loaded_blocks[PANEL_SHEET]), shot_pictures[p->shot] + p->shot_count - 1, FRAMES(p->shot_new));
     } else {
-        SpriteDraw(-32, -96, MemoryAddress(loaded_blocks[PANEL_SHEET]), shot_pictures[riders[0].shot] - 1 + riders[0].shot_count);
+        SpriteDraw(-32, -96, MemoryAddress(loaded_blocks[PANEL_SHEET]), shot_pictures[p->shot] - 1 + p->shot_count);
     }
-    if (FRAMES(riders[0].item_new) != 0) {
-        SpriteDrawShrunk(0, -96, MemoryAddress(loaded_blocks[PANEL_SHEET]), item_pictures[riders[0].item], FRAMES(riders[0].item_new));
+    if (FRAMES(p->item_new) != 0) {
+        SpriteDrawShrunk(0, -96, MemoryAddress(loaded_blocks[PANEL_SHEET]), item_pictures[p->item], FRAMES(p->item_new));
     } else {
-        SpriteDraw(0, -96, MemoryAddress(loaded_blocks[PANEL_SHEET]), item_pictures[riders[0].item]);
+        SpriteDraw(0, -96, MemoryAddress(loaded_blocks[PANEL_SHEET]), item_pictures[p->item]);
     }
-    SpriteDraw(-136, 64, MemoryAddress(loaded_blocks[PANEL_SHEET]), riders[0].place);
+    SpriteDraw(-136, 64, MemoryAddress(loaded_blocks[PANEL_SHEET]), p->place);
     SpriteDraw(-136, -96, MemoryAddress(loaded_blocks[PANEL_SHEET]), 0x39);
-    SpriteDrawRecoloured(-104, -96, MemoryAddress(loaded_blocks[PANEL_SHEET]), riders[0].lap + 0x2C, 14);
+    SpriteDrawRecoloured(-104, -96, MemoryAddress(loaded_blocks[PANEL_SHEET]), p->lap + 0x2C, 14);
     SpriteDraw(-92, -96, MemoryAddress(loaded_blocks[PANEL_SHEET]), 0x38);
     SpriteDrawRecoloured(-80, -96, MemoryAddress(loaded_blocks[PANEL_SHEET]), lap_count + 0x2B, 14);
 }
@@ -795,17 +797,20 @@ void PanelStep(void) {
     }
     switch (panel_kind) {
     case PANEL_ONE:
-        if (riders[0].shot_new != 0) {
-            if (riders[0].shot_new == TICKS(4)) {
-                ItemFlashMake(-32, -96, 0, 0, 0);
+        /* (it is the first rider's; in a network race each has one, on his machine) */
+        for (i = 0; i < (net_race != 0 ? player_count : 1); i++) {
+            if (riders[i].shot_new != 0) {
+                if (riders[i].shot_new == TICKS(4)) {
+                    ItemFlashMake(-32, -96, i, 0, 0);
+                }
+                riders[i].shot_new--;
             }
-            riders[0].shot_new--;
-        }
-        if (riders[0].item_new != 0) {
-            if (riders[0].item_new == TICKS(4)) {
-                ItemFlashMake(0, -96, 0, 0, 1);
+            if (riders[i].item_new != 0) {
+                if (riders[i].item_new == TICKS(4)) {
+                    ItemFlashMake(0, -96, i, 0, 1);
+                }
+                riders[i].item_new--;
             }
-            riders[0].item_new--;
         }
         DrawQueueAdd(&view_front_draw_list, PanelOneDraw, NULL);
         DrawQueueAdd(&view_text_list, PanelOneWords, NULL);

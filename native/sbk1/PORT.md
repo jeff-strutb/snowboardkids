@@ -26,7 +26,7 @@ and Android, Direct3D 12 on Windows with Direct3D 11 behind it.
 | `platform/gfx` | the drawer: runs a display list onto a renderer |
 | `platform/render` | the renderers, behind `rdr.h` |
 | `platform/audio` | sound out |
-| `platform/host` | window, input, audio device, clock, files of each system |
+| `platform/host` | window, input, audio device, clock, files, network sockets of each system |
 | `tools/` | `globals.py` (the game's data as native objects), `check.sh` (does it compile), build tools |
 | `ios/`, `android/` | what those apps need beside the C: the iOS app's entry and Xcode project (made by xcodegen), Android's manifest |
 | `icon/` | the app's icon for each system, made from `icon/art.jpg` by `tools/icons.py` (Android's is in `android/res`); the package scripts' `--icon` takes another |
@@ -185,9 +185,43 @@ Android).
   `src/draw/text_buttons.c`); "PRESS B TO CANCEL", a picture, is a text for the first player.
   The A button that goes down and up where a window waits is a blinking "TAP" (`GoOnDraw`).
   The others play on game controllers, and theirs stay.
+- **One player.** On a telephone or a tablet nobody is asked how many play, and the screen is
+  never split, whatever is plugged in (`MachineOnePlayer`, `src/menu/player_count.c`): others
+  are met over the network.
 - **For checks anywhere.** `SBK_TOUCH=1` makes any screen one that is touched, and so does a
   script with `touch` lines (`platform/os/si.c`); `SBK_SAFE="59 0 59 21"` is what lies under
   a camera or a bar, in units: left, top, right, bottom.
+
+## Play over the local network
+
+NETWORK, the title's fourth line: one machine hosts, up to three others find it and join, on
+any of the five systems. In the lobby everyone takes a rider, the host chooses the course and
+starts; each has his view over his whole screen; after the results all are in the lobby again.
+
+- **Where.** `platform/host/net/host_net.c` is the sockets, one file for all systems.
+  `platform/os/net.c` is all that is said between machines, on a thread of its own; its head
+  tells how. The game sees `MachineNet...` (`include/machine.h`) and nothing of either. The
+  screens are `src/menu/net_menu.c` and `net_lobby.c`, the race's part is `src/race/net_race.c`.
+- **A race is run by every machine**, from the same start, a tick only when all controllers for
+  it are there (`NetRaceTick`, before `TaskRunFrame`). What a tick does may therefore go by
+  nothing that is another on each machine: the time, the sound (`SongBusy`), the size of the
+  window, whether a frame was drawn, the saved games, `net_rider`. What only draws, sounds or
+  shakes asks `ShownHere(player)` or `RiderHere()`. Numbers at random are drawn by ticks alone.
+  A change to what a tick does is a new `VERSION` in `net.c`: two that differ do not play.
+- **All views are open everywhere** and one is visible, for the race asks what is in sight.
+- **It is not paused.** START opens a window for that player alone, from which he can leave. The
+  computer rides on for one who has left or is lost (6 seconds without a word, or 10 in which
+  his game stood still, as a telephone's does behind another app). When the host leaves it is
+  over for all. Where the sums of two machines differ the race is stopped and says so.
+- **Everyone rides the balanced board** (`NET_BOARD`); all riders and courses are open. Nothing
+  of it is saved. With `SBK_TICK=30` the line is not there.
+- **Systems.** UDP, ports 26197 to 26200. iOS and macOS ask the player whether the app may use
+  the local network (`NSLocalNetworkUsageDescription`), Windows' firewall whether the game may
+  be reached: a host has to allow it. Android has the permission `INTERNET`.
+- **For checks.** Several `--headless` runs on one machine find each other. `SBK_NET_ASK=A.B.C.D`
+  asks that address too, `SBK_NET_LOSS=10` loses 10 of 100 datagrams, `SBK_NET_LAG=20` holds
+  each back 20 to 40 ms. In a script with `touch` lines take a shot before the first: until a
+  picture was drawn there is no place to touch.
 
 ## The iPhone, the iPad and Android
 

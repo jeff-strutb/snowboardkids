@@ -11,11 +11,11 @@ OBJECT_FITS(StartSign);
 extern s32 scene_signal;       /* what the race waits for, one bit each */
 
 /* The controls on a screen that is touched are there from the first sign on, for one who rides
- * himself; the first rider tells it once he is off (RiderInputRead). */
+ * himself; the rider of the first pad tells it once he is off (RiderInputRead). */
 static void ControlsShow(void) {
-    if (riders[0].run_playing == 0) {
+    if (RiderHere()->run_playing == 0) {
         MachineScene(SCENE_RIDES);
-        PanelHoldsTell(&riders[0]);
+        PanelHoldsTell(RiderHere());
     }
 }
 

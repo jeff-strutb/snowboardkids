@@ -8,6 +8,7 @@
 #define SECOND 0x6400
 #define MINUTE (60 * SECOND)
 #define LAST_COURSE 8
+#define SONG_LASTS TICKS(0xA9)  /* the winner's song, and the picture that goes with it */
 
 extern u8 last_course_won;        /* the last course was won */
 extern u8 draw_wait_length;        /* the screen is split */
@@ -26,6 +27,7 @@ extern u8 time_up;        /* the skill game was not finished */
 extern s32 scene_signal;       /* what is over so far, by bits: 0x20 the panel may be left */
 extern RaceTask *current_task;     /* the task being run */
 extern u8 drawing_off;
+extern u8 net_race;
 
 /*
  * @routine 80076054 ResultJudge
@@ -127,7 +129,7 @@ void ResultJudge(void) {
         }
         break;
     }
-    current_task->stage = TICKS(60);
+    current_task->stage = net_race != 0 && result_player != 0 ? SONG_LASTS : TICKS(60);
     TaskSetStep(ResultRecord, 0);
     if (result_player != 0) {
         SongPlay(6);
@@ -173,7 +175,8 @@ void ResultRecord(void) {
         done = 1;
     }
     if (result_player != 0) {
-        if (SongBusy() != 0) {
+        /* (a network race goes by its ticks alone: no two machines are at the same note) */
+        if (net_race != 0 ? current_task->stage != 0 : SongBusy() != 0) {
             done = 0;
         }
     }

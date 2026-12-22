@@ -18,6 +18,7 @@ OBJECT_FITS(CoinsBanner);
 #define DIGITS 4
 
 extern u8 player_count;                     /* how the screen is split */
+extern u8 net_race;                        /* and in such a one it is not */
 extern u8 view_number;                     /* the view being drawn */
 
 /*
@@ -98,7 +99,7 @@ void CoinsBannerSlideIn(CoinsBanner *o) {
  */
 void CoinsBannerInit(CoinsBanner *o) {
     if (views[o->rider].active != 0) {
-        if (player_count == 1) {
+        if (player_count == 1 || net_race != 0) {
             o->y = -36;
         } else {
             o->y = -22;

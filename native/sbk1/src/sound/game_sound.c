@@ -496,7 +496,7 @@ s32 SoundHeardVolume(Vec3i *at, s32 volume) {
         volume = 0x7F;
     }
     for (i = 0; i < 4; i++) {
-        if (cameras[i].shown == 1) {
+        if (cameras[i].shown == 1 && ShownHere(i)) {
             dx = cameras[i].ear.x - at->x;
             if (dx >= -HEARD_FROM && dx <= HEARD_FROM) {
                 dy = cameras[i].ear.y - at->y;
@@ -532,6 +532,7 @@ s32 SoundHeardVolume(Vec3i *at, s32 volume) {
 void SoundRiderLoop(s32 sound, s32 rider, s32 volume, f32 pitch) {
     s32 level;
     s32 views;
+    s32 i;
 
     if (pitch > 6.0) {
         pitch = 6.0f;
@@ -541,17 +542,10 @@ void SoundRiderLoop(s32 sound, s32 rider, s32 volume, f32 pitch) {
     }
     level = SoundHeardVolume(&riders[rider].pos, volume);
     views = 0;
-    if (cameras[0].shown != 0) {
-        views++;
-    }
-    if (cameras[1].shown != 0) {
-        views++;
-    }
-    if (cameras[2].shown != 0) {
-        views++;
-    }
-    if (cameras[3].shown != 0) {
-        views++;
+    for (i = 0; i < 4; i++) {
+        if (cameras[i].shown != 0 && ShownHere(i)) {
+            views++;
+        }
     }
     if (opening_scene_on != 0) {
         views = 4;

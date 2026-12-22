@@ -11,6 +11,8 @@
 #define SND_MOVE 0x19
 #define VOLUME 50
 
+#define ANSWERED 5              /* the window's state when it is known how many play */
+
 extern u8 draw_wait_length;
 extern s16 screen_dark;    /* how dark the picture is, 0 to 255 */
 extern u8 controller_count;     /* how many controllers there are */
@@ -33,7 +35,8 @@ extern s32 buttons_pressed[4]; /* the buttons just pressed */
  * @routine 80003140 PlayerCountSetup
  * WHAT IT DOES: Sets up the screen that asks how many play.
  * HOW: Loads the pictures, makes the object that draws the screen and clears
- *   what the next screens keep for each player.
+ *   what the next screens keep for each player. On a telephone or a tablet it does not ask:
+ *   one plays, and the check of his Controller Pak follows at once.
  * Entry: nothing. Exit: nothing; the next tick runs PlayerCountRun. The course
  *   is 9 and the players are one until chosen.
  */
@@ -73,6 +76,11 @@ void PlayerCountSetup(void) {
         pak_check_menu.window[i] = 0;
         pak_check_menu.next[i] = 0;
         riders[i].chosen_board = 0;
+    }
+    if (MachineOnePlayer()) {
+        /* the window as it is once one has been chosen */
+        pak_check_menu.state = ANSWERED;
+        pak_check_menu.bright = 0x100;
     }
     TaskSetStep(PlayerCountRun, 0);
 }
@@ -132,7 +140,7 @@ void PlayerCountRun(void) {
             choice_blink++;
         }
     }
-    if (pak_check_menu.state == 5) {
+    if (pak_check_menu.state == ANSWERED) {
         TaskSetStep(PakScreenSetup, 0);
         current_task->fade = 0;
         choice_blink = 0;

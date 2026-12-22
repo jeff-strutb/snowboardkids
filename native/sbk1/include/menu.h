@@ -200,4 +200,18 @@ extern Object *menu_object_b;
 extern Object *menu_object_c;
 extern Object *board_levels_object;
 
+/* ---- play over the network (net_menu.c, net_lobby.c) --------------------------- */
+
+/* what the lobby leaves in scene_signal */
+enum { NET_GOES_OUT, NET_GOES_TO_RACE, NET_GOES_TO_COURSES };
+
+#define NET_BOARD 1             /* everyone rides the same, so that it is a fair race */
+
+/* palettes of the big and of the narrow letters */
+#define NET_COLOUR_HEADING 0
+#define NET_COLOUR_ON 5
+#define NET_COLOUR_OFF 5
+#define NET_COLOUR_TITLE_ON 1
+#define NET_COLOUR_TITLE_OFF 1
+
 #endif

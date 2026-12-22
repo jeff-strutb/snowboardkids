@@ -73,6 +73,7 @@ cat > "$APP/Contents/Info.plist" <<EOF
     <key>NSHighResolutionCapable</key><true/>
     <key>NSPrincipalClass</key><string>NSApplication</string>
     <key>GCSupportsControllerUserInteraction</key><true/>
+    <key>NSLocalNetworkUsageDescription</key><string>To race with others on your local network.</string>
     <key>CFBundleIconFile</key><string>icon</string>
 </dict>
 </plist>

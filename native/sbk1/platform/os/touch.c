@@ -109,6 +109,7 @@ typedef struct Tap {
 } Tap;
 
 extern u8 player_count;         /* the game's: how many play */
+extern u8 net_race;             /* and whether over the network, each with a whole screen */
 
 /* all under the input's lock (sbk_os_lock) */
 static Finger s_finger[FINGERS];
@@ -170,6 +171,7 @@ int sbk_touch_there(void)
 
 int sbk_touch_shown(void) { return s_shown && sbk_touch_there(); }
 s32 MachineTouched(void) { return sbk_touch_shown(); }
+s32 MachineOnePlayer(void) { return sbk_touch_there(); }     /* (whatever is plugged into it) */
 void sbk_touch_hide(void) { s_shown = 0; }
 void sbk_touch_script(void) { s_script = 1; }
 
@@ -382,7 +384,7 @@ static int pad_make(Pad *p)
     button(p, B, x - (upright ? 46 : 42), y - (upright ? 92 : 98), 35);
     button(p, Z, x - 98, y - (upright ? -6 : 18), 35);
     /* at the middle of the top, or beside one player's two windows, which are there */
-    button(p, START, p->w / 2 + (player_count == 1 ? fminf(p->h * 0.15f, p->w * 0.1125f) + 30 : 0), fmaxf(p->edge[1], 6) + 24, 20);
+    button(p, START, p->w / 2 + (player_count == 1 || net_race ? fminf(p->h * 0.15f, p->w * 0.1125f) + 30 : 0), fmaxf(p->edge[1], 6) + 24, 20);
     p->sx = p->edge[0] + (upright ? 88 : 112);
     p->sy = p->edge[3] - 128;
     return 1;

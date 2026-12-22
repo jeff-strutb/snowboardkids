@@ -378,6 +378,8 @@ void WaterInit(struct Water *o);
 /* draw/controls_page.c */
 void ControlsPageWrite(void);
 s32 ControlsPageRun(void);
+s32 ControlsPageOpen(void);
+void NoticeDraw(const char *text);
 
 /* draw/draw_queue.c */
 void DrawQueueEmpty(void);
@@ -480,12 +482,6 @@ void AsciiTextDraw(s16 x, s16 y, const u8 *text, u16 palette, u16 bright);
 const u16 *TextWithButtons(const u16 *text, s32 width, s32 most);
 const u16 *TextForFingers(const u16 *text, const char *words, s32 width, s32 most);
 void GoOnDraw(s16 x, s16 y, const SpriteSheet *sheet, u16 button, s32 second);
-
-/* menu/tap_rows.c */
-#define TAP_TAKES 0x8000        /* A */
-void TapRows(s32 count, s32 cursor, s32 x, s32 y, s32 pitch, s32 width, s32 press);
-void TapColumns(s32 first, s32 count, s32 cursor, s32 x, s32 y, s32 pitch, s32 height, s32 press);
-void TapScreen(s32 press);
 
 /* draw/tile_map.c */
 void MapViewerInit(struct MapViewer *o);
@@ -1224,6 +1220,30 @@ void ModePictureSaveDraw(struct ModePicture *o);
 void ModePictureSaveUpdate(struct ModePicture *o);
 void ModePictureSaveInit(struct ModePicture *o);
 
+/* menu/net_draw.c */
+void NetTextDraw(s32 x, s32 y, const char *text, s32 narrow, s32 bright, s32 palette);
+void NetTextMiddle(s32 x, s32 y, const char *text, s32 narrow, s32 bright, s32 palette);
+void NetLineMiddle(s32 x, s32 y, const char *text, s32 palette, s32 bright);
+void NetWindowDraw(s32 x, s32 y, s32 width, s32 height, s32 slot, s32 bright);
+
+/* menu/net_lobby.c */
+void NetLobbySetup(void);
+void NetLobbyRun(void);
+void NetLobbyLeave(void);
+
+/* menu/net_menu.c */
+const char *NetMachineName(s32 machine);
+void NetFlowBegin(void);
+void NetFlowMenu(void);
+void NetFlowAfterMenu(void);
+void NetFlowLobby(void);
+void NetFlowAfterLobby(void);
+void NetFlowAfterCourse(void);
+void NetFlowAfterRace(void);
+void NetMenuSetup(void);
+void NetMenuRun(void);
+void NetMenuLeave(void);
+
 /* menu/option_drawer.c */
 void OptionDrawerDraw(Object *arg);
 void OptionDrawerUpdate(Object *arg);
@@ -1544,6 +1564,11 @@ void StaffRollInit(struct StaffRoll *o);
 void StartPromptDraw(Object *o);
 void StartPromptUpdate(Object *o);
 
+/* menu/tap_rows.c */
+void TapRows(s32 count, s32 cursor, s32 x, s32 y, s32 pitch, s32 width, s32 press);
+void TapColumns(s32 first, s32 count, s32 cursor, s32 x, s32 y, s32 pitch, s32 height, s32 press);
+void TapScreen(s32 press);
+
 /* menu/three_choice.c */
 void ThreeChoiceDraw(Object *o);
 void ThreeChoiceUpdate(Object *o);
@@ -1565,6 +1590,8 @@ void OptionsLeave(void);
 s32 TitleCodeListen(void);
 
 /* menu/title_menu.c */
+s32 TitleRows(void);
+s32 TitleRowsTop(void);
 void TitleBackdropDraw(struct Backdrop *self);
 void TitleBackdropRun(struct Backdrop *self);
 void TitleBackdropInit(struct Backdrop *self);
@@ -1740,6 +1767,17 @@ void LastLapSignLeave(struct LapSign *o);
 void LastLapSignStay(struct LapSign *o);
 void LastLapSignEnter(struct LapSign *o);
 void LastLapSignInit(struct LapSign *o);
+
+/* race/net_race.c */
+s32 ShownHere(s32 player);
+Player *RiderHere(void);
+s32 PlayerIsGone(s32 player);
+s32 NetWindowOpen(void);
+void NetViewsOpen(void);
+void NetRaceBegin(void);
+s32 NetRaceTick(void);
+void NetRaceWatch(void);
+void NetRaceEnd(void);
 
 /* race/place_picture.c */
 void PlacePictureDraw(struct PlacePicture *o);

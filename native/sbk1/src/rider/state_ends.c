@@ -149,7 +149,9 @@ void LandingReward(Player *p) {
             if (coins >= 300) {
                 sound = 0x50;
             }
-            SoundPlay(sound, 90);
+            if (ShownHere(p->number)) {
+                SoundPlay(sound, 90);
+            }
         }
     }
     if (menu_mode == MODE_SKILL && skill_game == GAME_TRICKS && points != 0) {
@@ -395,7 +397,9 @@ void GroundBelt(Player *p) {
             RiderEarnMoney(p, 300);
             if (cameras[p->number].shown != 0) {
                 CoinsBannerMake(300, p->number);
-                SoundPlay(0x51, 50);
+                if (ShownHere(p->number)) {
+                    SoundPlay(0x51, 50);
+                }
             }
         }
     }

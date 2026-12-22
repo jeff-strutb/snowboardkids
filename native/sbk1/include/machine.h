@@ -32,10 +32,13 @@ void MachineHolds(s32 red, s32 blue, s32 air);
  * button that moves the cursor a step closer, 0 when it is there; the buttons that take it
  * then, 0 while the menu does not heed them yet; and where it is, from the middle of the
  * screen. None of it does anything elsewhere */
+#define TAP_TAKES 0x8000        /* A: what a tap on a choice presses */
 void MachineTap(s32 id, s32 way, s32 press, s32 x, s32 y, s32 w, s32 h);
 void MachineTapBack(s32 ready);             /* B is the way back from here; 0 not heeded yet */
 /* 1 where the player uses his fingers: texts and lines may be made for them */
 s32 MachineTouched(void);
+/* 1 on a telephone or a tablet: one plays there, and others over the network alone */
+s32 MachineOnePlayer(void);
 
 /* the controllers: a bit for each port that has one; all four as they are now */
 u8 MachinePadsPresent(void);
@@ -95,6 +98,67 @@ s32 MachinePakRead(s32 pad, s32 number, s32 offset, s32 size, u8 *data);
 s32 MachinePakWrite(s32 pad, s32 number, s32 offset, s32 size, const u8 *data);
 s32 MachinePakNotes(s32 pad, s32 *most, s32 *used);
 s32 MachinePakSpace(s32 pad, s32 *bytes);                   /* what is free */
+
+/* Play over the local network (os/net.c). One machine has the game and up to three others join
+ * it. In the lobby all see the same: who is there, his rider, the course. A race is run by
+ * every machine for itself; what is sent are the controllers, and a tick is run once they are
+ * all there. The lower a player's number, the longer he is there; the host has the first. */
+#define NET_PLAYERS 4
+#define NET_RIDERS 6
+#define NET_BOARDS 12
+#define NET_COURSES 11
+#define NET_GAMES 8
+enum { NET_OFF, NET_OPENS, NET_SEARCHES, NET_JOINS, NET_LOBBY, NET_RACE };
+enum {                              /* why it ended, or did not begin */
+    NET_WHY_NONE, NET_WHY_NO_NETWORK, NET_WHY_NO_ANSWER, NET_WHY_FULL, NET_WHY_RACING, NET_WHY_VERSION,
+    NET_WHY_HOST_LEFT, NET_WHY_LOST, NET_WHY_OUT_OF_STEP, NET_WHYS
+};
+enum { NET_MAC, NET_WINDOWS, NET_LINUX, NET_IOS, NET_ANDROID, NET_MACHINES };
+enum { NET_READY, NET_ALONE, NET_NOT_READY };
+enum { NET_TICK_GOES, NET_TICK_WAITS, NET_TICK_STOPS };
+typedef struct NetGame {            /* one that was found */
+    u32 number;
+    u8 players, racing;
+    u8 character, machine;          /* the host's */
+    u8 other;                       /* not the same version: it cannot be joined */
+    char place[16];                 /* his address */
+} NetGame;
+typedef struct NetPlayer {
+    u8 there, ready;
+    u8 character, board;
+    u8 machine;                     /* NET_MAC.. */
+    u8 wins;                        /* races, since he came */
+} NetPlayer;
+typedef struct NetLobby {
+    u8 me;                          /* the player who plays here */
+    u8 players;
+    u8 racing;
+    u8 choosing;                    /* the host is looking for a course */
+    u8 course, laps, boxes_off, coins_off;
+    u8 delay;                       /* ticks from a press until it counts */
+    u16 race;                       /* its number */
+    NetPlayer player[NET_PLAYERS];
+} NetLobby;
+void MachineNetHost(s32 character, s32 board);          /* have a game */
+void MachineNetSearch(void);                            /* look for games */
+s32 MachineNetGames(NetGame *games, s32 most);          /* those there are: how many */
+void MachineNetJoin(u32 number, s32 character, s32 board);
+void MachineNetLeave(void);         /* the end of any of it; of a host's game for all */
+s32 MachineNetState(void);          /* NET_OFF.. */
+s32 MachineNetWhy(void);            /* why it is NET_OFF, told once: NET_WHY_NONE.. */
+void MachineNetLobby(NetLobby *lobby);
+void MachineNetChoose(s32 character, s32 board, s32 ready);     /* what this player wants */
+/* the host's: the race that is to be; whether all are ready; and begin it, 1 when it does */
+void MachineNetSet(s32 course, s32 laps, s32 boxes_off, s32 coins_off, s32 choosing);
+s32 MachineNetReady(void);
+s32 MachineNetStart(void);
+/* The race: its first tick is the next. For each one: what is pressed here goes in, with a sum
+ * of the riders as they are, and all four controllers for the tick come out, and who is gone,
+ * by bits. NET_TICK_WAITS: not all are there yet, the tick is not to be run. NET_TICK_STOPS:
+ * there will be no more */
+void MachineNetRaceBegin(void);
+s32 MachineNetRaceTick(const OSContPad *mine, OSContPad pads[4], u32 sum, s32 *gone);
+void MachineNetRaceEnd(s32 winner);     /* it is over; who won, -1 for none of them */
 
 /* The mixer's thread and the game's both use the sound's state: whoever does holds
  * this. It may be taken again by the thread that has it. */

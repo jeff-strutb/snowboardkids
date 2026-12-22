@@ -230,7 +230,7 @@ void RiderInputPlay(Player *p) {
  *   pressed, pad_before what was held the tick before.
  */
 void RiderInputRead(Player *p) {
-    if (p->number == 0 && p->run_playing == 0 && !(p->flags & 0x40) && !(scene_signal & 1)) {
+    if (p->number == RiderHere()->number && p->run_playing == 0 && !(p->flags & 0x40) && !(scene_signal & 1) && !NetWindowOpen()) {
         MachineScene(SCENE_RIDES);
         PanelHoldsTell(p);
     }

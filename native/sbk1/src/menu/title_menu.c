@@ -1,9 +1,11 @@
-/* The title screen's background, its three choices, and the mark beside them. */
+/* The title screen's background, its choices, and the mark beside them: the cartridge's three,
+ * and under them the way to play over the network (net_menu.c). */
 #include "menu.h"
 
 #define FULL_SIZE 0x20          /* a tile's width and height at its own size */
 #define BRIGHT 0x100
 #define CHOICES 3
+#define NETWORK_X (-0x38)
 
 /* places in the table of loaded files */
 #define SHEET_TITLE 33
@@ -46,6 +48,22 @@ extern u8 controller_count;           /* not 0 while the choices are on show */
 extern MenuTask *current_task;
 
 /*
+ * WHAT IT DOES: How many choices the title has.
+ * HOW: A game that is held to the cartridge's rate has the cartridge's three: a race over the
+ *   network is run at 60.
+ */
+s32 TitleRows(void) {
+    return tick_most == 60 ? CHOICES + 1 : CHOICES;
+}
+
+/*
+ * WHAT IT DOES: The height of the first: with four they begin a row further up.
+ */
+s32 TitleRowsTop(void) {
+    return TitleRows() == CHOICES ? 0x20 : 0x10;
+}
+
+/*
  * @routine 80032620 TitleBackdropDraw
  * WHAT IT DOES: Draws the title screen's background.
  * HOW: Hands its tiles to TileMapDraw.
@@ -82,7 +100,7 @@ void TitleBackdropInit(Backdrop *self) {
 
 /*
  * @routine 800326EC TitleChoicesDraw
- * WHAT IT DOES: Draws the title screen's three choices and the lines that are
+ * WHAT IT DOES: Draws the title screen's choices and the lines that are
  *   always there: two pictures at the bottom and the "TM" of the logo.
  * HOW: Each choice has a tile and a palette for chosen and one for not chosen.
  *   They are left out while controller_count is 0.
@@ -105,6 +123,10 @@ void TitleChoicesDraw(TitleChoices *self) {
             }
             sheet = MemoryAddress(loaded_blocks[SHEET_TITLE]);
             SheetSpriteDrawLit(self->x, self->y + i * 16, sheet, tile, FULL_SIZE, FULL_SIZE, 0, BRIGHT, palette + 1);
+        }
+        if (TitleRows() > CHOICES) {
+            /* (its word is not among the tiles: it is written with the game's letters) */
+            NetTextDraw(NETWORK_X, self->y + CHOICES * 16, "NETWORK", 0, self->choice == CHOICES ? BRIGHT : 0x60, self->choice == CHOICES ? NET_COLOUR_TITLE_ON : NET_COLOUR_TITLE_OFF);
         }
     }
     sheet = MemoryAddress(loaded_blocks[SHEET_TITLE]);
@@ -145,7 +167,7 @@ void TitleChoicesRun(TitleChoices *self) {
 void TitleChoicesInit(TitleChoices *self) {
     self->x = -0x2C;
     self->second_x = -0x2C;
-    self->y = 0x20;
+    self->y = TitleRowsTop();
     self->second_y = 0x30;
     self->choice = 0;
     self->timer = 0;
@@ -169,17 +191,19 @@ void TitleMarkDraw(ChoiceMark *self) {
 /*
  * @routine 800329E0 TitleMarkRun
  * WHAT IT DOES: Runs the mark: keeps it beside the choice.
- * HOW: 16 down for each choice; the middle one is wider, so the mark stands 8
- *   further left there.
+ * HOW: 16 down for each choice; the second one is wider, so the mark stands 8
+ *   further left there, and the fourth wider still.
  * Entry: self, the mark. Exit: nothing.
  */
 void TitleMarkRun(ChoiceMark *self) {
-    if (current_task->cursor != 1) {
+    if (current_task->cursor == CHOICES) {
+        self->x = NETWORK_X - 24;
+    } else if (current_task->cursor != 1) {
         self->x = -0x34;
     } else {
         self->x = -0x3C;
     }
-    self->y = current_task->cursor * 16 + 0x20;
+    self->y = current_task->cursor * 16 + TitleRowsTop();
     DrawQueueAdd(&front_draw_list, TitleMarkDraw, self);
 }
 
@@ -190,6 +214,6 @@ void TitleMarkRun(ChoiceMark *self) {
  * Entry: self, the mark. Exit: nothing.
  */
 void TitleMarkInit(ChoiceMark *self) {
-    self->y = 0x20;
+    self->y = TitleRowsTop();
     ObjectSetUpdate(self, TitleMarkRun);
 }

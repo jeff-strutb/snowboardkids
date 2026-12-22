@@ -23,6 +23,7 @@ extern u8 pause_choice;        /* what is chosen in the pause */
 extern s32 scene_signal;       /* what is over so far, by bits: 1 start, 2 goal, 8 */
 extern RaceTask *current_task;     /* the task being run */
 extern u8 drawing_off;
+extern u8 net_race;
 extern s32 buttons_pressed[];     /* the buttons just pressed, by controller */
 
 static u8 start_waits;            /* START came in the second half of a console's frame */
@@ -82,7 +83,8 @@ void RacePauseDraw(void *unused) {
 /*
  * @routine 80074960 RaceRun
  * WHAT IT DOES: Runs the race and its pause.
- * HOW: Any player still riding can pause it, and any can then choose. The tick
+ * HOW: Any player still riding can pause it, and any can then choose; a network race
+ *   cannot be paused (net_race.c). The tick
  *   that pauses it does not look at the choice. A pause begins and ends only
  *   with one of the console's frames (a START in the second half of one waits
  *   for the next tick), so that a recorded run's inputs are always read in the
@@ -95,7 +97,7 @@ void RaceRun(void) {
 
     opened = 0;
     for (i = 0; i < player_count; i++) {
-        if (riders[i].is_ghost == 0 && race_paused == 0 && ((buttons_pressed[i] & START) || start_waits != 0)) {
+        if (riders[i].is_ghost == 0 && race_paused == 0 && net_race == 0 && ((buttons_pressed[i] & START) || start_waits != 0)) {
             if (!TICK_WHOLE) {
                 start_waits = 1;
                 continue;
@@ -111,7 +113,7 @@ void RaceRun(void) {
             RumbleFind(3);
         }
     }
-    MachineScene(race_paused != 0 ? SCENE_PAUSED : SCENE_RACE);
+    MachineScene(race_paused != 0 || NetWindowOpen() ? SCENE_PAUSED : SCENE_RACE);
     if (race_paused != 0 && opened == 0) {
         for (i = 0; i < player_count; i++) {
             if (riders[i].is_ghost == 0) {
@@ -171,7 +173,7 @@ void RaceRun(void) {
  *   player.
  * HOW: His view is to grow over the others: stage becomes 0 to 8, which of the
  *   ways WinnerViewGrow has for it. With two the loser's camera is turned off at
- *   once. One player goes right on to ResultJudge.
+ *   once. One player goes right on to ResultJudge, as do those of a network race.
  * Entry: nothing. Exit: nothing.
  */
 void RaceFindBest(void) {
@@ -180,7 +182,7 @@ void RaceFindBest(void) {
     current_task->frames--;
     if (current_task->frames == 0) {
         scene_signal |= 8;
-        switch (player_count) {
+        switch (net_race != 0 ? 1 : player_count) {
         case 3:
             current_task->stage = 0;
             if (riders[1].place < riders[current_task->stage].place) {

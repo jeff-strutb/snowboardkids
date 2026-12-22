@@ -66,7 +66,7 @@ void GhostLeave(CirclingGhost *o) {
                     o->player = next & 3;
                 }
                 riders[o->player].ghost_count++;
-                if (cameras[o->player].shown != 0) {
+                if (cameras[o->player].shown != 0 && ShownHere(o->player)) {
                     SoundPlay(0x53, 90);
                 }
                 SoundRequestOnce(0x10, &riders[o->player].pos, 127, 50);

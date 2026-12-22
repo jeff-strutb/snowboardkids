@@ -49,6 +49,10 @@ void sbk_keys_load(const char *dir);        /* the keys, and keys.cfg in that fo
 void sbk_input_key(int vk, int down);       /* a key (a Win32 virtual key) went down or up */
 void sbk_input_release(void);               /* nothing held any more, the motors stopped */
 
+/* ---- the local network (os/net.c) --------------------------------------------- */
+int  sbk_net_on(void);                      /* others play with this one: the game cannot stand still */
+void sbk_net_end(void);                     /* the run ends: they are told */
+
 /* ---- the Controller Paks (os/io.c) ------------------------------------------- */
 void sbk_paks_init(const char *dir);        /* where their files are; NULL: kept in memory only */
 

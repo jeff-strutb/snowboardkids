@@ -11,10 +11,12 @@
 #define SHADE_LINES 0xB0
 #define MARK_SHADE 0x120        /* the marks of what is drawn here, above frame_build.c's */
 #define MARK_LINES 0x121
+#define MARK_NOTICE 0x122
 
 extern Gfx fade_dl[];
 extern Gfx flat_dl[];
 extern u8 drawing_off;          /* 1: nothing is drawn */
+extern u8 net_race;
 
 static Gfx *page_at;            /* where in the frame's list this begins; NULL before the first frame */
 static s32 page_open;
@@ -75,7 +77,7 @@ void ControlsPageWrite(void) {
  * WHAT IT DOES: Runs the page, and draws the frame that stands still under it.
  * HOW: The last frame's list is still as it was built, up to where the page was written; only
  *   that end is written anew.
- * Entry: nothing. Exit: 1 while the page is open: the game is not to step.
+ * Entry: nothing. Exit: 1 while the page is open and the game is not to step.
  */
 s32 ControlsPageRun(void) {
     s32 open;
@@ -91,6 +93,9 @@ s32 ControlsPageRun(void) {
         MachineRumbleSet(3, 0);
     }
     page_open = open;
+    if (net_race) {
+        return 0;               /* (this one cannot stand still: it goes on under the page) */
+    }
     if (open) {
         gfx_next = page_at;
         ControlsPageWrite();
@@ -98,4 +103,33 @@ s32 ControlsPageRun(void) {
         MachineFrameDraw(frame_work->list);
     }
     return open;
+}
+
+/*
+ * WHAT IT DOES: Whether the page is open.
+ */
+s32 ControlsPageOpen(void) {
+    return page_open;
+}
+
+/*
+ * WHAT IT DOES: Draws the last frame again with a line in the middle of it, while a race
+ *   waits for the other machines.
+ * Entry: the line. Exit: nothing.
+ */
+void NoticeDraw(const char *text) {
+    s32 width = strlen(text) * LETTER;
+
+    if (page_at == NULL || drawing_off) {
+        return;
+    }
+    gfx_next = page_at;
+    ControlsPageWrite();
+    gxMark(gfx_next++, MARK_NOTICE << 4, NULL);
+    ShadeWrite(view_middle_x - width / 2 - 2 * EDGE, view_middle_y - LETTER, view_middle_x + width / 2 + 2 * EDGE, view_middle_y + LETTER, SHADE_LINES);
+    gSPDisplayList(gfx_next++, flat_dl);
+    SmallLettersBegin();
+    SmallLettersWrite(-width / 2, -LETTER / 2, text, 0);
+    gSPEndDisplayList(gfx_next++);
+    MachineFrameDraw(frame_work->list);
 }

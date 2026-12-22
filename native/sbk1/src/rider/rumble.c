@@ -5,6 +5,7 @@ extern u8 rumble_steady[16];       /* when to shake, a byte for each of 16 frame
 extern u8 rumble_slow_beat[16];
 extern u8 rumble_double_beat[8];
 extern u8 rumble_fast_beat[16];
+extern u8 net_race;               /* everyone has the first pad of his machine */
 
 /*
  * @routine 800830C0 RiderRumbleStep
@@ -38,7 +39,9 @@ void RiderRumbleStep(Player *p) {
                 p->rumble_at = 0;
             }
             if (pattern[p->rumble_at] != 0) {
-                RumbleAsk(p->number);
+                if (ShownHere(p->number)) {
+                    RumbleAsk(net_race != 0 ? 0 : p->number);
+                }
             }
             p->rumble_at = (p->rumble_at + 1) & 0xF;
         }

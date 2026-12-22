@@ -96,6 +96,7 @@ static void window_watch(int last)
 static void window_run(void)
 {
     host_event ev;
+    float scale, safe[4];
     while (!sbk_os_finished() && !sbk_os_ending()) {
         window_watch(0);
         if (!host_poll_event(&ev, 10))
@@ -105,8 +106,10 @@ static void window_run(void)
             sbk_os_end();
             break;
         case HOST_EV_FOCUS:             /* in the background: paused, nothing held */
-            if (!sbk_scripted())        /* (a scripted run goes on there) */
-                sbk_os_pause(!ev.down);
+            /* (a scripted run goes on there, and one with others in it, but for a telephone's,
+               which may not draw there) */
+            if (!sbk_scripted())
+                sbk_os_pause(!ev.down && (host_touch(&scale, safe) || !sbk_net_on()));
             if (!ev.down)
                 sbk_input_release();
             break;
@@ -179,6 +182,7 @@ int main(int argc, char **argv)
         sbk_os_wait(0xFFFFFFFFu);
     else
         window_run();
+    sbk_net_end();
     fprintf(stderr, "sbk: %u retraces\n", sbk_frame());
     host_shutdown();
     fflush(NULL);

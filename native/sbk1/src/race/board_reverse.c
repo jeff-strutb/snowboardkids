@@ -13,6 +13,7 @@ OBJECT_FITS(ReverseSign);
 #define SHOW_AFTER TICKS(30)
 
 extern u8 player_count;            /* how many players */
+extern u8 net_race;               /* each has a whole screen */
 extern u8 view_number;            /* which player's view is being drawn */
 extern s16 frames_built;           /* counts ticks */
 
@@ -64,7 +65,7 @@ void BoardReverseUpdate(ReverseSign *o) {
  */
 void BoardReverseInit(ReverseSign *o) {
     o->y = -0x10;
-    if (player_count != 1) {
+    if (player_count != 1 && net_race == 0) {
         o->y = -8;
     }
     ObjectSetUpdate(o, BoardReverseUpdate);

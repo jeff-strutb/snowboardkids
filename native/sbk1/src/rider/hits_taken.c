@@ -483,7 +483,7 @@ void HitsSettle(Player *p) {
     case 5:
     case 6:
         if (hit_asked == 6) {
-            if (cameras[p->number].shown) {
+            if (cameras[p->number].shown && ShownHere(p->number)) {
                 SoundPlay(0x47, 50);
             }
         } else {

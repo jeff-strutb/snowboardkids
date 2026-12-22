@@ -37,6 +37,8 @@ void ViewSignUpdate(Object *o) {
  * Entry: the object. Exit: nothing.
  */
 void ViewSignInit(Object *o) {
-    SoundPlay(0x52, 0x5A);
+    if (ShownHere(o->arg)) {
+        SoundPlay(0x52, 0x5A);
+    }
     ObjectSetUpdate(o, ViewSignUpdate);
 }

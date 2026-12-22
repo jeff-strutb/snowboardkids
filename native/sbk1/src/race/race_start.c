@@ -25,6 +25,7 @@ extern u8 player_count;            /* how many of them play */
 extern u8 race_paused;            /* the race is paused */
 extern u8 pause_choice;            /* what is chosen in the pause */
 extern u8 replay_on;            /* this is the replay */
+extern u8 net_race;
 extern u8 opening_scene_on;
 extern u8 lesson_tried;
 extern u8 lesson_shown;
@@ -281,7 +282,8 @@ void RaceFadeIn(void) {
  * WHAT IT DOES: Looks at the course for 50 of the console's frames, darkens,
  *   and opens a view for every player.
  * HOW: One player has the whole screen, two a half each, three and four a
- *   quarter each. The seventh course has views that see less far.
+ *   quarter each; in a network race everyone has the whole one of his machine. The seventh
+ *   course has views that see less far.
  * Entry: nothing. Exit: nothing.
  */
 void RaceOpenViews(void) {
@@ -293,7 +295,11 @@ void RaceOpenViews(void) {
             screen_dark = 0xFF;
             ObjectMake(StartSignsInit, 6, 100);
             ObjectMake(StartSignalInit, 6, 100);
-            switch (player_count) {
+            switch (net_race != 0 ? 0 : player_count) {
+            case 0:
+                NetViewsOpen();
+                draw_wait_length = 0;
+                break;
             case 1:
                 if (course != DARK_COURSE) {
                     ViewOpen(0, 160, 120, 288, 208, 320, 240, 1.3333334f);

@@ -12,6 +12,7 @@ extern u8 replay_on;        /* this is the replay */
 extern s32 scene_signal;       /* what is over so far, by bits: 2 the goal */
 extern u8 frames_free;        /* 2 when the drawing has come to a stop */
 extern u8 drawing_off;        /* asks for that */
+extern u8 net_race;
 
 /*
  * @routine 80077B34 RaceEnd
@@ -37,7 +38,9 @@ void RaceEnd(void) {
         RumbleFind(2);
         RumbleFind(3);
         scene_signal = 0;
-        if (pause_choice == AGAIN) {
+        if (net_race != 0) {
+            NetRaceEnd();
+        } else if (pause_choice == AGAIN) {
             TaskSetStep(RaceInit, 0);
         } else if (player_count == 1) {
             if (menu_mode == 1) {
@@ -100,7 +103,7 @@ void ReplayFrame(void) {
 /*
  * @routine 80077D14 RaceIsOver
  * WHAT IT DOES: Whether the race is over for the players.
- * HOW: All of them must have the goal's bit; in a skill game only the first one
+ * HOW: All of them must have the goal's bit, but for who has left a network race; in a skill game only the first one
  *   is looked at.
  * Entry: nothing. Exit: 1 and bit 1 of scene_signal set, or 0.
  */
@@ -113,7 +116,7 @@ s32 RaceIsOver(void) {
         }
     } else {
         for (i = 0; i < player_count; i++) {
-            if ((riders[i].flags & 0x40) == 0) {
+            if ((riders[i].flags & 0x40) == 0 && !PlayerIsGone(i)) {
                 return 0;
             }
         }

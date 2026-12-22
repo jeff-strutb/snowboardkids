@@ -100,6 +100,7 @@ case $TOS in
   Darwin|iOS) OSSRC=$P/host/posix/host_posix.c; OSLIBS=;;
   Android) OSSRC=$P/host/posix/host_posix.c; OSLIBS="-ldl -lm";;
 esac
+OSSRC="$OSSRC $P/host/net/*.c"
 MAC="-framework Foundation -framework Metal -framework QuartzCore"
 case $HOST in
   null)  OSSRC="$OSSRC $P/host/null/*.c"; [ $RENDER = metal ] && LIBS=$MAC;;

@@ -11,6 +11,7 @@
  *   host/ios      the iPhone's and iPad's app: UIKit, fingers, Core Audio
  *   host/apple    game controllers through GameController (host/macos, host/ios)
  *   host/android  a native activity: fingers, keys, game controllers, AAudio
+ *   host/net      datagrams on the local network, the same file for all of them
  *
  * Environment, for all of them:
  *   SBK_SAVEDIR     the save folder
@@ -133,6 +134,26 @@ int host_pad_read(int i, host_pad *p);  /* the same; its state, at rest when the
 int host_pad_rumble(int i, int on);     /* its motor, held until changed; 1 when it has one. In the
                                            first place without one: the telephone's own */
 int host_pad_name(int i, char *buf, int n);     /* its maker's name for it; 0 when there is none */
+
+/* ---- the local network --------------------------------------------------------------- */
+/* One place datagrams come to and go from. An address is IPv4, in the machine's own order. */
+typedef struct host_addr {
+    uint32_t ip;
+    uint16_t port;
+} host_addr;
+typedef struct host_net_address {
+    uint32_t ip, mask;
+} host_net_address;
+/* opens it at a port, or at one of the next when others have it (0: any): the one it got, 0
+ * when there is none */
+int  host_net_open(int port, int tries);
+void host_net_close(void);
+void host_net_send(host_addr to, const void *data, int size);      /* it may be lost */
+/* the next that has come: its size; 0 when there is none; -1 when the place itself is gone */
+int  host_net_receive(host_addr *from, void *data, int size);
+void host_net_wait(uint32_t ms);        /* until one comes, or so long */
+/* this machine's own addresses in the networks it is in: how many */
+int  host_net_addresses(host_net_address *out, int most);
 
 /* ---- process ------------------------------------------------------------------------- */
 void host_init(int argc, char **argv);

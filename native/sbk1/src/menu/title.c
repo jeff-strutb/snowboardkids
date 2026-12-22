@@ -135,7 +135,7 @@ void TitleSetup(void) {
 /*
  * @routine 80002024 TitleRun
  * WHAT IT DOES: Runs the title screen: fades it in, then takes the choice of
- *   one of its three lines.
+ *   one of its lines.
  * HOW: Music starts after 50 of the console's frames; after 1200 without a choice
  *   the screen leaves for a demo. The code of TitleCodeListen is listened for all
  *   the while. Two of the five models are drawn by FigureShowAgain but for the
@@ -158,12 +158,12 @@ void TitleRun(void) {
                 SongPlay(0);
             }
         }
-        TapRows(3, current_task->cursor, -0x2C, 0x20, 16, 0x58, BTN_A);
+        TapRows(TitleRows(), current_task->cursor, -0x38, TitleRowsTop(), 16, 0x70, BTN_A);
         if ((buttons_pressed[0] & PRESS_UP) && current_task->cursor != 0) {
             current_task->cursor--;
             SoundPlay(SND_MOVE, VOLUME);
         }
-        if ((buttons_pressed[0] & PRESS_DOWN) && current_task->cursor != 2) {
+        if ((buttons_pressed[0] & PRESS_DOWN) && current_task->cursor != TitleRows() - 1) {
             current_task->cursor++;
             SoundPlay(SND_MOVE, VOLUME);
         }
@@ -212,7 +212,7 @@ void TitleRun(void) {
  * @routine 800022B8 TitleLeave
  * WHAT IT DOES: Fades the title out and goes where the choice says.
  * HOW: Once the last frame is off the screen: the game, one of the two
- *   menus, or, when time ran out, the two demos in turn.
+ *   menus, play over the network, or, when time ran out, the two demos in turn.
  * Entry: nothing. Exit: nothing.
  */
 void TitleLeave(void) {
@@ -244,8 +244,11 @@ void TitleLeave(void) {
                 TaskEnd(3);
             } else if (current_task->cursor == 1) {
                 TaskSetStep(TitleSecondMenuSetup, 0);
-            } else {
+            } else if (current_task->cursor == 2) {
                 TaskSetStep(OptionsSetup, 0);
+            } else {
+                TaskStart(2, NetFlowBegin, 100);
+                TaskEnd(3);
             }
         } else {
             if (title_second_demo == 0) {

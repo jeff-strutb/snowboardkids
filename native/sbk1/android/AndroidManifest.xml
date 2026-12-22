@@ -3,6 +3,7 @@
      package_android.sh fills in the version. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.strutb.snowboardkids">
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:name="android.hardware.vulkan.version" android:version="0x400003" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.hardware.gamepad" android:required="false" />
