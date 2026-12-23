@@ -36,6 +36,8 @@ Snowboard Kids Builder makes a native build of a game from your own copy of it. 
 
 Both can be played by up to four over a local network, each with a whole screen. iPhones, iPads and Android phones (Android 10 or later) that are close to each other need no network for it: they play over Bluetooth, and two of the same kind go over to direct Wi-Fi. Both games have a pause menu where every player's keys and buttons can be changed.
 
+Everyone in a network or Bluetooth game needs a build from the same version of the Builder.
+
 | The Builder on | builds for |
 |---|---|
 | macOS | the Mac, the iPhone and iPad, Android |
