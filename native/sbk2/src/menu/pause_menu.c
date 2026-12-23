@@ -20,8 +20,8 @@ enum { DARK = 0xA0 };                               /* how much of the game is t
 
 /* what can be chosen: the players, the controls, the buttons */
 enum { ROWS = 13, ROWS_LEFT = 7 };
-enum { ITEM_PLAYER = 0, ITEM_ROW = ITEM_PLAYER + PLAYERS, ITEM_RESUME = ITEM_ROW + ROWS, ITEM_DEFAULTS, ITEM_FULL, ITEM_FPS,
-       ITEM_TITLE, ITEM_QUIT, ITEMS, ITEM_NONE = -1 };
+enum { ITEM_PLAYER = 0, ITEM_ROW = ITEM_PLAYER + PLAYERS, ITEM_RESUME = ITEM_ROW + ROWS, ITEM_RESTART, ITEM_LEAVE, ITEM_DEFAULTS,
+       ITEM_FULL, ITEM_FPS, ITEM_TITLE, ITEM_QUIT, ITEMS, ITEM_NONE = -1 };
 
 /* the places, from the middle of the view */
 enum { TITLE_X = -79, TITLE_Y = -112, PLAYER_X = 10, PLAYER_Y = -114, PLAYER_STEP = 36, PLAYER_WIDE = 32, PLAYER_HIGH = 32 };
@@ -29,6 +29,8 @@ enum { DEVICE_Y = -91, DEVICE_MOST = 19 };
 enum { COLUMN_X = -154, COLUMN_STEP = 158, COLUMN_WIDE = 150 };
 enum { ROW_Y = -75, ROW_STEP = 16, ROW_HIGH = 15, CELL_WIDE = 60, CELL_LETTERS = 7 };
 enum { BUTTON_Y = 43, BUTTON_STEP = 18, BUTTON_HIGH = 16, HELP_Y = 101 };
+/* with more buttons, as in a race, all stands closer together */
+enum { BUTTONS_USUAL = 6, CLOSE_ROW_Y = -78, CLOSE_ROW_STEP = 15, CLOSE_BUTTON_Y = 30, CLOSE_BUTTON_STEP = 17 };
 enum { TALL_Y = -40, TALL_STEP = 28, TALL_AROUND = 6 };     /* the buttons alone, on a phone without a controller */
 enum { MIDDLE_X = 160, MIDDLE_Y = 120 };
 
@@ -109,9 +111,27 @@ static s32 ItemThere(s32 item) {
         return MachineWindowKinds();
     case ITEM_TITLE:
         return !FrontTitleShown();
+    case ITEM_RESTART:
+        return RaceMayLeave() && !NetRaceOn();
+    case ITEM_LEAVE:
+        return RaceMayLeave();
     default:
         return ControlsThere();
     }
+}
+
+/*
+ * WHAT IT DOES: Tells how many buttons come before one.
+ */
+static s32 ButtonsBefore(s32 item) {
+    s32 number;
+    s32 i;
+
+    number = 0;
+    for (i = ITEM_RESUME; i < item; i++) {
+        number += ItemThere(i);
+    }
+    return number;
 }
 
 /*
@@ -123,7 +143,7 @@ static s32 ItemThere(s32 item) {
 static Place ItemPlace(s32 item) {
     Place place;
     s32 number;
-    s32 i;
+    s32 close;
 
     if (item < ITEM_ROW) {
         place.x = PLAYER_X + item * PLAYER_STEP;
@@ -132,22 +152,20 @@ static Place ItemPlace(s32 item) {
         place.height = PLAYER_HIGH;
         return place;
     }
+    close = ButtonsBefore(ITEMS) > BUTTONS_USUAL;
     place.width = COLUMN_WIDE;
     if (item < ITEM_RESUME) {
         number = item - ITEM_ROW;
         place.x = COLUMN_X + number / ROWS_LEFT * COLUMN_STEP;
-        place.y = ROW_Y + number % ROWS_LEFT * ROW_STEP;
-        place.height = ROW_HIGH;
+        place.y = close ? CLOSE_ROW_Y + number % ROWS_LEFT * CLOSE_ROW_STEP : ROW_Y + number % ROWS_LEFT * ROW_STEP;
+        place.height = close ? ROW_HIGH - 1 : ROW_HIGH;
         return place;
     }
-    number = 0;
-    for (i = ITEM_RESUME; i < item; i++) {
-        number += ItemThere(i);
-    }
+    number = ButtonsBefore(item);
     place.height = BUTTON_HIGH;
     if (ControlsThere()) {
         place.x = COLUMN_X + (number & 1) * COLUMN_STEP;
-        place.y = BUTTON_Y + number / 2 * BUTTON_STEP;
+        place.y = close ? CLOSE_BUTTON_Y + number / 2 * CLOSE_BUTTON_STEP : BUTTON_Y + number / 2 * BUTTON_STEP;
     } else {
         place.x = -COLUMN_WIDE / 2;
         place.y = TALL_Y + number * TALL_STEP;
@@ -336,13 +354,13 @@ static s32 PlayerPlays(s32 player) {
 
 /*
  * WHAT IT DOES: Does what the cursor is on.
- * HOW: The two ways out ask first.
+ * HOW: What gives up the race or the game asks first.
  */
 static void ItemChoose(void) {
     s32 item;
 
     item = menu.item;
-    if ((item == ITEM_TITLE || item == ITEM_QUIT) && menu.asks != item) {
+    if ((item == ITEM_RESTART || item == ITEM_LEAVE || item == ITEM_TITLE || item == ITEM_QUIT) && menu.asks != item) {
         menu.asks = item;
         menu.clock = 0;
         SoundOnceFullLowEcho(SOUND_ACCEPT);
@@ -352,10 +370,15 @@ static void ItemChoose(void) {
         SoundOnceFullLowEcho(SOUND_BACK);
         return;
     }
-    SoundOnceFullLowEcho(item == ITEM_RESUME ? SOUND_BACK : item >= ITEM_TITLE ? SOUND_DECIDE : SOUND_ACCEPT);
+    SoundOnceFullLowEcho(item == ITEM_RESUME ? SOUND_BACK : item == menu.asks ? SOUND_DECIDE : SOUND_ACCEPT);
     switch (item) {
     case ITEM_RESUME:
         MenuShut();
+        break;
+    case ITEM_RESTART:
+    case ITEM_LEAVE:
+        MenuShut();
+        RaceLeave(item == ITEM_RESTART);
         break;
     case ITEM_DEFAULTS:
         MachineControlsReset(menu.player);
@@ -545,7 +568,7 @@ static void RowDraw(const SpriteSheet *letters, s32 row, s32 waiting) {
  */
 static void ButtonDraw(const SpriteSheet *boxes, const SpriteSheet *letters, s32 item) {
     static const char *const words[ITEMS - ITEM_RESUME] = {
-        "Resume", "Default Controls", "Full Screen", "FPS Counter", "Quit to Title", "Quit Game"
+        "Resume", "Restart Race", "Quit Race", "Default Controls", "Full Screen", "FPS Counter", "Quit to Title", "Quit Game"
     };
     const char *word;
     ScaledSprite *box;
@@ -639,6 +662,9 @@ static const char *HelpLine(s32 waiting) {
     }
     if (menu.item >= ITEM_ROW && menu.item < ITEM_RESUME) {
         return PlayerPlays(menu.player) ? rows[menu.item - ITEM_ROW].help : "CONNECT A CONTROLLER TO CHANGE IT";
+    }
+    if (NetRaceOn() && menu.item == ITEM_LEAVE) {
+        return "EVERYONE GOES BACK TO THE LOBBY";
     }
     if (menu.live) {
         return "THE OTHERS PLAY ON";

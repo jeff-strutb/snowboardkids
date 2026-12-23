@@ -33,8 +33,10 @@ extern ShotCut intro_shot_cuts[];
 extern u8 race_result;   /* how the race ended, for the scene that made it */
 extern u8 reset_seen;
 extern s32 pads_pressed[]; /* the buttons just pressed, for each controller */
+extern Scene scene_list;  /* its next is the first scene */
 
 static const Race *race_now;    /* the race that is on, or NULL */
+static u8 race_asked;           /* how the pause menu wants it ended: RACE_AGAIN or RACE_GIVEN_UP; else 0 */
 
 /*
  * @routine 8003D560 RaceSceneInit
@@ -60,6 +62,7 @@ void RaceSceneInit(void) {
     race = SceneGetMemory(sizeof(Race));
     memset(race, 0, sizeof(Race));
     race_now = race;
+    race_asked = 0;
     race_result = RACE_GIVEN_UP;
     race->goal_rank = 0x7F;
     race->waiting = 2;
@@ -614,6 +617,42 @@ void RaceSceneShow(void) {
 }
 
 /*
+ * WHAT IT DOES: Ends a race over the network that cannot go on: the host is gone or has quit it, or the machines do
+ *   not agree any more.
+ * Entry: nothing. Exit: 1 when it does; the race is then on its way out.
+ */
+static s32 RaceBrokenOff(void) {
+    if (!NetRaceBroken()) {
+        return FALSE;
+    }
+    race_result = RACE_GIVEN_UP;
+    ViewFade(NULL, 0xFF, 0x10);
+    SongFadeOut(0x3C);
+    SceneSetStep(RaceSceneTakeDown);
+    return TRUE;
+}
+
+/*
+ * WHAT IT DOES: Ends a race that is broken off, or that the pause menu was told to leave or to begin again.
+ * HOW: As the cartridge's own pause window does it (RaceSceneRun).
+ * Entry: nothing. Exit: 1 when it does; the race is then on its way out.
+ */
+static s32 RaceAskedOut(void) {
+    if (RaceBrokenOff()) {
+        return TRUE;
+    }
+    if (race_asked == 0) {
+        return FALSE;
+    }
+    race_result = race_asked;
+    race_asked = 0;
+    ViewFade(NULL, 0xFF, 0x10);
+    SongFadeOut(0x3C);
+    SceneSetStep(RaceSceneTakeDown);
+    return TRUE;
+}
+
+/*
  * @routine 8003F0AC RaceSceneMakeSignals
  * WHAT IT DOES: Makes the start's signal for each person once the camera is done.
  * HOW: Waits for the timer, then until one thing is left to wait for. waiting counts the signals; a demo has none.
@@ -627,6 +666,9 @@ void RaceSceneMakeSignals(void) {
         return;
     }
     race = SceneMemory();
+    if (RaceAskedOut()) {
+        return;
+    }
     if (race->timer == 0) {
         if (race->waiting == 1) {
             race->waiting = 0;
@@ -660,6 +702,9 @@ void RaceSceneStart(void) {
         return;
     }
     race = SceneMemory();
+    if (RaceAskedOut()) {
+        return;
+    }
     if (race->waiting == 0 || race->mode == MODE_INTRO) {
         course = CourseFactsFind(race->course);
         if (race->mode == MODE_INTRO) {
@@ -709,21 +754,6 @@ static s32 AllInGoal(const Race *race) {
 }
 
 /*
- * WHAT IT DOES: Ends a race over the network that cannot go on: the host is gone, or the machines do not agree any more.
- * Entry: nothing. Exit: 1 when it does; the race is then on its way out.
- */
-static s32 RaceBrokenOff(void) {
-    if (!NetRaceBroken()) {
-        return FALSE;
-    }
-    race_result = RACE_GIVEN_UP;
-    ViewFade(NULL, 0xFF, 0x10);
-    SongFadeOut(0x3C);
-    SceneSetStep(RaceSceneTakeDown);
-    return TRUE;
-}
-
-/*
  * WHAT IT DOES: Tells whether a race goes on now.
  * Entry: nothing. Exit: 1 or 0.
  */
@@ -736,6 +766,42 @@ s32 RaceGoes(void) {
  */
 void RaceForget(void) {
     race_now = NULL;
+    race_asked = 0;
+}
+
+/*
+ * WHAT IT DOES: Tells whether the race that is on can be left: from the first look at the course to the goal.
+ * HOW: By the step of its scene. The demos and the intro have a button of their own. Over the network only the host can.
+ * Entry: nothing. Exit: 1 or 0.
+ */
+s32 RaceMayLeave(void) {
+    const Scene *scene;
+
+    if (race_now == NULL || race_now->mode >= MODE_DEMO || (NetRaceOn() && NetMe() != 0)) {
+        return FALSE;
+    }
+    for (scene = scene_list.next; scene != NULL; scene = scene->next) {
+        if (scene->update == RaceSceneMakeSignals || scene->update == RaceSceneStart || scene->update == RaceSceneRun) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+/*
+ * WHAT IT DOES: Has the race left, or begun again, with its next step.
+ * HOW: One over the network ends for all, who are in the lobby again; it cannot be begun anew.
+ * Entry: 1 for the same race again. Exit: nothing.
+ */
+void RaceLeave(s32 again) {
+    if (!RaceMayLeave()) {
+        return;
+    }
+    if (NetRaceOn()) {
+        NetRaceQuit();
+    } else {
+        race_asked = again ? RACE_AGAIN : RACE_GIVEN_UP;
+    }
 }
 
 /*
@@ -798,7 +864,7 @@ void RaceSceneRun(void) {
         return;
     }
     race = SceneMemory();
-    if (RaceBrokenOff()) {
+    if (RaceAskedOut()) {
         return;
     }
     switch (race->mode) {

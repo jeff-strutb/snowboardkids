@@ -67,7 +67,7 @@ typedef struct NetView {
     unsigned char back;         /* who of them is not in a race (NetRaceOver) */
     unsigned char racing;       /* who takes part in the race and has not left it */
     unsigned char started;      /* who took part when it began */
-    unsigned char apart;        /* 1: the race is over, the machines no longer have the same one */
+    unsigned char apart;        /* 1: the race is over for all: the machines no longer have the same one, or the host has stopped it */
     unsigned char called;       /* 1: a race has begun that this machine takes part in and has not left */
     unsigned int round;         /* counts the races */
     char name[NET_PLACES][NET_NAME];
@@ -110,6 +110,7 @@ int  NetAhead(void);
 void NetCheck(unsigned int tick, unsigned int sum);     /* the race's sum after a tick, the same ticks everywhere */
 int  NetWaiting(void);                      /* ms since a tick's pads were first waited for in vain */
 void NetRaceOver(void);                     /* this machine has left the race: it goes on without it */
+void NetRaceStop(void);                     /* the host's: the race is over for all (NetView.apart) */
 
 #ifdef __cplusplus
 }

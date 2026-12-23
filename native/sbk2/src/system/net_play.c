@@ -195,6 +195,17 @@ void NetPauseLinePut(s32 line) {
 }
 
 /*
+ * WHAT IT DOES: Has the host quit the race over the network: everyone goes back to the lobby.
+ * HOW: No machine gets another tick (NetTickReady), and each race's scene sees that it is broken off.
+ * Entry: nothing. Exit: nothing.
+ */
+void NetRaceQuit(void) {
+    if (net.on && !net.broken) {
+        NetRaceStop();
+    }
+}
+
+/*
  * WHAT IT DOES: Runs the pause window of the player at this machine.
  * HOW: Only a scripted run has it: else START opens the pause menu (menu/pause_menu.c).
  *   The race does not stand still for it: START opens it here alone, and as long as it is open he presses nothing in the

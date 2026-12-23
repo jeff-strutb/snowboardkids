@@ -1780,6 +1780,7 @@ s32 NetWindowOpen(void);
 void NetViewsOpen(void);
 u8 NetBoardDesign(s32 board);
 void NetRaceBegin(void);
+void NetRaceQuit(void);
 s32 NetRaceTick(void);
 void NetRaceWatch(void);
 void NetRaceDrop(void);
@@ -1806,6 +1807,8 @@ void PrizeScreenFadeIn(struct PrizeScreen *o);
 void PrizeScreenInit(struct PrizeScreen *o);
 
 /* race/race_frame.c */
+s32 RaceMayLeave(void);
+void RaceLeave(s32 again);
 void RaceEnd(void);
 void RaceFrame(void);
 void RaceFrameOutside(void);

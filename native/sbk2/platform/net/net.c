@@ -1507,3 +1507,14 @@ void NetRaceOver(void)
     }
     host_mutex_unlock(L);
 }
+
+void NetRaceStop(void)
+{
+    host_mutex_lock(L);
+    if (s_hosting && V.racing) {
+        V.apart = 1;
+        V.racing = 0;
+        tell_all();
+    }
+    host_mutex_unlock(L);
+}

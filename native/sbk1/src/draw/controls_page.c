@@ -348,7 +348,7 @@ void ControlsPageWrite(void) {
         for (i = 0; i < count; i++) {
             ItemDraw(&item[i]);
         }
-        SmallMiddle(0, 94, hint, 280, SMALL_WHITE);
+        SmallMiddle(0, 97, hint, 280, SMALL_WHITE);
         return;
     }
     count = MachineControlsLines(&line);
@@ -386,7 +386,7 @@ s32 ControlsPageRun(void) {
     if (page_at == NULL || (drawing_off && !page_open)) {
         return 0;
     }
-    state = MachinePauseRun(AtTitle());
+    state = MachinePauseRun(AtTitle(), RaceMayLeave());
     if (state == PAUSE_OPEN && !page_open) {
         page_ticks = 0;
         MachineSoundLock();
@@ -402,6 +402,10 @@ s32 ControlsPageRun(void) {
     page_open = state == PAUSE_OPEN;
     if (state == PAUSE_TO_TITLE) {
         ReturnToTitle();
+        return 0;
+    }
+    if (state == PAUSE_RACE_AGAIN || state == PAUSE_RACE_LEAVE) {
+        RaceLeave(state == PAUSE_RACE_AGAIN);
         return 0;
     }
     if (net_race) {

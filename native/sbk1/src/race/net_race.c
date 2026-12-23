@@ -8,7 +8,8 @@
  * It cannot be paused. START opens the pause menu for him alone who pressed it, from which he
  * can leave; his rider rides on meanwhile. (In a script of the console's pads it is a window of
  * this file's.) The rider of one who has left is ridden by the
- * computer from the same tick on everywhere. */
+ * computer from the same tick on everywhere. The host can quit the race too, and then all are
+ * in the lobby again. */
 #include "sbk.h"
 
 #define START 0x1000
@@ -221,6 +222,17 @@ static u32 RaceSum(void) {
     ADD(frame_counter);
 #undef ADD
     return sum;
+}
+
+/*
+ * WHAT IT DOES: Has the host quit the race: everyone goes back to the lobby.
+ * HOW: A tick soon to come is the last on every machine (NetRaceTick); there the race darkens (NetRaceWatch).
+ * Entry: nothing. Exit: nothing.
+ */
+void NetRaceQuit(void) {
+    if (net_race != 0 && net_over == 0) {
+        MachineNetRaceQuit();
+    }
 }
 
 /*

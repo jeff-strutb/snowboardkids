@@ -147,12 +147,16 @@ As Top Gear Rally Remastered has them, for four players instead of two.
   controls of the player who pressed it. Laid out as that of Snowboard Kids 2, in this game's
   own pictures, over the game out of focus. It shows one of the four players at a time: what
   he does (turn, jump, shoot, grab), each with his key or button. One that another control had
-  is exchanged, and A, B and START are never left without. Under them are Resume, Default
-  Controls (the shown player's), Full Screen or Windowed, FPS Counter, Quit to Title (not at
-  the title) and Quit Game; the last two ask first. The keys, the buttons, the mouse and a
+  is exchanged, and A, B and START are never left without. Under them are Resume, in a race
+  Restart Race and Quit Race, Default Controls (the shown player's), Full Screen or Windowed, FPS
+  Counter, Quit to Title (not at the title) and Quit Game; the two for the race and the last two
+  ask first. The two for the race do what the cartridge's own pause does (`RaceLeave`,
+  `src/race/race_frame.c`) and are there from the first look at the course to the goal, not in a
+  demo or a lesson. Over the network there is no Restart Race, and only the host has
+  Quit Race, which takes everyone back to the lobby. The keys, the buttons, the mouse and a
   finger work it, and none of them can be set to anything that would shut one out: Escape
   belongs to the menu. A telephone has no window and no Quit Game, and nothing to set unless a
-  game controller is connected: only Resume, FPS Counter and Quit to Title. The game stands
+  game controller is connected: only Resume, the two for the race, FPS Counter and Quit to Title. The game stands
   still under it to the tick, its last frame drawn again, and what is held when it shuts
   reaches the game only when it was let go; a race over the network goes on. Buttons are
   called what they are marked with on an Xbox, a PlayStation or a Nintendo controller. Kept in
@@ -227,9 +231,11 @@ host chooses the course, and can start once all are ready. Each has his view ove
   shakes asks `ShownHere(player)` or `RiderHere()`. Numbers at random are drawn by ticks alone.
   A change to what a tick does is a new `VERSION` in `net.c`: two that differ do not play.
 - **All views are open everywhere** and one is visible, for the race asks what is in sight.
-- **It is not paused.** START opens a window for that player alone, from which he can leave. The
+- **It is not paused.** START opens the pause menu for that player alone. The host has Quit
+  Race there, which ends it for all in the same tick (`MachineNetRaceQuit`): everyone is in the
+  lobby again. Quit to Title leaves the game. The
   computer rides on for one who has left or is lost (6 seconds without a word, or 10 in which
-  his game stood still, as a telephone's does behind another app). When the host leaves it is
+  his game stood still, as a telephone's does behind another app). When the host leaves the game it is
   over for all. Where the sums of two machines differ the race is stopped and says so.
 - **The boards** are chosen on the game's own board menu, opened from the lobby (`NetFlowAfterLobby`)
   and leading back to it. While `net_board_choice` is set it has every board, whatever is saved

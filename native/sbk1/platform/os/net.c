@@ -18,7 +18,7 @@
  *   lost one costs a sixtieth of a second. Who leaves or is lost is gone from a tick on that
  *   the host names, in the closed tick itself, and there everyone gives his rider to the
  *   computer. Every 16 ticks a sum of the riders goes along; where two differ the race is
- *   stopped for all, in the same tick.
+ *   stopped for all, in the same tick. So it is when the host quits it.
  *
  * A game is found by asking: a broadcast, and each address of the own network by itself, a few
  * at a time, for not every system lets an app broadcast (iOS) and not every router passes one
@@ -41,7 +41,7 @@
 #include "plat.h"
 #include "sbk_syms.h"
 
-#define VERSION 2                   /* of what is sent and of how a race runs: two that differ do not play */
+#define VERSION 3                   /* of what is sent and of how a race runs: two that differ do not play */
 #define MAGIC 0x4E314B53u           /* "SK1N" */
 #define PORT 26197
 #define PORTS 4                     /* so many games on one machine can be found */
@@ -66,6 +66,7 @@
 #define LEAST_DELAY 3
 #define MOST_DELAY 9
 #define STOP 0x80                   /* in a tick's mask of who is gone: the race stops here */
+#define QUIT 0x40                   /* and so it does, because the host wants it to */
 
 enum { SAY_ASK = 1, SAY_GAME, SAY_JOIN, SAY_NO, SAY_LOBBY, SAY_WISH, SAY_PADS, SAY_TICKS, SAY_BYE };
 enum { ORDER_NONE, ORDER_HOST, ORDER_SEARCH, ORDER_JOIN, ORDER_LEAVE };
@@ -98,7 +99,7 @@ typedef struct Race {
     int players, me, delay;
     NetLobby lobby;                 /* as it was when it began, the same for all */
     Pad pad[RING][NET_PLAYERS];
-    uint8_t gone[RING];             /* who is, by bits, and STOP */
+    uint8_t gone[RING];             /* who is, by bits, and STOP and QUIT */
     uint32_t got[NET_PLAYERS];      /* the ticks there are of each player's */
     uint32_t closed;                /* the ticks that are closed */
     uint32_t has[NET_PLAYERS];      /* host: the closed ticks a guest has. A guest, [0]: those of
@@ -1439,11 +1440,11 @@ s32 MachineNetRaceTick(const OSContPad *mine, OSContPad pads[4], u32 sum, s32 *g
     } else if (R.closed <= R.tick) {
         r = NET_TICK_WAITS;
     } else {
-        *gone = R.gone[AT(R.tick)] & ~STOP;
-        if (R.gone[AT(R.tick)] & STOP) {
+        *gone = R.gone[AT(R.tick)] & ~(STOP | QUIT);
+        if (R.gone[AT(R.tick)] & (STOP | QUIT))
             r = NET_TICK_STOPS;
+        if (R.gone[AT(R.tick)] & STOP)
             s_ended = NET_WHY_OUT_OF_STEP;
-        }
         for (k = 0; k < NET_PLAYERS; k++) {
             const Pad *p = &R.pad[AT(R.tick)][k];
             memset(&pads[k], 0, sizeof pads[k]);
@@ -1481,6 +1482,18 @@ void MachineNetRaceEnd(s32 winner)
             s_wanted.ready = 0;
             s_wish++;
         }
+    }
+    host_mutex_unlock(N);
+}
+
+void MachineNetRaceQuit(void)
+{
+    if (!s_started)
+        return;
+    host_mutex_lock(N);
+    if (R.playing && s_host) {
+        sbk_log("net: the host quits race %d\n", R.lobby.race);
+        R.gone_now |= QUIT;
     }
     host_mutex_unlock(N);
 }

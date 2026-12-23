@@ -1,6 +1,7 @@
 /* Where a race ends and what every frame of one does. */
 #include "sbk.h"
 
+#define LEAVE 1
 #define AGAIN 2
 
 extern u8 draw_wait_length;        /* the screen is split */
@@ -13,6 +14,65 @@ extern s32 scene_signal;       /* what is over so far, by bits: 2 the goal */
 extern u8 frames_free;        /* 2 when the drawing has come to a stop */
 extern u8 drawing_off;        /* asks for that */
 extern u8 net_race;
+extern u8 net_rider;
+extern u8 race_paused;
+extern u8 screen_fades_white;
+extern GameTask task_list;
+
+/*
+ * WHAT IT DOES: The race's task while the race can be left: from the first look at the course to the goal.
+ * HOW: By its step. A demo and a lesson have tasks and steps of their own.
+ * Entry: nothing. Exit: the task, or NULL.
+ */
+static GameTask *RaceTaskFind(void) {
+    GameTask *task;
+
+    for (task = task_list.next; task != NULL; task = task->next) {
+        if (task->step[0] == RaceFadeIn || task->step[0] == RaceOpenViews || task->step[0] == RaceWaitStart || task->step[0] == RaceRun) {
+            return task;
+        }
+    }
+    return NULL;
+}
+
+/*
+ * WHAT IT DOES: What the pause menu can do with the race that is on.
+ * HOW: Over the network only the host can leave it, for all, and nobody can begin it again.
+ * Entry: nothing. Exit: PAUSE_MAY_LEAVE and PAUSE_MAY_RESTART, or 0.
+ */
+s32 RaceMayLeave(void) {
+    if (RaceTaskFind() == NULL) {
+        return 0;
+    }
+    if (net_race != 0) {
+        return net_rider == 0 ? PAUSE_MAY_LEAVE : 0;
+    }
+    return PAUSE_MAY_LEAVE | PAUSE_MAY_RESTART;
+}
+
+/*
+ * WHAT IT DOES: Leaves the race, or begins it again, from the pause menu.
+ * HOW: As the last two lines of the cartridge's own pause do it (RaceRun). A network race ends for all,
+ *   who are in the lobby again. Not to be called by a task.
+ * Entry: 1 for the same race again. Exit: nothing.
+ */
+void RaceLeave(s32 again) {
+    GameTask *task = RaceTaskFind();
+
+    if (task == NULL) {
+        return;
+    }
+    if (net_race != 0) {
+        NetRaceQuit();
+        return;
+    }
+    pause_choice = again ? AGAIN : LEAVE;
+    rumble_on = 0;
+    race_paused = 0;
+    screen_fades_white = 0;
+    drawing_off = 1;
+    task->step[0] = RaceEnd;
+}
 
 /*
  * @routine 80077B34 RaceEnd

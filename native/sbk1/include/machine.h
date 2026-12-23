@@ -55,11 +55,13 @@ s32 MachineRumblePresent(s32 pad);
 void MachineRumbleSet(s32 pad, s32 on);
 
 /* The pause menu (os/controls.c), a tick of it. The game says whether it is at its title, and
- * is told whether the menu is open and the game to stand still, or to go to its title. What is
+ * is told whether the menu is open and the game to stand still, or to go to its title, or to
+ * begin the race again or leave it, which are there while the game says so (PAUSE_MAY_). What is
  * on the menu: places from the middle of the screen, in the order it is drawn. */
-enum { PAUSE_SHUT, PAUSE_OPEN, PAUSE_TO_TITLE };
+enum { PAUSE_SHUT, PAUSE_OPEN, PAUSE_TO_TITLE, PAUSE_RACE_AGAIN, PAUSE_RACE_LEAVE };
+enum { PAUSE_MAY_LEAVE = 1, PAUSE_MAY_RESTART = 2 };
 enum { PAUSE_HEADING, PAUSE_PLAYER, PAUSE_CONTROL, PAUSE_BUTTON };
-#define PAUSE_ITEMS 24
+#define PAUSE_ITEMS 28
 typedef struct PauseItem {
     u8 kind;                    /* PAUSE_HEADING..: the heading, a player, a control, a button */
     u8 number;                  /* the player, 0 to 3 */
@@ -70,7 +72,7 @@ typedef struct PauseItem {
     char name[20];              /* (the heading's is what the player plays with) */
     char value[16];             /* the key or button; ON or OFF */
 } PauseItem;
-s32 MachinePauseRun(s32 at_title);
+s32 MachinePauseRun(s32 at_title, s32 race);
 s32 MachinePauseItems(const PauseItem **items, const char **hint);
 /* 1 where START in a race opens it, 0 in a script of the console's pads alone, which has the
  * cartridge's own pause; and START was pressed by that player */
@@ -192,6 +194,8 @@ s32 MachineNetStart(void);
 void MachineNetRaceBegin(void);
 s32 MachineNetRaceTick(const OSContPad *mine, OSContPad pads[4], u32 sum, s32 *gone);
 void MachineNetRaceEnd(s32 winner);     /* it is over; who won, -1 for none of them */
+/* the host's: the race is over for all, in the same tick (NET_TICK_STOPS), and they are in the lobby again */
+void MachineNetRaceQuit(void);
 
 /* The mixer's thread and the game's both use the sound's state: whoever does holds
  * this. It may be taken again by the thread that has it. */

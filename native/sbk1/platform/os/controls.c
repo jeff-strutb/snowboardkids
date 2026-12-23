@@ -6,8 +6,9 @@
  * that has nothing else there, opens it anywhere; and the same shuts it. It is laid out as
  * that of Snowboard Kids 2: the players at the top, of whom one is shown; what he does in the
  * game, each with the key or the button he has for it on what he plays with; and the buttons:
- * go on, his controls as they were at first, the whole screen or a window, the pictures a
- * second, the title, and the end. The last two ask first.
+ * go on, in a race that one again or out of it, his controls as they were at
+ * first, the whole screen or a window, the pictures a second, the title, and the end. Those that
+ * give up what is played ask first.
  *
  * It is worked with keys and buttons of its own, never those it sets, so whatever was set it can
  * be put right again: the arrows, Return and Escape; the cross or left stick, the lowest and
@@ -54,7 +55,7 @@ static const struct { u8 in; const char *name, *help; } k_deeds[DEEDS] = {
     { SBK_IN_C_LEFT, "GRAB LEFT", "HOLD THE BOARD IN THE AIR" },
     { SBK_IN_C_RIGHT, "GRAB RIGHT", "HOLD THE BOARD IN THE AIR" },
 };
-enum { DO_RESUME, DO_DEFAULTS, DO_SCREEN, DO_FPS, DO_TITLE, DO_QUIT, BUTTONS };
+enum { DO_RESUME, DO_RESTART, DO_LEAVE, DO_DEFAULTS, DO_SCREEN, DO_FPS, DO_TITLE, DO_QUIT, BUTTONS };
 
 /* a place of the cursor: a player, a control, a button; and what it does not go to */
 #define AT_NONE (-1)
@@ -72,7 +73,8 @@ static char s_hint[CONTROLS_TEXT];
 static int s_open, s_opens = -1;    /* it is open; the player whose START opens it next */
 static int s_player, s_at;
 static int s_title;                 /* the game is at its title; */
-static int s_to_title;              /* it is to go there */
+static int s_race;                  /* what can be done with its race, PAUSE_MAY_ */
+static int s_goes;                  /* where the game is to go, PAUSE_TO_TITLE.. */
 static int s_sure;                  /* the way out under the cursor has asked whether he is sure */
 static int s_asks, s_asks_from;     /* the next key or button is the control's; once these are let go */
 static int s_by_pad;                /* a game controller was used last */
@@ -335,12 +337,30 @@ static int fingers_only(void)
 
 static int players(void) { return MachineOnePlayer() ? 1 : PADS; }
 
-/* the heading with what he plays with, the players, his controls in two columns, the buttons */
+static int button_there(int i, int few, int phone)
+{
+    switch (i) {
+    case DO_RESTART: return s_race & PAUSE_MAY_RESTART;
+    case DO_LEAVE: return s_race & PAUSE_MAY_LEAVE;
+    case DO_DEFAULTS: return !few;
+    case DO_SCREEN: case DO_QUIT: return !phone;
+    case DO_TITLE: return !s_title;
+    }
+    return 1;
+}
+
+/* the heading with what he plays with, the players, his controls in two columns, the buttons.
+ * In a race there are more of these, and all of it stands closer together */
 static void items_make(void)
 {
-    static const char *const names[BUTTONS] = { "RESUME", "DEFAULT CONTROLS", "FULL SCREEN", "FPS COUNTER", "QUIT TO TITLE", "QUIT GAME" };
-    int i, n = 0, few = fingers_only(), phone = MachineOnePlayer(), down = phone ? 8 : 0;   /* (a row fewer) */
+    static const char *const names[BUTTONS] = { "RESUME", "RESTART RACE", "QUIT RACE", "DEFAULT CONTROLS", "FULL SCREEN", "FPS COUNTER", "QUIT TO TITLE", "QUIT GAME" };
+    int i, n = 0, count = 0, few = fingers_only(), phone = MachineOnePlayer(), down, pitch, close;
     PauseItem *it;
+    for (i = 0; i < BUTTONS; i++)
+        count += button_there(i, few, phone) != 0;
+    down = count <= 4 ? 8 : 0;          /* (a row fewer) */
+    close = count > 6;
+    pitch = close ? 16 : 17;
     s_items = 0;
     it = item(AT_NONE, PAUSE_HEADING, few ? 0 : -70, few ? -84 : -102 + down, 0, 0, "");
     if (!few) {
@@ -354,7 +374,7 @@ static void items_make(void)
             it->on = i == s_player;
         }
         for (i = 0; i < DEEDS; i++) {
-            it = item(AT_DEED + i, PAUSE_CONTROL, i < DEEDS / 2 ? -141 : 4, -62 + down + i % (DEEDS / 2) * 17, 137, 15, k_deeds[i].name);
+            it = item(AT_DEED + i, PAUSE_CONTROL, i < DEEDS / 2 ? -141 : 4, (close ? -67 : -62) + down + i % (DEEDS / 2) * pitch, 137, close ? 14 : 15, k_deeds[i].name);
             it->on = s_asks && it->chosen;
             it->faint = !plays(s_player);
             if (it->on)
@@ -364,12 +384,14 @@ static void items_make(void)
         }
     }
     for (i = 0; i < BUTTONS; i++) {
-        if ((i == DO_DEFAULTS && few) || (phone && (i == DO_SCREEN || i == DO_QUIT)) || (i == DO_TITLE && s_title))
+        if (!button_there(i, few, phone))
             continue;
-        if (few)
+        if (few && count > 3)
+            it = item(AT_BUTTON + i, PAUSE_BUTTON, -84, -56 + n * 30, 168, 25, names[i]);
+        else if (few)
             it = item(AT_BUTTON + i, PAUSE_BUTTON, -84, -38 + n * 38, 168, 28, names[i]);
         else
-            it = item(AT_BUTTON + i, PAUSE_BUTTON, n % 2 ? 4 : -141, 42 + down + n / 2 * 17, 137, 16, names[i]);
+            it = item(AT_BUTTON + i, PAUSE_BUTTON, n % 2 ? 4 : -141, (close ? 31 : 42) + down + n / 2 * pitch, 137, close ? 15 : 16, names[i]);
         n++;
         if (it->chosen && s_sure)
             snprintf(it->name, sizeof it->name, "ARE YOU SURE");
@@ -481,7 +503,8 @@ static void take(void)
         sound(SOUND_TAKES);
         return;
     }
-    if ((s_at == AT_BUTTON + DO_TITLE || s_at == AT_BUTTON + DO_QUIT) && !s_sure) {
+    if ((s_at == AT_BUTTON + DO_RESTART || s_at == AT_BUTTON + DO_LEAVE || s_at == AT_BUTTON + DO_TITLE || s_at == AT_BUTTON + DO_QUIT) &&
+        !s_sure) {
         s_sure = 1;
         sound(SOUND_TAKES);
         return;
@@ -500,9 +523,11 @@ static void take(void)
     case DO_FPS:
         sbk_gfx_fps_set(!sbk_gfx_fps());
         break;
+    case DO_RESTART:
+    case DO_LEAVE:
     case DO_TITLE:
+        s_goes = s_at == AT_BUTTON + DO_TITLE ? PAUSE_TO_TITLE : s_at == AT_BUTTON + DO_LEAVE ? PAUSE_RACE_LEAVE : PAUSE_RACE_AGAIN;
         shut();
-        s_to_title = 1;
         break;
     case DO_QUIT:
         shut();
@@ -634,7 +659,7 @@ static void ask(int vk, const unsigned held[PADS], const unsigned pressed[PADS],
         sound(SOUND_TAKES);
 }
 
-s32 MachinePauseRun(s32 at_title)
+s32 MachinePauseRun(s32 at_title, s32 race)
 {
     const unsigned ways = 1u << SBK_PAD_UP | 1u << SBK_PAD_DOWN | 1u << SBK_PAD_LEFT | 1u << SBK_PAD_RIGHT;
     unsigned held[PADS], pressed[PADS], all = 0;
@@ -642,6 +667,7 @@ s32 MachinePauseRun(s32 at_title)
     int i, vk, was = s_open, stick[PADS];
     float x, y;
     s_title = at_title;
+    s_race = race;
     for (i = 0; i < PADS; i++) {
         sbk_controller(i, &held[i], &stick[i]);
         if (held[i] & ~s_held[i] && i == 0)
@@ -714,9 +740,10 @@ s32 MachinePauseRun(s32 at_title)
         if (s_open && sbk_touch_point(&x, &y))
             point(x, y);
     }
-    if (s_to_title) {
-        s_to_title = 0;
-        return PAUSE_TO_TITLE;
+    if (s_goes) {
+        i = s_goes;
+        s_goes = 0;
+        return i;
     }
     if (!s_open)
         return PAUSE_SHUT;
