@@ -318,6 +318,17 @@ static void MenuShut(void) {
 }
 
 /*
+ * WHAT IT DOES: Shuts the menu at the end of a race over the network, or the lobby would be hidden behind it.
+ * Entry: nothing. Exit: nothing.
+ */
+void PauseMenuEnd(void) {
+    menu.wanted = FALSE;
+    if (menu.open) {
+        MenuShut();
+    }
+}
+
+/*
  * WHAT IT DOES: Opens the menu if somebody has asked for it.
  * HOW: After the last tick of a step, so that the game goes on with a whole one. Not before the game has its memory.
  * Entry: nothing. Exit: nothing.
@@ -581,6 +592,8 @@ static void ButtonDraw(const SpriteSheet *boxes, const SpriteSheet *letters, s32
     word = words[item - ITEM_RESUME];
     if (item == ITEM_FULL && MachineWindowFull()) {
         word = "Windowed";
+    } else if (item == ITEM_LEAVE && item != menu.asks && NetRaceOn() && NetMe() != 0) {
+        word = "Leave Game";
     } else if (item == menu.asks) {
         word = "Are You Sure?";
     }
@@ -663,7 +676,7 @@ static const char *HelpLine(s32 waiting) {
     if (menu.item >= ITEM_ROW && menu.item < ITEM_RESUME) {
         return PlayerPlays(menu.player) ? rows[menu.item - ITEM_ROW].help : "CONNECT A CONTROLLER TO CHANGE IT";
     }
-    if (NetRaceOn() && menu.item == ITEM_LEAVE) {
+    if (NetRaceOn() && NetMe() == 0 && menu.item == ITEM_LEAVE) {
         return "EVERYONE GOES BACK TO THE LOBBY";
     }
     if (menu.live) {

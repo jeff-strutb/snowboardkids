@@ -133,7 +133,8 @@ screens and its state stay the cartridge's:
   Default Controls, Full Screen or Windowed, FPS Counter, Quit to Title (not on the title) and Quit Game; the two for the
   race and the two ways out ask first. The two for the race do what the cartridge's own pause does (`RaceLeave` in
   `src/race/race_scene.c`) and are there from the first look at the course to the goal. Over a network there is no Restart
-  Race, and only the host has Quit Race, which takes everyone back to the lobby (`NetRaceQuit`). The cartridge's own
+  Race, and only the host has Quit Race, which takes everyone back to the lobby (`NetRaceQuit`). The others have Leave
+  Game in its place: out of the network game, while the rest race on (`NetRaceLeave`). The cartridge's own
   pause window is there in a scripted run only.
   - Above them are the controls of each of the four players, named by what they do in a race. Choose one, then press
     the key or button that is to be it. One that another had is exchanged; Jump, Use Item and Pause are never left

@@ -37,23 +37,24 @@ static GameTask *RaceTaskFind(void) {
 
 /*
  * WHAT IT DOES: What the pause menu can do with the race that is on.
- * HOW: Over the network only the host can leave it, for all, and nobody can begin it again.
- * Entry: nothing. Exit: PAUSE_MAY_LEAVE and PAUSE_MAY_RESTART, or 0.
+ * HOW: Over the network nobody can begin it again. The host can leave it, for all; anyone else only the game.
+ * Entry: nothing. Exit: PAUSE_MAY_ by bits, or 0.
  */
 s32 RaceMayLeave(void) {
     if (RaceTaskFind() == NULL) {
         return 0;
     }
     if (net_race != 0) {
-        return net_rider == 0 ? PAUSE_MAY_LEAVE : 0;
+        return net_rider == 0 ? PAUSE_MAY_LEAVE : PAUSE_MAY_LEAVE_GAME;
     }
     return PAUSE_MAY_LEAVE | PAUSE_MAY_RESTART;
 }
 
 /*
  * WHAT IT DOES: Leaves the race, or begins it again, from the pause menu.
- * HOW: As the last two lines of the cartridge's own pause do it (RaceRun). A network race ends for all,
- *   who are in the lobby again. Not to be called by a task.
+ * HOW: As the last two lines of the cartridge's own pause do it (RaceRun). A network race the host ends
+ *   for all, who are in the lobby again; anyone else leaves the network game, and the others ride on.
+ *   Not to be called by a task.
  * Entry: 1 for the same race again. Exit: nothing.
  */
 void RaceLeave(s32 again) {
@@ -63,7 +64,11 @@ void RaceLeave(s32 again) {
         return;
     }
     if (net_race != 0) {
-        NetRaceQuit();
+        if (net_rider == 0) {
+            NetRaceQuit();
+        } else {
+            MachineNetLeave();
+        }
         return;
     }
     pause_choice = again ? AGAIN : LEAVE;

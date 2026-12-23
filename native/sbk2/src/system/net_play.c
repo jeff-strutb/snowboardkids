@@ -146,6 +146,7 @@ void NetRaceExit(void) {
         return;
     }
     NetRaceOver();
+    PauseMenuEnd();
     net.on = FALSE;
     net.broken = FALSE;
     net.gone = 0;
@@ -202,6 +203,18 @@ void NetPauseLinePut(s32 line) {
 void NetRaceQuit(void) {
     if (net.on && !net.broken) {
         NetRaceStop();
+    }
+}
+
+/*
+ * WHAT IT DOES: Has this machine's player leave the network game in the middle of a race.
+ * HOW: The race is broken off here alone. The others go on with his rider in the computer's hands.
+ * Entry: nothing. Exit: nothing.
+ */
+void NetRaceLeave(void) {
+    if (net.on && !net.broken) {
+        NetLeave();
+        net.broken = TRUE;
     }
 }
 

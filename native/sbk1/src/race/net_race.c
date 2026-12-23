@@ -389,9 +389,10 @@ void NetRaceWatch(void) {
 }
 
 /*
- * WHAT IT DOES: Gives this machine its own settings back after a network race.
+ * WHAT IT DOES: Gives this machine its own settings back after a network race, and shuts its pause menu.
  */
 static void OwnSettings(void) {
+    MachinePauseShut();
     net_race = 0;
     net_window = 0;
     course_boxes_off = own_boxes_off;

@@ -771,13 +771,13 @@ void RaceForget(void) {
 
 /*
  * WHAT IT DOES: Tells whether the race that is on can be left: from the first look at the course to the goal.
- * HOW: By the step of its scene. The demos and the intro have a button of their own. Over the network only the host can.
+ * HOW: By the step of its scene. The demos and the intro have a button of their own.
  * Entry: nothing. Exit: 1 or 0.
  */
 s32 RaceMayLeave(void) {
     const Scene *scene;
 
-    if (race_now == NULL || race_now->mode >= MODE_DEMO || (NetRaceOn() && NetMe() != 0)) {
+    if (race_now == NULL || race_now->mode >= MODE_DEMO) {
         return FALSE;
     }
     for (scene = scene_list.next; scene != NULL; scene = scene->next) {
@@ -790,14 +790,17 @@ s32 RaceMayLeave(void) {
 
 /*
  * WHAT IT DOES: Has the race left, or begun again, with its next step.
- * HOW: One over the network ends for all, who are in the lobby again; it cannot be begun anew.
+ * HOW: One over the network the host ends for all, who are in the lobby again; anyone else leaves the network game,
+ *   and the others race on. It cannot be begun anew.
  * Entry: 1 for the same race again. Exit: nothing.
  */
 void RaceLeave(s32 again) {
     if (!RaceMayLeave()) {
         return;
     }
-    if (NetRaceOn()) {
+    if (NetRaceOn() && NetMe() != 0) {
+        NetRaceLeave();
+    } else if (NetRaceOn()) {
         NetRaceQuit();
     } else {
         race_asked = again ? RACE_AGAIN : RACE_GIVEN_UP;

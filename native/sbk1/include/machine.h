@@ -59,7 +59,7 @@ void MachineRumbleSet(s32 pad, s32 on);
  * begin the race again or leave it, which are there while the game says so (PAUSE_MAY_). What is
  * on the menu: places from the middle of the screen, in the order it is drawn. */
 enum { PAUSE_SHUT, PAUSE_OPEN, PAUSE_TO_TITLE, PAUSE_RACE_AGAIN, PAUSE_RACE_LEAVE };
-enum { PAUSE_MAY_LEAVE = 1, PAUSE_MAY_RESTART = 2 };
+enum { PAUSE_MAY_LEAVE = 1, PAUSE_MAY_RESTART = 2, PAUSE_MAY_LEAVE_GAME = 4 };
 enum { PAUSE_HEADING, PAUSE_PLAYER, PAUSE_CONTROL, PAUSE_BUTTON };
 #define PAUSE_ITEMS 28
 typedef struct PauseItem {
@@ -78,6 +78,7 @@ s32 MachinePauseItems(const PauseItem **items, const char **hint);
  * cartridge's own pause; and START was pressed by that player */
 s32 MachinePauseThere(void);
 void MachinePauseOpen(s32 player);
+void MachinePauseShut(void);        /* at the end of a network race: the lobby would stand still behind it */
 s32 MachineFps(void);           /* the pictures drawn a second; -1 when they are not to be shown */
 
 /* The lines about the game controllers, in the small letters at the screen's upper left */

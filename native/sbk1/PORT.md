@@ -153,7 +153,8 @@ As Top Gear Rally Remastered has them, for four players instead of two.
   ask first. The two for the race do what the cartridge's own pause does (`RaceLeave`,
   `src/race/race_frame.c`) and are there from the first look at the course to the goal, not in a
   demo or a lesson. Over the network there is no Restart Race, and only the host has
-  Quit Race, which takes everyone back to the lobby. The keys, the buttons, the mouse and a
+  Quit Race, which takes everyone back to the lobby. The others have Leave Game in its place: out of
+  the network game, while the rest ride on. The keys, the buttons, the mouse and a
   finger work it, and none of them can be set to anything that would shut one out: Escape
   belongs to the menu. A telephone has no window and no Quit Game, and nothing to set unless a
   game controller is connected: only Resume, the two for the race, FPS Counter and Quit to Title. The game stands

@@ -6,7 +6,8 @@
  * that has nothing else there, opens it anywhere; and the same shuts it. It is laid out as
  * that of Snowboard Kids 2: the players at the top, of whom one is shown; what he does in the
  * game, each with the key or the button he has for it on what he plays with; and the buttons:
- * go on, in a race that one again or out of it, his controls as they were at
+ * go on, in a race that one again (not over the network) or out of it (who is not the host leaves
+ * the network game instead), his controls as they were at
  * first, the whole screen or a window, the pictures a second, the title, and the end. Those that
  * give up what is played ask first.
  *
@@ -341,7 +342,7 @@ static int button_there(int i, int few, int phone)
 {
     switch (i) {
     case DO_RESTART: return s_race & PAUSE_MAY_RESTART;
-    case DO_LEAVE: return s_race & PAUSE_MAY_LEAVE;
+    case DO_LEAVE: return s_race & (PAUSE_MAY_LEAVE | PAUSE_MAY_LEAVE_GAME);
     case DO_DEFAULTS: return !few;
     case DO_SCREEN: case DO_QUIT: return !phone;
     case DO_TITLE: return !s_title;
@@ -393,6 +394,8 @@ static void items_make(void)
         else
             it = item(AT_BUTTON + i, PAUSE_BUTTON, n % 2 ? 4 : -141, (close ? 31 : 42) + down + n / 2 * pitch, 137, close ? 15 : 16, names[i]);
         n++;
+        if (i == DO_LEAVE && s_race & PAUSE_MAY_LEAVE_GAME)
+            snprintf(it->name, sizeof it->name, "LEAVE GAME");
         if (it->chosen && s_sure)
             snprintf(it->name, sizeof it->name, "ARE YOU SURE");
         else if (i == DO_SCREEN && sbk_window_full())
@@ -440,6 +443,13 @@ static void shut(void)
     s_asks = 0;
     sbk_input_quiet();
     sbk_window_pointer(0);
+}
+
+void MachinePauseShut(void)
+{
+    s_opens = -1;
+    if (s_open)
+        shut();
 }
 
 static int place_of(int id)
