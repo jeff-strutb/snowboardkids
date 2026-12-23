@@ -5,7 +5,6 @@
 #define FULL_SIZE 0x20          /* a tile's width and height at its own size */
 #define BRIGHT 0x100
 #define CHOICES 3
-#define NETWORK_X (-0x38)
 
 /* places in the table of loaded files */
 #define SHEET_TITLE 33
@@ -16,6 +15,13 @@
 #define TILE_CHOICE 4           /* each choice has two: chosen, then not chosen */
 #define TILE_LINE_FIRST 10
 #define TILE_LINE_SECOND 11
+
+/* the line NETWORK, which the sheet has not: two pictures like the others' */
+#define NET_MOST 100            /* how wide it can be */
+#define NET_HIGH 16
+#define NET_LETTERS 7
+#define EDGE_DOT 14             /* the letters' outline */
+#define LAST_COLOUR 11          /* from left to right a line goes through colours 1 to 11 */
 
 typedef struct Backdrop {
     OBJECT_HEAD(Backdrop);
@@ -44,6 +50,18 @@ typedef struct ChoiceMark {
 } ChoiceMark;
 OBJECT_FITS(ChoiceMark);
 
+/* a letter of NETWORK: the tile that has it, or 0 for one of net_letters; where it begins there and how wide it is */
+typedef struct NetLetter {
+    u8 tile;
+    u8 from;
+    u8 wide;
+} NetLetter;
+
+static u8 net_dots[2][(NET_MOST + 1) * (NET_HIGH + 1)];
+static SbkImage net_images[2];
+static Sprite net_sprites[2];           /* chosen, then not chosen */
+static SpriteSheet net_sheet;
+
 extern u8 controller_count;           /* not 0 while the choices are on show */
 extern MenuTask *current_task;
 
@@ -61,6 +79,97 @@ s32 TitleRows(void) {
  */
 s32 TitleRowsTop(void) {
     return TitleRows() == CHOICES ? 0x20 : 0x10;
+}
+
+/* the letters no other line has, W and K, without their outline: the large ones, and the small ones */
+static const char *const net_letters[2][NET_HIGH] = {
+    {
+        "", "##.....##.....##" "##.....###..", "##.....##.....##" "##....###...", "##.....##.....##" "##...###....",
+        "##.....##.....##" "##..###.....", "##.....##.....##" "##.###......", "##.....##.....##" "######......",
+        "##.....##.....##" "#####.......", "##.....##.....##" "######......", "##.....##.....##" "##.####.....",
+        "##.....##.....##" "##...###....", "##.....##.....##" "##....###...", "##....####....##" "##.....###..",
+        ".######..######." "##......###.", "..####....####.." "##.......###", ""
+    },
+    {
+        "", "", "", "",
+        "#....#....#" "#.....#.", "#....#....#" "#....#..", "#....#....#" "#...#...", "#....#....#" "#..#....",
+        "#....#....#" "###.....", "#....#....#" "#.##....", "#....#....#" "#...#...", "##..###..##" "#....##.",
+        ".####.####." "#.....##", "", "", ""
+    }
+};
+
+/*
+ * WHAT IT DOES: Puts the line NETWORK together, large as the chosen line is and small as the others are.
+ * HOW: Copies each letter from a line that has it, without the outline, one dot from the last. A dot that is not of
+ *   a star gets the colour of its new place; then all that is empty beside a dot becomes outline.
+ * Entry: the title's sheet. Exit: net_sheet, with two pictures.
+ */
+static void NetLineMake(const SpriteSheet *sheet) {
+    static const NetLetter letters[2][NET_LETTERS] = {
+        { { 6, 72, 12 }, { 6, 19, 13 }, { 4, 65, 12 }, { 0, 0, 16 }, { 6, 59, 12 }, { 4, 52, 12 }, { 0, 16, 12 } },
+        { { 7, 64, 9 }, { 7, 25, 9 }, { 5, 59, 9 }, { 0, 0, 11 }, { 7, 54, 9 }, { 5, 49, 9 }, { 0, 11, 8 } }
+    };
+    const NetLetter *letter;
+    const SbkImage *from;
+    u8 *dots;
+    s32 size;
+    s32 wide;
+    s32 at;
+    s32 dot;
+    s32 x;
+    s32 y;
+    s32 i;
+
+    net_sheet = *sheet;
+    net_sheet.count = 2;
+    net_sheet.sprites = net_sprites;
+    memset(net_dots, 0, sizeof(net_dots));
+    for (size = 0; size < 2; size++) {
+        dots = net_dots[size];
+        wide = 1;
+        for (i = 0; i < NET_LETTERS; i++) {
+            wide += letters[size][i].wide + 1;
+        }
+        at = 1;
+        for (i = 0; i < NET_LETTERS; i++) {
+            letter = &letters[size][i];
+            from = sheet->sprites[letter->tile].image;
+            for (y = 0; y < NET_HIGH; y++) {
+                for (x = 0; x < letter->wide; x++) {
+                    if (letter->tile != 0) {
+                        dot = from->idx[y * from->w + letter->from + x];
+                    } else {
+                        dot = net_letters[size][y][0] != 0 && net_letters[size][y][letter->from + x] == '#';
+                    }
+                    if (dot != 0 && dot != EDGE_DOT) {
+                        dots[y * (wide + 1) + at + x] = dot > LAST_COLOUR ? dot : 1 + (at + x) * LAST_COLOUR / wide;
+                    }
+                }
+            }
+            at += letter->wide + 1;
+        }
+        for (y = 1; y < NET_HIGH - 1; y++) {
+            for (x = 1; x < wide - 1; x++) {
+                dot = dots[y * (wide + 1) + x];
+                if (dot != 0 && dot != EDGE_DOT) {
+                    for (i = 0; i < 9; i++) {
+                        at = (y + i / 3 - 1) * (wide + 1) + x + i % 3 - 1;
+                        if (dots[at] == 0) {
+                            dots[at] = EDGE_DOT;
+                        }
+                    }
+                }
+            }
+        }
+        net_images[size] = *sheet->sprites[TILE_CHOICE].image;
+        net_images[size].w = wide + 1;
+        net_images[size].h = NET_HIGH + 1;
+        net_images[size].idx = dots;
+        net_sprites[size] = sheet->sprites[TILE_CHOICE];
+        net_sprites[size].image = &net_images[size];
+        net_sprites[size].width = wide;
+        net_sprites[size].height = NET_HIGH;
+    }
 }
 
 /*
@@ -125,8 +234,8 @@ void TitleChoicesDraw(TitleChoices *self) {
             SheetSpriteDrawLit(self->x, self->y + i * 16, sheet, tile, FULL_SIZE, FULL_SIZE, 0, BRIGHT, palette + 1);
         }
         if (TitleRows() > CHOICES) {
-            /* (its word is not among the tiles: it is written with the game's letters) */
-            NetTextDraw(NETWORK_X, self->y + CHOICES * 16, "NETWORK", 0, self->choice == CHOICES ? BRIGHT : 0x60, self->choice == CHOICES ? NET_COLOUR_TITLE_ON : NET_COLOUR_TITLE_OFF);
+            i = self->choice == CHOICES ? 0 : 1;
+            SheetSpriteDrawLit(-net_sprites[i].width / 2, self->y + CHOICES * 16, &net_sheet, i, FULL_SIZE, FULL_SIZE, 0, BRIGHT, i + 3);
         }
     }
     sheet = MemoryAddress(loaded_blocks[SHEET_TITLE]);
@@ -172,6 +281,7 @@ void TitleChoicesInit(TitleChoices *self) {
     self->choice = 0;
     self->timer = 0;
     self->glow = BRIGHT;
+    NetLineMake(MemoryAddress(loaded_blocks[SHEET_TITLE]));
     ObjectSetUpdate(self, TitleChoicesRun);
 }
 
@@ -197,7 +307,7 @@ void TitleMarkDraw(ChoiceMark *self) {
  */
 void TitleMarkRun(ChoiceMark *self) {
     if (current_task->cursor == CHOICES) {
-        self->x = NETWORK_X - 24;
+        self->x = -net_sprites[0].width / 2 - 20;
     } else if (current_task->cursor != 1) {
         self->x = -0x34;
     } else {
