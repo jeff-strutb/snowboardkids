@@ -340,8 +340,8 @@ s32 NetRaceTick(void) {
 /*
  * WHAT IT DOES: Draws the window: the pause's heading and its first two lines.
  */
-static void WindowDraw(void *unused) {
-    s32 pitch = MachineTouched() ? 22 : 10; /* (room for a finger) */
+void NetRaceWindowDraw(void *unused) {
+    s32 pitch = MachineTouched() ? 14 : 10; /* (room for a finger) */
     s32 i;
 
     SpriteDraw(-20, -16, MemoryAddress(loaded_blocks[31]), WINDOW_WORD);
@@ -372,7 +372,7 @@ static void NetRaceDarken(void) {
 void NetRaceWatch(void) {
     if (NetWindowOpen() && net_over == 0) {
         MachineScene(SCENE_PAUSED);
-        DrawQueueAdd(&front_draw_list, WindowDraw, NULL);
+        DrawQueueAdd(&front_draw_list, NetRaceWindowDraw, NULL);
     }
     if (net_over == 1) {
         net_over = 2;

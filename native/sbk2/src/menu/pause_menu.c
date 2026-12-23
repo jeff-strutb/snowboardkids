@@ -31,7 +31,7 @@ enum { ROW_Y = -75, ROW_STEP = 16, ROW_HIGH = 15, CELL_WIDE = 60, CELL_LETTERS =
 enum { BUTTON_Y = 43, BUTTON_STEP = 18, BUTTON_HIGH = 16, HELP_Y = 101 };
 /* with more buttons, as in a race, all stands closer together */
 enum { BUTTONS_USUAL = 6, CLOSE_ROW_Y = -78, CLOSE_ROW_STEP = 15, CLOSE_BUTTON_Y = 30, CLOSE_BUTTON_STEP = 17 };
-enum { TALL_Y = -40, TALL_STEP = 28, TALL_AROUND = 6 };     /* the buttons alone, on a phone without a controller */
+enum { TALL_Y = -40, TALL_STEP = 20, TALL_AROUND = 2 };     /* the buttons alone, on a phone without a controller: drawn larger */
 enum { MIDDLE_X = 160, MIDDLE_Y = 120 };
 
 /* pictures of FILE_WINDOW_MARKS and FILE_OPTIONS_SHEET, and the boxes' palettes */
@@ -188,7 +188,14 @@ static s32 ItemAt(s32 x, s32 y) {
     for (i = 0; i < ITEMS; i++) {
         if (ItemThere(i)) {
             place = ItemPlace(i);
-            if (x >= place.x && x < place.x + place.width && y >= place.y - around && y < place.y + place.height + around) {
+            place.y -= around;
+            place.height += 2 * around;
+            if (around != 0) {
+                MenuRoomBegin(MENU_PAUSE);
+                MenuRoomPlace(&place.x, &place.y, &place.width, &place.height);
+                MenuRoomEnd();
+            }
+            if (x >= place.x && x < place.x + place.width && y >= place.y && y < place.y + place.height) {
                 return i;
             }
         }
@@ -713,11 +720,15 @@ static void MenuDraw(void) {
             RowDraw(letters, i, waiting);
         }
     }
+    if (!ControlsThere()) {
+        MenuRoomBegin(MENU_PAUSE);
+    }
     for (i = ITEM_RESUME; i < ITEMS; i++) {
         if (ItemThere(i)) {
             ButtonDraw(boxes, letters, i);
         }
     }
+    MenuRoomEnd();
     PanelWriteSmallMiddle(HelpLine(waiting), HELP_Y, waiting == CONTROL_REFUSED ? TEXT_LIT : TEXT_HELP, VIEW, LAYER_WORDS);
 }
 

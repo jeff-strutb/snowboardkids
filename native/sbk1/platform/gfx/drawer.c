@@ -318,6 +318,53 @@ static void rect_place(float r[4], const Frame *f, const Gfx *c, const FramePart
            s_space.to[1] <= s_seen[1] ? s_safe[1] : 0, 0);
 }
 
+/* What is made larger for fingers (GX_ZOOM): a rectangle goes with all of its line of the menu,
+ * by where its middle is */
+static struct {
+    float k;                                        /* 0: nothing is */
+    float x, y, to_x, to_y;
+    int rows;
+    float top, pitch, by_x, by_y;
+} s_zoom;
+
+static void zoom(const Gfx *c)
+{
+    memset(&s_zoom, 0, sizeof s_zoom);
+    if (!c->x || !gx_fills)
+        return;
+    s_zoom.k = (float)(c->y | c->z << 8) / 256;
+    s_zoom.x = (float)(int16_t)c->a;
+    s_zoom.y = (float)(int16_t)(c->a >> 16);
+    s_zoom.to_x = (float)(int16_t)c->b;
+    s_zoom.to_y = (float)(int16_t)(c->b >> 16);
+}
+
+static void zoom_rows(const Gfx *c)
+{
+    s_zoom.rows = c->x;
+    s_zoom.top = (float)(int16_t)c->a;
+    s_zoom.pitch = (float)(int16_t)(c->a >> 16);
+    s_zoom.by_x = (float)(int16_t)c->b;
+    s_zoom.by_y = (float)(int16_t)(c->b >> 16);
+}
+
+#define ZOOM_NEAR 40
+
+/* r on the screen, larger; from: where the list has it, by which its row is found */
+static void zoomed(float r[4], const float from[4])
+{
+    float row = 0, out;
+    int i;
+    if (s_zoom.k <= 0)
+        return;
+    if (s_zoom.rows > 1 && s_zoom.pitch > 0)
+        row = fminf(fmaxf(floorf(((from[1] + from[3]) / 2 - s_zoom.top) / s_zoom.pitch), 0), (float)(s_zoom.rows - 1));
+    out = fminf(r[0] - s_zoom.x + ZOOM_NEAR, 0);        /* (what has slid away to the left stays away) */
+    for (i = 0; i < 4; i++)
+        r[i] = i & 1 ? s_zoom.to_y + (r[i] - s_zoom.y) * s_zoom.k + row * s_zoom.by_y
+                     : s_zoom.to_x + (r[i] - s_zoom.x) * s_zoom.k + row * s_zoom.by_x + out;
+}
+
 /* what is cut away around what is drawn: the scissor, in the picture's pixels */
 static void cut(float out[4])
 {
@@ -1215,8 +1262,10 @@ static void corners(const Gfx *c, float r[4])
 /* where a rectangle command's rectangle goes in the picture */
 static void rect_find(const Gfx *c, const Gfx *o, float r[4])
 {
+    float is[4];
     int i;
     corners(c, r);
+    memcpy(is, r, sizeof is);
     rect_place(r, s_frame, c, s_part);
     if (s_scrolls) {
         for (i = 0; i < 4; i++)
@@ -1228,6 +1277,7 @@ static void rect_find(const Gfx *c, const Gfx *o, float r[4])
         for (i = 0; i < 4; i++)
             r[i] = mixf(a[i], r[i]);
     }
+    zoomed(r, is);
     for (i = 0; i < 4; i++)
         r[i] -= s_seen[i & 1];
 }
@@ -1596,6 +1646,12 @@ static void run(const Gfx *g, int dry)
         case GX_SCROLL:
             scroll(c, o);
             continue;
+        case GX_ZOOM:
+            zoom(c);
+            continue;
+        case GX_ZOOM_ROWS:
+            zoom_rows(c);
+            continue;
 
         /* where the list goes on */
         case GX_CALL:
@@ -1732,6 +1788,7 @@ static void frame_set(const Frame *f, const Frame *older, float k)
     s_part_old = older ? &older->part[0] : NULL;
     s_place = GX_PLACE_MIDDLE;
     s_scrolls = 0;
+    s_zoom.k = 0;
 }
 
 /* f's list finds the state as the one before it left it, and what is after it comes next */

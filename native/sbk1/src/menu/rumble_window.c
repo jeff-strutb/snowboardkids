@@ -142,6 +142,7 @@ void RumbleWindowDraw(RumbleWindow *self) {
         TextDrawColour(self->x, self->y, rumble_messages[self->message], 0, self->brightness, 0);
     }
     if (self->state == WINDOW_QUESTION) {
+        MenuAnswersBegin(self->x, 0xE0, self->x + 0x4C, self->y + 0x10, 0x50, 16);
         rumble_order.choice = TapRows(2, rumble_order.choice, self->x + 0x4C, self->y + 0x10, 16, 0x40, TAP_TAKES);
         if (rumble_order.choice == 0) {
             brightness = BRIGHT;
@@ -159,6 +160,7 @@ void RumbleWindowDraw(RumbleWindow *self) {
         SheetSpriteDrawLit(self->x + 0x4C, self->y + 0x20, sheet, TILE_SECOND, FULL_SIZE, FULL_SIZE, 0, brightness, 0);
         sheet = MemoryAddress(loaded_blocks[SHEET_ANSWERS]);
         SheetSpriteDrawLit(self->x + 0x4C, self->y + rumble_order.choice * 16 + 0x10, sheet, TILE_CURSOR, FULL_SIZE, FULL_SIZE, 0, self->glow, 0);
+        MenuAnswersEnd();
     }
     if (self->state == WINDOW_PROMPT || self->state == WINDOW_PROMPT_ONLY || self->state == WINDOW_PADS) {
         sheet = MemoryAddress(loaded_blocks[SHEET_ANSWERS]);

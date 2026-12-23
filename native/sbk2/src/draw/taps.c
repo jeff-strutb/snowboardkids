@@ -15,6 +15,7 @@ static s32 TapName(u16 view, s32 x, s32 y, s32 width, s32 height, TapPlace *plac
     s32 middle_y;
 
     ViewMiddle(view, &middle_x, &middle_y);
+    MenuRoomPlace(&x, &y, &width, &height);
     place->left = middle_x + x;
     place->top = middle_y + y;
     place->right = place->left + width;

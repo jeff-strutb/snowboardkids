@@ -255,6 +255,7 @@ static void GamesDraw(NetMenu *menu) {
 static void MenuDraw(NetMenu *menu) {
     MachineTouchScreen(TOUCH_MENU, 0);
     MachineKeysBack();
+    MenuRoomBegin(MENU_NET);
     if (menu->state == MENU_GAMES || menu->state == MENU_JOINING || (menu->state == MENU_LEAVES && menu->count != 0)) {
         GamesDraw(menu);
     } else {
@@ -263,6 +264,7 @@ static void MenuDraw(NetMenu *menu) {
     if (menu->message != NULL) {
         PanelWriteSmallMiddle(menu->message, 102, 2, VIEW, 1);
     }
+    MenuRoomEnd();
 }
 
 /*

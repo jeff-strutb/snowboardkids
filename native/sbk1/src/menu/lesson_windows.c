@@ -188,11 +188,13 @@ void LessonAnswersUpdate(AnswerWindow *o) {
     u16 old;
 
     old = o->choice;
+    MenuZoomFor((void (*)(void *))LessonAnswersDraw);
     if (lesson_tried != LAST_LESSON) {
         o->choice = TapRows(ANSWERS, o->choice, o->x + 8, o->y + 0x18, TILE, 0x50, TAP_TAKES);
     } else {
         o->choice = 1 + TapRows(ANSWERS - 1, o->choice - 1, o->x + 8, o->y + 0x20, TILE, 0x50, TAP_TAKES);
     }
+    MenuZoomFor(NULL);
     if (buttons_pressed[0] & BUTTON_UP) {
         if (lesson_tried != LAST_LESSON) {
             if (o->choice != ANSWER_GO_ON) {

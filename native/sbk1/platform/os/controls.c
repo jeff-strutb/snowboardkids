@@ -355,13 +355,17 @@ static int button_there(int i, int few, int phone)
 static void items_make(void)
 {
     static const char *const names[BUTTONS] = { "RESUME", "RESTART RACE", "QUIT RACE", "DEFAULT CONTROLS", "FULL SCREEN", "FPS COUNTER", "QUIT TO TITLE", "QUIT GAME" };
-    int i, n = 0, count = 0, few = fingers_only(), phone = MachineOnePlayer(), down, pitch, close;
+    int i, n = 0, count = 0, few = fingers_only(), phone = MachineOnePlayer(), down, pitch, close, step;
+    s32 l, t, r, b, corner;
     PauseItem *it;
     for (i = 0; i < BUTTONS; i++)
         count += button_there(i, few, phone) != 0;
     down = count <= 4 ? 8 : 0;          /* (a row fewer) */
     close = count > 6;
     pitch = close ? 16 : 17;
+    step = MachineTapRoom(&l, &t, &r, &b, &corner);     /* (a finger's height upright, where there is room) */
+    if (step < (count > 3 ? 30 : 38))
+        step = count > 3 ? 30 : 38;
     s_items = 0;
     it = item(AT_NONE, PAUSE_HEADING, few ? 0 : -70, few ? -84 : -102 + down, 0, 0, "");
     if (!few) {
@@ -388,9 +392,9 @@ static void items_make(void)
         if (!button_there(i, few, phone))
             continue;
         if (few && count > 3)
-            it = item(AT_BUTTON + i, PAUSE_BUTTON, -84, -56 + n * 30, 168, 25, names[i]);
+            it = item(AT_BUTTON + i, PAUSE_BUTTON, -84, -56 + n * step, 168, step - 5, names[i]);
         else if (few)
-            it = item(AT_BUTTON + i, PAUSE_BUTTON, -84, -38 + n * 38, 168, 28, names[i]);
+            it = item(AT_BUTTON + i, PAUSE_BUTTON, -84, -38 + n * step, 168, step - 10, names[i]);
         else
             it = item(AT_BUTTON + i, PAUSE_BUTTON, n % 2 ? 4 : -141, (close ? 31 : 42) + down + n / 2 * pitch, 137, close ? 15 : 16, names[i]);
         n++;

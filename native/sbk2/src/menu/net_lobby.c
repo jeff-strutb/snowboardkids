@@ -33,6 +33,12 @@ enum { NAME_X = -150, NAME_Y = 67, LEVEL_X = 66, QUALITY_X = -6, QUALITY_STEP = 
 enum { COURSE_X = -150, COURSE_Y = 94, COURSE_WIDE = 104, COURSE_HIGH = 16 };                   /* its sign, half as large as on its screen */
 enum { BUTTONS_Y = 94, BUTTON_WIDE = 48, BUTTON_HIGH = 16, AROUND = 4 };
 enum { ASK_Y = 2 };
+/* for fingers (LayFind): the smallest that is asked for, for the buttons are high enough for smaller ones, as on a tablet; a
+ * button and the course's sign with their edges; the cards; how much wider a rider's box is, for its two halves */
+enum { ONE = 256, GAP = 8, FINGER_LEAST = 20, OUTER = 2, OUTER_WIDTH = 52, OUTER_HEIGHT = 20, WIDER = 16, ASK_WIDTH = 200 };
+enum { SIGN_WIDTH = COURSE_WIDE + 6, SIGN_HEIGHT = COURSE_HIGH + 4, SIGN_UPRIGHT = 98, SIGN_SIDE = 85, SIGN_SIZE = 320 };
+enum { CARDS_WIDTH = 308, CARDS_BOTTOM = 62 };
+enum { PIECE_ASK = TURNS };     /* the pieces of the menu before it are the buttons (MenuPieceBegin) */
 enum { ASK_YES, ASK_NO, ASKS };  /* the answers to whether to leave */
 /* pictures of FILE_WINDOW_MARKS */
 enum { MARK_LARGE = 0, MARK_SMALL = 8 };
@@ -187,6 +193,80 @@ static void BoardsLoad(NetLobby *lobby) {
     }
 }
 
+/* Where a finger chooses the buttons are larger and stand elsewhere: on the side one below the other left of the cards, which
+ * move to the right for them; upright beside each other below the course's sign. Then the riders' boxes are wider too. */
+static struct {
+    u8 on;
+    u8 upright;
+    s16 shift;                  /* how far the cards are to the right */
+    s16 rider_width, board_x, board_width;
+    s16 size;                   /* the buttons, 256: as they are; the first one's upper left, and the way to the next */
+    s16 x, y, step_x, step_y;
+    s16 sign_size, sign_x, sign_y;
+    s16 ask_size;
+} lay;
+
+static s32 Least(s32 a, s32 b) {
+    return a < b ? a : b;
+}
+
+/*
+ * WHAT IT DOES: Finds out how the lobby is laid out: as written above, or, without fingers or room, as ever.
+ * Entry: how many of READY, START and LEAVE there are. Exit: nothing.
+ */
+static void LayFind(s32 count) {
+    s32 left;
+    s32 top;
+    s32 right;
+    s32 bottom;
+    s32 corner;
+    s32 finger = MachineTapRoom(&left, &top, &right, &bottom, &corner);
+    s32 wide = right - left;
+    s32 size;
+    s32 width;
+
+    memset(&lay, 0, sizeof(lay));
+    lay.rider_width = RIDER_WIDE;
+    lay.board_x = BOARD_X;
+    lay.board_width = BOARD_WIDE;
+    if (finger < FINGER_LEAST) {
+        return;
+    }
+    if (bottom - top > wide) {
+        size = Least(Least(finger * ONE / OUTER_HEIGHT, 2 * ONE), (wide - (count - 1) * GAP) * ONE / (count * OUTER_WIDTH));
+        lay.sign_size = Least(2 * ONE, wide * ONE / SIGN_WIDTH);
+        lay.sign_x = -(SIGN_WIDTH * lay.sign_size / ONE) / 2;
+        lay.sign_y = SIGN_UPRIGHT;
+        lay.y = lay.sign_y + SIGN_HEIGHT * lay.sign_size / ONE + GAP;
+        if (size < ONE || lay.y + OUTER_HEIGHT * size / ONE > bottom) {
+            return;
+        }
+        lay.step_x = OUTER_WIDTH * size / ONE + GAP;
+        lay.x = -(count * lay.step_x - GAP) / 2;
+        lay.upright = 1;
+        lay.rider_width += WIDER;
+        lay.board_x += WIDER;
+        lay.board_width -= WIDER;
+    } else {
+        lay.y = top + corner + GAP;
+        lay.step_y = (CARDS_BOTTOM - lay.y) / count;
+        size = Least(Least(ONE * 8 / 5, (wide - CARDS_WIDTH - GAP) * ONE / OUTER_WIDTH), (lay.step_y - GAP) * ONE / OUTER_HEIGHT);
+        if (size < ONE) {
+            return;
+        }
+        width = OUTER_WIDTH * size / ONE;
+        lay.step_y = Least(lay.step_y, OUTER_HEIGHT * size / ONE + 2 * GAP);
+        lay.x = left + (wide - width - GAP - CARDS_WIDTH) / 2;
+        lay.shift = lay.x + width + GAP + CARDS_WIDTH / 2;
+        lay.sign_size = SIGN_SIZE;
+        lay.sign_x = lay.shift - CARDS_WIDTH / 2;
+        lay.sign_y = SIGN_SIDE;
+    }
+    lay.size = size;
+    lay.ask_size = Least(ONE * 3 / 2, wide * ONE / ASK_WIDTH);
+    lay.on = 1;
+}
+
 /*
  * WHAT IT DOES: Leaves the lobby's screen.
  * Entry: its memory, what the scene before is told. Exit: nothing.
@@ -285,9 +365,11 @@ static const char *LobbyTitle(const NetLobby *lobby) {
  */
 static void ChoiceBoxDraw(NetLobby *lobby, s32 place, s32 row, s32 x, s32 y, s32 wide) {
     s32 open;
+    s32 above;
     s32 i;
     u32 edge;
 
+    above = lay.upright ? 10 : 0;       /* (a finger is higher than the box) */
     open = place == lobby->net.me && lobby->state == LOBBY_OPEN;
     edge = 0x204060;
     if (open && lobby->row == row) {
@@ -300,14 +382,14 @@ static void ChoiceBoxDraw(NetLobby *lobby, s32 place, s32 row, s32 x, s32 y, s32
     }
     if (row == ROW_BOARDS) {
         PanelPictureSized(lobby->names, ARROW_LEFT + 1, x + wide - ARROW_IN, y + BOX_HIGH / 2, 0x100, 0xFF, VIEW_FRONT, 0);
-        if (TapRow(VIEW, x, y, wide, BOX_HIGH, row, lobby->row, BUTTON_A)) {
+        if (TapRow(VIEW, x, y - above, wide, BOX_HIGH + 2 * above, row, lobby->row, BUTTON_A)) {
             lobby->row = row;
         }
         return;
     }
     for (i = 0; i < 2; i++) {
         PanelPictureSized(lobby->names, ARROW_LEFT + i, i == 0 ? x + ARROW_IN : x + wide - ARROW_IN, y + BOX_HIGH / 2, 0x100, 0xFF, VIEW_FRONT, 0);
-        if (TapRow(VIEW, x + i * wide / 2, y, wide / 2, BOX_HIGH, row, lobby->row, i == 0 ? PRESS_LEFT & 0xFFFF : PRESS_RIGHT & 0xFFFF)) {
+        if (TapRow(VIEW, x + i * wide / 2, y - above, wide / 2, BOX_HIGH + 2 * above, row, lobby->row, i == 0 ? PRESS_LEFT & 0xFFFF : PRESS_RIGHT & 0xFFFF)) {
             lobby->row = row;
         }
     }
@@ -351,7 +433,7 @@ static void CardDraw(NetLobby *lobby, s32 place) {
     s32 x;
     s32 y;
 
-    x = CARD_X + (place & 1) * CARD_STEP_X;
+    x = CARD_X + (place & 1) * CARD_STEP_X + lay.shift;
     y = CARD_Y + (place >> 1) * CARD_STEP_Y;
     there = lobby->net.there >> place & 1;
     PanelFill(x, y, CARD_WIDE, CARD_HIGH, there ? place_colours[place] : place_darks[place], VIEW, 0);
@@ -378,10 +460,10 @@ static void CardDraw(NetLobby *lobby, s32 place) {
         PanelPictureSized(lobby->names, QUALITY_STARS + 4, x + 128, y + 25, 0x80, 0xFF, VIEW, 2);
         PanelWriteSmall(text, x + 134, y + 21, 2, 0, VIEW, 2);
     }
-    ChoiceBoxDraw(lobby, place, ROW_RIDERS, x + RIDER_X, y + BOX_Y, RIDER_WIDE);
-    PanelPictureSized(lobby->heads[rider], 0, x + RIDER_X + RIDER_WIDE / 2, y + BOX_Y + BOX_HIGH / 2, HEAD_TWICE, 0xFF, VIEW, 4);
-    ChoiceBoxDraw(lobby, place, ROW_BOARDS, x + BOARD_X, y + BOX_Y, BOARD_WIDE);
-    BoardDrawIn(lobby, place, x + BOARD_X + BOARD_WIDE / 2, y + BOX_Y + BOX_HIGH / 2);
+    ChoiceBoxDraw(lobby, place, ROW_RIDERS, x + RIDER_X, y + BOX_Y, lay.rider_width);
+    PanelPictureSized(lobby->heads[rider], 0, x + RIDER_X + lay.rider_width / 2, y + BOX_Y + BOX_HIGH / 2, HEAD_TWICE, 0xFF, VIEW, 4);
+    ChoiceBoxDraw(lobby, place, ROW_BOARDS, x + lay.board_x, y + BOX_Y, lay.board_width);
+    BoardDrawIn(lobby, place, x + lay.board_x + lay.board_width / 2, y + BOX_Y + BOX_HIGH / 2);
     PanelWriteSmall(board_names[PlaceBoard(lobby, place)], x + BOARD_X + 2, y + BOX_Y + BOX_HIGH + 1, 9, 2, VIEW, 2);
 }
 
@@ -403,22 +485,24 @@ static void WishPut(NetLobby *lobby, s32 rider) {
  */
 static void BoardTellDraw(const NetLobby *lobby) {
     s32 board;
+    s32 name_x;
     s32 i;
 
     board = lobby->board;
+    name_x = NAME_X + lay.shift;
     if (board < 0) {
         return;
     }
     if (board < LONE) {
-        PanelPicture(lobby->names, NAME_KIND + board / KIND_BOARDS, NAME_X, NAME_Y, 0, 0xFF, VIEW, 2);
-        PanelPicture(lobby->names, NAME_LEVEL + board % KIND_BOARDS, NAME_X + LEVEL_X, NAME_Y, 0, 0xFF, VIEW, 2);
+        PanelPicture(lobby->names, NAME_KIND + board / KIND_BOARDS, name_x, NAME_Y, 0, 0xFF, VIEW, 2);
+        PanelPicture(lobby->names, NAME_LEVEL + board % KIND_BOARDS, name_x + LEVEL_X, NAME_Y, 0, 0xFF, VIEW, 2);
     } else {
-        PanelPicture(lobby->names, NAME_LONE + board - LONE, NAME_X - special_board_name_shifts[board - LONE], NAME_Y, 0, 0xFF, VIEW, 2);
-        PanelPicture(lobby->names, NAME_BOARD, NAME_X + special_board_name_widths[board - LONE] + 4, NAME_Y, 0, 0xFF, VIEW, 2);
+        PanelPicture(lobby->names, NAME_LONE + board - LONE, name_x - special_board_name_shifts[board - LONE], NAME_Y, 0, 0xFF, VIEW, 2);
+        PanelPicture(lobby->names, NAME_BOARD, name_x + special_board_name_widths[board - LONE] + 4, NAME_Y, 0, 0xFF, VIEW, 2);
     }
     for (i = 0; i < BOARD_QUALITIES; i++) {
-        PanelPicture(lobby->names, QUALITY_NAMES + i, QUALITY_X + i * QUALITY_STEP, NAME_Y + 4, 0, 0xFF, VIEW, 2);
-        PanelPicture(lobby->names, QUALITY_STARS + (BoardQuality(board, i) - 1) / 2, QUALITY_X + 33 + i * QUALITY_STEP, NAME_Y, 0, 0xFF, VIEW, 2);
+        PanelPicture(lobby->names, QUALITY_NAMES + i, lay.shift + QUALITY_X + i * QUALITY_STEP, NAME_Y + 4, 0, 0xFF, VIEW, 2);
+        PanelPicture(lobby->names, QUALITY_STARS + (BoardQuality(board, i) - 1) / 2, lay.shift + QUALITY_X + 33 + i * QUALITY_STEP, NAME_Y, 0, 0xFF, VIEW, 2);
     }
 }
 
@@ -437,6 +521,9 @@ static void CourseDraw(const NetLobby *lobby) {
     if (LobbyHosts(lobby) && lobby->state == LOBBY_OPEN && lobby->row == ROW_BUTTONS && lobby->turn == TURN_COURSE && (lobby->clock & 8)) {
         edge = 0xFFFFFF;
     }
+    if (lay.on) {
+        MenuPieceBegin(TURN_COURSE, COURSE_X - 3, COURSE_Y - 2, lay.sign_size, lay.sign_x, lay.sign_y);
+    }
     PanelFill(COURSE_X - 3, COURSE_Y - 2, COURSE_WIDE + 6, COURSE_HIGH + 4, edge, VIEW, 0);
     PanelFill(COURSE_X - 1, COURSE_Y, COURSE_WIDE + 2, COURSE_HIGH, 0x0083FF, VIEW, 1);
     frame = course_picture_frames[lobby->choice.course];
@@ -445,10 +532,17 @@ static void CourseDraw(const NetLobby *lobby) {
     top = COURSE_Y + (COURSE_HIGH - upper - lower) / 2;
     PanelPictureSized(lobby->courses, frame, COURSE_X + COURSE_WIDE / 2, top + upper / 2, 0x80, 0xFF, VIEW, 2);
     PanelPictureSized(lobby->courses, frame + 1, COURSE_X + COURSE_WIDE / 2, top + upper + lower / 2, 0x80, 0xFF, VIEW, 2);
-    sprintf(text, lobby->choice.laps == 1 ? "TRACK %d LAP" : "TRACK %d LAPS", lobby->choice.laps);
-    PanelWriteSmall(text, COURSE_X, COURSE_Y - 10, 16, 2, VIEW, 2);
     if (LobbyHosts(lobby) && lobby->state == LOBBY_OPEN) {
         TapButton(VIEW, COURSE_X - 6, COURSE_Y - 8, COURSE_WIDE + 12, COURSE_HIGH + 14, BUTTON_R);
+    }
+    MenuRoomEnd();
+    sprintf(text, lobby->choice.laps == 1 ? "TRACK %d LAP" : "TRACK %d LAPS", lobby->choice.laps);
+    if (lay.upright) {
+        PanelWriteSmall(text, -(s32)strlen(text) * 4, lay.sign_y - 11, 16, 2, VIEW, 2);
+    } else if (lay.on) {
+        PanelWriteSmall(text, lay.sign_x + SIGN_WIDTH * lay.sign_size / ONE + GAP, lay.sign_y + 9, 16, 2, VIEW, 2);
+    } else {
+        PanelWriteSmall(text, COURSE_X, COURSE_Y - 10, 16, 2, VIEW, 2);
     }
 }
 
@@ -467,6 +561,7 @@ static void ButtonsDraw(const NetLobby *lobby) {
     static const char *const words[TURNS] = { NULL, "Ready", "Start", "Leave" };
     static const u16 presses[TURNS] = { 0, BUTTON_Z, BUTTON_START, BUTTON_B };
     static const s16 places[TURNS] = { 0, -26, 38, 102 };
+    s32 before = 0;
     s32 i;
     s32 x;
     u8 glow;
@@ -477,6 +572,10 @@ static void ButtonsDraw(const NetLobby *lobby) {
             continue;
         }
         x = places[i];
+        if (lay.on) {
+            MenuPieceBegin(i, x - OUTER, BUTTONS_Y - OUTER, lay.size, lay.x + before * lay.step_x, lay.y + before * lay.step_y);
+            before++;
+        }
         glow = lobby->state == LOBBY_OPEN && lobby->row == ROW_BUTTONS && i == lobby->turn ? PanelGlow(lobby->clock) : 0;
         palette = i == TURN_START ? 1 : 4;
         if (i == TURN_READY) {
@@ -491,8 +590,13 @@ static void ButtonsDraw(const NetLobby *lobby) {
             PanelBox(lobby->boxes, lobby->letters, 1, x, BUTTONS_Y, palette, words[i], glow, VIEW, 1);
         }
         if (lobby->state == LOBBY_OPEN) {
-            TapButton(VIEW, x - 8, BUTTONS_Y - AROUND, BUTTON_WIDE + 16, BUTTON_HIGH + 2 * AROUND + 4, presses[i]);
+            if (lay.on) {
+                TapButton(VIEW, x - AROUND, BUTTONS_Y - AROUND, BUTTON_WIDE + 2 * AROUND, BUTTON_HIGH + 2 * AROUND, presses[i]);
+            } else {
+                TapButton(VIEW, x - 8, BUTTONS_Y - AROUND, BUTTON_WIDE + 16, BUTTON_HIGH + 2 * AROUND + 4, presses[i]);
+            }
         }
+        MenuRoomEnd();
     }
 }
 
@@ -506,6 +610,9 @@ static void AskDraw(NetLobby *lobby) {
     s32 x;
 
     ask = LobbyHosts(lobby) ? "Close the game?" : "Leave the game?";
+    if (lay.on) {
+        MenuPieceBegin(PIECE_ASK, 0, -6, lay.ask_size, 0, -6);
+    }
     PanelFill(-100, -48, 200, 84, 0xFFFFFF, VIEW_FRONT, 2);
     PanelFill(-98, -46, 196, 80, 0x002A62, VIEW_FRONT, 3);
     PanelWriteMiddle(lobby->letters, ask, 0, -40, 0, 5, VIEW_FRONT, 4);
@@ -516,6 +623,7 @@ static void AskDraw(NetLobby *lobby) {
         }
         PanelBox(lobby->boxes, lobby->letters, 1, x, ASK_Y, 4, words[i], i == lobby->answer ? PanelGlow(lobby->clock) : 0, VIEW_FRONT, 4);
     }
+    MenuRoomEnd();
 }
 
 /*
@@ -526,7 +634,8 @@ static void LobbyDraw(NetLobby *lobby) {
 
     MachineTouchScreen(TOUCH_MENU, lobby->state == LOBBY_LEAVES ? TOUCH_NO_BACK : 0);
     MachineKeysBack();
-    PanelWriteMiddle(lobby->letters, LobbyTitle(lobby), 0, TITLE_Y, 0, 5, VIEW, 2);
+    LayFind(LobbyHosts(lobby) ? 3 : 2);
+    PanelWriteMiddle(lobby->letters, LobbyTitle(lobby), lay.shift, TITLE_Y, 0, 5, VIEW, 2);
     lobby->spin = (lobby->spin + TickPart(SPIN)) & (WHOLE_TURN - 1);
     for (i = 0; i < NET_PLACES; i++) {
         CardDraw(lobby, i);

@@ -665,6 +665,14 @@ void LitModelShow(s32 view, Model *parts, s32 count);
 /* draw/mark_text.c */
 void MarkTextDraw(const char *text, s16 x, s16 y, s16 alpha, const struct SpriteSheet *sheet, s16 view, s16 layer);
 
+/* draw/menu_room.c */
+void MenuRoomBegin(s32 menu);
+void MenuRoomEnd(void);
+s32 MenuRoomNow(void);
+void MenuRoomDraw(s32 menu, s32 before);
+void MenuRoomPlace(s32 *x, s32 *y, s32 *width, s32 *height);
+void MenuPieceBegin(s32 piece, s32 x, s32 y, s32 k, s32 to_x, s32 to_y);
+
 /* draw/message_files.c */
 const FileId *MessageFileTable(void);
 s32 MessageFileCount(void);

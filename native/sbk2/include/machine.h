@@ -116,6 +116,9 @@ void MachineTouchScreen(s32 kind, s32 shows);
 /* what the red and the blue button of a race show: the rider's weapon and item, as he has them, and how many shots */
 void MachineTouchHolds(s32 weapon, s32 item, s32 count);
 s32 MachineTouchShown(void);     /* the touch screen is what player 0 plays on: small lines are drawn larger */
+/* The part of the screen a menu may use then, from its middle, and how high the way back in its upper left corner is.
+ * Exit: how high a line has to be for a finger, 0 while no screen is touched. */
+s32 MachineTapRoom(s32 *left, s32 *top, s32 *right, s32 *bottom, s32 *corner);
 /* a place on the console's screen of 320 by 240, which a wide window goes beyond: a tap on it
  * presses `buttons`. With a row the cursor goes there first: from `cursor`, which the next ticks
  * tell anew, by the buttons `back` and `on`, one press at a time */

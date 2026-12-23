@@ -99,6 +99,11 @@ static int s_shown = 1;                 /* the screen is what is played on */
 #else
 static int s_shown;                     /* (elsewhere a script's fingers alone) */
 #endif
+#define FINGER 50.0f                    /* a menu's line is so high, */
+#define ROOM 6.0f                       /* and so far from the edges at least; points */
+#define BACK_HIGH 44.0f                 /* the way back, below the upper edge */
+
+static int s_stays;                     /* SBK_TOUCH=1: for a test, whatever else is used */
 static int s_w, s_h;                    /* the window */
 static int s_unsafe[4];
 static float s_dpi;
@@ -402,6 +407,8 @@ void sbk_touch_release(void)
 
 void sbk_touch_other(void)
 {
+    if (s_stays)
+        return;
     if (s_shown)
         sbk_touch_release();
     s_shown = 0;
@@ -411,6 +418,22 @@ int sbk_touch_shown(void) { return s_shown; }
 
 /* ---- what the game tells and reads (its thread) --------------------------------------- */
 s32 MachineTouchShown(void) { return s_shown; }
+
+s32 MachineTapRoom(s32 *left, s32 *top, s32 *right, s32 *bottom, s32 *corner)
+{
+    float seen[4], p, one;
+    if (!s_shown || s_w <= 0 || s_h <= 0)
+        return 0;
+    screen_seen(s_w, s_h, seen);
+    p = point();
+    one = (seen[2] - seen[0]) / (float)s_w;             /* the picture's dots to a pixel */
+    *left = (s32)ceilf(seen[0] + ((float)s_unsafe[0] + ROOM * p) * one) - 160;
+    *top = (s32)ceilf(seen[1] + ((float)s_unsafe[1] + ROOM * p) * one) - 120;
+    *right = (s32)floorf(seen[2] - ((float)s_unsafe[2] + ROOM * p) * one) - 160;
+    *bottom = (s32)floorf(seen[3] - ((float)s_unsafe[3] + ROOM * p) * one) - 120;
+    *corner = (s32)ceilf(BACK_HIGH * p * one);
+    return (s32)(FINGER * p * one + 0.5f);
+}
 
 void MachineTouchHolds(s32 weapon, s32 item, s32 count)
 {
@@ -555,6 +578,9 @@ void sbk_touch_window_size(int *w, int *h)
 
 void sbk_touch_size(int w, int h)
 {
+    const char *e = getenv("SBK_TOUCH");
+    if (e && atoi(e))
+        s_stays = s_shown = 1;
     s_w = w;
     s_h = h;
 }

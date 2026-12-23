@@ -185,6 +185,7 @@ void OptionsSwitchesDraw(OptionsSwitches *switches) {
     s32 i;
 
     scene = SceneMemory();
+    MenuRoomBegin(MENU_OPTIONS);
     for (i = 0; i < 2 * SWITCH_ROWS; i++) {
         if (i < 2) {
             on = session->no_coins;
@@ -214,6 +215,7 @@ void OptionsSwitchesDraw(OptionsSwitches *switches) {
         LettersWritePlain(switches->letters, switches->words[i].text, switches->words[i].x, switches->words[i].y,
                       switches->words[i].bright, switches->words[i].palette, 8, 1);
     }
+    MenuRoomEnd();
 }
 
 /*
@@ -286,6 +288,7 @@ void OptionsRowNamesDraw(OptionsNames *names) {
     s32 i;
 
     scene = SceneMemory();
+    MenuRoomBegin(MENU_OPTIONS);
     for (i = 0; i < ROWS; i++) {
         if (i == OPTION_CONTROLS && !MachineControlsShown()) {
             break;
@@ -321,6 +324,7 @@ void OptionsRowNamesDraw(OptionsNames *names) {
         LettersWritePlain(names->letters, name->text, name->x, name->y,
                       name->bright, name->palette, 8, 1);
     }
+    MenuRoomEnd();
 }
 
 /*
@@ -371,6 +375,7 @@ void OptionsFrameDraw(OptionsFrames *frames) {
     s32 i;
 
     scene = SceneMemory();
+    MenuRoomBegin(MENU_OPTIONS);
     for (i = 0; i < 2; i++) {
         if (scene->state == OPTIONS_CHOOSE && scene->row < SWITCH_ROWS) {
             y = scene->row * 32 - 32;
@@ -382,6 +387,7 @@ void OptionsFrameDraw(OptionsFrames *frames) {
             DrawAdd(8, 0, SheetSpriteDrawFlash, &frames->frames[i]);
         }
     }
+    MenuRoomEnd();
 }
 
 /*

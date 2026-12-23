@@ -85,6 +85,23 @@
 #define BOARD_WIDTH 82
 #define PLATES_Y 59
 
+/* for fingers (LayFind) */
+#define ONE 256
+#define GAP 8
+#define FINGER_LEAST 20         /* the buttons are high enough for smaller ones, as on a tablet */
+#define OUTER_WIDTH 56          /* a button with its edge, which is OUTER outside of it */
+#define OUTER_HEIGHT 24
+#define OUTER 4
+#define SIGN_WIDTH COURSE_WIDTH
+#define SIGN_HEIGHT 16
+#define SIGN_UPRIGHT 90
+#define SIGN_SIDE 77
+#define SIGN_SIZE 384
+#define CARDS_WIDTH 280
+#define CARDS_BOTTOM 60
+#define WIDER 18                /* how much a rider's box is, for its two halves */
+#define ASK_WIDTH 272
+
 /* the boards are seen from far off by a narrow angle, so that all are seen alike */
 #define ANGLE 20
 #define AWAY (1900 << 16)
@@ -131,6 +148,98 @@ static u8 back_from_boards;     /* 1: the lobby was left for the board menu */
 static const s16 card_x[NET_PLAYERS] = { -140, 4, -140, 4 };
 static const s16 card_y[NET_PLAYERS] = { -86, -86, -12, -12 };
 static const u8 card_colours[NET_PLAYERS] = { 2, 6, 7, 8 };    /* as the windows of the board menu have */
+
+/* Where a finger chooses the buttons are larger and stand elsewhere: on the side one below the other left of the cards, which
+ * move to the right for them; upright beside each other below the course's sign. Then the riders' boxes are wider too. */
+static struct {
+    u8 on;
+    u8 upright;
+    s16 shift;                  /* how far the cards are to the right */
+    s16 rider_width, board_x, board_width;
+    s16 size;                   /* the buttons, 256: as they are; the first one's upper left, and the way to the next */
+    s16 x, y, step_x, step_y;
+    s16 sign_size, sign_x, sign_y;
+    s16 ask_size, ask_pitch;
+} lay;
+
+static s32 Least(s32 a, s32 b) {
+    return a < b ? a : b;
+}
+
+/*
+ * WHAT IT DOES: Finds out how the lobby is laid out: as written above, or, without fingers or room, as ever.
+ * Entry: how many of READY, START and LEAVE there are. Exit: nothing.
+ */
+static void LayFind(s32 count) {
+    s32 left;
+    s32 top;
+    s32 right;
+    s32 bottom;
+    s32 corner;
+    s32 finger = MachineTapRoom(&left, &top, &right, &bottom, &corner);
+    s32 wide = right - left;
+    s32 size;
+    s32 width;
+
+    memset(&lay, 0, sizeof(lay));
+    lay.rider_width = RIDER_WIDTH;
+    lay.board_x = BOARD_X;
+    lay.board_width = BOARD_WIDTH;
+    if (finger < FINGER_LEAST) {
+        return;
+    }
+    if (bottom - top > wide) {
+        size = Least(Least(finger * ONE / OUTER_HEIGHT, 2 * ONE), (wide - (count - 1) * GAP) * ONE / (count * OUTER_WIDTH));
+        lay.sign_size = Least(2 * ONE, wide * ONE / SIGN_WIDTH);
+        lay.sign_x = -(SIGN_WIDTH * lay.sign_size / ONE) / 2;
+        lay.sign_y = SIGN_UPRIGHT;
+        lay.y = lay.sign_y + SIGN_HEIGHT * lay.sign_size / ONE + GAP;
+        if (size < ONE || lay.y + OUTER_HEIGHT * size / ONE > bottom) {
+            return;
+        }
+        lay.step_x = OUTER_WIDTH * size / ONE + GAP;
+        lay.x = -(count * lay.step_x - GAP) / 2;
+        lay.upright = 1;
+        lay.rider_width += WIDER;
+        lay.board_x += WIDER;
+        lay.board_width -= WIDER;
+    } else {
+        lay.y = top + corner + GAP;
+        lay.step_y = (CARDS_BOTTOM - lay.y) / count;
+        size = Least(Least(ONE * 8 / 5, (wide - CARDS_WIDTH - GAP) * ONE / OUTER_WIDTH), (lay.step_y - GAP) * ONE / OUTER_HEIGHT);
+        if (size < ONE) {
+            return;
+        }
+        width = OUTER_WIDTH * size / ONE;
+        lay.step_y = Least(lay.step_y, OUTER_HEIGHT * size / ONE + 2 * GAP);
+        lay.x = left + (wide - width - GAP - CARDS_WIDTH) / 2;
+        lay.shift = lay.x + width + GAP + CARDS_WIDTH / 2;
+        lay.sign_size = SIGN_SIZE;
+        lay.sign_x = lay.shift - CARDS_WIDTH / 2;
+        lay.sign_y = SIGN_SIDE;
+    }
+    lay.size = size;
+    lay.ask_size = Least(ONE * 3 / 2, wide * ONE / ASK_WIDTH);
+    lay.ask_pitch = finger * ONE / lay.ask_size;
+    lay.on = 1;
+}
+
+/*
+ * WHAT IT DOES: Moves what is drawn between the two to the right, for the buttons.
+ * HOW: It is drawn where it always was: what a draw itself puts beyond the console's screen the drawer takes for something
+ *   that slides out.
+ */
+static void ShiftBegin(void) {
+    if (lay.shift != 0) {
+        MenuPieceBegin(-CARDS_WIDTH / 2, 0, ONE, lay.shift - CARDS_WIDTH / 2, 0);
+    }
+}
+
+static void ShiftEnd(void) {
+    if (lay.shift != 0) {
+        MenuPieceEnd();
+    }
+}
 
 static const NetPlayer *Me(void) {
     return &net_lobby.lobby.player[net_lobby.lobby.me];
@@ -195,6 +304,8 @@ static void BoxFrame(s32 row, s32 x, s32 y, s32 width) {
  */
 static void OwnCardDraw(s32 x, s32 y, s32 takes) {
     s32 middle = y + BOX_HEIGHT / 2;
+    s32 above = lay.upright ? 14 : 0;           /* (a finger is higher than the box) */
+    s32 height = BOX_HEIGHT + (lay.upright ? 12 + above : 0);
     s32 i;
 
     for (i = 0; i < 3; i++) {
@@ -202,15 +313,15 @@ static void OwnCardDraw(s32 x, s32 y, s32 takes) {
             net_lobby.row = i < 2 ? ON_RIDER : ON_BOARD;
         }
     }
-    BoxFrame(ON_RIDER, x + RIDER_X, y, RIDER_WIDTH);
-    BoxFrame(ON_BOARD, x + BOARD_X, y, BOARD_WIDTH);
+    BoxFrame(ON_RIDER, x + RIDER_X, y, lay.rider_width);
+    BoxFrame(ON_BOARD, x + lay.board_x, y, lay.board_width);
     ArrowDraw(x + RIDER_X + 2, middle, -1);
-    ArrowDraw(x + RIDER_X + RIDER_WIDTH - 3, middle, 1);
-    ArrowDraw(x + BOARD_X + BOARD_WIDTH - 4, middle, 1);
+    ArrowDraw(x + RIDER_X + lay.rider_width - 3, middle, 1);
+    ArrowDraw(x + lay.board_x + lay.board_width - 4, middle, 1);
     if (net_lobby.asks == 0) {
-        MachineTap(0, net_lobby.row == ON_RIDER ? 0 : 0x0800, takes != 0 ? 0x0200 : 0, x, y, RIDER_X + RIDER_WIDTH / 2, BOX_HEIGHT);
-        MachineTap(1, net_lobby.row == ON_RIDER ? 0 : 0x0800, takes != 0 ? 0x0100 : 0, x + RIDER_X + RIDER_WIDTH / 2, y, RIDER_WIDTH / 2, BOX_HEIGHT);
-        MachineTap(2, net_lobby.row == ON_BOARD ? 0 : 0x0400, takes, x + BOARD_X, y, BOARD_WIDTH, BOX_HEIGHT + 12);
+        MachineTap(0, net_lobby.row == ON_RIDER ? 0 : 0x0800, takes != 0 ? 0x0200 : 0, x, y - above, RIDER_X + lay.rider_width / 2, height);
+        MachineTap(1, net_lobby.row == ON_RIDER ? 0 : 0x0800, takes != 0 ? 0x0100 : 0, x + RIDER_X + lay.rider_width / 2, y - above, lay.rider_width / 2, height);
+        MachineTap(2, net_lobby.row == ON_BOARD ? 0 : 0x0400, takes, x + lay.board_x, y - above, lay.board_width, BOX_HEIGHT + 12 + above);
     }
 }
 
@@ -222,15 +333,17 @@ static void GroundsDraw(void *unused) {
     s32 y;
     s32 i;
 
+    ShiftBegin();
     for (i = 0; i < NET_PLAYERS; i++) {
         x = card_x[i];
         y = card_y[i];
         BoxFill(x + 1, y + 1, CARD_WIDTH - 2, CARD_HEIGHT - 2, 0, 0, 0);
         if (net_lobby.lobby.player[i].there) {
-            BoxFill(x + RIDER_X, y + BOX_Y, RIDER_WIDTH, BOX_HEIGHT, 90, 130, 200);
-            BoxFill(x + BOARD_X, y + BOX_Y, BOARD_WIDTH, BOX_HEIGHT, 90, 130, 200);
+            BoxFill(x + RIDER_X, y + BOX_Y, lay.rider_width, BOX_HEIGHT, 90, 130, 200);
+            BoxFill(x + lay.board_x, y + BOX_Y, lay.board_width, BOX_HEIGHT, 90, 130, 200);
         }
     }
+    ShiftEnd();
 }
 
 /*
@@ -256,7 +369,7 @@ static void BoardsDraw(void *unused) {
         turn.y = 0;
         turn.z = 0;
         XformJoin(&net_lobby.slant, &turn, &at);
-        at.x = (card_x[i] + BOARD_X + BOARD_WIDTH / 2) * UNITS_X;
+        at.x = (card_x[i] + lay.shift + lay.board_x + lay.board_width / 2) * UNITS_X;
         at.y = -(card_y[i] + BOX_Y + BOX_HEIGHT / 2) * UNITS_Y;
         at.z = 0;
         matrix = MatrixMake(&at);
@@ -340,9 +453,9 @@ static void CardDraw(s32 number, s32 takes) {
         BoxFill(x + 83, y + 17, 48, 11, 255, 255, 255);
         BoxFill(x + 84, y + 18, 46, 9, 0, 150, 50);
         AsciiTextDraw(x + 87, y + 18, (const u8 *)"READY", 0, BRIGHT);
-        SheetSpriteDrawFull(x + RIDER_X + 6, y + BOX_Y, icons, SPRITE_FACE_TAKEN + rider, 0, BRIGHT);
+        SheetSpriteDrawFull(x + RIDER_X + (lay.rider_width - RIDER_WIDTH) / 2 + 6, y + BOX_Y, icons, SPRITE_FACE_TAKEN + rider, 0, BRIGHT);
     } else {
-        SheetSpriteDrawFull(x + RIDER_X + 6, y + BOX_Y, MemoryAddress(loaded_blocks[SLOT_SPRITES]),
+        SheetSpriteDrawFull(x + RIDER_X + (lay.rider_width - RIDER_WIDTH) / 2 + 6, y + BOX_Y, MemoryAddress(loaded_blocks[SLOT_SPRITES]),
                             rider + (net_lobby.ticks % TICKS(20) < TICKS(11) ? SPRITE_FACE : SPRITE_FACE_SMILE), 0, BRIGHT);
     }
     BoardNameDraw(x + BOARD_X + BOARD_WIDTH, y + PLATES_Y, player->board);
@@ -412,6 +525,33 @@ static s32 HasButton(s32 button) {
 }
 
 /*
+ * WHAT IT DOES: Puts a button where it is for fingers, with its place to tap.
+ * Entry: the button, its x. Exit: nothing; ButtonPlaceEnd ends it.
+ */
+static void ButtonPlaceBegin(s32 button, s32 x) {
+    s32 before = 0;
+    s32 i;
+
+    if (!lay.on) {
+        return;
+    }
+    if (button == BUTTON_COURSE) {
+        MenuPieceBegin(x, BUTTONS_Y, lay.sign_size, lay.sign_x, lay.sign_y);
+        return;
+    }
+    for (i = BUTTON_READY; i < button; i++) {
+        before += HasButton(i);
+    }
+    MenuPieceBegin(x - OUTER, BUTTONS_Y - OUTER, lay.size, lay.x + before * lay.step_x, lay.y + before * lay.step_y);
+}
+
+static void ButtonPlaceEnd(void) {
+    if (lay.on) {
+        MenuPieceEnd();
+    }
+}
+
+/*
  * WHAT IT DOES: Draws the course, and the buttons this player has.
  * HOW: The course is one of the plates of the course menu, by its place in that menu's list. READY has
  *   a green edge while he is.
@@ -433,32 +573,52 @@ static void ButtonsDraw(s32 takes) {
     on = net_lobby.row == ON_BUTTONS ? net_lobby.button : -1;
     for (i = 0; i < 8 && course_lists[3][i] != net_lobby.lobby.course; i++) {
     }
+    ButtonPlaceBegin(BUTTON_COURSE, COURSE_X);
     if (on == BUTTON_COURSE) {
         SheetSpriteDrawLit(COURSE_X, BUTTONS_Y, sheet, SPRITE_COURSE_LIT, FULL, FULL, 0, BRIGHT, 0);
     }
     SheetSpriteDraw(COURSE_X, BUTTONS_Y, sheet, i == 0 ? SPRITE_FIRST_COURSE : i + SPRITE_COURSE_LIT, FULL, FULL, 0, 0);
+    ButtonPlaceEnd();
     for (i = BUTTON_READY; i < BUTTONS; i++) {
         if (HasButton(i)) {
+            ButtonPlaceBegin(i, xs[i]);
             ButtonDraw(xs[i], words[i], on == i, i != BUTTON_START || MachineNetReady() == NET_READY);
+            ButtonPlaceEnd();
         }
     }
     if (Me()->ready) {
+        ButtonPlaceBegin(BUTTON_READY, READY_X);
         BoxFill(READY_X, BUTTONS_Y, BUTTON_WIDTH, 2, 0, 230, 70);
         BoxFill(READY_X, BUTTONS_Y + 14, BUTTON_WIDTH, 2, 0, 230, 70);
         BoxFill(READY_X, BUTTONS_Y, 2, 16, 0, 230, 70);
         BoxFill(READY_X + BUTTON_WIDTH - 2, BUTTONS_Y, 2, 16, 0, 230, 70);
+        ButtonPlaceEnd();
     }
     sprintf(text, "TRACK %d LAPS", net_lobby.lobby.laps);
     if (net_lobby.lobby.laps == 1) {
         text[11] = 0;
     }
-    AsciiTextDraw(COURSE_X, TRACK_Y, (const u8 *)text, 0, BRIGHT);
+    if (lay.upright) {
+        AsciiTextDraw(-(s32)strlen(text) * 4, TRACK_Y + 2, (const u8 *)text, 0, BRIGHT);
+    } else if (lay.on) {
+        MenuPieceBegin(COURSE_X, TRACK_Y, ONE, lay.sign_x + SIGN_WIDTH * lay.sign_size / ONE + GAP, lay.sign_y + GAP);
+        AsciiTextDraw(COURSE_X, TRACK_Y, (const u8 *)text, 0, BRIGHT);
+        MenuPieceEnd();
+    } else {
+        AsciiTextDraw(COURSE_X, TRACK_Y, (const u8 *)text, 0, BRIGHT);
+    }
     if (net_lobby.asks != 0) {
         return;
     }
     for (i = 0; i < BUTTONS; i++) {
         if (HasButton(i)) {
-            MachineTap(TAP_BUTTONS + i, on == i ? 0 : 0x0400, takes, xs[i] - 2, BUTTONS_Y - 6, (i == BUTTON_COURSE ? COURSE_WIDTH : BUTTON_WIDTH) + 4, 30);
+            ButtonPlaceBegin(i, xs[i]);
+            if (lay.on) {
+                MachineTap(TAP_BUTTONS + i, on == i ? 0 : 0x0400, takes, xs[i] - 6, BUTTONS_Y - 6, (i == BUTTON_COURSE ? COURSE_WIDTH : BUTTON_WIDTH) + 12, i == BUTTON_COURSE ? 26 : 28);
+            } else {
+                MachineTap(TAP_BUTTONS + i, on == i ? 0 : 0x0400, takes, xs[i] - 2, BUTTONS_Y - 6, (i == BUTTON_COURSE ? COURSE_WIDTH : BUTTON_WIDTH) + 4, 30);
+            }
+            ButtonPlaceEnd();
         }
     }
     MachineTapBack(takes != 0);
@@ -469,17 +629,25 @@ static void ButtonsDraw(s32 takes) {
  */
 static void QuestionDraw(s32 takes) {
     static const char *const answers[2] = { "YES", "NO" };
+    s32 pitch = lay.on && lay.ask_pitch > 20 ? lay.ask_pitch : 20;
+    s32 height = (40 + 2 * pitch + 15) & ~15;
     s32 i;
 
-    NetWindowDraw(-128, -40, 256, 80, SLOT_WINDOW, BRIGHT);
+    if (lay.on) {
+        MenuPieceBegin(-ASK_WIDTH / 2, height / 2 - 40, lay.ask_size, -(ASK_WIDTH / 2 * lay.ask_size / ONE), 0);
+    }
+    NetWindowDraw(-128, -40, 256, height, SLOT_WINDOW, BRIGHT);
     NetTextMiddle(0, -34, "LEAVE THE GAME", 0, BRIGHT, NET_COLOUR_ON);
     if (net_lobby.lobby.me == 0) {
         NetLineMiddle(0, -14, "IT ENDS FOR ALL PLAYERS", 0, BRIGHT);
     }
     for (i = 0; i < 2; i++) {
-        NetTextMiddle(0, i * 20, answers[i], 1, i == net_lobby.answer ? BRIGHT : DIM, NET_COLOUR_ON);
+        NetTextMiddle(0, i * pitch + (pitch - 20) / 2, answers[i], 1, i == net_lobby.answer ? BRIGHT : DIM, NET_COLOUR_ON);
     }
-    net_lobby.answer = TapRows(2, net_lobby.answer, -64, -2, 20, 128, takes);
+    net_lobby.answer = TapRows(2, net_lobby.answer, -64, -2, pitch, 128, takes);
+    if (lay.on) {
+        MenuPieceEnd();
+    }
     MachineTapBack(takes != 0);
 }
 
@@ -487,11 +655,13 @@ static void NetLobbyDraw(void *unused) {
     s32 takes = net_lobby.takes;
     s32 i;
 
+    ShiftBegin();
     for (i = 0; i < NET_PLAYERS; i++) {
         CardDraw(i, takes);
     }
     NetTextMiddle(0, TITLE_Y, LineText(), 1, BRIGHT, NET_COLOUR_ON);
     MarksDraw();
+    ShiftEnd();
     ButtonsDraw(takes);
     if (net_lobby.asks != 0) {
         QuestionDraw(takes);
@@ -511,6 +681,7 @@ static void NetLobbyUpdate(Object *o) {
         }
         net_lobby.told[i] = ready;
     }
+    LayFind(net_lobby.lobby.me == 0 ? 3 : 2);
     net_lobby.turn += TickStep(SPIN);
     net_lobby.turn &= TURN_MASK;
     DrawQueueAdd(&back_draw_list, GroundsDraw, NULL);

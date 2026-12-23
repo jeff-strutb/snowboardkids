@@ -714,6 +714,7 @@ void DrawAdd(u16 number, u8 layer, void (*draw)(void *), void *arg) {
             node->draw = draw;
             node->arg = arg;
             node->layer = layer;
+            node->menu = MenuRoomNow();
             view->layers[layer].next = node;
         }
     }
@@ -751,6 +752,7 @@ void DrawAddToView(View *view, u8 layer, void (*draw)(void *), void *arg) {
         node->draw = draw;
         node->arg = arg;
         node->layer = layer;
+        node->menu = MenuRoomNow();
         view->layers[layer].next = node;
     }
 }
@@ -775,6 +777,7 @@ void DrawAddToGroup(u16 group, u8 layer, void (*draw)(void *), void *arg) {
                 node->draw = draw;
                 node->arg = arg;
                 node->layer = layer;
+                node->menu = MenuRoomNow();
                 view->layers[layer].next = node;
             }
         }

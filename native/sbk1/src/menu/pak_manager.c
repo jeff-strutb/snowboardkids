@@ -729,6 +729,7 @@ void EraseSureDraw(SureWindow *self) {
         }
     }
     TextDrawColour(self->x + 0x1C, self->y + 4, text_are_you_sure, 1, BRIGHT, 0);
+    MenuAnswersBegin(self->x, 0xA0, self->x + 0x2C, self->y + 0x18, 0x50, 16);
     TapRowsTell(2, self->cursor, self->x + 0x2C, self->y + 0x18, 16, 0x40, TAP_TAKES);
     MachineTapBack(1);
     if (self->cursor == 0) {
@@ -747,6 +748,7 @@ void EraseSureDraw(SureWindow *self) {
     SheetSpriteDrawLit(self->x + 0x2C, self->y + 0x28, sheet, TILE_SECOND, FULL_SIZE, FULL_SIZE, 0, brightness, 0);
     sheet = MemoryAddress(loaded_blocks[SHEET_ANSWERS]);
     SheetSpriteDrawLit(self->x + 0x2C, self->y + self->cursor * 16 + 0x18, sheet, TILE_CURSOR, FULL_SIZE, FULL_SIZE, 0, self->brightness, 0);
+    MenuAnswersEnd();
 }
 
 /*

@@ -413,6 +413,17 @@ Mtx *MatrixMakeTurn(const Xform *from);
 Mtx *MatrixMakePlace(const Xform *from);
 void XformQuarter(Xform *at);
 
+/* draw/menu_room.c */
+void MenuZoomFor(void (*draw)(void *));
+void MenuZoomBegin(void (*draw)(void *));
+void MenuZoomEnd(void);
+void MenuAnswersBegin(s32 left, s32 width, s32 x, s32 y, s32 w, s32 pitch);
+void MenuAnswersEnd(void);
+void MenuLineBegin(s32 x, s32 y, s32 w, s32 h);
+void MenuZoomPlace(s32 *x, s32 *y, s32 *w, s32 *h);
+void MenuPieceBegin(s32 x, s32 y, s32 k, s32 to_x, s32 to_y);
+void MenuPieceEnd(void);
+
 /* draw/orbit_view.c */
 void OrbitViewPlace(void);
 void OrbitViewRun(void);
@@ -1242,6 +1253,7 @@ void NetFlowAfterLobby(void);
 void NetFlowAfterCourse(void);
 void NetFlowAfterBoard(void);
 void NetFlowAfterRace(void);
+void NetMenuDraw(void *unused);
 void NetMenuSetup(void);
 void NetMenuRun(void);
 void NetMenuLeave(void);
@@ -1600,6 +1612,8 @@ void TitleBackdropDraw(struct Backdrop *self);
 void TitleBackdropRun(struct Backdrop *self);
 void TitleBackdropInit(struct Backdrop *self);
 void TitleChoicesDraw(struct TitleChoices *self);
+void TitleRightsDraw(struct TitleChoices *self);
+void TitleTmDraw(struct TitleChoices *self);
 void TitleChoicesRun(struct TitleChoices *self);
 void TitleChoicesInit(struct TitleChoices *self);
 void TitleMarkDraw(struct ChoiceMark *self);
@@ -1782,6 +1796,7 @@ u8 NetBoardDesign(s32 board);
 void NetRaceBegin(void);
 void NetRaceQuit(void);
 s32 NetRaceTick(void);
+void NetRaceWindowDraw(void *unused);
 void NetRaceWatch(void);
 void NetRaceDrop(void);
 void NetRaceEnd(void);

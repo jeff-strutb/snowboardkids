@@ -158,7 +158,9 @@ void TitleRun(void) {
                 SongPlay(0);
             }
         }
+        MenuZoomFor((void (*)(void *))TitleChoicesDraw);
         current_task->cursor = TapRows(TitleRows(), current_task->cursor, -0x38, TitleRowsTop(), 16, 0x70, BTN_A);
+        MenuZoomFor(NULL);
         if ((buttons_pressed[0] & PRESS_UP) && current_task->cursor != 0) {
             current_task->cursor--;
             SoundPlay(SND_MOVE, VOLUME);
@@ -304,7 +306,9 @@ void TitleSecondMenuRun(void) {
     screen_dark -= TickStep(16);
     if (screen_dark < 0) {
         screen_dark = 0;
+        MenuZoomFor((void (*)(void *))ThreeChoiceDraw);
         scene_signal = TapRows(3, scene_signal, -0x30, -0x20, 0x18, 0x60, BTN_A);
+        MenuZoomFor(NULL);
         MachineTapBack(1);
         if ((buttons_pressed[0] & PRESS_UP) && scene_signal != 0) {
             SoundPlay(SND_MOVE, VOLUME);
@@ -420,6 +424,7 @@ static void OptionsTaps(void) {
             scene_signal = i % 4;
         }
     }
+    MenuZoomFor((void (*)(void *))VersusSettingsDrawLines);
     for (i = 0; i < 3; i++) {
         way = i < scene_signal ? 0x0800 : i > scene_signal ? 0x0400 : 0;
         MachineTap(i, way, left[i] ? 0x0100 : 0x0200, -0x78, i * 0x18 - 0x14, 0x84, 0x18);
@@ -427,6 +432,7 @@ static void OptionsTaps(void) {
         MachineTap(i + 8, way, 0x0100, 0x44, i * 0x18 - 0x14, 0x38, 0x18);
     }
     MachineTap(3, scene_signal != 3 ? 0x0400 : 0, BTN_A, -0x68, 0x44, 0xD0, 0x18);
+    MenuZoomFor(NULL);
     MachineTapBack(1);
 }
 

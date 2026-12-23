@@ -209,10 +209,10 @@ void TitleBackdropInit(Backdrop *self) {
 
 /*
  * @routine 800326EC TitleChoicesDraw
- * WHAT IT DOES: Draws the title screen's choices and the lines that are
- *   always there: two pictures at the bottom and the "TM" of the logo.
+ * WHAT IT DOES: Draws the title screen's choices.
  * HOW: Each choice has a tile and a palette for chosen and one for not chosen.
- *   They are left out while controller_count is 0.
+ *   They are left out while controller_count is 0. (The lines that are always there, which it drew as
+ *   well: TitleRightsDraw, TitleTmDraw. On a touched screen each goes somewhere else.)
  * Entry: self, the choices. Exit: nothing.
  */
 void TitleChoicesDraw(TitleChoices *self) {
@@ -238,11 +238,25 @@ void TitleChoicesDraw(TitleChoices *self) {
             SheetSpriteDrawLit(-net_sprites[i].width / 2, self->y + CHOICES * 16, &net_sheet, i, FULL_SIZE, FULL_SIZE, 0, BRIGHT, i + 3);
         }
     }
+}
+
+/*
+ * WHAT IT DOES: Draws the two lines at the bottom of the title.
+ */
+void TitleRightsDraw(TitleChoices *self) {
+    void *sheet;
+
     sheet = MemoryAddress(loaded_blocks[SHEET_TITLE]);
     SheetSpriteDraw(-0x48, 0x4F, sheet, TILE_LINE_FIRST, FULL_SIZE, FULL_SIZE, 0, 0);
-    AsciiTextDraw(0x68, -0x1A, "TM", 0, BRIGHT);
     sheet = MemoryAddress(loaded_blocks[SHEET_TITLE]);
     SheetSpriteDraw(-0x48, 0x5A, sheet, TILE_LINE_SECOND, FULL_SIZE, FULL_SIZE, 0, 0);
+}
+
+/*
+ * WHAT IT DOES: Draws the "TM" of the logo.
+ */
+void TitleTmDraw(TitleChoices *self) {
+    AsciiTextDraw(0x68, -0x1A, "TM", 0, BRIGHT);
 }
 
 /*
@@ -264,6 +278,8 @@ void TitleChoicesRun(TitleChoices *self) {
         self->glow += TickStep(9);
     }
     self->timer = (self->timer + 1) % TICKS(32);
+    DrawQueueAdd(&front_draw_list, TitleTmDraw, self);
+    DrawQueueAdd(&front_draw_list, TitleRightsDraw, self);
     DrawQueueAdd(&front_draw_list, TitleChoicesDraw, self);
 }
 

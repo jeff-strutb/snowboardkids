@@ -185,6 +185,15 @@ Android).
   is pressed, so the menu does all it does for a pad. In a menu that does not put it there the
   cursor is walked, one press at a time. A swipe is one move, the list following the finger. Where there is nothing to
   choose a tap goes on.
+- **How large the menus are.** The console's lines are a third to a half of a finger high on a
+  telephone. Where the screen is touched they are drawn larger, a finger (50 points) from one to
+  the next, as far as there is room, and what stands beside them moves aside
+  (`src/draw/menu_room.c`). The menus know nothing of it: `gxZoom` has the drawer put the
+  rectangles of a menu's draw elsewhere, and `MachineTap` puts the places to tap there too. A menu
+  is found by its draw routine, in the table `menu_draws`; a new one needs a line there. Until a
+  first picture was drawn the screen's size is not known, and all is as on the console. The
+  network's lobby lays itself out (`LayFind` in `src/menu/net_lobby.c`): its buttons stand left of
+  the cards, or upright below them.
 - **The way back.** The arrow in the upper left corner is B, on every screen that B backs out
   of (`MachineTapBack`). There is never one in a race. Android's own Back does the same, and
   is START in a race.

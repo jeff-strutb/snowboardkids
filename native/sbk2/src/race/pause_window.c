@@ -1,6 +1,7 @@
 /* The window with three lines that stands on the screen while the race is
  * paused. */
 #include "panels.h"
+#include "menu.h"
 
 typedef struct PausePanel {
     /* 0x00 */ Sprite lines[3];
@@ -29,6 +30,7 @@ static s32 PauseWindowShowLarge(PausePanel *panel, s32 choice) {
     MachineTouchScreen(TOUCH_MENU, TOUCH_NO_BACK);
     count = NetRaceOn() ? 2 : 3;
     lower = (3 - count) * TAP_HEIGHT / 2;
+    MenuRoomBegin(MENU_RACE_PAUSE);
     for (i = 0; i < count; i++) {
         line = NodeAllocAny(sizeof(ScaledSprite));
         if (line != NULL) {
@@ -50,6 +52,7 @@ static s32 PauseWindowShowLarge(PausePanel *panel, s32 choice) {
         }
     }
     WindowFrameDrawColour(panel->window, -0x40, -0x20, 8, 4, 0, 0x80, 0, 0, 0xFF, 0x80, VIEW_SCREEN, 6);
+    MenuRoomEnd();
     return choice;
 }
 

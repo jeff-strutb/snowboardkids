@@ -292,6 +292,7 @@ void ShopConfirmDraw(BuyConfirm *o) {
     sheet = MemoryAddress(loaded_blocks[SHEET_CONFIRM]);
     SheetSpriteDraw(o->x + 0xB0, o->y, sheet, 2, 0x20, 0x20, 0, 0);
     TextDrawColour(o->x + 0x30, o->y + 4, shop_confirm_text, 0, FULL_BRIGHT, 0);
+    MenuAnswersBegin(o->x, 0xE0, o->x + 0x50, o->y + 0x14, 0x50, 16);
     TapRowsTell(2, o->answer, o->x + 0x50, o->y + 0x14, 16, 0x40, TAP_TAKES);
     MachineTapBack(1);
     if (o->answer == 0) {
@@ -310,6 +311,7 @@ void ShopConfirmDraw(BuyConfirm *o) {
     SheetSpriteDrawLit(o->x + 0x50, o->y + 0x24, sheet, 0x18, 0x20, 0x20, 0, bright, 0);
     sheet = MemoryAddress(loaded_blocks[SHEET_CONFIRM]);
     SheetSpriteDrawLit(o->x + 0x50, o->y + o->answer * 16 + 0x14, sheet, 0x12, 0x20, 0x20, 0, o->bright, 0);
+    MenuAnswersEnd();
 }
 
 /*

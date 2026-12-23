@@ -65,6 +65,8 @@
 #define READY_WAITS 120         /* and may not be ready to be taken: pictures slide in first */
 #define QUEUE 8
 
+#define FINGER 50.0f            /* a menu's line is so high, */
+#define ROOM 6.0f               /* and so far from the edges at least */
 #define BACK_AT 34.0f           /* the way back, from the corner */
 #define BACK_R 20.0f
 
@@ -178,6 +180,21 @@ int sbk_touch_there(void)
 int sbk_touch_shown(void) { return s_shown && sbk_touch_there(); }
 s32 MachineTouched(void) { return sbk_touch_shown(); }
 s32 MachineOnePlayer(void) { return sbk_touch_there(); }     /* (whatever is plugged into it) */
+s32 MachineTapRoom(s32 *left, s32 *top, s32 *right, s32 *bottom, s32 *corner)
+{
+    float seen[4], safe[4], k, one;
+    int w = s_pic[0], h = s_pic[1];
+    if (!sbk_touch_shown() || !gx_fills || w <= 0 || h <= 0 || !screen(s_pic[2], s_pic[3], &k, safe) || k <= 0)
+        return 0;
+    sbk_picture_seen(w, h, seen);
+    one = (seen[2] - seen[0]) / (float)w;           /* the game's pixels to one of the window */
+    *left = (s32)ceilf(seen[0] + (safe[0] + ROOM * k) * one) - 160;
+    *top = (s32)ceilf(seen[1] + (safe[1] + ROOM * k) * one) - 120;
+    *right = (s32)floorf(seen[2] - (safe[2] + ROOM * k) * one) - 160;
+    *bottom = (s32)floorf(seen[3] - (safe[3] + ROOM * k) * one) - 120;
+    *corner = (s32)ceilf((BACK_AT + BACK_R) * k * one);
+    return (s32)(FINGER * k * one + 0.5f);
+}
 void sbk_touch_hide(void) { s_shown = 0; }
 void sbk_touch_script(void) { s_script = 1; }
 
@@ -222,6 +239,7 @@ void MachineTap(s32 id, s32 way, s32 press, s32 x, s32 y, s32 w, s32 h)
     Tap *t;
     if (!sbk_touch_there())
         return;
+    MenuZoomPlace(&x, &y, &w, &h);      /* (it is where its line is drawn) */
     sbk_os_lock();
     if (s_news < TAPS) {
         t = &s_new[s_news++];

@@ -113,6 +113,7 @@ void DrawQueueRun(DrawNote **list) {
             return;
         }
         NoteMark(note, list);
+        MenuZoomBegin(note->draw);
         if (note->draw == PanelEmptyQuarterDraw) {      /* (it stands in the view nobody has) */
             gxSpace(gfx_next++, GX_SPACE_VIEW, 0, 161, 121, 305, 225);
             note->draw(note->arg);
@@ -120,5 +121,6 @@ void DrawQueueRun(DrawNote **list) {
         } else {
             note->draw(note->arg);
         }
+        MenuZoomEnd();
     }
 }

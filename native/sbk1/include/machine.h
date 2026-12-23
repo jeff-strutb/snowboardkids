@@ -43,6 +43,10 @@ void MachineTapBack(s32 ready);             /* B is the way back from here; 0 no
 void MachineKeysBack(void);
 /* 1 where the player uses his fingers: texts and lines may be made for them */
 s32 MachineTouched(void);
+/* The room there is for a menu: from the middle of the screen, free of cameras and bars; how much
+ * of its upper left corner the arrow back takes. Exit: how high a line has to be for a finger,
+ * 0 where the player does not use his */
+s32 MachineTapRoom(s32 *left, s32 *top, s32 *right, s32 *bottom, s32 *corner);
 /* 1 on a telephone or a tablet: one plays there, and others over the network alone */
 s32 MachineOnePlayer(void);
 

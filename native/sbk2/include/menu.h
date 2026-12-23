@@ -53,6 +53,9 @@ typedef struct TitleRider {
 
 /* ---- the options ------------------------------------------------------------------ */
 
+/* the menus whose lines are drawn larger where they are touched (menu_room.c) */
+enum { MENU_NONE, MENU_TITLE, MENU_TITLE_FOUR, MENU_RIGHTS, MENU_QUESTION, MENU_OPTIONS, MENU_NET, MENU_PAUSE, MENU_RACE_PAUSE, MENU_ROOMS, MENU_PIECES = 5 };
+
 enum { PAUSE_VIEW = 16 };         /* the number of the pause menu's view: nothing else has it */
 enum { OPTION_ROWS = 4, OPTION_CONTROLS = 4, OPTION_ROWS_SHOWN = 5 };  /* the row of the controls is not the cartridge's */
 typedef struct OptionsScene {

@@ -96,6 +96,7 @@ void ContinueWindowDraw(ContinueWindow *self) {
         }
     }
     TextDrawColour(self->x + 0x30, self->y, text_continue, 0, BRIGHT, 0);
+    MenuAnswersBegin(self->x, 0xE0, self->x + 0x4C, self->y + 0x10, 0x50, 16);
     if (self->state == WINDOW_ASKING) {
         TapRowsTell(2, self->cursor, self->x + 0x4C, self->y + 0x10, 16, 0x40, TAP_TAKES);
     }
@@ -115,6 +116,7 @@ void ContinueWindowDraw(ContinueWindow *self) {
     SheetSpriteDrawLit(self->x + 0x4C, self->y + 0x20, sheet, TILE_SECOND, FULL_SIZE, FULL_SIZE, 0, brightness, 0);
     sheet = MemoryAddress(loaded_blocks[SHEET_ANSWERS]);
     SheetSpriteDrawLit(self->x + 0x4C, self->y + self->cursor * 16 + 0x10, sheet, TILE_CURSOR, FULL_SIZE, FULL_SIZE, 0, self->brightness, 0);
+    MenuAnswersEnd();
 }
 
 /*

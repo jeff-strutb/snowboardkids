@@ -348,6 +348,7 @@ void SlotQuestionDraw(QuestionWindow *window) {
 
     scene = SceneMemory();
     if (scene->state >= SLOTS_WINDOW_OPEN) {
+        MenuRoomBegin(MENU_QUESTION);
         if (scene->window == QUESTION_AGAIN) {
             window->x = -(scene->window_step * 24);
         } else {
@@ -392,6 +393,7 @@ void SlotQuestionDraw(QuestionWindow *window) {
                 LettersWrite(window->letters, slot_window_texts[scene->window], x, -32, 0xFF, 0xFF, 5, 8, 7);
             }
         }
+        MenuRoomEnd();
     }
 }
 
@@ -451,7 +453,9 @@ void SlotPointerDraw(QuestionPointer *pointer) {
         } else {
             pointer->hand.palette = 0;
         }
+        MenuRoomBegin(MENU_QUESTION);
         DrawAdd(8, 1, SheetSpriteDrawLit, &pointer->hand);
+        MenuRoomEnd();
         if (scene->state == SLOTS_WINDOW) {
             if (TickWhole()) {
                 pointer->wait = (pointer->wait + 1) & 3;

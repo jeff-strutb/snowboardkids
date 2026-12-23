@@ -87,6 +87,10 @@ enum {
                            a: its place, x | y << 16; b: what it starts over at, the same (quarter
                            pixels, as the rectangles') */
     GX_BLUR,            /* all that is drawn so far, out of focus */
+    GX_ZOOM,            /* the rectangles from here on are drawn larger (gxZoom): x: 0 no more of it; y | z << 8: how
+                           large, 256 as they are; a: x | y << 16, a place on the screen; b: where that goes */
+    GX_ZOOM_ROWS,       /* and by which row they are in: x: how many rows; a: the first one's top | how far it is
+                           to the next << 16; b: how much farther each is than the one before, x | y << 16 */
     GX_NOPS
 };
 
@@ -414,6 +418,12 @@ typedef union {
 /* a sky: its sphere's list, which a filled window shows with even colours */
 #define gxSkyList(pkt, dl)          GX_CMD(pkt, GX_CALL, 1, 0, 0, 0, 0, GX_LIST(dl))
 #define gxPlace(pkt, how)           GX_CMD(pkt, GX_PLACE, how, 0, 0, 0, 0, NULL)
+#define gxZoom(pkt, on, k, x, y, to_x, to_y) \
+    GX_CMD(pkt, GX_ZOOM, on, (k) & 0xFF, (k) >> 8, _SHIFTL(x, 0, 16) | _SHIFTL(y, 16, 16), \
+           _SHIFTL(to_x, 0, 16) | _SHIFTL(to_y, 16, 16), NULL)
+#define gxZoomRows(pkt, rows, top, pitch, by_x, by_y) \
+    GX_CMD(pkt, GX_ZOOM_ROWS, rows, 0, 0, _SHIFTL(top, 0, 16) | _SHIFTL(pitch, 16, 16), \
+           _SHIFTL(by_x, 0, 16) | _SHIFTL(by_y, 16, 16), NULL)
 #define gxBlur(pkt)                 GX_CMD(pkt, GX_BLUR, 0, 0, 0, 0, 0, NULL)
 #define gxScroll(pkt, x, y, width, height) \
     GX_CMD(pkt, GX_SCROLL, 0, 0, 0, _SHIFTL(x, 0, 16) | _SHIFTL(y, 16, 16), \

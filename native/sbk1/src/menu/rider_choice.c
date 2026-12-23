@@ -201,6 +201,7 @@ void RiderBoxDraw(Object *arg) {
         i = text;
         TextDrawColour(o->x, o->y, rider_box_texts[i], 0, o->bright, 0);
         if (o->state == BOX_IS_THIS_OK) {
+            MenuAnswersBegin(o->x, WINDOW_WIDTH, o->x + 76, o->y + 16, 0x50, 16);
             if (o->bright == BRIGHT) {
                 TapRowsTell(2, o->answer, o->x + 76, o->y + 16, 16, 0x40, TAP_TAKES);
                 MachineTapBack(1);
@@ -227,6 +228,7 @@ void RiderBoxDraw(Object *arg) {
                 bright = o->hand_bright;
             }
             SheetSpriteDrawLit(o->x + 76, o->y + o->answer * 16 + 16, MemoryAddress(loaded_blocks[SLOT_SPRITES]), SPRITE_HAND, FULL, FULL, 0, bright, 0);
+            MenuAnswersEnd();
         }
         if (o->state == BOX_CHOOSE) {
             GoOnDraw(o->x + 208, o->y + 32, MemoryAddress(loaded_blocks[SLOT_SPRITES]), SPRITE_BUTTON, o->blink >= TICKS(8));

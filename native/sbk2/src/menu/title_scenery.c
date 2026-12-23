@@ -210,6 +210,7 @@ void TitleLinesDraw(MenuLines *lines) {
         } else {
             count = TitleSecondLines();
         }
+        MenuRoomBegin(count == 4 ? MENU_TITLE_FOUR : MENU_TITLE);
         for (i = 0; i < count; i++) {
             if (i == menu->cursor) {
                 lines->line[i + menu->page * 4].bright = 0xFF;
@@ -223,8 +224,10 @@ void TitleLinesDraw(MenuLines *lines) {
             }
         }
     }
+    MenuRoomBegin(MENU_RIGHTS);
     DrawAdd(8, 1, SheetSpriteDraw, &lines->rights[0]);
     DrawAdd(8, 1, SheetSpriteDraw, &lines->rights[1]);
+    MenuRoomEnd();
 }
 
 /*

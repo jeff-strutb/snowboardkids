@@ -93,10 +93,14 @@ void ItemGuideDrawItems(ItemGuide *o) {
         for (i = 1; i <= GUIDE_EXIT; i++) {
             s32 at = i == GUIDE_EXIT ? 2 : i > SHOTS;
 
+            if (at == 2) {
+                MenuLineBegin(-0x30, 0x4B, 0x60, 0x12);
+            }
             MachineTap(i, at < line ? 0x0800 : at > line ? 0x0400 : i < lesson_shown ? 0x0200 : i > lesson_shown ? 0x0100 : 0, TAP_TAKES,
-                       at == 2 ? -0x30 : at == 1 ? -0x84 + (i - SHOTS - 1) * 0x2C : -0x6E + (i - 1) * 0x2C, at == 2 ? 0x4A : at == 1 ? 0x16 : -0x1E,
-                       at == 2 ? 0x60 : 0x2C, at == 2 ? 0x16 : 0x2C);
+                       at == 2 ? -0x30 : at == 1 ? -0x84 + (i - SHOTS - 1) * 0x2C : -0x6E + (i - 1) * 0x2C, at == 2 ? 0x4B : at == 1 ? 0x16 : -0x1E,
+                       at == 2 ? 0x60 : 0x2C, at == 2 ? 0x12 : 0x2C);
         }
+        MenuAnswersEnd();
         MachineTapBack(1);
     }
     x = -0x6E;
@@ -121,6 +125,7 @@ void ItemGuideDrawItems(ItemGuide *o) {
         SpriteDraw(x + 5, 0x19, MemoryAddress(loaded_blocks[FILE_ICONS]), item_icons[i]);
         x += 0x2C;
     }
+    MenuLineBegin(-0x30, 0x4B, 0x60, 0x12);
     if (lesson_shown == GUIDE_EXIT) {
         if (o->glow != 0) {
             SpriteDraw(-0x30, 0x4D, MemoryAddress(loaded_blocks[FILE_LABELS]), 2);
@@ -132,6 +137,7 @@ void ItemGuideDrawItems(ItemGuide *o) {
     } else {
         SpriteDrawRecoloured(-0x30, 0x4D, MemoryAddress(loaded_blocks[FILE_LABELS]), 2, 1);
     }
+    MenuAnswersEnd();
 }
 
 /*

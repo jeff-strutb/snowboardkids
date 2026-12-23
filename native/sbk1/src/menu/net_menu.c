@@ -291,7 +291,7 @@ static void SearchTapped(s32 takes) {
 /*
  * WHAT IT DOES: Draws the screen, and tells what there is to tap.
  */
-static void NetMenuDraw(void *unused) {
+void NetMenuDraw(void *unused) {
     static const char *const rows[ROWS] = { "HOST A GAME", "SEARCH FOR A GAME", "RETURN TO TITLE" };
     const char *const *lines;
     char text[24];

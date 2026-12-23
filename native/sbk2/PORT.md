@@ -183,6 +183,12 @@ iOS and Android are two more hosts of the same game: `platform/host/ios` with th
     (`MachineControlDevice`). A phone has no window and does not quit a program, so those two buttons are not there.
   - No text names a button the screen does not have: `src/system/pad_notes.c` puts "Tap the blue button", "Hold the top arrow"
     or "tap the screen" where the cartridge's texts name a button, and the demo asks to tap, not to push START.
+  - The menus' lines are 16 to 26 of the console's dots high, less than a finger. Where the screen is touched the title's
+    lines, the saved games' questions, the options, the network's games and the pause menu are drawn larger, a finger (50
+    points) from line to line, as far as there is room (`src/draw/menu_room.c`). A menu says `MenuRoomBegin(MENU_...)` and
+    `MenuRoomEnd()` round what it draws and names to tap, both in the console's places; the drawer (`gxZoom`) and `TapName`
+    put both where they go. The network's lobby lays itself out (`LayFind` in `src/menu/net_lobby.c`): its buttons stand left
+    of the cards, or upright below them.
   - Every screen whose code takes B has the back button. A new one that takes B but names nothing to tap calls
     `MachineTouchScreen(TOUCH_MENU, 0)` itself.
   - The back button is never there in play: not in a race, its start, pause, finish or windows, nor in the town. While

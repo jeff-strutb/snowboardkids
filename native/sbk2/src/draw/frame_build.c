@@ -92,7 +92,9 @@ static void ViewDrawNodes(View *view) {
             }
             draw_layer = node->layer;
             gxSpriteOf(draw_list_end++, DrawOwner(node->arg), (node->layer + 1) << 16);
+            MenuRoomDraw(node->menu, 1);
             node->draw(node->arg);
+            MenuRoomDraw(node->menu, 0);
             draw_count++;
         }
     }

@@ -17,6 +17,7 @@ typedef struct DrawNode {
     void (*draw)(void *arg);
     void *arg;
     u8 layer;
+    u8 menu;            /* what it is a part of, drawn larger where it is touched (menu_room.c) */
 } DrawNode;
 
 /* A light as the game's tables give it. */

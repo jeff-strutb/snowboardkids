@@ -61,7 +61,7 @@ void RaceWaitStart(void) {
  */
 void RacePauseDraw(void *unused) {
     s32 colours;
-    s32 pitch = MachineTouched() ? 22 : 10; /* (room for a finger) */
+    s32 pitch = MachineTouched() ? 14 : 10; /* (room for a finger) */
 
     SpriteDraw(-20, -16, MemoryAddress(loaded_blocks[31]), 87);
     colours = PLAIN;
