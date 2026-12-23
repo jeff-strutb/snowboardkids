@@ -14,7 +14,6 @@ typedef struct UseOdds {
     u8 pad;
 } UseOdds;
 
-extern const ModelLists empty_model;        /* a model with nothing in it */
 extern u16 frame_counter;                   /* counts steps */
 extern s8 pads_stick_y[];                   /* each controller's stick, up */
 extern s8 pads_stick_x[];                   /* and across */
@@ -499,7 +498,7 @@ s32 RiderInit(Player *p) {
             p->parts[i].paint = NULL;
         }
     }
-    p->parts[BODY_BOARD].lists = &empty_model;
+    p->parts[BODY_BOARD].lists = BoardListsFind(p->board);      /* (the cartridge has the first board's, which is the same place in any board's file) */
     p->parts[BODY_BOARD].shapes = p->board_shapes;
     p->parts[BODY_BOARD].pictures = p->board_pictures;
     p->parts[BODY_BOARD].paint = p->board_paint;
