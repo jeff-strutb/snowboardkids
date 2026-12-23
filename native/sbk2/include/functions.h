@@ -3062,6 +3062,7 @@ s16 TouchAimAtNearest(Vec3i *at, s16 way, s32 rider, s32 reach, s32 near);
 s32 TouchBurst(Vec3i *at, s32 rider, s32 radius);
 Player *TouchFindHitAndWay(Vec3i *at, s32 rider, s32 radius, Vec3i *to);
 s32 TouchPushByBall(Vec3i *at, s32 radius, Player *p);
+s32 TouchThrowByBall(Vec3i *at, s32 radius, Player *p);
 void TouchAddTarget(HitTarget *target);
 
 /* rider/tricks.c */

@@ -311,6 +311,38 @@ void RidersRun(void *task) {
 }
 
 /*
+ * WHAT IT DOES: Finds a rider's speed, that of a whole step, from the place he had a tick ago.
+ * HOW: What his last tick would make in a step. For one who has come down out of the air since the last step it is the way of
+ *   both its ticks: what the snow took of his fall counts once, as on the console. By the last tick alone he would lose
+ *   all of his fall or next to nothing, by which of the two he came down in, and with it the speed he takes along down the slope.
+ * Entry: the rider. Exit: his speed; last_place is his place.
+ */
+static void RiderSpeedFind(Player *p) {
+    Vec3i way;
+
+    way.x = p->place.x - p->last_place.x;
+    way.y = p->place.y - p->last_place.y;
+    way.z = p->place.z - p->last_place.z;
+    p->last_place = p->place;
+    p->speed.x = way.x * tick_rate;
+    p->speed.y = way.y * tick_rate;
+    p->speed.z = way.z * tick_rate;
+    if (tick_rate == 1) {
+        return;
+    }
+    if (!TickWhole()) {
+        p->first_way = way;
+        return;
+    }
+    if (p->step_in_air != 0 && !(p->rider_flags & AIRBORNE) && p->rider_state == STATE_RIDE) {
+        p->speed.x = p->first_way.x + way.x;
+        p->speed.y = p->first_way.y + way.y;
+        p->speed.z = p->first_way.z + way.z;
+    }
+    p->step_in_air = p->rider_flags & AIRBORNE;
+}
+
+/*
  * @routine 820B05B8 RiderRun
  * WHAT IT DOES: Runs one rider for a tick.
  * HOW: Takes the speed, that of a whole step, from the place he had a tick ago. Reads the controller, or a demo's input, or writes one. Works out the top
@@ -332,10 +364,7 @@ void RiderRun(Player *p) {
     s32 i;
 
     race = SceneMemory();
-    p->speed.x = (p->place.x - p->last_place.x) * tick_rate;
-    p->speed.y = (p->place.y - p->last_place.y) * tick_rate;
-    p->speed.z = (p->place.z - p->last_place.z) * tick_rate;
-    p->last_place = p->place;
+    RiderSpeedFind(p);
     if (p->is_computer == 0) {
         RiderInput(p, race);
     }

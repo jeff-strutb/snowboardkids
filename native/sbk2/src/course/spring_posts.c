@@ -57,7 +57,7 @@ void SpringPostRun(SpringPost *post) {
     }
     if (i != race->rider_count && post->height == REST_HEIGHT) {
         for (i = 0; i < race->rider_count; i++) {
-            TouchPushByBall(&post->post.at.t, 0x500000, &race->riders[i]);
+            TouchThrowByBall(&post->post.at.t, 0x500000, &race->riders[i]);
         }
         post->height = HIT_HEIGHT;
         SoundAt(&post->post.at.t, 0x4E);

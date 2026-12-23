@@ -528,6 +528,29 @@ s32 TouchPushByBall(Vec3i *at, s32 radius, Player *p) {
 }
 
 /*
+ * WHAT IT DOES: Throws a rider away from a thing, once.
+ * HOW: As TouchPushByBall. That one is asked in every tick and pushes by what they overlap then, which makes the speed of a whole step.
+ *   This push comes in one tick alone, and what it moves him is his speed for a step, as on the console, not for a tick.
+ * Entry: the thing's place, its radius, the rider. Exit: 1 when they touched, else 0.
+ */
+s32 TouchThrowByBall(Vec3i *at, s32 radius, Player *p) {
+    Vec3i way;
+
+    way = p->place;
+    if (TouchPushByBall(at, radius, p) == 0) {
+        return 0;
+    }
+    way.x = p->place.x - way.x;
+    way.y = p->place.y - way.y;
+    way.z = p->place.z - way.z;
+    p->last_place.x += way.x - way.x / tick_rate;
+    p->last_place.y += way.y - way.y / tick_rate;
+    p->last_place.z += way.z - way.z / tick_rate;
+    p->step_in_air = 0;             /* his speed is that of this tick, also when he comes down in it */
+    return 1;
+}
+
+/*
  * @routine 8005C838 TouchAddTarget
  * WHAT IT DOES: Hangs a rider into the list of those that can be hit.
  * HOW: At its head.

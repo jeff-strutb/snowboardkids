@@ -193,6 +193,39 @@ void ItemBoxDrawRising(ItemBox *o) {
 }
 
 /*
+ * WHAT IT DOES: Keeps the four riders out of a sign or a box that is coming.
+ * HOW: Whom it pushes farther than he moved himself had it come down on him: he is put out of it at
+ *   once, and that way becomes his speed. At 60 a tick's way counts twice there, so half of it is
+ *   taken out again through last_pos. Who rides into it is pushed a tick's way each tick.
+ * Entry: at, its place. Exit: nothing.
+ */
+static void RidersKeepOff(Vec3i *at) {
+    Player *p;
+    Vec3i was;
+    s64 x;
+    s64 z;
+    s64 own_x;
+    s64 own_z;
+    s16 i;
+
+    for (i = 0; i < 4; i++) {
+        p = &riders[i];
+        was = p->pos;
+        TouchPushRiderOnly(at, 0xC0000, 0x180000, i);
+        if (tick_hz != 30) {
+            x = p->pos.x - was.x;
+            z = p->pos.z - was.z;
+            own_x = was.x - p->last_pos.x;
+            own_z = was.z - p->last_pos.z;
+            if (x * x + z * z > own_x * own_x + own_z * own_z) {
+                p->last_pos.x += x / 2;
+                p->last_pos.z += z / 2;
+            }
+        }
+    }
+}
+
+/*
  * @routine 80068BF0 ItemBoxRise
  * WHAT IT DOES: Raises the new box out of the ground, the sign on top of it.
  * HOW: The box is 0x14000 lower for each of the console's frames left to wait.
@@ -207,10 +240,7 @@ void ItemBoxRise(ItemBox *o) {
         if (o->wait == 0) {
             ObjectSetUpdate(o, ItemBoxWait);
         }
-        TouchPushRiderOnly(&o->at, 0xC0000, 0x180000, 0);
-        TouchPushRiderOnly(&o->at, 0xC0000, 0x180000, 1);
-        TouchPushRiderOnly(&o->at, 0xC0000, 0x180000, 2);
-        TouchPushRiderOnly(&o->at, 0xC0000, 0x180000, 3);
+        RidersKeepOff(&o->at);
     }
     DrawQueueAdd(&scene_draw_list_5, ItemBoxDrawRising, o);
 }
@@ -231,10 +261,7 @@ void ItemBoxSignHop(ItemBox *o) {
             o->wait = TICKS(16);
             ObjectSetUpdate(o, ItemBoxRise);
         }
-        TouchPushRiderOnly(&o->at, 0xC0000, 0x180000, 0);
-        TouchPushRiderOnly(&o->at, 0xC0000, 0x180000, 1);
-        TouchPushRiderOnly(&o->at, 0xC0000, 0x180000, 2);
-        TouchPushRiderOnly(&o->at, 0xC0000, 0x180000, 3);
+        RidersKeepOff(&o->at);
     }
     DrawQueueAdd(&scene_draw_list_5, ItemBoxDrawSign, o);
 }
@@ -257,10 +284,7 @@ void ItemBoxSignFall(ItemBox *o) {
             ObjectSetUpdate(o, ItemBoxSignHop);
         }
         if (o->sign.y < 0) {
-            TouchPushRiderOnly(&o->sign, 0xC0000, 0x180000, 0);
-            TouchPushRiderOnly(&o->sign, 0xC0000, 0x180000, 1);
-            TouchPushRiderOnly(&o->sign, 0xC0000, 0x180000, 2);
-            TouchPushRiderOnly(&o->sign, 0xC0000, 0x180000, 3);
+            RidersKeepOff(&o->sign);
         }
     }
     DrawQueueAdd(&scene_draw_list_5, ItemBoxDrawSign, o);

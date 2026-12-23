@@ -324,7 +324,7 @@ s32 HurtLoseBalance(Player *p) {
     }
     p->hurt_flags = HURT_DOWN | HURT_SLIDING | HURT_NO_BALANCE;
     p->rider_flags |= NEAR_WALLS | ON_SLOPE;
-    if (p->speed.y > 0) {
+    if (TickWhole() && p->speed.y > 0) {       /* once a step: on a rise the snow lifts him again in each tick */
         p->speed.y = 0;
     }
     p->speed.y -= TickPart(FALL);
@@ -414,7 +414,7 @@ s32 HurtOffCourse(Player *p) {
     }
     p->hurt_flags = HURT_IS_OFF_COURSE;
     p->rider_flags |= NEAR_WALLS;
-    if (p->speed.y > 0) {
+    if (TickWhole() && p->speed.y > 0) {       /* once a step: on a rise the snow lifts him again in each tick */
         p->speed.y = 0;
     }
     p->speed.x = StepHalve(p->speed.x);
@@ -448,7 +448,7 @@ s32 HurtOffCourseLie(Player *p) {
     }
     p->hurt_flags = HURT_IS_OFF_COURSE;
     p->rider_flags |= NEAR_WALLS | ON_SLOPE;
-    if (p->speed.y > 0) {
+    if (TickWhole() && p->speed.y > 0) {       /* once a step: on a rise the snow lifts him again in each tick */
         p->speed.y = 0;
     }
     p->speed.x = StepHalve(p->speed.x);

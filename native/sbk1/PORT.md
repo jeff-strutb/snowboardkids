@@ -373,6 +373,10 @@ menu takes to slide in, how often a computer rider decides or a thing is made.
 - **What a button starts** is answered in any tick; how long it was held is counted in ticks.
 - **Impulses are not steps.** A speed set once (a jump, a hit, a boost) stays as it is.
 - **Collisions** are tested every tick; what they do once is done once.
+- **What waits for a value to be exactly 0** (a rider past the goal, for his speed) must get there:
+  nothing that is given back for rounding may go to one who stands.
+- **A row of ways of the stick** (`TrickRunFollow`) is judged in `TICK_WHOLE`, or the thumb has
+  half the time.
 - **An animation** moves on half a frame a tick; a pose between two is the mean of them where
   the format allows, else it changes every other tick.
 - **A cosmetic thing that only hops from picture to picture** may step in `TICK_WHOLE` alone.

@@ -47,6 +47,7 @@ s32 GroundKeepOffWalls(Player *p) {
     s32 result;
     s32 hit;
     s32 cell;
+    s32 room;
     s32 i;
     s32 j;
 
@@ -61,10 +62,12 @@ s32 GroundKeepOffWalls(Player *p) {
         cell = GroundFindCell(p, &race->ground, p->ground_cell, &points[i]);
         if (i == 0) {
             if (p->rider_flags & NEAR_WALLS) {
+                room = (p->wall_room_steps + 6) << 16;
                 if (TickWhole() && p->wall_room_steps < 10) {
                     p->wall_room_steps++;
+                    room += 0x10000 / tick_rate;        /* the rest of it in the next tick */
                 }
-                hit = GroundWallsPush(&race->ground, cell, &points[i], (p->wall_room_steps + 6) << 16, &push);
+                hit = GroundWallsPush(&race->ground, cell, &points[i], room, &push);
                 p->rider_flags &= ~NEAR_WALLS;
             } else {
                 p->wall_room_steps = 0;
@@ -111,6 +114,37 @@ s32 GroundKeepOffWalls(Player *p) {
         }
     }
     return result;
+}
+
+/* The pitch of a board that rises so far over so much level ground. DirectionOfLine drops what is left
+ * of a division, so that a board steeper than an eighth of a turn comes out up to a sixth of a degree too steep, and a
+ * flatter one too flat, each time it is laid. On the console the way a rider falls in a step made up for that. In a tick he
+ * falls a quarter as far: the board would go on tipping till it stood upright, and stay so. So there the angle nearest
+ * to the line is taken, by the same sines the board is turned with, in whole numbers for all machines alike. */
+static u16 BoardPitch(s32 rise, s32 flat) {
+    s64 miss;
+    s64 least;
+    s32 way;
+    s32 best;
+    s32 i;
+
+    way = DirectionOfLine(rise, -flat);
+    if (tick_rate == 1) {
+        return way;
+    }
+    best = way;
+    least = -1;
+    for (i = -4; i <= 4; i++) {
+        miss = (s64)rise * Cosine(way + i) + (s64)flat * Sine(way + i);
+        if (miss < 0) {
+            miss = -miss;
+        }
+        if (least < 0 || miss < least) {
+            least = miss;
+            best = way + i;
+        }
+    }
+    return best & TURN_MASK;
 }
 
 /*
@@ -180,7 +214,7 @@ void GroundLayRider(Player *p) {
         if (marks == 0) {
             break;
         }
-        p->pitch_angle = DirectionOfLine(points[0].y - points[2].y, -SquareRootLong((s64)(points[2].x - points[0].x) * (points[2].x - points[0].x) + (s64)(points[2].z - points[0].z) * (points[2].z - points[0].z)));
+        p->pitch_angle = BoardPitch(points[0].y - points[2].y, SquareRootLong((s64)(points[2].x - points[0].x) * (points[2].x - points[0].x) + (s64)(points[2].z - points[0].z) * (points[2].z - points[0].z)));
         TurnXY(&p->slope, p->pitch_angle, p->board_tilt);
         XformJoin(&p->slope, &p->heading, &turn);
         XformJoin(&p->lean, &turn, &body);

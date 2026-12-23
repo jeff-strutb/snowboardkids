@@ -219,6 +219,8 @@ typedef struct Player {
     /* 0xBE6 */ u8 face;                               /* which of his faces he makes, 0 for the plain one */
     /* 0xBE7 */ u8 face_time;                          /* steps it is still kept */
     u8 sinks;                                          /* on a parachute: he comes down, and is pulled down less (hurt_states.c) */
+    u8 step_in_air;                                    /* he was AIRBORNE when the step before this one began (RiderSpeedFind, riders_run.c) */
+    Vec3i first_way;                                   /* how far he came in the first tick of a step */
 } Player;
 
 #endif

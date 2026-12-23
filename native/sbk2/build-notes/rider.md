@@ -26,7 +26,8 @@ what follows on that needs no `TickLast()` of its own. `RiderMovePart` just sets
 `speed`, `step_speed`, `asked_push`, `top_speed*`, `gravity*`, `friction_across`, `state_wait` where it is a speed of turning. At the
 start of each tick `speed = (place - last_place) * tick_rate; last_place = place`, so what pushes a rider's `place` changes his speed as on the
 console, provided it pushes him in every tick by what they overlap then. Who carries him and wants no speed from it moves
-`last_place` too. `place += TickPart(speed)` (`RiderMove`, `RiderMoveBoosted`, `RiderMoveFreely`): bosses use them as before.
+`last_place` too. For one who has come down out of the air since the last step it is the way of both ticks (`RiderSpeedFind`), so that
+the snow takes as much of his fall as in a step of the console's. `place += TickPart(speed)` (`RiderMove`, `RiderMoveBoosted`, `RiderMoveFreely`): bosses use them as before.
 A push that is measured (the overlap in one tick) times `tick_rate` is the push of a step: `asked_push`, and what is compared with
 a limit, are that.
 
@@ -47,3 +48,9 @@ A throw up into the air: first speed less `FallLead(pull)`.
   steps, or once at a step's last tick; they do not look themselves.
 - A rider who is put elsewhere: `last_place = place` and `DrawCutRange(p, sizeof(Player))`; so owners of his matrices lie in his Player
   (`&p->parts[n]`, `p->shadow`).
+
+## What is found again from itself
+
+An angle that is found anew in each tick from where it was the tick before takes the error of its rounding along each time. On the
+console a step's pull was larger than that error, a tick's is not. So the board's pitch on the snow (`BoardPitch`, ground_contact.c) goes to the nearest
+angle at 60; by `DirectionOfLine`, which rounds one way, it tipped on slopes over 45 degrees till it stood upright.

@@ -100,7 +100,7 @@ void SnatcherLurk(Snatcher *o) {
         if (race->paused == 0) {
             for (i = 0; i < race->rider_count; i++) {
                 if (TouchPushByBall(&o->arm.at.t, 0x12A000, &race->riders[i]) != 0) {
-                    if (TouchPushByBall(&o->arm.at.t, 0x1E3000, &race->riders[i]) != 0) {
+                    if (TouchThrowByBall(&o->arm.at.t, 0x1E3000, &race->riders[i]) != 0) {
                         HitAskFall(&race->riders[i]);
                         SoundAt(&o->arm.at.t, 0x2A);
                         TaskSetStep(SnatcherSink);

@@ -230,7 +230,7 @@ static void PushAndFriction(Player *p, s32 push, s32 boost, s32 across, s32 ahea
     cos = Cosine(p->heading);
     p->speed.x = ((s64)move.x * cos + (s64)move.z * sin) / ONE;
     p->speed.z = ((s64)move.x * -sin + (s64)move.z * cos) / ONE;
-    if (!whole) {
+    if (!whole && (along.x != 0 || along.z != 0)) {
         p->speed.x += lost_x;
         p->speed.z += lost_z;
     }
@@ -249,7 +249,8 @@ static void PushAndFriction(Player *p, s32 push, s32 boost, s32 across, s32 ahea
  *   At top speed the console rides at the limit less a frame's friction. A half tick takes
  *   half of it off, so there the limit is lower by the other half.
  *   The turns lose about a 4096th of the speed to rounding each time: half of that is given
- *   back at 60.
+ *   back at 60, but not to one whom the friction has stopped: he would never come to rest, and
+ *   past the goal he would wait for that for ever.
  *   He may come out faster than the slope rises by RISE, or by RISE a frame more than he does.
  * Entry: the rider; push and boost, as much as this tick adds: a thrust that comes once
  *   whole, one that goes on through TickStep; friction across, going ahead and

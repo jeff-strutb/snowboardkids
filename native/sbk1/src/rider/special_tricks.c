@@ -148,7 +148,7 @@ void TrickQuadSpinLyingBack(Player *p) {
     }
     RiderMotionOnce(p);
     RiderLeanIntoTurn(p, p->speed_along, 0);
-    if (p->state_part < TICKS(8)) {
+    if (p->state_part <= TICKS(7)) {
         p->pitch = FRAMES(-p->state_part * 0x80);
     }
     if (p->state_part >= TICKS(35)) {

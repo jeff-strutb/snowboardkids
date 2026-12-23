@@ -3,7 +3,7 @@
 #include "sbk2.h"
 #include "net_race.h"
 
-enum { GAME = 0x53424B32, VERSION = 2, PORT = 45682 };  /* "SBK2"; one more whenever a race would no longer come out the same */
+enum { GAME = 0x53424B32, VERSION = 3, PORT = 45682 };  /* "SBK2"; one more whenever a race would no longer come out the same */
 enum { SETTLE_STEPS = 10 };     /* steps in which what the lobby had loaded is given back */
 enum { SONG_MENU = 2, LAPS_USUAL = 3 };
 

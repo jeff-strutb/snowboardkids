@@ -41,7 +41,7 @@
 #include "plat.h"
 #include "sbk_syms.h"
 
-#define VERSION 3                   /* of what is sent and of how a race runs: two that differ do not play */
+#define VERSION 4                   /* of what is sent and of how a race runs: two that differ do not play */
 #define MAGIC 0x4E314B53u           /* "SK1N" */
 #define PORT 26197
 #define PORTS 4                     /* so many games on one machine can be found */

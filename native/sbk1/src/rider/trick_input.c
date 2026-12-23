@@ -40,7 +40,9 @@ extern StickStep stick_run_character_5_trick_34[];
  * @routine 800831C0 TrickRunFollow
  * WHAT IT DOES: Follows one run of turns of the stick for a rider.
  * HOW: Waits for the step's way, then for the stick to leave it, then goes to
- *   the next step. A wrong way starts it again.
+ *   the next step. A wrong way starts it again. The stick is judged once in a frame of the
+ *   console's: it has that long to get from one way to the next. In the tick between, a run
+ *   that is done still counts, for he may leave the ground in it.
  * Entry: run, its steps; the rider; slot, where he keeps his place in it.
  *   Exit: the trick when the run is done, else 0.
  */
@@ -48,6 +50,12 @@ s32 TrickRunFollow(StickStep *run, Player *p, s16 slot) {
     s32 way;
 
     way = (p->pad_held & 0xF0000) >> 16;
+    if (!TICK_WHOLE) {
+        if (p->run_held[slot] == 0 && way == run[p->run_step[slot]].way) {
+            return run[p->run_step[slot]].trick;
+        }
+        return 0;
+    }
     switch (p->run_held[slot]) {
     case 0:
         if (way != run[p->run_step[slot]].way) {
