@@ -48,6 +48,7 @@ public final class GameActivity extends SDLActivity {
     static native void edges(int left, int top, int right, int bottom, float dpi);
     static native void back();
     static native void quiet(boolean on);               /* another program has the sound */
+    static native void near(Activity activity);         /* Bluetooth play may begin (Near.java) */
 
     /* ---- SDL's start, for a program in one library with SDL inside ---- */
     @Override
@@ -93,6 +94,7 @@ public final class GameActivity extends SDLActivity {
         super.onCreate(state);
         if (mBrokenLibraries)
             return;
+        near(this);
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
         sound = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         motor = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);

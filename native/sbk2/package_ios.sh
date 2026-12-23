@@ -119,6 +119,8 @@ package() {
     <key>LSApplicationCategoryType</key><string>public.app-category.racing-games</string>
     <key>LSSupportsGameMode</key><true/>
     <key>NSLocalNetworkUsageDescription</key><string>To find and play with other players on your network.</string>
+    <key>NSBonjourServices</key><array><string>_snowkids2._udp</string></array>
+    <key>NSBluetoothAlwaysUsageDescription</key><string>To find and play with other players close by without a network.</string>
     <key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>
     <key>UIRequiredDeviceCapabilities</key><array><string>arm64</string><string>metal</string></array>
     <key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>

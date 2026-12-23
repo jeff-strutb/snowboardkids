@@ -230,6 +230,18 @@ starts; each has his view over his whole screen; after the results all are in th
 - **Systems.** UDP, ports 26197 to 26200. iOS and macOS ask the player whether the app may use
   the local network (`NSLocalNetworkUsageDescription`), Windows' firewall whether the game may
   be reached: a host has to allow it. Android has the permission `INTERNET`.
+- **Without a network.** iPhones, iPads and Android's telephones (Android 10 or later) also find each
+  other over Bluetooth Low Energy, in any mix, with nothing to pair. The host shows himself, who
+  searches connects to him, and the same datagrams go through an L2CAP channel; a host heard on a
+  network too is played with there. `platform/host/near.h` tells how; `host/net/near.c` keeps a slow
+  link from filling up with old packets, `host/ios/near_ios.m` and `host/android/near_android.c`
+  with `android/java/.../Near.java` are the systems' Bluetooth. Both systems ask the player first.
+  Two of the same kind then go over to Wi-Fi without a router, by themselves: iPhones and iPads to
+  Apple's peer to peer (`host/ios/near_wifi.m`), Android's to Wi-Fi Direct (`Direct.java`; the
+  group's name and password go over Bluetooth, so nobody is asked). The two kinds do not meet, so
+  a mixed group stays with Bluetooth, and so does a link whose Wi-Fi is not there or goes silent.
+  The desktops do not have any of it. `SBK_NEAR_TEST=PORT` has headless runs on one machine play over a
+  stand-in for it alone; two Android emulators have a Bluetooth between them.
 - **For checks.** Several `--headless` runs on one machine find each other. `SBK_NET_ASK=A.B.C.D`
   asks that address too, `SBK_NET_LOSS=10` loses 10 of 100 datagrams, `SBK_NET_LAG=20` holds
   each back 20 to 40 ms. In a script with `touch` lines take a shot before the first: until a
@@ -242,7 +254,7 @@ starts; each has his view over his whole screen; after the results all are in th
 - **iOS** (`platform/host/ios`, `ios/`; what it shares with the Mac in `platform/host/apple`).
   `--sim` is for the Simulator; `--team` signs for a device, and `--unsigned` leaves that to
   others. `simctl launch DEVICE com.strutb.snowboardkids --script FILE` runs a script there.
-- **Android** (`platform/host/android`). The activity is native; there is no Java. The window
+- **Android** (`platform/host/android`). The activity is native; only Bluetooth and Wi-Fi Direct are Java. The window
   may go at any time (another app, the lock): the renderer lets go of it before the system
   takes it away and goes on when the next one comes. `--debuggable` takes the program's options
   with the intent, separated by `|`: `am start -n com.strutb.snowboardkids/android.app.NativeActivity

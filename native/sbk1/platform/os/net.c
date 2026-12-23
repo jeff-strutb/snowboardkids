@@ -22,7 +22,8 @@
  *
  * A game is found by asking: a broadcast, and each address of the own network by itself, a few
  * at a time, for not every system lets an app broadcast (iOS) and not every router passes one
- * on. The host only answers.
+ * on. The host only answers. Telephones close by are asked over Bluetooth too, where no network
+ * is needed (near.h): a link to one has an address like any other, and the rest is the same.
  *
  * All of this runs on a thread of its own, which goes on while the game loads or stands still.
  * The game's thread looks at the state and leaves orders, under the one lock.
@@ -36,6 +37,7 @@
 #include <time.h>
 #include "host.h"
 #include "machine.h"
+#include "near.h"
 #include "plat.h"
 #include "sbk_syms.h"
 
@@ -53,6 +55,7 @@
 #define STUCK (10000 * MS)          /* there, but his game does not go on */
 #define ASKS (3000 * MS)            /* each address, this often */
 #define FORGETS (7000 * MS)         /* a game that no longer answers */
+#define NEAR_ASKS (500 * MS)        /* a telephone close by */
 #define SWEEP 8                     /* addresses at a time */
 
 #define RING 256                    /* ticks kept; a power of two */
@@ -120,6 +123,7 @@ static uint32_t s_session, s_key;
 static Found s_found[NET_GAMES];
 static int s_founds;
 static uint64_t s_asked;            /* when the round of asking began */
+static uint64_t s_near_asked;
 static uint32_t s_sweep;            /* how far it is */
 
 static host_addr s_server;          /* a guest's */
@@ -185,6 +189,14 @@ static Held *s_held;
 #define HELDS 512
 static int s_loss = -1, s_lag;
 
+static void send_now(host_addr to, const uint8_t *b, int n)
+{
+    if (NEAR_IS(to.ip))
+        near_send(NEAR_LINK(to.ip), b[4], b, n);        /* (what kind it is follows MAGIC) */
+    else if (!near_alone())
+        host_net_send(to, b, n);
+}
+
 static void say(host_addr to, const Note *m)
 {
     int i;
@@ -209,7 +221,7 @@ static void say(host_addr to, const Note *m)
             }
         return;
     }
-    host_net_send(to, m->b, m->n);
+    send_now(to, m->b, m->n);
 }
 
 static void held_send(uint64_t now)
@@ -220,7 +232,7 @@ static void held_send(uint64_t now)
     for (i = 0; i < HELDS; i++)
         if (s_held[i].due && s_held[i].due <= now) {
             s_held[i].due = 0;
-            host_net_send(s_held[i].to, s_held[i].b, s_held[i].n);
+            send_now(s_held[i].to, s_held[i].b, s_held[i].n);
         }
 }
 
@@ -250,7 +262,7 @@ static void bye(host_addr to, uint32_t key, int why)
     put32(&m, key);
     put8(&m, why);
     for (i = 0; i < 3; i++)             /* (nobody asks for it again) */
-        host_net_send(to, m.b, m.n);
+        send_now(to, m.b, m.n);
 }
 
 static void ended(int why)
@@ -262,6 +274,7 @@ static void ended(int why)
     s_ended = why;
     memset(&R, 0, sizeof R);
     host_net_close();
+    near_close();
     host_cond_broadcast(s_news);
 }
 
@@ -725,9 +738,17 @@ static void game_hear(host_addr from, Note *m, uint64_t now)
     if (m->bad || nonce != s_key || f.game.players > NET_PLAYERS || f.game.character >= NET_RIDERS || f.game.machine >= NET_MACHINES)
         return;
     f.game.number = session;
-    snprintf(f.game.place, sizeof f.game.place, "%u.%u.%u.%u", from.ip >> 24, from.ip >> 16 & 255, from.ip >> 8 & 255, from.ip & 255);
+    if (NEAR_IS(from.ip))
+        snprintf(f.game.place, sizeof f.game.place, "BLUETOOTH");
+    else
+        snprintf(f.game.place, sizeof f.game.place, "%u.%u.%u.%u", from.ip >> 24, from.ip >> 16 & 255, from.ip >> 8 & 255, from.ip & 255);
     for (i = 0; i < s_founds; i++)
         if (s_found[i].session == session) {
+            /* a network is faster than Bluetooth: it goes first while the host is heard there */
+            if (NEAR_IS(from.ip) && !NEAR_IS(s_found[i].at.ip))
+                return;
+            if (NEAR_IS(s_found[i].at.ip))
+                break;
             f.at = s_found[i].at;       /* (it may answer from more than one of its addresses) */
             memcpy(f.game.place, s_found[i].game.place, sizeof f.game.place);
             break;
@@ -896,6 +917,12 @@ static void search(uint64_t now)
     static int nets;
     const char *e;
     int i, k;
+    if (now - s_near_asked >= NEAR_ASKS) {
+        int link[NEAR_LINKS], links = near_links(link, NEAR_LINKS);
+        s_near_asked = now;
+        for (i = 0; i < links; i++)
+            ask(NEAR_IP | (uint32_t)link[i], 0);
+    }
     if (now - s_asked >= ASKS || !s_asked) {
         s_asked = now;
         s_sweep = 0;
@@ -1004,6 +1031,7 @@ static void order_do(uint64_t now)
             ended(NET_WHY_NO_NETWORK);
             break;
         }
+        near_open(1);
         s_state = NET_LOBBY;
         s_said = 0;
         sbk_log("net: host at port %d\n", s_port);
@@ -1022,9 +1050,11 @@ static void order_do(uint64_t now)
             ended(NET_WHY_NO_NETWORK);
             break;
         }
+        near_open(0);
         s_asked = 0;
         break;
     case ORDER_JOIN:
+        near_only(NEAR_IS(s_server.ip) ? NEAR_LINK(s_server.ip) : 0);
         s_joined = s_heard = now;
         join_say(now);
         break;
@@ -1044,7 +1074,7 @@ static void *net_main(void *v)
         Note m;
         host_addr from;
         uint64_t now = host_ticks_ns();
-        int n, k;
+        int n, k, link;
         if (s_order)
             order_do(now);
         if (s_state == NET_OFF) {
@@ -1059,9 +1089,19 @@ static void *net_main(void *v)
             m.n = n;
             hear(from, &m, now);
         }
-        if (n < 0) {
-            /* the system took it away while the app slept: a search goes on in a new one */
-            if (s_state != NET_SEARCHES || !host_net_open(0, 1)) {
+        for (k = 0; k < 200 && s_state != NET_OFF; k++) {
+            m.at = m.bad = 0;
+            m.n = near_receive(&link, m.b, sizeof m.b);
+            if (m.n <= 0)
+                break;
+            from.ip = NEAR_IP | (uint32_t)link;
+            from.port = 0;
+            hear(from, &m, now);
+        }
+        if (n < 0 && s_state != NET_OFF) {
+            /* the system took it away while the app slept: a search goes on in a new one, and so
+               does a guest's game over Bluetooth, which does not need it */
+            if ((s_state != NET_SEARCHES && (s_host || !NEAR_IS(s_server.ip))) || !host_net_open(0, 1)) {
                 ended(NET_WHY_LOST);
                 continue;
             }
@@ -1148,6 +1188,13 @@ void MachineNetSearch(void)
         order(ORDER_SEARCH);
     }
     host_mutex_unlock(N);
+}
+
+s32 MachineNetNear(void)
+{
+    _Static_assert((int)NET_NEAR_NONE == (int)NEAR_NONE && (int)NET_NEAR_ON == (int)NEAR_ON &&
+                   (int)NET_NEAR_OFF == (int)NEAR_OFF && (int)NET_NEAR_DENIED == (int)NEAR_DENIED, "near.h's");
+    return near_state();
 }
 
 s32 MachineNetGames(NetGame *games, s32 most)

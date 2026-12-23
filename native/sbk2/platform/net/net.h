@@ -12,7 +12,8 @@
  *
  * This file and net.c know nothing of the game and are the same for both of the Snowboard
  * Kids. They use host.h's clock, thread and lock and the system's sockets (BSD, Winsock):
- * nothing else, and nothing of the internet: only addresses of the network at hand. */
+ * nothing else, and nothing of the internet: only addresses of the network at hand. Telephones
+ * play without a network too, over Bluetooth (near.h). */
 #ifndef SBK_NET_H
 #define SBK_NET_H
 
@@ -81,6 +82,10 @@ void NetSetUp(unsigned int game, unsigned int version, int port);
 
 int  NetHost(void);                         /* open a game; 0 when there is no network */
 int  NetSearch(void);                       /* look for games, until NetJoin or NetLeave */
+enum { NET_NEAR_NONE, NET_NEAR_ON, NET_NEAR_OFF, NET_NEAR_DENIED };
+/* play without a network, over Bluetooth, which the telephones have among each other. NET_NEAR_NONE:
+ * not here; _OFF: it is switched off; _DENIED: the player does not allow it */
+int  NetNear(void);
 int  NetGames(NetGame *games, int most);    /* those there are now: how many */
 int  NetJoin(unsigned int key);             /* ask to join one: NET_JOIN, then NET_IN or NET_OFF */
 void NetLeave(void);                        /* out of whatever it is, the others are told */

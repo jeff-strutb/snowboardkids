@@ -20,7 +20,7 @@
 #                 build/native/sbk1/android.keystore (keep it: Android replaces an app only by
 #                 one signed with the same key)
 #
-# Needs Android's SDK (ANDROID_HOME: build-tools, a platform, the NDK) and a JDK's keytool.
+# Needs Android's SDK (ANDROID_HOME: build-tools, a platform, the NDK) and a JDK (javac, keytool).
 set -e
 cd "$(dirname "$0")/../.."
 BUILD=1 DEBUGGABLE= INSTALL= DEVICE= ICON=$SBK_ICON
@@ -43,6 +43,8 @@ PLATFORM=$(ls -d "$SDK"/platforms/android-*/ 2>/dev/null | sort -V | tail -1)
 [ -x "${BT}aapt2" ] && [ -f "${PLATFORM}android.jar" ] || {
     echo "package_android: no build-tools or platform in $SDK (ANDROID_HOME)" >&2; exit 1; }
 
+for T in javac keytool zip; do command -v $T >/dev/null || { echo "package_android: no $T" >&2; exit 1; }; done
+
 S=native/sbk1
 OUT=build/native/sbk1/android-vulkan
 APK="$OUT/Snowboard Kids.apk"
@@ -59,6 +61,13 @@ NDKBIN=$(dirname "$($S/tools/androidcc.sh -print-prog-name=clang)")
 [ -x "$NDKBIN/llvm-strip" ] || NDKBIN=$(ls -d "$SDK"/ndk/*/toolchains/llvm/prebuilt/*/bin | sort -V | tail -1)
 $S/tools/package_clean.sh "$NDKBIN/llvm-strip" $W/lib/arm64-v8a/libsnowboardkids.so
 
+# Bluetooth's part (Near.java)
+mkdir -p $W/classes
+javac -nowarn -Xlint:-options --release 17 -g:lines,source -classpath "${PLATFORM}android.jar" -d $W/classes \
+    $(find $S/android/java -name '*.java') 2> $W/javac.log || { cat $W/javac.log >&2; exit 1; }
+find $W/classes -name '*.class' > $W/classes.txt
+"${BT}d8" --release --min-api 28 --lib "${PLATFORM}android.jar" --output $W @$W/classes.txt
+
 cp -R $S/android/res/. $W/res/
 cp $S/android/AndroidManifest.xml $W/AndroidManifest.xml
 if [ -n "$ICON" ]; then             # in place of the one in android/res
@@ -70,7 +79,7 @@ fi
 "${BT}aapt2" link -o $W/base.apk -I "${PLATFORM}android.jar" --manifest $W/AndroidManifest.xml \
     --min-sdk-version 28 --target-sdk-version 35 --version-name "${VERSION:-1.0}" --version-code "${VERSION_CODE:-1}" \
     ${DEBUGGABLE:+--debug-mode} $W/res.zip
-(cd $W && zip -q -0 base.apk lib/arm64-v8a/libsnowboardkids.so)
+(cd $W && zip -q base.apk classes.dex && zip -q -0 base.apk lib/arm64-v8a/libsnowboardkids.so)
 "${BT}zipalign" -f -P 16 4 $W/base.apk $W/aligned.apk
 if [ -z "$KEYSTORE" ]; then
     KEYSTORE=build/native/sbk1/android.keystore KEYSTORE_PASS=android KEY_ALIAS=game

@@ -136,13 +136,14 @@ enum {                              /* why it ended, or did not begin */
 };
 enum { NET_MAC, NET_WINDOWS, NET_LINUX, NET_IOS, NET_ANDROID, NET_MACHINES };
 enum { NET_READY, NET_ALONE, NET_NOT_READY };
+enum { NET_NEAR_NONE, NET_NEAR_ON, NET_NEAR_OFF, NET_NEAR_DENIED };
 enum { NET_TICK_GOES, NET_TICK_WAITS, NET_TICK_STOPS };
 typedef struct NetGame {            /* one that was found */
     u32 number;
     u8 players, racing;
     u8 character, machine;          /* the host's */
     u8 other;                       /* not the same version: it cannot be joined */
-    char place[16];                 /* his address */
+    char place[16];                 /* his address, or BLUETOOTH */
 } NetGame;
 typedef struct NetPlayer {
     u8 there, ready;
@@ -162,6 +163,9 @@ typedef struct NetLobby {
 } NetLobby;
 void MachineNetHost(s32 character, s32 board);          /* have a game */
 void MachineNetSearch(void);                            /* look for games */
+/* play without a network, over Bluetooth, which the telephones have among each other:
+ * NET_NEAR_NONE: not here; _OFF: it is switched off; _DENIED: the player does not allow it */
+s32 MachineNetNear(void);
 s32 MachineNetGames(NetGame *games, s32 most);          /* those there are: how many */
 void MachineNetJoin(u32 number, s32 character, s32 board);
 void MachineNetLeave(void);         /* the end of any of it; of a host's game for all */

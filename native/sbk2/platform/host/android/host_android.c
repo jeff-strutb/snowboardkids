@@ -32,6 +32,7 @@
 #include <unistd.h>
 
 #include "host.h"
+#include "near_android.h"
 #include "sdl_pads.h"
 #include "../../os/packrt.h"
 #include "../../render/rdr.h"
@@ -135,6 +136,12 @@ JAVA(begin)(JNIEnv *env, jclass cls, jstring files)
         close(p[1]);
         host_thread_start(log_main, (void *)(intptr_t)p[0]);
     }
+}
+
+JAVA(near)(JNIEnv *env, jclass cls, jobject activity)
+{
+    (void)cls;
+    near_android_start(env, activity);
 }
 
 JAVA(setting)(JNIEnv *env, jclass cls, jstring name, jstring value)

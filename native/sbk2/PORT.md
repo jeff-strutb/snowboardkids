@@ -221,6 +221,16 @@ page has the line NET PLAY, which the cartridge has not; a scripted run of the c
 - A phone or a tablet has no other way for several players: `MachineLocalPlayers` is 1 there, the game does not ask how
   many play, and the screen is never split.
 - Windows asks once whether the game may use the network; a host has to be allowed, a guest not. iOS and macOS ask too.
+- iPhones, iPads and Android phones (Android 10 or later) also find each other without any network, over Bluetooth Low
+  Energy, in any mix, with nothing to pair. The host shows itself, one who looks connects to it, and the same packets go
+  through an L2CAP channel; a host heard on a network too is played with there. `platform/host/near.h` tells how;
+  `platform/net/near.c` keeps a slow link from filling up with old packets, `host/ios/near_ios.m` and
+  `host/android/near_android.c` with `Near.java` are the systems' Bluetooth. Both systems ask the player first. Two
+  of the same kind then go over to Wi-Fi without a router, by themselves: iPhones and iPads to Apple's peer to peer
+  (`host/ios/near_wifi.m`), Android's to Wi-Fi Direct (`Direct.java`; the group's name and password go over Bluetooth, so
+  nobody is asked). The two kinds do not meet, so a mixed group stays with Bluetooth, and so does a link whose Wi-Fi is
+  not there or goes silent. The desktops do not have any of it. `SBK_NEAR_TEST=PORT` has headless runs on one machine play over a stand-in for it alone; two
+  Android emulators have a Bluetooth between them.
 - To try it on one machine: several runs with `--headless`, `SBK_BEAT=60` (so many retraces a second instead of as fast as it
   can) and a script each. `SBK_NET_WORSE=5,30` loses 5 packets of a hundred and delays the others up to 30 ms.
   `SBK_LOCAL_PLAYERS=1` has the menus of a phone. `tools/nettest.c` tries `net.c` alone.

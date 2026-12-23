@@ -1,4 +1,4 @@
-/* host_android.c: the Android app: a native activity, without a line of Java. Fingers, keys
+/* host_android.c: the Android app: a native activity. Java is Bluetooth alone (near_android.c). Fingers, keys
  * and game controllers, sound through AAudio, the window the Vulkan renderer draws on.
  * host/posix has time, threads and files.
  *
@@ -37,6 +37,7 @@
 
 #include "host.h"
 #include "host_android.h"
+#include "near_android.h"
 #include "../../os/packrt.h"
 
 #define TAG "snowboardkids"
@@ -1188,6 +1189,7 @@ __attribute__((visibility("default"))) void ANativeActivity_onCreate(ANativeActi
     scale_read();
     frame_push();
     options_read();
+    near_android_start(J, a->clazz);
     immersive();
     fastest();
     motor = obj(a->clazz, "getSystemService", "(Ljava/lang/String;)Ljava/lang/Object;", (*J)->NewStringUTF(J, "vibrator"));

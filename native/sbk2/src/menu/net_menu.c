@@ -190,6 +190,7 @@ static void GamesDraw(const NetMenu *menu) {
     const char *heading;
     char text[24];
     s32 first;
+    s32 near;
     s32 i;
     s32 y;
     u8 glow;
@@ -216,7 +217,13 @@ static void GamesDraw(const NetMenu *menu) {
     if (menu->count == 0) {
         PanelWriteSmallMiddle("NO GAME FOUND YET", -20, 0, VIEW, 1);
         PanelWriteSmallMiddle("SOMEBODY HAS TO HOST ONE", -4, 0, VIEW, 1);
-        PanelWriteSmallMiddle("ON THE SAME NETWORK", 6, 0, VIEW, 1);
+        near = NetNear();
+        PanelWriteSmallMiddle(near != NET_NEAR_NONE ? "CLOSE BY OR ON THIS NETWORK" : "ON THE SAME NETWORK", 6, 0, VIEW, 1);
+        if (near == NET_NEAR_OFF) {
+            PanelWriteSmallMiddle("BLUETOOTH IS OFF", 26, 0, VIEW, 1);
+        } else if (near == NET_NEAR_DENIED) {
+            PanelWriteSmallMiddle("BLUETOOTH IS NOT ALLOWED", 26, 0, VIEW, 1);
+        }
     }
 }
 

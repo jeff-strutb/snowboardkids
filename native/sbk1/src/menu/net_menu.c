@@ -244,6 +244,7 @@ static void NetMenuDraw(void *unused) {
     const char *const *lines;
     char text[24];
     s32 takes = net_menu.takes;
+    s32 near = MachineNetNear();
     s32 i;
     s32 y;
 
@@ -255,7 +256,7 @@ static void NetMenuDraw(void *unused) {
             RowDraw(ROW_Y + i * ROW_PITCH, rows[i], i == net_menu.row);
         }
         NetLineMiddle(0, -64, "PLAY WITH UP TO FOUR", 0, BRIGHT);
-        NetLineMiddle(0, -52, "ON THE SAME LOCAL NETWORK", 0, BRIGHT);
+        NetLineMiddle(0, -52, near != NET_NEAR_NONE ? "OVER WIFI OR BLUETOOTH" : "ON THE SAME LOCAL NETWORK", 0, BRIGHT);
         if (net_menu.part == PART_CHOOSE) {
             TapRows(ROWS, net_menu.row, ROW_X - 4, ROW_Y - 8, ROW_PITCH, ROW_WIDTH + 8, takes);
             MachineTapBack(takes != 0);
@@ -266,8 +267,13 @@ static void NetMenuDraw(void *unused) {
         AsciiTextDraw(-44, -78, (const u8 *)text, 0, BRIGHT);
         if (net_menu.count == 0) {
             NetLineMiddle(0, -20, "NO GAME FOUND YET", 0, BRIGHT);
-            NetLineMiddle(0, -4, "SOMEBODY ON THIS NETWORK", 0, BRIGHT);
+            NetLineMiddle(0, -4, near != NET_NEAR_NONE ? "SOMEBODY CLOSE BY" : "SOMEBODY ON THIS NETWORK", 0, BRIGHT);
             NetLineMiddle(0, 8, "HAS TO HOST ONE", 0, BRIGHT);
+            if (near == NET_NEAR_OFF) {
+                NetLineMiddle(0, 32, "BLUETOOTH IS OFF", 0, BRIGHT);
+            } else if (near == NET_NEAR_DENIED) {
+                NetLineMiddle(0, 32, "BLUETOOTH IS NOT ALLOWED", 0, BRIGHT);
+            }
         }
         for (i = net_menu.first; i < net_menu.count && i < net_menu.first + SHOWN; i++) {
             y = GAME_Y + (i - net_menu.first) * GAME_PITCH;

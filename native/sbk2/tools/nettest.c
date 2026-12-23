@@ -3,8 +3,8 @@
  *   env: BAD=TICK  this one's sum is wrong from there on; SBK_NET_WORSE as in net.c
  * All must end each race with the same sum.
  *   clang -fsanitize=address,undefined -Inative/sbk2/platform/net -Inative/sbk2/platform/host \
- *       -Inative/sbk2/platform/include native/sbk2/platform/net/net.c native/sbk2/tools/nettest.c \
- *       native/sbk2/platform/host/posix/host_posix.c -o nettest */
+ *       -Inative/sbk2/platform/include native/sbk2/platform/net/net.c native/sbk2/platform/net/near.c \
+ *       native/sbk2/tools/nettest.c native/sbk2/platform/host/posix/host_posix.c -o nettest */
 #include "net.h"
 #include "host.h"
 #include <stdio.h>

@@ -11,7 +11,8 @@
  *   host/ios      the iPhone's and iPad's app: UIKit, fingers, Core Audio
  *   host/apple    game controllers through GameController (host/macos, host/ios)
  *   host/android  a native activity: fingers, keys, game controllers, AAudio
- *   host/net      datagrams on the local network, the same file for all of them
+ *   host/net      datagrams on the local network, the same file for all of them; and near.c, the
+ *                 links to telephones close by (near.h), whose Bluetooth is host/ios and host/android
  *
  * Environment, for all of them:
  *   SBK_SAVEDIR     the save folder
@@ -157,7 +158,7 @@ void host_net_close(void);
 void host_net_send(host_addr to, const void *data, int size);      /* it may be lost */
 /* the next that has come: its size; 0 when there is none; -1 when the place itself is gone */
 int  host_net_receive(host_addr *from, void *data, int size);
-void host_net_wait(uint32_t ms);        /* until one comes, or so long */
+void host_net_wait(uint32_t ms);        /* until one comes, here or over a link of near.h, or so long */
 /* this machine's own addresses in the networks it is in: how many */
 int  host_net_addresses(host_net_address *out, int most);
 

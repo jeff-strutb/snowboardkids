@@ -7,6 +7,8 @@
  * Finding a game: one who looks asks every address of his own network, 254 at most around
  * his own, one by one and again every second and a half, and a host answers. (No multicast:
  * a phone's system allows it to few programs, and many a router does not pass it on.)
+ * Telephones close by are asked over Bluetooth too, where no network is needed (near.h): a link
+ * to one has an address like any other, and the rest is the same.
  *
  * In a game the host's packets go to every guest, the guests' to the host alone. Nothing is
  * told once: each side repeats its whole state 20 times a second (STATE, GUEST), and the pads
@@ -55,6 +57,7 @@ typedef socklen_t SockLen;
 #include <string.h>
 #include <time.h>
 #include "host.h"
+#include "near.h"
 #include "net.h"
 
 #define PROTOCOL 1u             /* of the packets below */
@@ -72,6 +75,7 @@ typedef socklen_t SockLen;
 #define AGAIN_EVERY 15          /* pads that were not confirmed */
 #define JOIN_EVERY 200
 #define SWEEP_EVERY 1500
+#define NEAR_EVERY 500          /* telephones close by are asked */
 #define GAME_FORGOTTEN 5000     /* one that does not answer any more */
 #define GIVEN_UP 5000           /* a player nothing is heard of */
 #define PADS_GIVEN_UP 10000     /* one that is heard of but does not play on */
@@ -128,7 +132,7 @@ static int s_founds;
 static Net s_nets[4];
 static int s_nets_n;
 static uint32_t s_sweep;        /* where the asking has come to */
-static uint64_t s_sweep_at;
+static uint64_t s_sweep_at, s_near_at;
 
 static Frame s_frame[KEPT];     /* the race's ticks, up to s_frames */
 static uint32_t s_frames;
@@ -276,10 +280,30 @@ static Sock sock_open(int port)
     return s;
 }
 
+static struct sockaddr_in near_address(int link)
+{
+    struct sockaddr_in a;
+    memset(&a, 0, sizeof a);
+    a.sin_family = AF_INET;
+    a.sin_addr.s_addr = htonl(NEAR_IP | (uint32_t)link);
+    return a;
+}
+
+/* the link an address is that of, 0 for one of a network */
+static int near_link(const struct sockaddr_in *a)
+{
+    uint32_t ip = ntohl(a->sin_addr.s_addr);
+    return NEAR_IS(ip) ? NEAR_LINK(ip) : 0;
+}
+
 static void send_now(const uint8_t *b, int n, const struct sockaddr_in *to)
 {
+    if (near_link(to)) {
+        near_send(near_link(to), b[5], b, n);           /* (its kind: begin) */
+        return;
+    }
     /* (what the system does not take now is as good as lost, and is sent again) */
-    if (s_sock != NO_SOCK)
+    if (s_sock != NO_SOCK && !near_alone())
         (void)!sendto(s_sock, (const char *)b, (size_t)n, 0, (const struct sockaddr *)to, sizeof *to);
 }
 
@@ -460,6 +484,7 @@ static void turn_off(int why)
         s_old = s_sock;
     }
     s_sock = NO_SOCK;
+    near_close();
     memset(&V, 0, sizeof V);
     V.phase = NET_OFF;
     V.why = (uint8_t)why;
@@ -972,6 +997,12 @@ static void search_turn(uint64_t now)
             s_founds--;
             i--;
         }
+    if (now - s_near_at >= NEAR_EVERY) {
+        int link[NEAR_LINKS], links = near_links(link, NEAR_LINKS);
+        s_near_at = now;
+        for (i = 0; i < links; i++)
+            send_probe(NEAR_IP | (uint32_t)link[i], 0);
+    }
     if (s_sweep == 0) {
         if (s_sweep_at && now - s_sweep_at < SWEEP_EVERY)
             return;
@@ -1018,9 +1049,12 @@ static void search_game(Packet *p)
         ;
     if (i == NET_GAMES)
         return;
+    /* a network is faster than Bluetooth: it goes first while the host is heard there */
+    if (i < s_founds && near_link(&f.at) && !near_link(&s_found[i].at))
+        return;
     if (i == s_founds)
         s_founds++;
-    else if (ntohl(s_found[i].at.sin_addr.s_addr) != 0x7F000001)
+    else if (!near_link(&s_found[i].at) && ntohl(s_found[i].at.sin_addr.s_addr) != 0x7F000001)
         f.at = s_found[i].at;           /* (one that answers from two addresses keeps its first) */
     s_found[i] = f;
 }
@@ -1076,7 +1110,7 @@ static void *net_main(void *v)
         Sock s;
         fd_set set;
         struct timeval wait;
-        int i;
+        int i, most, link;
         uint64_t now;
         if (s_old != NO_SOCK) {
             sock_close(s_old);
@@ -1091,9 +1125,14 @@ static void *net_main(void *v)
         host_mutex_unlock(L);
         FD_ZERO(&set);
         FD_SET(s, &set);
+        most = (int)s;
+        if (near_wake_fd() >= 0) {
+            FD_SET(near_wake_fd(), &set);
+            most = near_wake_fd() > most ? near_wake_fd() : most;
+        }
         wait.tv_sec = 0;
         wait.tv_usec = 5000;
-        if (select((int)s + 1, &set, NULL, NULL, &wait) < 0)
+        if (select(most + 1, &set, NULL, NULL, &wait) < 0)
             host_sleep_ms(5);
         host_mutex_lock(L);
         for (i = 0; i < 256 && s == s_sock; i++) {
@@ -1106,6 +1145,14 @@ static void *net_main(void *v)
 #endif
                 break;
             }
+            p.at = p.bad = 0;
+            packet_take(&p);
+        }
+        for (i = 0; i < 256 && s == s_sock; i++) {
+            p.n = near_receive(&link, p.b, PACKET);
+            if (p.n <= 0)
+                break;
+            p.from = near_address(link);
             p.at = p.bad = 0;
             packet_take(&p);
         }
@@ -1164,6 +1211,7 @@ int NetHost(void)
     host_mutex_lock(L);
     done = open_anew(s_port, PORTS);
     if (done) {
+        near_open(1);
         s_hosting = 1;
         s_session = any_number();
         V.phase = NET_IN;
@@ -1181,6 +1229,7 @@ int NetSearch(void)
     host_mutex_lock(L);
     done = open_anew(0, 1);
     if (done) {
+        near_open(0);
         V.phase = NET_SEARCH;
         s_my_token = any_number();
         s_sweep = 0;
@@ -1189,6 +1238,13 @@ int NetSearch(void)
     }
     host_mutex_unlock(L);
     return done;
+}
+
+int NetNear(void)
+{
+    _Static_assert((int)NET_NEAR_NONE == (int)NEAR_NONE && (int)NET_NEAR_ON == (int)NEAR_ON &&
+                   (int)NET_NEAR_OFF == (int)NEAR_OFF && (int)NET_NEAR_DENIED == (int)NEAR_DENIED, "near.h's");
+    return near_state();
 }
 
 int NetGames(NetGame *games, int most)
@@ -1210,6 +1266,7 @@ int NetJoin(unsigned int key)
     if (V.phase == NET_SEARCH && i < s_founds) {
         memset(P, 0, sizeof P);
         P[0].at = s_found[i].at;
+        near_only(near_link(&P[0].at));
         s_session = key;
         V.phase = NET_JOIN;
         V.me = 1;                       /* (until the host says) */

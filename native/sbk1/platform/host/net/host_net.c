@@ -7,6 +7,7 @@
 #include <string.h>
 
 #include "host.h"
+#include "near.h"
 
 #ifdef _WIN32
 #include <winsock2.h>
@@ -180,11 +181,12 @@ void host_net_wait(uint32_t ms)
     }
 #else
     {
-        struct pollfd p;
-        p.fd = s_sock;
-        p.events = POLLIN;
-        p.revents = 0;
-        if (poll(&p, 1, (int)ms) < 0 || (p.revents & (POLLERR | POLLNVAL | POLLHUP)))
+        struct pollfd p[2];
+        p[0].fd = s_sock;
+        p[1].fd = near_wake_fd();       /* (-1 is passed over) */
+        p[0].events = p[1].events = POLLIN;
+        p[0].revents = p[1].revents = 0;
+        if (poll(p, 2, (int)ms) < 0 || (p[0].revents & (POLLERR | POLLNVAL | POLLHUP)))
             host_sleep_ms(1);
     }
 #endif

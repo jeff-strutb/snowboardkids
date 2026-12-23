@@ -1,16 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Android app: a native activity (platform/host/android), no code in Java.
+<!-- The Android app: a native activity (platform/host/android); in Java is Bluetooth alone.
      package_android.sh fills in the version. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.strutb.snowboardkids">
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- a game with telephones close by, without a network: asked of the player when he hosts or
+         looks for one. Until Android 11 a search for Bluetooth devices counted as one for the
+         place, and until Android 12 so did Wi-Fi Direct, which is done without if he says no -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-feature android:name="android.hardware.wifi" android:required="false" />
+    <uses-feature android:name="android.hardware.wifi.direct" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.vulkan.version" android:version="0x400003" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.hardware.gamepad" android:required="false" />
     <application
         android:label="SBK"
         android:icon="@mipmap/icon"
-        android:hasCode="false"
+        android:hasCode="true"
         android:appCategory="game"
         android:isGame="true"
         android:allowBackup="true"

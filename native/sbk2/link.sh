@@ -109,7 +109,7 @@ case $HOST in
   macos) OSSRC="$OSSRC $P/host/macos/*.m"
          LIBS="$MAC -framework Cocoa -framework AudioToolbox -framework CoreAudio -framework GameController -framework CoreHaptics -framework AVFoundation";;
   ios)   OSSRC="$OSSRC $P/host/ios/*.m"
-         LIBS="$MAC -framework UIKit -framework CoreGraphics -framework AudioToolbox -framework AVFAudio -framework GameController -framework CoreHaptics";;
+         LIBS="$MAC -framework UIKit -framework CoreGraphics -framework AudioToolbox -framework AVFAudio -framework GameController -framework CoreHaptics -framework CoreBluetooth -framework Network";;
   linux) OSSRC="$OSSRC $P/host/linux/*.c $P/host/sdl/*.c"
          [ $RENDER = vulkan ] && OSINC="$OSINC -DHOST_LINUX_VULKAN"
          SDL=$TL/sdl3
