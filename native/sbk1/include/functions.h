@@ -575,6 +575,7 @@ void BoardNextModelsUpdate(Object *arg);
 void BoardNextModelsInit(Object *arg);
 
 /* menu/board_select.c */
+s32 BoardDesignHad(s32 player, s32 board);
 void BoardSelectSetup(void);
 void BoardSelectRun(void);
 void BoardSelectLeave(void);
@@ -1239,6 +1240,7 @@ void NetFlowAfterMenu(void);
 void NetFlowLobby(void);
 void NetFlowAfterLobby(void);
 void NetFlowAfterCourse(void);
+void NetFlowAfterBoard(void);
 void NetFlowAfterRace(void);
 void NetMenuSetup(void);
 void NetMenuRun(void);
@@ -1776,11 +1778,12 @@ Player *RiderHere(void);
 s32 PlayerIsGone(s32 player);
 s32 NetWindowOpen(void);
 void NetViewsOpen(void);
+u8 NetBoardDesign(s32 board);
 void NetRaceBegin(void);
 s32 NetRaceTick(void);
 void NetRaceWatch(void);
-void NetRaceEnd(void);
 void NetRaceDrop(void);
+void NetRaceEnd(void);
 
 /* race/place_picture.c */
 void PlacePictureDraw(struct PlacePicture *o);

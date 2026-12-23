@@ -41,7 +41,7 @@
 #include "plat.h"
 #include "sbk_syms.h"
 
-#define VERSION 1                   /* of what is sent and of how a race runs: two that differ do not play */
+#define VERSION 2                   /* of what is sent and of how a race runs: two that differ do not play */
 #define MAGIC 0x4E314B53u           /* "SK1N" */
 #define PORT 26197
 #define PORTS 4                     /* so many games on one machine can be found */
@@ -454,6 +454,14 @@ static void lobby_say(uint64_t now)
     }
 }
 
+/* where the ports begin: for checks SBK_NET_PORT keeps groups on one machine apart */
+static int first_port(void)
+{
+    const char *e = getenv("SBK_NET_PORT");
+    int port = e ? atoi(e) : 0;
+    return port > 0 && port + PORTS <= 65535 ? port : PORT;
+}
+
 static int rider_free(int character, int except)
 {
     int i;
@@ -461,6 +469,13 @@ static int rider_free(int character, int except)
         if (i != except && s_lobby.player[i].there && s_lobby.player[i].character == character)
             return 0;
     return 1;
+}
+
+s32 MachineNetBoard(s32 character, s32 board)
+{
+    if (character == 5)
+        return board < 12 ? 12 + board % 3 : board;
+    return board < 12 ? board : board - 12;
 }
 
 static void wish_heed(int place, const NetPlayer *want)
@@ -473,7 +488,7 @@ static void wish_heed(int place, const NetPlayer *want)
         else
             ready = 0;
     }
-    p->board = want->board;
+    p->board = (u8)MachineNetBoard(p->character, want->board);
     p->ready = (u8)ready;
 }
 
@@ -651,6 +666,7 @@ static void host_hears(host_addr from, int what, Note *m, uint64_t now)
         want.ready = 0;
         for (i = 0; i < NET_RIDERS && !rider_free(want.character, g); i++)
             want.character = (u8)i;
+        want.board = (u8)MachineNetBoard(want.character, want.board);
         s_lobby.player[g] = want;
         sbk_log("net: player %d is here\n", g + 1);
         lobby_say(now);
@@ -928,17 +944,17 @@ static void search(uint64_t now)
         s_sweep = 0;
         nets = host_net_addresses(net, 4);
         for (k = 0; k < PORTS; k++) {
-            ask(0x7F000001u, PORT + k);
-            ask(0xFFFFFFFFu, PORT + k);
+            ask(0x7F000001u, first_port() + k);
+            ask(0xFFFFFFFFu, first_port() + k);
             for (i = 0; i < nets; i++)
                 if (net[i].mask < 0xFFFFFFFEu)
-                    ask(net[i].ip | ~net[i].mask, PORT + k);
+                    ask(net[i].ip | ~net[i].mask, first_port() + k);
         }
         if ((e = getenv("SBK_NET_ASK")) != NULL) {
             unsigned a, b, c, d;
             if (sscanf(e, "%u.%u.%u.%u", &a, &b, &c, &d) == 4)
                 for (k = 0; k < PORTS; k++)
-                    ask(a << 24 | (b & 255) << 16 | (c & 255) << 8 | (d & 255), PORT + k);
+                    ask(a << 24 | (b & 255) << 16 | (c & 255) << 8 | (d & 255), first_port() + k);
         }
     }
     for (k = 0; k < SWEEP && s_sweep < 256u * (uint32_t)nets; k++, s_sweep++) {
@@ -946,7 +962,7 @@ static void search(uint64_t now)
         uint32_t mask = n->mask | 0xFFFFFF00u, ip = (n->ip & mask) | ((s_sweep & 255) & ~mask);
         if ((s_sweep & 255) > ~mask || ip == n->ip || ip == (n->ip & mask) || ip == (n->ip | ~mask))
             continue;
-        ask(ip, PORT);
+        ask(ip, first_port());
     }
     for (i = 0; i < s_founds; i++)
         if (now - s_found[i].heard > FORGETS) {
@@ -1026,7 +1042,7 @@ static void order_do(uint64_t now)
     s_order = ORDER_NONE;
     switch (order) {
     case ORDER_HOST:
-        s_port = host_net_open(PORT, PORTS);
+        s_port = host_net_open(first_port(), PORTS);
         if (!s_port) {
             ended(NET_WHY_NO_NETWORK);
             break;
@@ -1041,7 +1057,7 @@ static void order_do(uint64_t now)
             host_net_address net[4];
             int i, n = host_net_addresses(net, 4);
             for (i = 0; i < n; i++)
-                ask((net[i].ip & net[i].mask) + 1, PORT);
+                ask((net[i].ip & net[i].mask) + 1, first_port());
         }
         break;
     case ORDER_SEARCH:
@@ -1182,7 +1198,7 @@ void MachineNetHost(s32 character, s32 board)
         s_lobby.laps = 1;
         s_lobby.player[0].there = 1;
         s_lobby.player[0].character = (u8)character;
-        s_lobby.player[0].board = (u8)board;
+        s_lobby.player[0].board = (u8)MachineNetBoard(character, board);
         s_lobby.player[0].machine = (u8)machine_kind();
         order(ORDER_HOST);
     }

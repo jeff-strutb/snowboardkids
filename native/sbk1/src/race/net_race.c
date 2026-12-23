@@ -118,6 +118,15 @@ void NetViewsOpen(void) {
 }
 
 /*
+ * WHAT IT DOES: The painting a board has over the network.
+ * HOW: Each of the first nine has another; the special ones and the hidden rider's have one alone.
+ * Entry: the board. Exit: the design.
+ */
+u8 NetBoardDesign(s32 board) {
+    return board < 9 ? board : 0;
+}
+
+/*
  * WHAT IT DOES: Begins the race all have been told of; a step of the menus' flow.
  * HOW: Whatever a machine has been through before, from here on it is as the others are: the
  *   riders cleared but for what the lobby says, chance and the counters from their start, no
@@ -145,6 +154,7 @@ void NetRaceBegin(void) {
         if (i < lobby.players) {
             riders[i].chosen_character = lobby.player[i].character;
             riders[i].chosen_board = lobby.player[i].board;
+            riders[i].chosen_design = NetBoardDesign(lobby.player[i].board);
             riders[i].races_won = lobby.player[i].wins;
         }
         buttons_held[i] = 0;

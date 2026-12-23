@@ -249,6 +249,7 @@ typedef struct RiderSelect {
     s16 moved_y[MENU_PLAYERS];
     s16 step[MENU_PLAYERS];                     /* how far a menu's wheel turns in this step */
     u8 turning;                                 /* how many of the players' menus and boards do */
+    u8 board_only;                              /* opened for a board alone, from the network game's lobby: his place there, from 1 */
 } RiderSelect; /* 0x18E0 */
 void RiderSelectMenuPut(RiderSelect *scene, s32 entry);
 

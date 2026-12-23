@@ -96,6 +96,10 @@ void BoardListDraw(Object *arg) {
                 }
                 if (menu_mode == MODE_SHOP) {
                     SheetSpriteDrawInWindow(o->x[player][i], o->y[player][i], MemoryAddress(loaded_blocks[SHEET_SHOP]), 5, FULL_SIZE, FULL_SIZE, 0, color, o->window_x - (player >= 2) * 0x88, o->window_y, o->window_width, o->window_height);
+                } else if (net_board_choice) {
+                    BoxFill(o->x[player][i], o->y[player][i], 96, 16, 100, 90, 120);
+                    BoxFill(o->x[player][i] + 1, o->y[player][i] + 1, 94, 14, color, color, color);
+                    AsciiTextDraw(o->x[player][i] + 16, o->y[player][i] + 4, (const u8 *)"TO LOBBY", 0, 0x100);
                 } else {
                     SheetSpriteDrawInWindow(o->x[player][i], o->y[player][i], MemoryAddress(loaded_blocks[SHEET_SELECT]), 5, FULL_SIZE, FULL_SIZE, 0, color, o->window_x - (player >= 2) * 0x88, o->window_y, o->window_width, o->window_height);
                 }

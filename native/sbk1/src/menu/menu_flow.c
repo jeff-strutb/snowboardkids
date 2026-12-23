@@ -7,6 +7,7 @@
 #define COURSES 11
 #define PLACES 5
 
+extern u8 net_board_choice;
 extern u8 last_course_won;       /* the last course was won */
 extern u8 menu_mode;       /* what was chosen: 0 battle, 1 skill, 2 time trial, 3, 4 */
 extern u8 rumble_pads;
@@ -282,6 +283,7 @@ void MenuFlowAfterFifthChoice(void) {
  * Entry: nothing. Exit: nothing.
  */
 void MenuFlowCourse(void) {
+    net_board_choice = 0;
     TaskSetStep(MenuFlowAfterCourse, 0);
     TaskStart(4, BoardSelectSetup, 100);
     TaskPause(2);

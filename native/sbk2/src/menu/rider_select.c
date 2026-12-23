@@ -2,6 +2,7 @@
  * part of the screen of his own. */
 #include "sbk2.h"
 #include "menu.h"
+#include "net_race.h"
 
 enum { BUTTON_A = 0x8000, BUTTON_B = 0x4000 };
 #define PRESS_RIGHT 0x40100 /* the pad or the stick */
@@ -218,6 +219,7 @@ void RiderSelectInit(void) {
     s32 i;
 
     scene = SceneGetMemory(sizeof(RiderSelect));
+    scene->board_only = 0;
     SceneMakeTasks(0x30, 8, 4, 8, 0, 0, 0, 0);
     if (session->mode == 0) {
         scene->entries = 2;
@@ -308,6 +310,34 @@ void RiderSelectInit(void) {
 }
 
 /*
+ * WHAT IT DOES: Opens the screen for the choice of a board alone, for one player.
+ * HOW: Its wheel stands at the boards already, as if that entry had been taken; whoever takes a board, or goes back from
+ *   their kinds, leaves the screen.
+ * Entry: nothing. Exit: nothing; the result is 1 with the board in the session, or 0xFF.
+ */
+void BoardSelectInit(void) {
+    RiderSelect *scene;
+    NetView net;
+
+    NetLook(&net);
+    RiderSelectInit();
+    scene = SceneMemory();
+    scene->board_only = net.me + 1;
+    RiderSelectMenuPut(scene, scene->entries - 1);
+    scene->state[0] = SELECT_RIDER;
+    ViewGroupSetLights(scene->riders[0].group, 1, chosen_light_near, chosen_light_far);
+}
+
+/*
+ * WHAT IT DOES: Leaves the choice of a board alone, with the song going on.
+ */
+static void BoardSelectEnd(RiderSelect *scene, s32 back) {
+    scene->timer[0] = back ? LEAVE_BACK : 0;
+    SceneSetStep(RiderSelectClose);
+    ViewFade(NULL, 0xFF, 8);
+}
+
+/*
  * @routine 80022C80 RiderSelectWaitLoad
  * WHAT IT DOES: Waits until everything is loaded, then lets the picture come up.
  * HOW: At least three steps, and no loading left in hand.
@@ -344,7 +374,9 @@ void RiderSelectWaitFade(void) {
     SelectViewsFollow(SceneMemory());
     if (TickWhole() && ViewFadeLeft(NULL) == 0) {
         for (i = 0; i < session->players; i++) {
-            QualityBarsShow(i);
+            if (!((RiderSelect *)SceneMemory())->board_only) {
+                QualityBarsShow(i);
+            }
         }
         SceneSetStep(RiderSelectUpdate);
     }
@@ -396,6 +428,9 @@ void RiderSelectUpdate(void) {
     u8 pick;
 
     scene = SceneMemory();
+    if (scene->board_only) {
+        MachineKeysBack();
+    }
     SelectViewsFollow(scene);
     if (!TickWhole()) {
         RiderSelectTurn(scene);
@@ -457,6 +492,11 @@ void RiderSelectUpdate(void) {
             }
             break;
         case SELECT_RIDER:
+            if ((pads_pressed[i] & BUTTON_B) && scene->board_only) {
+                ChannelPlayFullLowEcho(SOUND_BACK, i);
+                BoardSelectEnd(scene, 1);
+                return;
+            }
             if (pads_pressed[i] & BUTTON_B) {
                 ChannelPlayFullLowEcho(SOUND_BACK, i);
                 QualityBarsShow(i);
@@ -537,6 +577,9 @@ void RiderSelectUpdate(void) {
                         }
                     }
                     QualityBarsShow(i);
+                } else if (scene->board_only) {
+                    BoardSelectEnd(scene, 0);
+                    return;
                 } else {
                     SelectMenuReset(scene, i);
                     ViewGroupSetLights(scene->riders[i].group, 1, usual_light_near, usual_light_far);

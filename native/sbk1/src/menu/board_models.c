@@ -54,10 +54,10 @@ void BoardModelsDraw(Object *arg) {
         }
         if (board >= 12) {
             painting = save_records[player].extras;     /* (the byte after the twelve, as on the console) */
-        } else if (save_records[player].boards[board] == -1) {
+        } else if (BoardDesignHad(player, board) == -1) {
             painting = 9;
         } else {
-            painting = save_records[player].boards[board];
+            painting = BoardDesignHad(player, board);
         }
         if (board_design_tried != 0 && view_number == 1) {
             painting = board_design_tried - 1;
@@ -276,10 +276,10 @@ void BoardNextModelsDraw(Object *arg) {
         }
         if (board >= 12) {
             painting = save_records[player].extras;     /* (as above) */
-        } else if (save_records[player].boards[board] == -1) {
+        } else if (BoardDesignHad(player, board) == -1) {
             painting = 9;
         } else {
-            painting = save_records[player].boards[board];
+            painting = BoardDesignHad(player, board);
         }
         if (board_design_tried != 0 && view_number == 1) {
             painting = board_design_tried - 1;

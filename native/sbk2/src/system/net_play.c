@@ -69,6 +69,15 @@ s32 NetRaceBroken(void) {
 }
 
 /*
+ * WHAT IT DOES: Tells which design a board has in the game over the network: the one it is sold with.
+ * HOW: Each of the three kinds has its own; the boards that stand alone have none.
+ * Entry: the board. Exit: the design, from 0.
+ */
+u8 NetBoardDesign(u8 board) {
+    return board < 9 ? board / 3 : 0;
+}
+
+/*
  * WHAT IT DOES: Goes into step with the others, for the race the host has begun.
  * HOW: Sets the session up as the host's lobby had it, and what a race goes by to the same state: the count of the
  *   steps, the pads and their history. The next tick is the first that goes by the network. It has to be called in the first
@@ -97,8 +106,8 @@ void NetRaceEnter(const NetView *view) {
             net.places[net.players] = i;
             session->riders[net.players] = choice.riders[i];
             session->colors[net.players] = 0;
-            session->boards[net.players] = 0;
-            session->board_levels[net.players] = i;     /* each a design of his own */
+            session->boards[net.players] = choice.boards[i];
+            session->board_levels[net.players] = NetBoardDesign(choice.boards[i]);
             session->wins[net.players] = choice.wins[i];
             net.players++;
         }

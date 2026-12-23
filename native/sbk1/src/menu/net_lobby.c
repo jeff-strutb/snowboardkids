@@ -1,10 +1,11 @@
-/* The lobby of a game over the local network: the four players' panels as on the screen where
- * the riders are chosen, the row of faces, and a row with the course, START and LEAVE. All of
- * it is drawn from what the host says (MachineNetLobby), so everyone sees the same.
+/* The lobby of a game over the local network: a card for each of the four players with his rider
+ * and his board, how good the board of this machine's player is, and a row with the course, READY, START
+ * and LEAVE. All of it is drawn from what the host says (MachineNetLobby), so everyone sees the same.
  *
- * A player's cursor on the faces is his rider: no two can have the same. A takes him, and
- * that is being ready; B gives him back. The host chooses the course, on the game's own
- * screen for that, and starts the race once all are ready. */
+ * On his own card a player goes through the riders, no two can have the same, and from it to the
+ * game's own board menu; then he says that he is ready. Whoever changes something is not ready any
+ * more. The host chooses the course, on the game's own screen for that, and starts the race once
+ * all are ready. */
 #include "menu.h"
 
 #define PRESS_UP 0x10800      /* the cross or the stick */
@@ -27,18 +28,16 @@
 #define DIM 0x70
 #define PLACE_EMPTY 0x50        /* how bright a panel is that nobody has */
 
+#define SLOT_MODELS 12
+#define SLOT_DESIGNS 13
 #define SLOT_ICONS 31
 #define SLOT_SPRITES 33
 #define SLOT_COURSES 36
+#define SLOT_BOARDS 37
 #define SLOT_WINDOW 41
 
 /* the sprites of the screen where the riders are chosen (rider_choice.c) */
-#define SPRITE_PANEL_RIGHT 12
-#define SPRITE_MARK 13
-#define SPRITE_PANEL_LEFT 35
-#define SPRITE_PANEL_MIDDLE 36
 #define SPRITE_STAR 37
-#define SPRITE_HALF_STAR 38
 #define SPRITE_FACE 0x37
 #define SPRITE_FACE_SMILE 0x3D
 #define SPRITE_FACE_TAKEN 0x41  /* these in the icons */
@@ -46,27 +45,60 @@
 #define SPRITE_NAME 0x91
 #define SPRITE_COURSE_LIT 0x12  /* the course menu's cursor, and its plates with the names */
 #define SPRITE_FIRST_COURSE 0x1C
-#define HIDDEN_RIDER 5
+/* the board menu's plates with names */
+#define SPRITE_KIND 0x14
+#define SPRITE_OWN_BOARD 0x18
+#define SPRITE_LEVEL 0x1C
+#define SPRITE_SPECIAL 0x1F
+/* and the frames of its windows */
+#define FRAME_PLAYER 0x22
+#define FRAME_TOP 0x23
+#define FRAME_TOP_RIGHT 0x24
+#define FRAME_LEFT 0x25
+#define FRAME_RIGHT 0x26
+#define FRAME_BOTTOM_LEFT 0x27
+#define FRAME_BOTTOM 0x28
+#define FRAME_BOTTOM_RIGHT 0x29
+#define KINDS 3
+#define LEVEL_BOARDS 9          /* three kinds, each in three levels; then come the special ones, */
+#define COMMON_BOARDS 12        /* and the hidden rider's */
 
-#define FACES_X (-96)
-#define FACES_Y 25
-#define HANDS_Y (FACES_Y - 8)
-#define LINE_Y 60
-#define BUTTONS_Y 78
+#define TITLE_Y (-104)
+#define MARKS_Y 64
+#define TRACK_Y 75
+#define BUTTONS_Y 85
 #define COURSE_X (-140)
 #define COURSE_WIDTH 116
-#define START_X (-8)
-#define LEAVE_X 72
-#define BUTTON_WIDTH 64
-#define MARK_X 56
-#define MARK_Y 24
-#define MARK_TIME TICKS(6)      /* it comes down on the panel from so far off */
+#define READY_X (-16)
+#define START_X 38
+#define LEAVE_X 92
+#define BUTTON_WIDTH 48
 
-enum { ON_FACES, ON_BUTTONS };
-enum { BUTTON_COURSE, BUTTON_START, BUTTON_LEAVE };
+/* a card, and on it the rider's box and the board's */
+#define CARD_WIDTH 136
+#define CARD_HEIGHT 72
+#define BOX_Y 31
+#define BOX_HEIGHT 28
+#define RIDER_X 4
+#define RIDER_WIDTH 44
+#define BOARD_X 50
+#define BOARD_WIDTH 82
+#define PLATES_Y 59
+
+/* the boards are seen from far off by a narrow angle, so that all are seen alike */
+#define ANGLE 20
+#define AWAY (1900 << 16)
+#define UNITS_X 0x2D0D0         /* what a point of the screen is there, 16.16 */
+#define UNITS_Y 0x2EEE0
+#define TURN_MASK 0xFFF
+#define SPIN 0x40               /* what the player's own turns in a 30th of a second */
+
+enum { ON_RIDER, ON_BOARD, ON_BUTTONS };
+enum { BUTTON_COURSE, BUTTON_READY, BUTTON_START, BUTTON_LEAVE, BUTTONS };
+#define TAP_BUTTONS 4           /* the taps' numbers: the rider's box's two halves, the board's, the buttons */
 
 static struct {
-    u8 row;                     /* ON_FACES or ON_BUTTONS */
+    u8 row;                     /* ON_RIDER.. */
     u8 button;
     u8 asks;                    /* 1 while it asks whether to leave */
     u8 answer;                  /* 0 yes, 1 no */
@@ -74,16 +106,16 @@ static struct {
     s16 ticks;
     s32 takes;                  /* what a tap presses: 0 while it fades */
     s16 held;                   /* how long left or right has been, in ticks */
-    s16 mark[NET_PLAYERS];      /* ticks a player has been ready */
+    u8 told[NET_PLAYERS];       /* 1: his being ready was heard */
+    u16 turn;                   /* how far the player's own board has turned */
+    Xform slant;                /* as all of them lie */
     NetLobby lobby;             /* as it is in this tick */
 } net_lobby;
 
 extern u8 net_own_rider;
 extern u16 rider_row[6];        /* the riders in the order of rider_voices */
 extern s16 rider_voices[6];     /* what each says when chosen */
-extern u8 rider_gifts[][3];     /* each rider's three gifts, in half stars */
-extern u16 rider_ages[];
-extern u16 rider_hand_sprites[4][4];
+extern u8 board_marks[24];      /* three marks, 1 to 3, for each of the three kinds */
 extern u8 draw_wait_length;
 extern s16 screen_dark;
 extern u8 screen_fades_white;
@@ -94,8 +126,11 @@ extern s32 buttons_held[4];
 extern s32 buttons_pressed[4];
 extern MenuTask *current_task;
 
-static const s16 panel_x[NET_PLAYERS] = { -136, -136, 4, 4 };
-static const s16 panel_y[NET_PLAYERS] = { -104, -44, -104, -44 };
+static u8 back_from_boards;     /* 1: the lobby was left for the board menu */
+
+static const s16 card_x[NET_PLAYERS] = { -140, 4, -140, 4 };
+static const s16 card_y[NET_PLAYERS] = { -86, -86, -12, -12 };
+static const u8 card_colours[NET_PLAYERS] = { 2, 6, 7, 8 };    /* as the windows of the board menu have */
 
 static const NetPlayer *Me(void) {
     return &net_lobby.lobby.player[net_lobby.lobby.me];
@@ -116,146 +151,250 @@ static s32 IsTaken(s32 rider) {
 }
 
 /*
- * WHAT IT DOES: Draws a gift as stars, two half ones to a star.
+ * WHAT IT DOES: Takes a rider, a board, or being ready, for the player of this machine.
  */
-static void StarsDraw(s32 x, s32 y, s32 halves) {
-    const SpriteSheet *sheet = MemoryAddress(loaded_blocks[SLOT_SPRITES]);
+static void Choose(s32 rider, s32 board, s32 ready) {
+    net_own_rider = rider;
+    MachineNetChoose(rider, board, ready);
+}
 
-    for (; halves >= 2; halves -= 2) {
-        SheetSpriteDraw(x, y, sheet, SPRITE_STAR, FULL, FULL, 0, 0);
-        x += 12;
-    }
-    if (halves != 0) {
-        SheetSpriteDraw(x, y, sheet, SPRITE_HALF_STAR, FULL, FULL, 0, 0);
+/*
+ * WHAT IT DOES: Draws a small arrow, with a dark edge.
+ * Entry: its point, the row it is in the middle of, 1 to the right or -1 to the left. Exit: nothing.
+ */
+static void ArrowDraw(s32 x, s32 y, s32 way) {
+    s32 i;
+
+    for (i = 0; i < 6; i++) {
+        BoxFill(x - i * way, y - i - 1, 1, i * 2 + 3, 0, 0, 0);
+        if (i != 0) {
+            BoxFill(x - i * way, y - i, 1, i * 2 + 1, 255, 200, 0);
+        }
     }
 }
 
 /*
- * WHAT IT DOES: Draws a player's panel: his rider with his ways, the machine he plays on, and
- *   the mark once he is ready. An empty place is dim.
- * Entry: the player. Exit: nothing.
+ * WHAT IT DOES: Frames the box the cursor is on, of the player's own card.
  */
-static void PanelDraw(s32 number) {
-    const SpriteSheet *sheet = MemoryAddress(loaded_blocks[SLOT_SPRITES]);
+static void BoxFrame(s32 row, s32 x, s32 y, s32 width) {
+    s32 blue = net_lobby.ticks % TICKS(20) < TICKS(10) ? 0 : 200;
+
+    if (net_lobby.row == row) {
+        BoxFill(x, y, width, 2, 255, 220, blue);
+        BoxFill(x, y + BOX_HEIGHT - 2, width, 2, 255, 220, blue);
+        BoxFill(x, y, 2, BOX_HEIGHT, 255, 220, blue);
+        BoxFill(x + width - 2, y, 2, BOX_HEIGHT, 255, 220, blue);
+    }
+}
+
+/*
+ * WHAT IT DOES: Shows on the player's own card what can be chosen there, and tells what a tap on it does.
+ * HOW: The rider has an arrow at each side, and a tap on a half of his box goes on that way. The board has one, for it
+ *   leads to another screen, and so does a tap on it. The press waits until the cursor is there, so a tap tells
+ *   a way as long as it is not.
+ */
+static void OwnCardDraw(s32 x, s32 y, s32 takes) {
+    s32 middle = y + BOX_HEIGHT / 2;
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        if (net_lobby.asks == 0 && takes != 0 && MachineTapGoes(i)) {
+            net_lobby.row = i < 2 ? ON_RIDER : ON_BOARD;
+        }
+    }
+    BoxFrame(ON_RIDER, x + RIDER_X, y, RIDER_WIDTH);
+    BoxFrame(ON_BOARD, x + BOARD_X, y, BOARD_WIDTH);
+    ArrowDraw(x + RIDER_X + 2, middle, -1);
+    ArrowDraw(x + RIDER_X + RIDER_WIDTH - 3, middle, 1);
+    ArrowDraw(x + BOARD_X + BOARD_WIDTH - 4, middle, 1);
+    if (net_lobby.asks == 0) {
+        MachineTap(0, net_lobby.row == ON_RIDER ? 0 : 0x0800, takes != 0 ? 0x0200 : 0, x, y, RIDER_X + RIDER_WIDTH / 2, BOX_HEIGHT);
+        MachineTap(1, net_lobby.row == ON_RIDER ? 0 : 0x0800, takes != 0 ? 0x0100 : 0, x + RIDER_X + RIDER_WIDTH / 2, y, RIDER_WIDTH / 2, BOX_HEIGHT);
+        MachineTap(2, net_lobby.row == ON_BOARD ? 0 : 0x0400, takes, x + BOARD_X, y, BOARD_WIDTH, BOX_HEIGHT + 12);
+    }
+}
+
+/*
+ * WHAT IT DOES: Draws the grounds of the cards and of the boxes on them, behind the boards themselves.
+ */
+static void GroundsDraw(void *unused) {
+    s32 x;
+    s32 y;
+    s32 i;
+
+    for (i = 0; i < NET_PLAYERS; i++) {
+        x = card_x[i];
+        y = card_y[i];
+        BoxFill(x + 1, y + 1, CARD_WIDTH - 2, CARD_HEIGHT - 2, 0, 0, 0);
+        if (net_lobby.lobby.player[i].there) {
+            BoxFill(x + RIDER_X, y + BOX_Y, RIDER_WIDTH, BOX_HEIGHT, 90, 130, 200);
+            BoxFill(x + BOARD_X, y + BOX_Y, BOARD_WIDTH, BOX_HEIGHT, 90, 130, 200);
+        }
+    }
+}
+
+/*
+ * WHAT IT DOES: Draws every player's board in its box: this player's turns, the others lie still.
+ */
+static void BoardsDraw(void *unused) {
+    const NetPlayer *player;
+    Xform turn;
+    Xform at;
+    Mtx *matrix;
+    s32 i;
+
+    if (net_lobby.asks != 0) {
+        return;
+    }
+    for (i = 0; i < NET_PLAYERS; i++) {
+        player = &net_lobby.lobby.player[i];
+        if (!player->there) {
+            continue;
+        }
+        TurnY(&turn, i == net_lobby.lobby.me ? net_lobby.turn : 0);
+        turn.x = 0;
+        turn.y = 0;
+        turn.z = 0;
+        XformJoin(&net_lobby.slant, &turn, &at);
+        at.x = (card_x[i] + BOARD_X + BOARD_WIDTH / 2) * UNITS_X;
+        at.y = -(card_y[i] + BOX_Y + BOX_HEIGHT / 2) * UNITS_Y;
+        at.z = 0;
+        matrix = MatrixMake(&at);
+        if (matrix != NULL) {
+            BoardDraw(matrix, player->board, NetBoardDesign(player->board));
+        }
+    }
+}
+
+/*
+ * WHAT IT DOES: Draws a board's name: the board menu's plates, side by side.
+ * Entry: the right end of the line, its top, the board. Exit: nothing.
+ */
+static void BoardNameDraw(s32 right, s32 y, s32 board) {
+    const SpriteSheet *sheet = MemoryAddress(loaded_blocks[SLOT_BOARDS]);
+
+    if (board >= COMMON_BOARDS) {
+        SheetSpriteDraw(right - 56, y, sheet, SPRITE_OWN_BOARD + board - COMMON_BOARDS, FULL, FULL, 0, 0);
+    } else if (board >= LEVEL_BOARDS) {
+        SheetSpriteDraw(right - 48, y, sheet, SPRITE_SPECIAL + board - LEVEL_BOARDS, FULL, FULL, 0, 0);
+    } else {
+        SheetSpriteDraw(right - 104, y, sheet, SPRITE_KIND + board % KINDS, FULL, FULL, 0, 0);
+        SheetSpriteDraw(right - 48, y, sheet, SPRITE_LEVEL + board / KINDS, FULL, FULL, 0, 0);
+    }
+}
+
+/*
+ * WHAT IT DOES: Draws the frame of a card: that of the board menu's windows, in the player's colour, with his number.
+ */
+static void CardFrame(s32 number, s32 bright) {
+    const SpriteSheet *sheet = MemoryAddress(loaded_blocks[SLOT_BOARDS]);
+    s32 x = card_x[number];
+    s32 y = card_y[number];
+    s32 bottom = y + CARD_HEIGHT - 16;
+    char text[8];
+    s32 i;
+
+#define PIECE(at_x, at_y, sprite) SheetSpriteDrawLit(at_x, at_y, sheet, sprite, FULL, FULL, 0, bright, card_colours[number])
+    PIECE(x, y, FRAME_PLAYER);
+    for (i = 0; i < 3; i++) {
+        PIECE(x + 56 + i * 16, y, FRAME_TOP);
+    }
+    PIECE(x + 104, y, FRAME_TOP_RIGHT);
+    for (i = 16; i < CARD_HEIGHT - 16; i += 16) {
+        PIECE(x, y + i, FRAME_LEFT);
+        PIECE(x + 120, y + i, FRAME_RIGHT);
+    }
+    PIECE(x, bottom, FRAME_BOTTOM_LEFT);
+    for (i = 0; i < 6; i++) {
+        PIECE(x + 16 + i * 16, bottom, FRAME_BOTTOM);
+    }
+    PIECE(x + 112, bottom, FRAME_BOTTOM_RIGHT);
+#undef PIECE
+    sprintf(text, "%d", number + 1);
+    AsciiTextDraw(x + 52, y + 2, (const u8 *)text, 0, bright);
+}
+
+/*
+ * WHAT IT DOES: Draws a player's card: his rider, the machine he plays on, his board's name, and READY
+ *   once he is. An empty place is dim.
+ * Entry: the player, what a tap presses. Exit: nothing.
+ */
+static void CardDraw(s32 number, s32 takes) {
     const SpriteSheet *icons = MemoryAddress(loaded_blocks[SLOT_ICONS]);
     const NetPlayer *player = &net_lobby.lobby.player[number];
-    s32 x = panel_x[number];
-    s32 y = panel_y[number];
-    s32 bright = player->there ? BRIGHT : PLACE_EMPTY;
+    s32 x = card_x[number];
+    s32 y = card_y[number];
     const char *who;
-    char text[8];
-    s32 size;
     s32 rider;
 
-    SheetSpriteDrawLit(x, y, sheet, SPRITE_PANEL_LEFT, FULL, FULL, 0, bright, number + 1);
-    SheetSpriteDrawLit(x + 64, y, sheet, SPRITE_PANEL_MIDDLE, FULL, FULL, 0, bright, number + 1);
-    SheetSpriteDrawLit(x + 128, y, sheet, SPRITE_PANEL_RIGHT, FULL, FULL, 0, bright, number + 1);
-    sprintf(text, "%d", number + 1);
-    AsciiTextDraw(x + 50, y + 2, (const u8 *)text, 0, bright);
+    CardFrame(number, player->there ? BRIGHT : PLACE_EMPTY);
     if (!player->there) {
-        SheetSpriteDrawLit(x + 2, y + 20, icons, SPRITE_NOBODY, FULL, FULL, 0, 0xF0, 0);
+        SheetSpriteDrawLit(x + 4, y + 24, icons, SPRITE_NOBODY, FULL, FULL, 0, DIM, 0);
         return;
     }
     rider = player->character;
     who = number == net_lobby.lobby.me ? "YOU" : NetMachineName(player->machine);
     AsciiTextDraw(x + 128 - (s32)strlen(who) * 8, y + 2, (const u8 *)who, 0, BRIGHT);
+    SheetSpriteDraw(x + 6, y + 14, icons, SPRITE_NAME + rider, FULL, FULL, 0, 0);
     if (player->ready) {
-        SheetSpriteDrawFull(x + 6, y + 13, icons, SPRITE_FACE_TAKEN + rider, 0, BRIGHT);
+        BoxFill(x + 83, y + 17, 48, 11, 255, 255, 255);
+        BoxFill(x + 84, y + 18, 46, 9, 0, 150, 50);
+        AsciiTextDraw(x + 87, y + 18, (const u8 *)"READY", 0, BRIGHT);
+        SheetSpriteDrawFull(x + RIDER_X + 6, y + BOX_Y, icons, SPRITE_FACE_TAKEN + rider, 0, BRIGHT);
     } else {
-        SheetSpriteDrawFull(x + 6, y + 13, sheet, rider + (net_lobby.ticks % TICKS(20) < TICKS(11) ? SPRITE_FACE : SPRITE_FACE_SMILE), 0, BRIGHT);
+        SheetSpriteDrawFull(x + RIDER_X + 6, y + BOX_Y, MemoryAddress(loaded_blocks[SLOT_SPRITES]),
+                            rider + (net_lobby.ticks % TICKS(20) < TICKS(11) ? SPRITE_FACE : SPRITE_FACE_SMILE), 0, BRIGHT);
     }
-    SheetSpriteDraw(x + 2, y + 40, icons, SPRITE_NAME + rider, FULL, FULL, 0, 0);
-    if (rider == HIDDEN_RIDER) {
-        sprintf(text, "??");
-    } else {
-        sprintf(text, "%d", rider_ages[rider]);
-    }
-    AsciiTextDraw(x + 112, y + 13, (const u8 *)text, 0, BRIGHT);
-    StarsDraw(x + 93, y + 22, rider_gifts[rider][0]);
-    StarsDraw(x + 93, y + 34, rider_gifts[rider][1]);
-    StarsDraw(x + 93, y + 46, rider_gifts[rider][2]);
-    if (net_lobby.mark[number] != 0) {
-        size = FULL + (MARK_TIME - net_lobby.mark[number]) * FULL / MARK_TIME;
-        SheetSpriteDraw(x + MARK_X - (size - FULL), y + MARK_Y - (size - FULL) / 2, sheet, SPRITE_MARK, size, size, 0, 0);
+    BoardNameDraw(x + BOARD_X + BOARD_WIDTH, y + PLATES_Y, player->board);
+    if (number == net_lobby.lobby.me) {
+        OwnCardDraw(x, y + BOX_Y, takes);
     }
 }
 
 /*
- * WHAT IT DOES: Draws the row of faces with every player's hand on his, and tells what of it
- *   can be tapped.
- * HOW: A rider who is taken cannot be. While this player is ready a tap on another first
- *   gives his own back (B), and then that one is his.
+ * WHAT IT DOES: Draws how good this player's board is, as the board menu tells it: a special one is not told.
  */
-static void FacesDraw(s32 takes) {
-    const NetPlayer *player;
-    s32 own = Me()->character;
-    s32 taken;
-    s32 way;
+static void MarksDraw(void) {
+    static const char *const names[3] = { "SPEED", "CORNER", "TRICK" };
+    static const s16 xs[3] = { -136, -48, 50 };
+    s32 board = Me()->board;
+    s32 x;
     s32 i;
+    s32 k;
 
-    for (i = 0; i < NET_RIDERS; i++) {
-        taken = FALSE;
-        for (player = net_lobby.lobby.player; player < &net_lobby.lobby.player[NET_PLAYERS]; player++) {
-            if (player->there && player->ready && player->character == i) {
-                taken = TRUE;
-            }
-        }
-        if (taken) {
-            SheetSpriteDrawFull(FACES_X + i * 32, FACES_Y, MemoryAddress(loaded_blocks[SLOT_ICONS]), SPRITE_FACE_TAKEN + i, 0, DIM);
+    for (i = 0; i < 3; i++) {
+        AsciiTextDraw(xs[i], MARKS_Y, (const u8 *)names[i], 0, BRIGHT);
+        x = xs[i] + (s32)strlen(names[i]) * 8 + 3;
+        if (board >= LEVEL_BOARDS && board < COMMON_BOARDS) {
+            AsciiTextDraw(x, MARKS_Y, (const u8 *)"?", 0, BRIGHT);
         } else {
-            SheetSpriteDrawFull(FACES_X + i * 32, FACES_Y, MemoryAddress(loaded_blocks[SLOT_SPRITES]),
-                                i + (net_lobby.ticks % TICKS(20) < TICKS(10) ? SPRITE_FACE : SPRITE_FACE_SMILE), 0, BRIGHT);
-        }
-        if (net_lobby.asks == 0 && !IsTaken(i)) {
-            if (takes != 0 && i != own && !Me()->ready && MachineTapGoes(i)) {     /* (he is chosen at once) */
-                net_lobby.row = ON_FACES;
-                if (net_own_rider != i) {
-                    net_own_rider = i;
-                    MachineNetChoose(i, NET_BOARD, 0);
-                }
+            for (k = 0; k < board_marks[board % KINDS * 3 + i]; k++) {
+                SheetSpriteDraw(x + k * 12, MARKS_Y - 2, MemoryAddress(loaded_blocks[SLOT_SPRITES]), SPRITE_STAR, FULL, FULL, 0, 0);
             }
-            way = 0;
-            if (net_lobby.row != ON_FACES) {
-                way = 0x0800;
-            } else if (Me()->ready) {
-                way = i != own ? BTN_B : 0;
-            } else if (i != own) {
-                way = i < own ? 0x0200 : 0x0100;
-            }
-            MachineTap(i, way, Me()->ready && i == own ? 0 : takes, FACES_X + i * 32, HANDS_Y, 32, 48);
-        }
-    }
-    for (i = 0; i < NET_PLAYERS; i++) {
-        player = &net_lobby.lobby.player[i];
-        if (player->there) {
-            way = net_lobby.ticks % TICKS(32);
-            way = way < TICKS(16) ? way : TICKS(32) - way;
-            SheetSpriteDrawLit(FACES_X + player->character * 32, HANDS_Y, MemoryAddress(loaded_blocks[SLOT_SPRITES]), rider_hand_sprites[i][0], FULL, FULL, 0,
-                               player->ready ? BRIGHT : BRIGHT - way * 9 * 30 / tick_hz, 0);
         }
     }
 }
 
 /*
- * WHAT IT DOES: What the line over the buttons says.
+ * WHAT IT DOES: What the line at the top says.
  */
 static const char *LineText(void) {
     s32 host = net_lobby.lobby.me == 0;
 
     if (net_lobby.lobby.players < 2) {
-        return "WAITING FOR PLAYERS TO JOIN";
+        return "WAITING FOR PLAYERS";
     }
     if (!Me()->ready) {
-        return "CHOOSE YOUR RIDER";
+        return "PRESS READY WHEN YOU ARE";
     }
     if (host) {
         return MachineNetReady() == NET_READY ? "EVERYONE IS READY" : "WAITING FOR THE OTHERS";
     }
-    return net_lobby.lobby.choosing ? "THE HOST IS CHOOSING THE COURSE" : "WAITING FOR THE HOST TO START";
+    return net_lobby.lobby.choosing ? "THE HOST PICKS A COURSE" : "WAITING FOR THE HOST";
 }
 
 /*
- * WHAT IT DOES: Draws one of the two buttons with words.
+ * WHAT IT DOES: Draws one of the buttons with words.
  * Entry: its x, its word, whether the cursor is on it, whether it can be taken.
  */
 static void ButtonDraw(s32 x, const char *text, s32 on, s32 can) {
@@ -266,19 +405,27 @@ static void ButtonDraw(s32 x, const char *text, s32 on, s32 can) {
 }
 
 /*
+ * WHAT IT DOES: Whether this machine's player has a button: a guest neither chooses the course nor starts.
+ */
+static s32 HasButton(s32 button) {
+    return net_lobby.lobby.me == 0 || button == BUTTON_READY || button == BUTTON_LEAVE;
+}
+
+/*
  * WHAT IT DOES: Draws the course, and the buttons this player has.
- * HOW: The course is one of the plates of the course menu, by its place in that menu's list.
+ * HOW: The course is one of the plates of the course menu, by its place in that menu's list. READY has
+ *   a green edge while he is.
  */
 static void ButtonsDraw(s32 takes) {
     const SpriteSheet *sheet = MemoryAddress(loaded_blocks[SLOT_COURSES]);
-    static const s16 xs[3] = { COURSE_X, START_X, LEAVE_X };
-    static const s16 widths[3] = { COURSE_WIDTH, BUTTON_WIDTH, BUTTON_WIDTH };
-    s32 host = net_lobby.lobby.me == 0;
+    static const s16 xs[BUTTONS] = { COURSE_X, READY_X, START_X, LEAVE_X };
+    static const char *const words[BUTTONS] = { NULL, "READY", "START", "LEAVE" };
+    char text[20];
     s32 on;
     s32 i;
 
-    for (i = host ? BUTTON_COURSE : BUTTON_LEAVE; i <= BUTTON_LEAVE; i++) {
-        if (net_lobby.asks == 0 && takes != 0 && MachineTapGoes(NET_RIDERS + i)) {
+    for (i = 0; i < BUTTONS; i++) {
+        if (HasButton(i) && net_lobby.asks == 0 && takes != 0 && MachineTapGoes(TAP_BUTTONS + i)) {
             net_lobby.row = ON_BUTTONS;
             net_lobby.button = i;
         }
@@ -290,16 +437,29 @@ static void ButtonsDraw(s32 takes) {
         SheetSpriteDrawLit(COURSE_X, BUTTONS_Y, sheet, SPRITE_COURSE_LIT, FULL, FULL, 0, BRIGHT, 0);
     }
     SheetSpriteDraw(COURSE_X, BUTTONS_Y, sheet, i == 0 ? SPRITE_FIRST_COURSE : i + SPRITE_COURSE_LIT, FULL, FULL, 0, 0);
-    if (host) {
-        ButtonDraw(START_X, "START", on == BUTTON_START, MachineNetReady() == NET_READY);
+    for (i = BUTTON_READY; i < BUTTONS; i++) {
+        if (HasButton(i)) {
+            ButtonDraw(xs[i], words[i], on == i, i != BUTTON_START || MachineNetReady() == NET_READY);
+        }
     }
-    ButtonDraw(LEAVE_X, "LEAVE", on == BUTTON_LEAVE, TRUE);
-    NetLineMiddle(0, LINE_Y, LineText(), 0, BRIGHT);
+    if (Me()->ready) {
+        BoxFill(READY_X, BUTTONS_Y, BUTTON_WIDTH, 2, 0, 230, 70);
+        BoxFill(READY_X, BUTTONS_Y + 14, BUTTON_WIDTH, 2, 0, 230, 70);
+        BoxFill(READY_X, BUTTONS_Y, 2, 16, 0, 230, 70);
+        BoxFill(READY_X + BUTTON_WIDTH - 2, BUTTONS_Y, 2, 16, 0, 230, 70);
+    }
+    sprintf(text, "TRACK %d LAPS", net_lobby.lobby.laps);
+    if (net_lobby.lobby.laps == 1) {
+        text[11] = 0;
+    }
+    AsciiTextDraw(COURSE_X, TRACK_Y, (const u8 *)text, 0, BRIGHT);
     if (net_lobby.asks != 0) {
         return;
     }
-    for (i = host ? BUTTON_COURSE : BUTTON_LEAVE; i <= BUTTON_LEAVE; i++) {
-        MachineTap(NET_RIDERS + i, net_lobby.row != ON_BUTTONS ? 0x0400 : i < on ? 0x0200 : i > on ? 0x0100 : 0, takes, xs[i] - 4, BUTTONS_Y - 6, widths[i] + 8, 32);
+    for (i = 0; i < BUTTONS; i++) {
+        if (HasButton(i)) {
+            MachineTap(TAP_BUTTONS + i, on == i ? 0 : 0x0400, takes, xs[i] - 2, BUTTONS_Y - 6, (i == BUTTON_COURSE ? COURSE_WIDTH : BUTTON_WIDTH) + 4, 30);
+        }
     }
     MachineTapBack(takes != 0);
 }
@@ -328,9 +488,10 @@ static void NetLobbyDraw(void *unused) {
     s32 i;
 
     for (i = 0; i < NET_PLAYERS; i++) {
-        PanelDraw(i);
+        CardDraw(i, takes);
     }
-    FacesDraw(takes);
+    NetTextMiddle(0, TITLE_Y, LineText(), 1, BRIGHT, NET_COLOUR_ON);
+    MarksDraw();
     ButtonsDraw(takes);
     if (net_lobby.asks != 0) {
         QuestionDraw(takes);
@@ -338,20 +499,22 @@ static void NetLobbyDraw(void *unused) {
 }
 
 static void NetLobbyUpdate(Object *o) {
+    s32 ready;
     s32 i;
 
     net_lobby.ticks = (net_lobby.ticks + 1) % TICKS(160);
     net_lobby.takes = current_task->fade == 0 ? TAP_TAKES : 0;
     for (i = 0; i < NET_PLAYERS; i++) {
-        if (!net_lobby.lobby.player[i].there || !net_lobby.lobby.player[i].ready) {
-            net_lobby.mark[i] = 0;
-        } else if (net_lobby.mark[i] < MARK_TIME) {
-            net_lobby.mark[i]++;
-            if (net_lobby.mark[i] == MARK_TIME && i != net_lobby.lobby.me) {
-                SoundPlay(SND_OK, VOLUME);
-            }
+        ready = net_lobby.lobby.player[i].there && net_lobby.lobby.player[i].ready;
+        if (ready && !net_lobby.told[i] && i != net_lobby.lobby.me) {
+            SoundPlay(SND_OK, VOLUME);
         }
+        net_lobby.told[i] = ready;
     }
+    net_lobby.turn += TickStep(SPIN);
+    net_lobby.turn &= TURN_MASK;
+    DrawQueueAdd(&back_draw_list, GroundsDraw, NULL);
+    DrawQueueAdd(scene_draw_lists, BoardsDraw, NULL);
     DrawQueueAdd(&front_draw_list, NetLobbyDraw, NULL);
 }
 
@@ -364,15 +527,26 @@ static void NetLobbyInit(Object *o) {
  * Entry: nothing. Exit: nothing; the next tick runs NetLobbyRun.
  */
 void NetLobbySetup(void) {
+    Xform tip;
+    Xform lean;
+
     SongPlay(1);
     ViewsReset();
-    ViewOpen(0, 160, 120, 288, 208, 320, 240, 1.3333334f);
+    ViewOpenWithAngle(0, 160, 120, 288, 208, 320, 240, 1.3333334f, ANGLE, 4000);
+    cameras[0].update = OrbitViewRun;
+    memset(&cameras[0].eye, 0, sizeof(cameras[0].eye));
+    cameras[0].pitch = 0;
+    cameras[0].yaw = 0;
+    cameras[0].nearer = AWAY;
     draw_wait_length = 0;
     FileLoad(FILE_MENU_WINDOWS, SLOT_SPRITES);
     FileLoad(FILE_PANEL_SPRITES, SLOT_ICONS);
     FileLoad(FILE_BIG_LETTERS, 34);
     FileLoad(FILE_NARROW_LETTERS, 35);
     FileLoad(FILE_MAIN_MENU_SPRITES, SLOT_COURSES);
+    FileLoad(FILE_BOARD_MENU_SPRITES, SLOT_BOARDS);
+    FileLoad(FILE_BOARD_MODELS, SLOT_MODELS);
+    FileLoad(FILE_BOARD_DESIGNS, SLOT_DESIGNS);
     FileLoad(FILE_MESSAGE_WINDOW, SLOT_WINDOW);
     FileLoad(FILE_MENU_BACKGROUND, 38);
     ObjectListInit(0);
@@ -383,7 +557,16 @@ void NetLobbySetup(void) {
     screen_fades_white = 0;
     scene_signal = 0;
     memset(&net_lobby, 0, sizeof(net_lobby));
-    net_lobby.button = BUTTON_LEAVE;
+    net_lobby.button = BUTTON_READY;
+    if (back_from_boards) {
+        back_from_boards = 0;
+        net_lobby.row = ON_BUTTONS;
+    }
+    TurnYX(&tip, 0x400, 0x280);
+    TurnZ(&lean, 0xE00);
+    tip.x = tip.y = tip.z = 0;
+    lean.x = lean.y = lean.z = 0;
+    XformJoin(&tip, &lean, &net_lobby.slant);
     MachineNetLobby(&net_lobby.lobby);
     TaskSetStep(NetLobbyRun, 0);
     ObjectsRun();
@@ -395,7 +578,9 @@ static s32 Pressed(s32 buttons) {
 
 static void Go(s32 where) {
     net_lobby.goes = where;
-    SongStop(8);
+    if (where != NET_GOES_TO_BOARDS) {
+        SongStop(8);
+    }
     TaskSetStep(NetLobbyLeave, 0);
 }
 
@@ -414,14 +599,11 @@ static void Ask(void) {
 }
 
 /*
- * WHAT IT DOES: Runs the choosing of the rider.
- * HOW: Left and right go to the next one nobody else has; held they repeat, as on the
- *   game's own screen. Once he is taken he has to be given back first.
+ * WHAT IT DOES: Which way left or right goes in this tick; held they repeat, as on the game's own screens.
+ * Entry: nothing. Exit: -1, 0 or 1.
  */
-static void FacesRun(void) {
-    s32 rider = Me()->character;
+static s32 StepNow(void) {
     s32 step = 0;
-    s32 i;
 
     if (!(buttons_held[0] & (PRESS_LEFT | PRESS_RIGHT))) {
         net_lobby.held = 0;
@@ -431,58 +613,88 @@ static void FacesRun(void) {
         }
         net_lobby.held = net_lobby.held < TICKS(1000) ? net_lobby.held + 1 : TICKS(12);
     }
-    if (Me()->ready) {
-        return;
-    }
-    if (step != 0) {
-        rider += step;
-        while (rider >= 0 && rider < NET_RIDERS && IsTaken(rider)) {
-            rider += step;
-        }
-        if (rider >= 0 && rider < NET_RIDERS) {
-            SoundPlay(SND_MOVE, VOLUME);
-            net_own_rider = rider;
-            MachineNetChoose(rider, NET_BOARD, 0);
-        }
-        return;
-    }
-    if (Pressed(BTN_A | BTN_START)) {
-        for (i = 0; i < NET_RIDERS && rider_row[i] != rider; i++) {
-        }
-        SoundPlay(rider_voices[i < NET_RIDERS ? i : 0], VOLUME);
-        net_own_rider = rider;
-        MachineNetChoose(rider, NET_BOARD, 1);
-        /* (what comes next is there: for the host the start, for the others nothing) */
-        if (net_lobby.lobby.me == 0) {
-            net_lobby.row = ON_BUTTONS;
-            net_lobby.button = BUTTON_START;
-        }
+    return step;
+}
+
+/*
+ * WHAT IT DOES: Goes on to the next rider nobody else has.
+ * HOW: The hidden one has only his own three boards, and nobody else has those: the kind stays.
+ */
+static void RiderNext(s32 step) {
+    s32 rider = Me()->character;
+    s32 board = Me()->board;
+
+    do {
+        rider = (rider + step + NET_RIDERS) % NET_RIDERS;
+    } while (IsTaken(rider));
+    if (rider != Me()->character) {
+        SoundPlay(SND_MOVE, VOLUME);
+        Choose(rider, MachineNetBoard(rider, board), 0);
     }
 }
 
 /*
- * WHAT IT DOES: Starts the race, if all are ready.
+ * WHAT IT DOES: Goes to the board menu.
+ * HOW: The others are told first that this player is not ready, so that no race begins meanwhile.
+ */
+static void BoardsOpen(void) {
+    SoundPlay(SND_OK, VOLUME);
+    Choose(Me()->character, Me()->board, 0);
+    back_from_boards = 1;
+    Go(NET_GOES_TO_BOARDS);
+}
+
+/*
+ * WHAT IT DOES: Says that this player is ready, which his rider confirms, or that he is not.
+ * HOW: The host's cursor goes on to START then.
+ */
+static void ReadyTurn(void) {
+    s32 rider = Me()->character;
+    s32 i;
+
+    if (Me()->ready) {
+        SoundPlay(SND_CHOOSE, VOLUME);
+        Choose(rider, Me()->board, 0);
+        return;
+    }
+    for (i = 0; i < NET_RIDERS && rider_row[i] != rider; i++) {
+    }
+    SoundPlay(rider_voices[i < NET_RIDERS ? i : 0], VOLUME);
+    Choose(rider, Me()->board, 1);
+    if (net_lobby.lobby.me == 0) {
+        net_lobby.row = ON_BUTTONS;
+        net_lobby.button = BUTTON_START;
+    }
+}
+
+/*
+ * WHAT IT DOES: Starts the race, if all are ready; whoever has not said that he is says so with this.
  */
 static void Start(void) {
-    SoundPlay(MachineNetStart() ? SND_OK : SND_CHOOSE, VOLUME);
+    if (!Me()->ready) {
+        ReadyTurn();
+    } else {
+        SoundPlay(MachineNetStart() ? SND_OK : SND_CHOOSE, VOLUME);
+    }
 }
 
 /*
- * WHAT IT DOES: Runs the row of buttons. A guest has LEAVE alone.
+ * WHAT IT DOES: Runs the row of buttons.
  */
 static void ButtonsRun(void) {
-    s32 host = net_lobby.lobby.me == 0;
-    s32 old = net_lobby.button;
+    s32 step = Pressed(PRESS_LEFT) ? -1 : Pressed(PRESS_RIGHT) ? 1 : 0;
+    s32 button;
 
-    if (!host) {
-        net_lobby.button = BUTTON_LEAVE;
-    } else if (Pressed(PRESS_LEFT) && net_lobby.button > BUTTON_COURSE) {
-        net_lobby.button--;
-    } else if (Pressed(PRESS_RIGHT) && net_lobby.button < BUTTON_LEAVE) {
-        net_lobby.button++;
+    if (!HasButton(net_lobby.button)) {
+        net_lobby.button = BUTTON_READY;
     }
-    if (old != net_lobby.button) {
-        SoundPlay(SND_MOVE, VOLUME);
+    if (step != 0) {
+        for (button = net_lobby.button + step; button >= 0 && button < BUTTONS && !HasButton(button); button += step) {
+        }
+        if (button >= 0 && button < BUTTONS) {
+            net_lobby.button = button;
+            SoundPlay(SND_MOVE, VOLUME);
+        }
     }
     if (Pressed(BTN_A | BTN_START)) {
         switch (net_lobby.button) {
@@ -491,12 +703,39 @@ static void ButtonsRun(void) {
             MachineNetSet(net_lobby.lobby.course, net_lobby.lobby.laps, net_lobby.lobby.boxes_off, net_lobby.lobby.coins_off, 1);
             Go(NET_GOES_TO_COURSES);
             break;
+        case BUTTON_READY:
+            ReadyTurn();
+            break;
         case BUTTON_START:
             Start();
             break;
         case BUTTON_LEAVE:
             Ask();
             break;
+        }
+    }
+}
+
+/*
+ * WHAT IT DOES: Runs the player's own card: left and right change the rider, A goes on to the board and there opens its menu.
+ */
+static void CardRun(void) {
+    s32 step = StepNow();
+
+    if (step != 0 && net_lobby.row == ON_RIDER) {
+        RiderNext(step);
+    } else if (Pressed(BTN_A)) {
+        if (net_lobby.row == ON_BOARD) {
+            BoardsOpen();
+        } else {
+            SoundPlay(SND_OK, VOLUME);
+            net_lobby.row = ON_BOARD;
+        }
+    } else if (Pressed(BTN_START)) {
+        if (net_lobby.lobby.me == 0) {
+            Start();
+        } else {
+            ReadyTurn();
         }
     }
 }
@@ -531,8 +770,8 @@ static void QuestionRun(void) {
 /*
  * WHAT IT DOES: Runs the lobby.
  * HOW: The race begins for everyone when the host's start comes, whatever he is doing here.
- *   Up and down go between the faces and the buttons. B gives the rider back, and without
- *   one asks whether to leave, wherever the cursor is; one who is alone just leaves.
+ *   Up and down go between the rider, the board and the buttons. B asks whether to leave,
+ *   wherever the cursor is; one who is alone just leaves.
  * Entry: nothing. Exit: nothing.
  */
 void NetLobbyRun(void) {
@@ -551,25 +790,21 @@ void NetLobbyRun(void) {
     } else if (net_lobby.asks != 0) {
         QuestionRun();
     } else if (Pressed(BTN_B)) {
-        if (Me()->ready) {
-            SoundPlay(SND_CHOOSE, VOLUME);
-            net_lobby.row = ON_FACES;
-            MachineNetChoose(Me()->character, NET_BOARD, 0);
-        } else {
-            Ask();
-        }
-    } else if (net_lobby.row == ON_FACES && Pressed(PRESS_DOWN)) {
+        Ask();
+    } else if (net_lobby.row != ON_BUTTONS && Pressed(PRESS_DOWN)) {
         SoundPlay(SND_MOVE, VOLUME);
-        net_lobby.row = ON_BUTTONS;
-        net_lobby.button = net_lobby.lobby.me == 0 ? BUTTON_COURSE : BUTTON_LEAVE;
-    } else if (net_lobby.row == ON_BUTTONS && Pressed(PRESS_UP)) {
+        net_lobby.row++;
+        net_lobby.button = BUTTON_READY;
+    } else if (net_lobby.row != ON_RIDER && Pressed(PRESS_UP)) {
         SoundPlay(SND_MOVE, VOLUME);
-        net_lobby.row = ON_FACES;
-    } else if (net_lobby.row == ON_FACES) {
-        FacesRun();
+        net_lobby.row--;
+    } else if (net_lobby.row != ON_BUTTONS) {
+        CardRun();
     } else {
         ButtonsRun();
     }
+    view_now = &cameras[0];
+    view_now->update();
     ObjectsRun();
 }
 

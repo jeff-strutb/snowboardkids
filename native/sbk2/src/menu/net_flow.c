@@ -3,7 +3,7 @@
 #include "sbk2.h"
 #include "net_race.h"
 
-enum { GAME = 0x53424B32, VERSION = 1, PORT = 45682 };  /* "SBK2"; one more whenever a race would no longer come out the same */
+enum { GAME = 0x53424B32, VERSION = 2, PORT = 45682 };  /* "SBK2"; one more whenever a race would no longer come out the same */
 enum { SETTLE_STEPS = 10 };     /* steps in which what the lobby had loaded is given back */
 enum { SONG_MENU = 2, LAPS_USUAL = 3 };
 
@@ -35,7 +35,7 @@ static s32 RiderTaken(u8 there, s32 rider, s32 place) {
 }
 
 /*
- * WHAT IT DOES: The host's part of the lobby: gives riders out and tells all what is chosen.
+ * WHAT IT DOES: The host's part of the lobby: gives riders out and tells all what is chosen and who is ready.
  * HOW: One who comes gets the first free rider; one who wishes for another gets him if he is free. Runs in each step the
  *   game is no race, also while the host chooses a course.
  * Entry: 1 while he does. Exit: nothing.
@@ -53,6 +53,7 @@ static void HostKeep(s32 choosing) {
     for (i = 0; i < NET_PLACES; i++) {
         if (!(net.there >> i & 1)) {
             flow->choice.seated &= ~(1 << i);
+            flow->choice.ready &= ~(1 << i);
             flow->choice.wins[i] = 0;
             continue;
         }
@@ -60,12 +61,22 @@ static void HostKeep(s32 choosing) {
             for (k = 0; RiderTaken(net.there, riders_offered[k], i); k++) {
             }
             flow->choice.riders[i] = riders_offered[k];
+            flow->choice.boards[i] = 0;
             flow->choice.wins[i] = 0;
             flow->choice.seated |= 1 << i;
         }
         memcpy(&wish, net.block[i], sizeof(wish));
         if (wish.told && wish.rider < NET_RIDERS && !RiderTaken(net.there, wish.rider, i)) {
             flow->choice.riders[i] = wish.rider;
+        }
+        if (wish.told && wish.board < NET_BOARDS) {
+            flow->choice.boards[i] = wish.board;
+        }
+        /* (not before he has what he wished for) */
+        if (wish.told && wish.ready && wish.round == (u8)net.round && flow->choice.riders[i] == wish.rider) {
+            flow->choice.ready |= 1 << i;
+        } else {
+            flow->choice.ready &= ~(1 << i);
         }
     }
     flow->choice.choosing = choosing;
@@ -81,7 +92,7 @@ s32 NetFlowBegin(void) {
     NetView net;
 
     NetLook(&net);
-    if (!LobbyMayStart(net.there, net.back, flow->choice.seated)) {
+    if (!LobbyMayStart(net.there, net.back, flow->choice.ready)) {
         return 0;
     }
     flow->choice.seeds[0] = frame_counter;
@@ -93,7 +104,7 @@ s32 NetFlowBegin(void) {
 
 /*
  * WHAT IT DOES: Starts the game over the network.
- * HOW: No saved game is asked for, so every course may be chosen; the title makes a new one again when it comes back.
+ * HOW: No saved game is asked for, so every course and every board may be chosen; the title makes a new one again when it comes back.
  * Entry: nothing. Exit: nothing.
  */
 void NetFlowInit(void) {
@@ -103,6 +114,9 @@ void NetFlowInit(void) {
     memset(flow, 0, sizeof(NetFlow));
     for (i = 0; i < NET_COURSES; i++) {
         saved_game->battle_courses[i] = 1;
+    }
+    for (i = 0; i < NET_BOARDS; i++) {
+        saved_game->boards[i] = NetBoardDesign(i) + 1;
     }
     flow->choice.laps = session->choose_laps != 0 ? session->chosen_laps : LAPS_USUAL;
     flow->choice.no_coins = session->no_coins;
@@ -151,7 +165,7 @@ void NetFlowLobby(void) {
 }
 
 /*
- * WHAT IT DOES: Goes on to the race or the choice of a course, or back to the first screen, which says why.
+ * WHAT IT DOES: Goes on to the race, the choice of a course or that of a board, or back to the first screen, which says why.
  * Entry: nothing. Exit: nothing.
  */
 void NetFlowLobbyDone(void) {
@@ -164,6 +178,8 @@ void NetFlowLobbyDone(void) {
         SceneSetStep(NetFlowRaceEnter);
     } else if (result == NET_TO_COURSES) {
         SceneSetStep(NetFlowCourse);
+    } else if (result == NET_TO_BOARDS) {
+        SceneSetStep(NetFlowBoard);
     } else if (result == NET_WENT_BACK) {
         NetLook(&net);
         if (net.phase == NET_OFF) {
@@ -199,6 +215,49 @@ void NetFlowCourseDone(void) {
     if (result == NET_WENT_ON) {
         flow->choice.course = session->course;
         flow->choice.laps = session->laps;
+    }
+    if (result != 0) {
+        SceneSetStep(NetFlowLobby);
+    }
+}
+
+/*
+ * WHAT IT DOES: Has this machine's player choose a board, on the game's own screen for one player.
+ * HOW: He is not ready meanwhile, which the lobby has told the others, so no race begins.
+ * Entry: nothing. Exit: nothing.
+ */
+void NetFlowBoard(void) {
+    NetView net;
+    NetWish wish;
+
+    NetLook(&net);
+    memcpy(&wish, net.block[net.me], sizeof(wish));
+    session->mode = PLAY_BATTLE;
+    session->players = 1;
+    session->riders[0] = wish.rider;
+    session->colors[0] = 0;
+    session->boards[0] = wish.board;
+    session->board_levels[0] = NetBoardDesign(wish.board);
+    SceneStartChild(BoardSelectInit, 100);
+    SceneSetStep(NetFlowBoardDone);
+}
+
+/*
+ * WHAT IT DOES: Tells the others the board he took and goes back to the lobby.
+ * Entry: nothing. Exit: nothing.
+ */
+void NetFlowBoardDone(void) {
+    NetView net;
+    NetWish wish;
+    s32 result;
+
+    HostKeep(0);
+    result = SceneTakeResult();
+    if (result == NET_WENT_ON) {
+        NetLook(&net);
+        memcpy(&wish, net.block[net.me], sizeof(wish));
+        wish.board = session->boards[0];
+        NetBlockSet(&wish, sizeof(wish));
     }
     if (result != 0) {
         SceneSetStep(NetFlowLobby);

@@ -203,15 +203,15 @@ extern Object *board_levels_object;
 /* ---- play over the network (net_menu.c, net_lobby.c) --------------------------- */
 
 /* what the lobby leaves in scene_signal */
-enum { NET_GOES_OUT, NET_GOES_TO_RACE, NET_GOES_TO_COURSES };
+enum { NET_GOES_OUT, NET_GOES_TO_RACE, NET_GOES_TO_COURSES, NET_GOES_TO_BOARDS };
 
-#define NET_BOARD 1             /* everyone rides the same, so that it is a fair race */
+extern u8 net_board_choice;     /* 1 while the board menu is open for the lobby: every board is there */
+
+#define NET_BOARD 1             /* what everyone has at first, the balanced one */
 
 /* palettes of the big and of the narrow letters */
 #define NET_COLOUR_HEADING 0
 #define NET_COLOUR_ON 5
 #define NET_COLOUR_OFF 5
-#define NET_COLOUR_TITLE_ON 1
-#define NET_COLOUR_TITLE_OFF 1
 
 #endif

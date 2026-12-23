@@ -222,7 +222,7 @@ void BoardLevelsUpdate(Object *arg) {
                                             }
                                         }
                                         bit <<= 1;
-                                    } else if (save_records[player].boards[i + 9] != -1) {
+                                    } else if (BoardDesignHad(player, i + 9) != -1) {
                                         o->count[player]++;
                                         if (player_count == 1) {
                                             o->picture[player][o->count[player] - 1] = i + 0xC;
@@ -230,7 +230,7 @@ void BoardLevelsUpdate(Object *arg) {
                                             o->picture[player][o->count[player] - 1] = i + 0x1F;
                                         }
                                     }
-                                } else if (save_records[player].boards[riders[player].chosen_board % KINDS + i * KINDS] != -1) {
+                                } else if (BoardDesignHad(player, riders[player].chosen_board % KINDS + i * KINDS) != -1) {
                                     o->count[player]++;
                                     if (player_count == 1) {
                                         o->picture[player][i] = i + 9;

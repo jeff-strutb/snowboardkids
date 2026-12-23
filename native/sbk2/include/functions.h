@@ -170,6 +170,7 @@ struct Resampler;
 struct Reveal;
 struct RiderModel;
 struct RiderPuff;
+struct RiderSelect;
 struct Ring;
 struct RocketFan;
 struct Roller;
@@ -1241,6 +1242,7 @@ void ChoiceOldRiderSlideOut(struct ShownRider *w);
 void ChoiceOldRiderEnd(struct ShownRider *w);
 
 /* menu/choice_panels.c */
+s32 BoardQuality(s32 board, s32 which);
 void QualityBarsInit(struct QualityBars *w);
 void QualityBarsWait(struct QualityBars *w);
 void QualityBarsGrow(struct QualityBars *w);
@@ -1870,6 +1872,8 @@ void NetFlowLobby(void);
 void NetFlowLobbyDone(void);
 void NetFlowCourse(void);
 void NetFlowCourseDone(void);
+void NetFlowBoard(void);
+void NetFlowBoardDone(void);
 void NetFlowRaceEnter(void);
 void NetFlowRaceSettle(void);
 void NetFlowRaceDone(void);
@@ -1879,11 +1883,12 @@ void NetFlowLeave(void);
 /* menu/net_lobby.c */
 void NetLobbyInit(void);
 void NetLobbyComeUp(void);
-s32 LobbyMayStart(u8 there, u8 back, u8 seated);
+s32 LobbyMayStart(u8 there, u8 back, u8 ready);
 void NetLobbyRun(void);
 void NetLobbyClose(void);
 void NetLobbyTellRace(void);
 void NetLobbyTellCourses(void);
+void NetLobbyTellBoards(void);
 void NetLobbyTellBack(void);
 
 /* menu/net_menu.c */
@@ -2097,7 +2102,9 @@ void RiderChoiceVoicesFree(void);
 void RiderChoiceSkipClosed(s8 *at);
 
 /* menu/rider_select.c */
+void RiderSelectMenuPut(struct RiderSelect *scene, s32 entry);
 void RiderSelectInit(void);
+void BoardSelectInit(void);
 void RiderSelectWaitLoad(void);
 void RiderSelectWaitFade(void);
 void RiderSelectUpdate(void);
@@ -3414,6 +3421,7 @@ s32 NetRaceOn(void);
 s32 NetMe(void);
 s32 NetPlayerGone(s32 player);
 s32 NetRaceBroken(void);
+u8 NetBoardDesign(u8 board);
 void NetRaceExit(void);
 void NetRaceSeed(void);
 void NetRaceWins(u8 *wins);

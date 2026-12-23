@@ -64,6 +64,15 @@ extern s32 buttons_held[4];               /* the buttons held */
 extern s32 buttons_pressed[4];               /* the buttons just pressed */
 
 /*
+ * WHAT IT DOES: Which design a player's board has, by his saved game.
+ * HOW: Over the network everyone has all of them, and no saved game is asked.
+ * Entry: the player, the board, 0 to 11. Exit: the design, -1 when he does not own it.
+ */
+s32 BoardDesignHad(s32 player, s32 board) {
+    return net_board_choice ? NetBoardDesign(board) : save_records[player].boards[board];
+}
+
+/*
  * @routine 80006F30 BoardSelectSetup
  * WHAT IT DOES: Sets up the screen where the players choose their boards.
  * HOW: Gives each player a window by how many there are, loads the pictures
@@ -154,7 +163,7 @@ void BoardSelectSetup(void) {
         for (j = 0; j < COLUMNS; j++) {
             sum = 0;
             for (k = 0; k < LEVELS; k++) {
-                sum += save_records[i].boards[k * COLUMNS + j];
+                sum += BoardDesignHad(i, k * COLUMNS + j);
             }
             if (sum != LEVELS * NOT_OWNED) {
                 board_column_owned[i][j] = 1;
@@ -164,7 +173,7 @@ void BoardSelectSetup(void) {
         }
         k = 0;
         for (j = BOARDS; j < ALL_BOARDS; j++) {
-            k += save_records[i].boards[j];
+            k += BoardDesignHad(i, j);
         }
         if (k > 3 * NOT_OWNED) {
             board_special_owned[i] = 4;
@@ -177,7 +186,7 @@ void BoardSelectSetup(void) {
         }
         if (has_special_board[i] == 1) {
             for (j = BOARDS; j < ALL_BOARDS; j++) {
-                if (save_records[i].boards[j] != NOT_OWNED) {
+                if (BoardDesignHad(i, j) != NOT_OWNED) {
                     board_list[i][3] = j;
                     break;
                 }
@@ -185,7 +194,7 @@ void BoardSelectSetup(void) {
             k = 0;
             for (j = BOARDS; j < ALL_BOARDS; j++) {
                 special_boards[i][k] = 0;
-                if (save_records[i].boards[j] != NOT_OWNED) {
+                if (BoardDesignHad(i, j) != NOT_OWNED) {
                     special_boards[i][k] = j;
                     k++;
                 }
@@ -272,6 +281,9 @@ void BoardSelectRun(void) {
     u8 gone;
 
     count = 0;
+    if (net_board_choice) {
+        MachineKeysBack();
+    }
     if (current_task->fade != 0) {
         current_task->fade = ScreenDarkStep((s16)current_task->fade, FADE_STEP, 0);
         if (current_task->fade == 0) {
@@ -449,7 +461,7 @@ void BoardSelectRun(void) {
                                 if (riders[i].chosen_board >= BOARDS) {
                                     riders[i].chosen_design = 0;
                                 } else {
-                                    riders[i].chosen_design = save_records[i].boards[riders[i].chosen_board];
+                                    riders[i].chosen_design = BoardDesignHad(i, riders[i].chosen_board);
                                 }
                                 menu_question_step[i] += 3;
                                 if (board_scroll_step[i] == 0) {
@@ -501,7 +513,7 @@ void BoardSelectRun(void) {
     }
     if (board_menu_leave_frames == TICKS(LEAVE_FRAMES)) {
         TaskSetStep(BoardSelectLeave, 0);
-        if (scene_signal == 0) {
+        if (scene_signal == 0 && !net_board_choice) {
             SongStop(8);
         }
     }

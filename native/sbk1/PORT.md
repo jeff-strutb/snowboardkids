@@ -209,8 +209,8 @@ Android).
 ## Play over the local network
 
 NETWORK, the title's fourth line: one machine hosts, up to three others find it and join, on
-any of the five systems. In the lobby everyone takes a rider, the host chooses the course and
-starts; each has his view over his whole screen; after the results all are in the lobby again.
+any of the five systems. In the lobby everyone takes a rider and a board and says READY; the
+host chooses the course, and can start once all are ready. Each has his view over his whole screen; after the results all are in the lobby again.
 
 - **Where.** `platform/host/net/host_net.c` is the sockets, one file for all systems.
   `platform/os/net.c` is all that is said between machines, on a thread of its own; its head
@@ -231,8 +231,13 @@ starts; each has his view over his whole screen; after the results all are in th
   computer rides on for one who has left or is lost (6 seconds without a word, or 10 in which
   his game stood still, as a telephone's does behind another app). When the host leaves it is
   over for all. Where the sums of two machines differ the race is stopped and says so.
-- **Everyone rides the balanced board** (`NET_BOARD`); all riders and courses are open. Nothing
-  of it is saved. With `SBK_TICK=30` the line is not there.
+- **The boards** are chosen on the game's own board menu, opened from the lobby (`NetFlowAfterLobby`)
+  and leading back to it. While `net_board_choice` is set it has every board, whatever is saved
+  (`BoardDesignHad`), each in its first design (`NetBoardDesign`). The hidden rider has three of his own, and
+  nobody else can take those (`MachineNetBoard`). Everyone begins with the balanced one (`NET_BOARD`).
+- **Ready.** Who changes his rider or goes to the boards is not ready any more, and after a
+  race nobody is. The host is asked for it too.
+- All riders and courses are open. Nothing of it is saved. With `SBK_TICK=30` the line is not there.
 - **Systems.** UDP, ports 26197 to 26200. iOS and macOS ask the player whether the app may use
   the local network (`NSLocalNetworkUsageDescription`), Windows' firewall whether the game may
   be reached: a host has to allow it. Android has the permission `INTERNET`.
@@ -249,7 +254,7 @@ starts; each has his view over his whole screen; after the results all are in th
   The desktops do not have any of it. `SBK_NEAR_TEST=PORT` has headless runs on one machine play over a
   stand-in for it alone; two Android emulators have a Bluetooth between them.
 - **For checks.** Several `--headless` runs on one machine find each other. `SBK_NET_ASK=A.B.C.D`
-  asks that address too, `SBK_NET_LOSS=10` loses 10 of 100 datagrams, `SBK_NET_LAG=20` holds
+  asks that address too, `SBK_NET_PORT=27311` has other ports than a game that is played meanwhile, `SBK_NET_LOSS=10` loses 10 of 100 datagrams, `SBK_NET_LAG=20` holds
   each back 20 to 40 ms. In a script with `touch` lines take a shot before the first: until a
   picture was drawn there is no place to touch.
 

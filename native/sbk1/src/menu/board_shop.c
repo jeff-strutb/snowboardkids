@@ -110,6 +110,7 @@ void ShopOpen(void) {
     s32 i;
     s32 bit;
 
+    net_board_choice = 0;
     SongPlay(3);
     CameraResetAll();
     ViewsReset();

@@ -132,7 +132,7 @@ s32 MachinePakSpace(s32 pad, s32 *bytes);                   /* what is free */
  * all there. The lower a player's number, the longer he is there; the host has the first. */
 #define NET_PLAYERS 4
 #define NET_RIDERS 6
-#define NET_BOARDS 12
+#define NET_BOARDS 15
 #define NET_COURSES 11
 #define NET_GAMES 8
 enum { NET_OFF, NET_OPENS, NET_SEARCHES, NET_JOINS, NET_LOBBY, NET_RACE };
@@ -179,6 +179,8 @@ s32 MachineNetState(void);          /* NET_OFF.. */
 s32 MachineNetWhy(void);            /* why it is NET_OFF, told once: NET_WHY_NONE.. */
 void MachineNetLobby(NetLobby *lobby);
 void MachineNetChoose(s32 character, s32 board, s32 ready);     /* what this player wants */
+/* the board a rider gets who would like that one: the hidden one has three of his own, 12 to 14, and nobody else has those */
+s32 MachineNetBoard(s32 character, s32 board);
 /* the host's: the race that is to be; whether all are ready; and begin it, 1 when it does */
 void MachineNetSet(s32 course, s32 laps, s32 boxes_off, s32 coins_off, s32 choosing);
 s32 MachineNetReady(void);

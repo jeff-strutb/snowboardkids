@@ -119,6 +119,14 @@ extern ChoiceTables board_qualities; /* the tables, which begin with the qualiti
 #define QUALITY_MARK_PLACE(players) ((const RowPlace *)&choice_story_entry_place[1 + (players) * 3])
 
 /*
+ * WHAT IT DOES: Tells how good a board is.
+ * Entry: the board, 0 for its speed, 1 for its turns, 2 for its jumps. Exit: 1 to 10.
+ */
+s32 BoardQuality(s32 board, s32 which) {
+    return board_qualities.qualities[board * KINDS + which];
+}
+
+/*
  * WHAT IT DOES: Moves a sprite to another place at once.
  * Entry: the sprite's place and where it goes; owner is what the display knows it by. Exit: nothing.
  */
@@ -478,6 +486,9 @@ void ChoiceEntriesDraw(EntryList *w) {
         } else {
             w->entries[i].bright = DIM;
             w->blink[i] = 0;
+        }
+        if (scene->board_only) {
+            continue;       /* there is nothing but the boards */
         }
         DrawAdd(w->player + 12, 0, SheetSpriteDrawLit, &w->entries[i]);
         if (w->player == 0 && (scene->state[0] == CHOOSE_GO || scene->state[0] == CHOOSE_GO_MOVED)) {
@@ -1068,6 +1079,9 @@ void WindowMarksInit(PlayerMarks *w) {
         w->marks[i].y = y;
         w->marks[i].frame = first + i;
         w->marks[i].sheet = sheet;
+    }
+    if (((RiderSelect *)SceneMemory())->board_only) {
+        w->marks[0].frame = ((RiderSelect *)SceneMemory())->board_only - 1;
     }
     TaskSetStep(WindowMarksDraw);
 }

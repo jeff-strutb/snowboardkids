@@ -73,6 +73,8 @@ extern u8 drawing_off;
 extern s32 buttons_pressed[4];
 extern MenuTask *current_task;
 
+u8 net_board_choice;
+
 static const char *const machine_names[NET_MACHINES] = { "MAC", "WINDOWS", "LINUX", "IPHONE", "ANDROID" };
 
 /*
@@ -132,8 +134,8 @@ void NetFlowLobby(void) {
 }
 
 /*
- * WHAT IT DOES: Goes on from the lobby: to the race, to the host's choice of the course, or
- *   out of it.
+ * WHAT IT DOES: Goes on from the lobby: to the race, to the host's choice of the course, to this
+ *   player's choice of a board, or out of it.
  */
 void NetFlowAfterLobby(void) {
     NetLobby lobby;
@@ -150,6 +152,19 @@ void NetFlowAfterLobby(void) {
         extra_courses = 3;
         TaskSetStep(NetFlowAfterCourse, 0);
         TaskStart(4, CourseSelectSetup, 100);
+        TaskPause(2);
+    } else if (scene_signal == NET_GOES_TO_BOARDS) {
+        /* the game's own screen for one player; he is not ready meanwhile, so no race begins */
+        MachineNetLobby(&lobby);
+        riders[0].chosen_character = lobby.player[lobby.me].character;
+        riders[0].chosen_board = lobby.player[lobby.me].board;
+        scene_signal = 0;
+        menu_mode = 0;
+        player_count = 1;
+        board_menu.way_back = 0;
+        net_board_choice = 1;
+        TaskSetStep(NetFlowAfterBoard, 0);
+        TaskStart(4, BoardSelectSetup, 100);
         TaskPause(2);
     } else {
         TaskSetStep(NetFlowMenu, 0);
@@ -168,6 +183,18 @@ void NetFlowAfterCourse(void) {
         course = lobby.course;
     }
     MachineNetSet(course, course_info[course].laps, course_boxes_off, course_coins_off, 0);
+    TaskSetStep(NetFlowAfterRace, 0);
+}
+
+/*
+ * WHAT IT DOES: Tells the others the board this player has taken, and goes back to the lobby.
+ * HOW: The way back from that screen leaves the board as it was.
+ */
+void NetFlowAfterBoard(void) {
+    net_board_choice = 0;
+    if (scene_signal != 1) {
+        MachineNetChoose(riders[0].chosen_character, riders[0].chosen_board, 0);
+    }
     TaskSetStep(NetFlowAfterRace, 0);
 }
 

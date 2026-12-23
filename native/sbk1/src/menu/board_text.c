@@ -97,7 +97,12 @@ void BoardTextDraw(Object *arg) {
                 text = select_board_level_text;
             }
         }
-        TextDrawColour(o->x, o->y, text, 1, o->alpha, 0);
+        if (net_board_choice && text == board_kind_texts[3]) {
+            NetTextDraw(o->x, o->y, "RETURN TO", 1, o->alpha, 0);
+            NetTextDraw(o->x, o->y + 0x10, "THE LOBBY.", 1, o->alpha, 0);
+        } else {
+            TextDrawColour(o->x, o->y, text, 1, o->alpha, 0);
+        }
         if (menu_mode == MODE_SHOP && (riders[0].menu_stage == 1 || riders[0].menu_stage == 2)) {
             if (menu_places[0] != 3 || (save_records[0].specials_on_sale & 7) == 0) {
                 line[0] = SIGN_COLOR;

@@ -213,9 +213,13 @@ page has the line NET PLAY, which the cartridge has not; a scripted run of the c
   views are seen: 1 each.
 - One who leaves, or is lost for five seconds, is played on by the computer (`LeaversTakeOver`). START opens the pause menu
   on his machine alone, and the race goes on under it.
-- `src/menu/net_flow.c` leads through it: `net_menu.c` (host or join, the list of games), `net_lobby.c` (places, riders, the
-  course, start, leave), the game's own choice of a course for the host, the race, and the lobby again. The host gives out
-  the riders, nobody twice. All nine riders and every battle course can be chosen, whatever is saved.
+- `src/menu/net_flow.c` leads through it: `net_menu.c` (host or join, the list of games), `net_lobby.c` (a card for
+  each of the four players, the course, ready, start, leave), the game's own choice of a course for the host, the race, and the lobby again. The host gives out
+  the riders, nobody twice. All nine riders, every board and every battle course can be chosen, whatever is saved.
+- A board is chosen on the game's own screen, opened from the lobby (`BoardSelectInit` in `rider_select.c`) and leading
+  back to it. Everyone rides it in the design `NetBoardDesign` gives.
+- The host can start only when all have said Ready, the host too. Who changes something is not ready any more, and after a race
+  nobody is.
 - B, the arrow in the corner, Escape and Backspace lead back on each of these screens, and each has a button for it that
   A and START take. `MachineKeysBack`, told in each tick, makes Escape and Backspace B there, in place of the pause menu.
   The lobby asks first when others are in it.
