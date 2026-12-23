@@ -131,6 +131,20 @@ static void SelectMenuReset(RiderSelect *scene, s32 player) {
 }
 
 /*
+ * WHAT IT DOES: Puts the first player's menu on an entry that was tapped, with no turn of the wheel.
+ * HOW: The colours stand a quarter turn to one side of the middle entry, the riders to the other, as the turn leaves them.
+ * Entry: the scene's memory, the entry. Exit: the menu and where his models stand.
+ */
+void RiderSelectMenuPut(RiderSelect *scene, s32 entry) {
+    if (scene->state[0] != SELECT_MENU || scene->menu[0] == entry) {
+        return;
+    }
+    scene->menu[0] = entry;
+    scene->turn[0] = entry == scene->entries - 1 ? 0x1800 : entry == scene->entries - 2 ? 0 : 0x800;
+    TurnY(&scene->turned[0], scene->turn[0]);
+}
+
+/*
  * WHAT IT DOES: Tells which board of a rider's it is.
  * Entry: the rider, the board. Exit: its number among the rider's.
  */

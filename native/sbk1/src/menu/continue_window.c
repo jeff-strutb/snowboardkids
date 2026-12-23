@@ -97,7 +97,7 @@ void ContinueWindowDraw(ContinueWindow *self) {
     }
     TextDrawColour(self->x + 0x30, self->y, text_continue, 0, BRIGHT, 0);
     if (self->state == WINDOW_ASKING) {
-        TapRows(2, self->cursor, self->x + 0x4C, self->y + 0x10, 16, 0x40, TAP_TAKES);
+        TapRowsTell(2, self->cursor, self->x + 0x4C, self->y + 0x10, 16, 0x40, TAP_TAKES);
     }
     if (self->cursor == 0) {
         brightness = BRIGHT;
@@ -134,6 +134,7 @@ void ContinueWindowRun(ContinueWindow *self) {
     case WINDOW_STILL:
         break;
     case WINDOW_ASKING:
+        current_task->choice = TapGoes(0, 2, current_task->choice, TAP_TAKES);
         self->cursor = current_task->choice;
         if (self->timer < TICKS(16)) {
             self->brightness -= TickStep(9);

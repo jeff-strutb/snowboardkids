@@ -25,6 +25,7 @@ OBJECT_FITS(BoardCursor);
 
 extern u8 menu_mode;
 extern s8 menu_places[PLAYERS];
+extern u8 board_first_level[PLAYERS];      /* the level the levels' frame starts on */
 extern u8 has_special_board[PLAYERS];
 extern u8 board_menu_left;
 extern s32 board_list_offset[PLAYERS];     /* how far the boards have to move */
@@ -40,12 +41,17 @@ extern MenuFlow *current_task;
  */
 static void BoardListTaps(BoardCursor *o) {
     s32 count = riders[0].chosen_character == CHARACTER_OWN_BOARDS || has_special_board[0] == 0 || shop_menu_choice == 1 ? 4 : 5;
+    s32 place;
 
     if (player_count >= 2) {
         count--;
     }
-    TapRows(count, menu_places[0], o->x[0], o->y[0], o->pitch[0], player_count == 1 ? 0x68 : 0x48,
+    place = TapRows(count, menu_places[0], o->x[0], o->y[0], o->pitch[0], player_count == 1 ? 0x68 : 0x48,
             board_list_offset[0] == 0 ? TAP_TAKES : 0);
+    if (place != menu_places[0]) {      /* (the tapped board is there at once, without the list's slide) */
+        menu_places[0] = place;
+        board_first_level[0] = 0;
+    }
     MachineTapBack(1);
 }
 

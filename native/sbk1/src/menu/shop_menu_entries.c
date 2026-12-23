@@ -32,6 +32,8 @@ enum { SHEET_FRAME = 37, SHEET_SHOP = 39 };
 
 extern u8 choice_blink;     /* ticks since the pick, 0 before it */
 extern u8 menu_cancelled;     /* the menu is being left without a pick */
+extern u8 shop_welcome_said;    /* the shop has said welcome */
+extern u8 shop_greeting_due;    /* 1: its second greeting is due */
 extern u8 shop_menu_choice;     /* the entry the cursor is on */
 extern s32 scene_signal;    /* how many pictures or panels are at rest this frame */
 
@@ -48,6 +50,7 @@ void ShopMenuEntriesDraw(Object *arg) {
     MenuEntries *o = (MenuEntries *)arg;
     s32 i;
     s32 flash;
+    s32 tapped;
     void *sheet;
 
     for (i = 0; i < o->count; i++) {
@@ -59,7 +62,12 @@ void ShopMenuEntriesDraw(Object *arg) {
         SheetSpriteDraw(o->x[i], o->y + i * 28, sheet, i + 2, 0x20, 0x20, 0, flash);
     }
     if (o->state == WAIT && choice_blink == 0) {
-        TapRows(o->count, shop_menu_choice, ENTRY_X, o->y, 28, 0x68, scene_signal == 2 ? TAP_TAKES : 0);
+        tapped = TapRows(o->count, shop_menu_choice, ENTRY_X, o->y, 28, 0x68, scene_signal == 2 ? TAP_TAKES : 0);
+        if (tapped != shop_menu_choice) {   /* (as when it is moved there, ShopEntriesRun) */
+            shop_menu_choice = tapped;
+            shop_welcome_said = 1;
+            shop_greeting_due = 0;
+        }
         MachineTapBack(scene_signal == 2);
     }
 }

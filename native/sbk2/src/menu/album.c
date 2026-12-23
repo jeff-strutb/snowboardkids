@@ -218,11 +218,11 @@ void AlbumModelMove(Album *album, s16 first, s16 then, s8 times, s16 motion_arg)
 
 /*
  * WHAT IT DOES: Names an entry or a line that can be tapped.
- * HOW: They stand in rows, so the cursor goes there by a step that is found anew in every tick.
+ * HOW: They stand in rows, so where the cursor goes there by steps each is found anew in every tick.
  * Entry: its middle, its size, its number, whether the cursor is there, the step that leads towards it, the buttons
- *   pressed on it. Exit: nothing.
+ *   pressed on it. Exit: 1 when it was tapped: the caller puts the cursor there.
  */
-static void AlbumTap(s32 x, s32 y, s32 width, s32 height, s32 number, s32 there, u16 step, u16 buttons) {
+static s32 AlbumTap(s32 x, s32 y, s32 width, s32 height, s32 number, s32 there, u16 step, u16 buttons) {
     TapPlace place;
     s32 middle_x;
     s32 middle_y;
@@ -237,7 +237,13 @@ static void AlbumTap(s32 x, s32 y, s32 width, s32 height, s32 number, s32 there,
     place.cursor = there ? number : -1;
     place.back = 0;
     place.on = step;
+    if (MachineTapGoes(&place)) {
+        place.cursor = number;
+        MachineTapPlace(&place);
+        return 1;
+    }
     MachineTapPlace(&place);
+    return 0;
 }
 
 /*
@@ -350,8 +356,10 @@ void AlbumShow(Album *album) {
             album->labels[i].frame = entry->label;
             DrawAdd(2, 5, SheetSpriteDrawScaledFaded, &album->labels[i]);
             if (album->state == ALBUM_CHOOSE) {
-                AlbumTap(entry->x, entry->y, ENTRY_SIZE, ENTRY_SIZE, i, album->cursor == i,
-                         AlbumWay(album->cursor / 3, album->cursor, i / 3, i), PAD_A);
+                if (AlbumTap(entry->x, entry->y, ENTRY_SIZE, ENTRY_SIZE, i, album->cursor == i,
+                             AlbumWay(album->cursor / 3, album->cursor, i / 3, i), PAD_A)) {
+                    album->cursor = i;
+                }
             }
         }
         break;
@@ -856,8 +864,14 @@ static void AlbumListTaps(Album *album, AlbumList *list) {
         if (list->on_back == 0) {
             step = AlbumWay(AlbumListRow(kind, list->index), list->index, AlbumListRow(kind, i), i);
         }
-        AlbumTap(line->x + LINE_SIZE / 2, line->y + high / 2, LINE_SIZE, high, i, list->on_back == 0 && list->index == i, step,
-                 kind == LIST_TUNES ? PAD_A : 0);
+        if (AlbumTap(line->x + LINE_SIZE / 2, line->y + high / 2, LINE_SIZE, high, i, list->on_back == 0 && list->index == i, step,
+                     kind == LIST_TUNES ? PAD_A : 0)) {
+            if (list->on_back != 0 || list->index != i) {
+                SoundOnceFullLowEcho(SOUND_MOVE);
+            }
+            list->on_back = 0;
+            list->index = i;
+        }
     }
     TapButton(LIST_VIEW, album->back_sign.x, album->back_sign.y, SIGN_WIDTH, SIGN_HEIGHT, PAD_B);
 }

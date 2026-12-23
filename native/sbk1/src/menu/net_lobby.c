@@ -184,7 +184,7 @@ static void PanelDraw(s32 number) {
  * WHAT IT DOES: Draws the row of faces with every player's hand on his, and tells what of it
  *   can be tapped.
  * HOW: A rider who is taken cannot be. While this player is ready a tap on another first
- *   gives his own back (B), and then goes there.
+ *   gives his own back (B), and then that one is his.
  */
 static void FacesDraw(s32 takes) {
     const NetPlayer *player;
@@ -207,6 +207,13 @@ static void FacesDraw(s32 takes) {
                                 i + (net_lobby.ticks % TICKS(20) < TICKS(10) ? SPRITE_FACE : SPRITE_FACE_SMILE), 0, BRIGHT);
         }
         if (net_lobby.asks == 0 && !IsTaken(i)) {
+            if (takes != 0 && i != own && !Me()->ready && MachineTapGoes(i)) {     /* (he is chosen at once) */
+                net_lobby.row = ON_FACES;
+                if (net_own_rider != i) {
+                    net_own_rider = i;
+                    MachineNetChoose(i, NET_BOARD, 0);
+                }
+            }
             way = 0;
             if (net_lobby.row != ON_FACES) {
                 way = 0x0800;
@@ -267,9 +274,16 @@ static void ButtonsDraw(s32 takes) {
     static const s16 xs[3] = { COURSE_X, START_X, LEAVE_X };
     static const s16 widths[3] = { COURSE_WIDTH, BUTTON_WIDTH, BUTTON_WIDTH };
     s32 host = net_lobby.lobby.me == 0;
-    s32 on = net_lobby.row == ON_BUTTONS ? net_lobby.button : -1;
+    s32 on;
     s32 i;
 
+    for (i = host ? BUTTON_COURSE : BUTTON_LEAVE; i <= BUTTON_LEAVE; i++) {
+        if (net_lobby.asks == 0 && takes != 0 && MachineTapGoes(NET_RIDERS + i)) {
+            net_lobby.row = ON_BUTTONS;
+            net_lobby.button = i;
+        }
+    }
+    on = net_lobby.row == ON_BUTTONS ? net_lobby.button : -1;
     for (i = 0; i < 8 && course_lists[3][i] != net_lobby.lobby.course; i++) {
     }
     if (on == BUTTON_COURSE) {
@@ -287,9 +301,7 @@ static void ButtonsDraw(s32 takes) {
     for (i = host ? BUTTON_COURSE : BUTTON_LEAVE; i <= BUTTON_LEAVE; i++) {
         MachineTap(NET_RIDERS + i, net_lobby.row != ON_BUTTONS ? 0x0400 : i < on ? 0x0200 : i > on ? 0x0100 : 0, takes, xs[i] - 4, BUTTONS_Y - 6, widths[i] + 8, 32);
     }
-    if (net_lobby.row == ON_FACES || Me()->ready) {
-        MachineTapBack(takes != 0);
-    }
+    MachineTapBack(takes != 0);
 }
 
 /*
@@ -307,7 +319,7 @@ static void QuestionDraw(s32 takes) {
     for (i = 0; i < 2; i++) {
         NetTextMiddle(0, i * 20, answers[i], 1, i == net_lobby.answer ? BRIGHT : DIM, NET_COLOUR_ON);
     }
-    TapRows(2, net_lobby.answer, -64, -2, 20, 128, takes);
+    net_lobby.answer = TapRows(2, net_lobby.answer, -64, -2, 20, 128, takes);
     MachineTapBack(takes != 0);
 }
 
@@ -387,10 +399,18 @@ static void Go(s32 where) {
     TaskSetStep(NetLobbyLeave, 0);
 }
 
+/*
+ * WHAT IT DOES: Leaves, but asks first when others are there.
+ */
 static void Ask(void) {
     SoundPlay(SND_CHOOSE, VOLUME);
+    if (net_lobby.lobby.players < 2) {
+        MachineNetLeave();
+        Go(NET_GOES_OUT);
+        return;
+    }
     net_lobby.asks = 1;
-    net_lobby.answer = 1;
+    net_lobby.answer = 0;
 }
 
 /*
@@ -464,9 +484,7 @@ static void ButtonsRun(void) {
     if (old != net_lobby.button) {
         SoundPlay(SND_MOVE, VOLUME);
     }
-    if (host && Pressed(BTN_START)) {
-        Start();
-    } else if (Pressed(BTN_A | BTN_START)) {
+    if (Pressed(BTN_A | BTN_START)) {
         switch (net_lobby.button) {
         case BUTTON_COURSE:
             SoundPlay(SND_OK, VOLUME);
@@ -514,12 +532,13 @@ static void QuestionRun(void) {
  * WHAT IT DOES: Runs the lobby.
  * HOW: The race begins for everyone when the host's start comes, whatever he is doing here.
  *   Up and down go between the faces and the buttons. B gives the rider back, and without
- *   one asks whether to leave.
+ *   one asks whether to leave, wherever the cursor is; one who is alone just leaves.
  * Entry: nothing. Exit: nothing.
  */
 void NetLobbyRun(void) {
     s32 state = MachineNetState();
 
+    MachineKeysBack();
     if (state != NET_OFF) {
         MachineNetLobby(&net_lobby.lobby);
     }
@@ -536,10 +555,8 @@ void NetLobbyRun(void) {
             SoundPlay(SND_CHOOSE, VOLUME);
             net_lobby.row = ON_FACES;
             MachineNetChoose(Me()->character, NET_BOARD, 0);
-        } else if (net_lobby.row == ON_FACES) {
-            Ask();
         } else {
-            net_lobby.row = ON_FACES;
+            Ask();
         }
     } else if (net_lobby.row == ON_FACES && Pressed(PRESS_DOWN)) {
         SoundPlay(SND_MOVE, VOLUME);

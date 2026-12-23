@@ -158,7 +158,7 @@ void TitleRun(void) {
                 SongPlay(0);
             }
         }
-        TapRows(TitleRows(), current_task->cursor, -0x38, TitleRowsTop(), 16, 0x70, BTN_A);
+        current_task->cursor = TapRows(TitleRows(), current_task->cursor, -0x38, TitleRowsTop(), 16, 0x70, BTN_A);
         if ((buttons_pressed[0] & PRESS_UP) && current_task->cursor != 0) {
             current_task->cursor--;
             SoundPlay(SND_MOVE, VOLUME);
@@ -304,7 +304,7 @@ void TitleSecondMenuRun(void) {
     screen_dark -= TickStep(16);
     if (screen_dark < 0) {
         screen_dark = 0;
-        TapRows(3, scene_signal, -0x30, -0x20, 0x18, 0x60, BTN_A);
+        scene_signal = TapRows(3, scene_signal, -0x30, -0x20, 0x18, 0x60, BTN_A);
         MachineTapBack(1);
         if ((buttons_pressed[0] & PRESS_UP) && scene_signal != 0) {
             SoundPlay(SND_MOVE, VOLUME);
@@ -415,6 +415,11 @@ static void OptionsTaps(void) {
     left[0] = laps_choosable != 0;
     left[1] = course_boxes_off == 0;
     left[2] = course_coins_off == 0;
+    for (i = 0; i < 12; i++) {          /* (the tapped line is the cursor's at once) */
+        if (MachineTapGoes(i)) {
+            scene_signal = i % 4;
+        }
+    }
     for (i = 0; i < 3; i++) {
         way = i < scene_signal ? 0x0800 : i > scene_signal ? 0x0400 : 0;
         MachineTap(i, way, left[i] ? 0x0100 : 0x0200, -0x78, i * 0x18 - 0x14, 0x84, 0x18);

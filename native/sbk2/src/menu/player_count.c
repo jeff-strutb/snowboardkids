@@ -97,8 +97,10 @@ static void CountNumberDraw(CountNumber *work) {
         DrawAdd(VIEW_SPRITES, 0, SheetSpriteDrawScaledLit, &work->halves[i]);
     }
     if (scene->state == STATE_CHOOSING && work->number < scene->pads) {
-        TapColumn(VIEW_SPRITES, work->halves[0].x - NUMBER_SIZE / 2, -0xC - NUMBER_SIZE / 2, NUMBER_SIZE, NUMBER_SIZE, work->number,
-                  scene->count, TAP_A);
+        if (TapColumn(VIEW_SPRITES, work->halves[0].x - NUMBER_SIZE / 2, -0xC - NUMBER_SIZE / 2, NUMBER_SIZE, NUMBER_SIZE, work->number,
+                      scene->count, TAP_A)) {
+            scene->count = work->number;
+        }
     }
 }
 

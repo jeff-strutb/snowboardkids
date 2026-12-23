@@ -20,6 +20,7 @@ int  sbk_key_free(int vk);
 void sbk_key_name(int vk, char *out, size_t n);
 
 int  sbk_devices(void);                         /* 0: a script that has only the console's pads */
+int  sbk_key_back(int vk);                      /* that key is the way back on this screen, and does it: 1 */
 int  sbk_key_pop(void);                         /* the next key that went down, 0 when there was none */
 /* the player's own game controller: 0 when there is none; its buttons as they are held
  * (SBK_PAD_*, a bit each), the left stick's four ways among them as the cross's; and the stick

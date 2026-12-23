@@ -18,9 +18,9 @@ static s32 LineShown(s32 place) {
 /*
  * WHAT IT DOES: Draws the pause window for a finger: twice as large, its lines far enough apart to tap one of them.
  * HOW: The lines and the frame are those of the small window. A tap on a line goes there and takes it.
- * Entry: the panel, the line under the cursor. Exit: nothing.
+ * Entry: the panel, the line under the cursor. Exit: the line it is to be on: one that was tapped, at once.
  */
-static void PauseWindowShowLarge(PausePanel *panel, s32 choice) {
+static s32 PauseWindowShowLarge(PausePanel *panel, s32 choice) {
     ScaledSprite *line;
     s32 count;
     s32 lower;
@@ -45,9 +45,12 @@ static void PauseWindowShowLarge(PausePanel *panel, s32 choice) {
             line->alpha = 0xFF;
             DrawAdd(VIEW_SCREEN, 6, SheetSpriteDrawScaledLit, line);
         }
-        TapRow(VIEW_SCREEN, -TAP_WIDTH / 2, i * TAP_HEIGHT - 36 + lower, TAP_WIDTH, TAP_HEIGHT, i, choice, TAP_START);
+        if (TapRow(VIEW_SCREEN, -TAP_WIDTH / 2, i * TAP_HEIGHT - 36 + lower, TAP_WIDTH, TAP_HEIGHT, i, choice, TAP_START)) {
+            choice = i;
+        }
     }
     WindowFrameDrawColour(panel->window, -0x40, -0x20, 8, 4, 0, 0x80, 0, 0, 0xFF, 0x80, VIEW_SCREEN, 6);
+    return choice;
 }
 
 /*
@@ -90,7 +93,7 @@ void PauseWindowShow(PausePanel *panel) {
     if (NetRaceOn()) {
         choice = NetPauseLine();
         if (choice >= 0 && MachineTouchShown()) {
-            PauseWindowShowLarge(panel, choice);
+            NetPauseLinePut(PauseWindowShowLarge(panel, choice));
         } else if (choice >= 0) {
             for (i = 0; i < 2; i++) {
                 panel->lines[LineShown(i)].palette = choice == i ? 18 : 17;
@@ -100,7 +103,7 @@ void PauseWindowShow(PausePanel *panel) {
             WindowFrameDrawColour(panel->window, -0x20, -8, 4, 1, 0, 0x80, 0, 0, 0xFF, 0x80, VIEW_SCREEN, 6);
         }
     } else if (race->paused == PAUSE_MENU && MachineTouchShown()) {
-        PauseWindowShowLarge(panel, race->choice);
+        race->choice = PauseWindowShowLarge(panel, race->choice);
     } else if (race->paused == PAUSE_MENU) {
         for (i = 0; i < 3; i++) {
             if (race->choice == i) {

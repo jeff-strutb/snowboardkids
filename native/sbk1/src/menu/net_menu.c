@@ -109,13 +109,16 @@ void NetFlowMenu(void) {
 
 /*
  * WHAT IT DOES: Goes on to the lobby, or back to the title.
+ * HOW: To the title itself, not to the demo before it, where the other menus' way out leads.
  */
 void NetFlowAfterMenu(void) {
     if (MachineNetState() == NET_LOBBY || MachineNetState() == NET_RACE) {
         TaskSetStep(NetFlowLobby, 0);
     } else {
         MachineNetLeave();
-        TaskSetStep(MenuFlowToTitle, 0);
+        SongStop(0);
+        TaskStart(3, TitleAgain, 100);
+        TaskEnd(2);
     }
 }
 
@@ -237,6 +240,28 @@ static const char *const *WhyLines(s32 why) {
 }
 
 /*
+ * WHAT IT DOES: Puts the cursor on the game that was tapped, or on the way back, at once.
+ */
+static void SearchTapped(s32 takes) {
+    s32 i;
+
+    if (takes == 0) {
+        return;
+    }
+    for (i = 0; i < net_menu.count; i++) {
+        if (MachineTapGoes(i)) {
+            net_menu.row = i;
+            net_menu.on = net_menu.games[i].number;
+            net_menu.moved = 1;
+        }
+    }
+    if (MachineTapGoes(NET_GAMES)) {
+        net_menu.row = net_menu.count;
+        net_menu.moved = 1;
+    }
+}
+
+/*
  * WHAT IT DOES: Draws the screen, and tells what there is to tap.
  */
 static void NetMenuDraw(void *unused) {
@@ -258,9 +283,9 @@ static void NetMenuDraw(void *unused) {
         NetLineMiddle(0, -64, "PLAY WITH UP TO FOUR", 0, BRIGHT);
         NetLineMiddle(0, -52, near != NET_NEAR_NONE ? "OVER WIFI OR BLUETOOTH" : "ON THE SAME LOCAL NETWORK", 0, BRIGHT);
         if (net_menu.part == PART_CHOOSE) {
-            TapRows(ROWS, net_menu.row, ROW_X - 4, ROW_Y - 8, ROW_PITCH, ROW_WIDTH + 8, takes);
-            MachineTapBack(takes != 0);
+            net_menu.row = TapRows(ROWS, net_menu.row, ROW_X - 4, ROW_Y - 8, ROW_PITCH, ROW_WIDTH + 8, takes);
         }
+        MachineTapBack(takes != 0);
         break;
     case PART_SEARCH:
         sprintf(text, "SEARCHING%.*s", net_menu.ticks / TICKS(10) % 4, "...");
@@ -275,6 +300,7 @@ static void NetMenuDraw(void *unused) {
                 NetLineMiddle(0, 32, "BLUETOOTH IS NOT ALLOWED", 0, BRIGHT);
             }
         }
+        SearchTapped(takes);
         for (i = net_menu.first; i < net_menu.count && i < net_menu.first + SHOWN; i++) {
             y = GAME_Y + (i - net_menu.first) * GAME_PITCH;
             GameDraw(y, &net_menu.games[i], i == net_menu.row);
@@ -431,7 +457,7 @@ static void SearchRun(void) {
 /*
  * WHAT IT DOES: Runs the screen.
  * HOW: A search or a try to join that came to its end is said in PART_SAY. The lobby follows
- *   as soon as there is one.
+ *   as soon as there is one. Every part has a way back, and none of them waits for the network.
  * Entry: nothing. Exit: nothing.
  */
 void NetMenuRun(void) {
@@ -443,6 +469,7 @@ void NetMenuRun(void) {
         ObjectsRun();
         return;
     }
+    MachineKeysBack();
     state = MachineNetState();
     if (net_menu.part != PART_SAY && net_menu.part != PART_CHOOSE) {
         if (state == NET_LOBBY || state == NET_RACE) {
@@ -464,7 +491,7 @@ void NetMenuRun(void) {
         if (Pressed(BTN_B)) {
             SoundPlay(SND_CHOOSE, VOLUME);
             Leave();
-        } else if (Pressed(BTN_A | BTN_START) && state == NET_OFF) {
+        } else if (Pressed(BTN_A | BTN_START)) {
             SoundPlay(SND_OK, VOLUME);
             switch (net_menu.row) {
             case HOST_ROW:
@@ -489,11 +516,12 @@ void NetMenuRun(void) {
     case PART_SEARCH:
         SearchRun();
         break;
+    case PART_HOST:
     case PART_JOIN:
         if (Pressed(BTN_B)) {
             SoundPlay(SND_CHOOSE, VOLUME);
             MachineNetLeave();
-            net_menu.row = SEARCH_ROW;
+            net_menu.row = net_menu.part == PART_HOST ? HOST_ROW : SEARCH_ROW;
             PartBegin(PART_CHOOSE);
         }
         break;

@@ -740,6 +740,31 @@ int sbk_controller_name(int player, char *out, size_t n)
     return s_acted[player].there;
 }
 
+/* Escape and Backspace as the way back (MachineKeysBack): told in each tick of such a screen */
+#define BACK_LASTS 4                /* retraces after which a screen that says nothing is no longer there */
+#define BACK_PRESS 6                /* retraces the press lasts */
+static uint32_t s_back_told, s_back_until;
+static int s_back_there;
+
+void MachineKeysBack(void)
+{
+    s_back_told = sbk_frame();
+    s_back_there = 1;
+}
+
+int sbk_key_back(int vk)
+{
+    int in, n;
+    if (!s_back_there || sbk_frame() - s_back_told > BACK_LASTS || (vk != SBK_KEY_ESCAPE && vk != SBK_KEY_BACKSPACE))
+        return 0;
+    for (in = 0; in < SBK_INPUTS; in++)     /* (a key the player has for something is that) */
+        for (n = 0; n < 2; n++)
+            if (s_key[0][in][n] == vk)
+                return 0;
+    s_back_until = sbk_frame() + BACK_PRESS;
+    return 1;
+}
+
 static uint16_t s_quiet[PADS];      /* the buttons kept from the game */
 
 void sbk_input_quiet(void) { memset(s_quiet, 0xFF, sizeof s_quiet); }
@@ -816,6 +841,8 @@ void MachinePadsRead(OSContPad pads[4])
                 s.y = fingers.y;
             }
         }
+        if (i == 0 && sbk_frame() < s_back_until)
+            s.buttons |= 0x4000;        /* B */
         s_quiet[i] &= s.buttons;
         pads[i].button = s.buttons & (uint16_t)~s_quiet[i];
         pads[i].stick_x = (s8)s.x;

@@ -59,7 +59,7 @@ void SkillMenuEntriesDraw(MenuEntries *arg) {
         SheetSpriteDraw(o->x[i], arg->y + i * 24, sheet, i + 13, 0x20, 0x20, 0, flash);
     }
     if (o->state == WAIT && choice_blink == 0) {
-        TapRows(o->count, skill_game, ENTRY_X, o->y, 24, 0x68, scene_signal == o->count ? TAP_TAKES : 0);
+        skill_game = TapRows(o->count, skill_game, ENTRY_X, o->y, 24, 0x68, scene_signal == o->count ? TAP_TAKES : 0);
         MachineTapBack(scene_signal == o->count);
     }
 }

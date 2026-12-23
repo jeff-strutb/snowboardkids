@@ -131,6 +131,12 @@ typedef struct TapPlace {
     u16 on;             /* and to a higher one */
 } TapPlace;
 void MachineTapPlace(const TapPlace *place);
+/* 1 while a tap is on its way to that row: a menu then puts its cursor there itself, at once, and
+ * names the row with it there. (A menu that does not is walked there, one press at a time) */
+s32 MachineTapGoes(const TapPlace *place);
+/* told in each tick of a screen where Escape and Backspace are the way back, B, and Escape does
+ * not open the pause menu (platform/os/si.c) */
+void MachineKeysBack(void);
 
 /* ---- the cartridge's own memory, 512 bytes (platform/os/save.c) ----
  * It is a file in the player's folder with the bytes a cartridge holds. */

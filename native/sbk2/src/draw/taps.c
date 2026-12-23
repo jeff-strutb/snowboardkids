@@ -7,9 +7,10 @@ enum { CROSS_UP = 0x800, CROSS_DOWN = 0x400, CROSS_LEFT = 0x200, CROSS_RIGHT = 0
 
 /*
  * WHAT IT DOES: Names a place on the screen.
- * Entry: the view, the place in it and the rest of what is told. Exit: nothing.
+ * HOW: A row that was tapped has the cursor from then on: the caller puts it there, so that it does not walk there.
+ * Entry: the view, the place in it and the rest of what is told. Exit: 1 when a tap is on its way to this row.
  */
-static void TapName(u16 view, s32 x, s32 y, s32 width, s32 height, TapPlace *place) {
+static s32 TapName(u16 view, s32 x, s32 y, s32 width, s32 height, TapPlace *place) {
     s32 middle_x;
     s32 middle_y;
 
@@ -18,7 +19,13 @@ static void TapName(u16 view, s32 x, s32 y, s32 width, s32 height, TapPlace *pla
     place->top = middle_y + y;
     place->right = place->left + width;
     place->bottom = place->top + height;
+    if (place->row >= 0 && MachineTapGoes(place)) {
+        place->cursor = place->row;
+        MachineTapPlace(place);
+        return 1;
+    }
     MachineTapPlace(place);
+    return 0;
 }
 
 /*
@@ -33,20 +40,21 @@ void TapButton(u16 view, s32 x, s32 y, s32 width, s32 height, u16 buttons) {
 
 /*
  * WHAT IT DOES: Names a row of a list in which up and down move the cursor.
- * HOW: A tap takes the cursor to it and then presses the buttons.
- * Entry: the view, the place, the row, the row the cursor is on now, the buttons (0: only the cursor goes there). Exit: nothing.
+ * HOW: A tap takes the cursor to it, which the caller does, and then presses the buttons.
+ * Entry: the view, the place, the row, the row the cursor is on now, the buttons (0: only the cursor goes there). Exit:
+ *   1 when it was tapped: the caller puts the cursor there.
  */
-void TapRow(u16 view, s32 x, s32 y, s32 width, s32 height, s32 row, s32 cursor, u16 buttons) {
+s32 TapRow(u16 view, s32 x, s32 y, s32 width, s32 height, s32 row, s32 cursor, u16 buttons) {
     TapPlace place = { 0, 0, 0, 0, buttons, row, cursor, CROSS_UP, CROSS_DOWN };
 
-    TapName(view, x, y, width, height, &place);
+    return TapName(view, x, y, width, height, &place);
 }
 
 /*
  * WHAT IT DOES: TapRow for things side by side, where left and right move the cursor.
  */
-void TapColumn(u16 view, s32 x, s32 y, s32 width, s32 height, s32 column, s32 cursor, u16 buttons) {
+s32 TapColumn(u16 view, s32 x, s32 y, s32 width, s32 height, s32 column, s32 cursor, u16 buttons) {
     TapPlace place = { 0, 0, 0, 0, buttons, column, cursor, CROSS_LEFT, CROSS_RIGHT };
 
-    TapName(view, x, y, width, height, &place);
+    return TapName(view, x, y, width, height, &place);
 }

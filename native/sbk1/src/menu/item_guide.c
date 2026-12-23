@@ -81,7 +81,14 @@ void ItemGuideDrawItems(ItemGuide *o) {
     s32 glow;
 
     if (menu_answer == 0) {
-        s32 line = lesson_shown == GUIDE_EXIT ? 2 : lesson_shown > SHOTS;
+        s32 line;
+
+        for (i = 1; i <= GUIDE_EXIT; i++) { /* (what was tapped is the choice at once) */
+            if (MachineTapGoes(i)) {
+                lesson_shown = i;
+            }
+        }
+        line = lesson_shown == GUIDE_EXIT ? 2 : lesson_shown > SHOTS;
 
         for (i = 1; i <= GUIDE_EXIT; i++) {
             s32 at = i == GUIDE_EXIT ? 2 : i > SHOTS;

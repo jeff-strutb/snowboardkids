@@ -401,7 +401,7 @@ void SaveWindowChoicesDraw(Object *arg) {
         sheet = MemoryAddress(loaded_blocks[SHEET_MENU]);
         SheetSpriteDrawLit(o->x, o->y, sheet, save_window_choice_pictures[pak_findings[0]][0], 0x20, 0x20, 0, bright, 0);
         if (menu_question_step[0] == 3 || menu_question_step[0] == 4) {
-            TapRows(2, menu_question_step[0] - 3, o->x, o->y, 16, 0x60, TAP_TAKES);
+            menu_question_step[0] = 3 + TapRows(2, menu_question_step[0] - 3, o->x, o->y, 16, 0x60, TAP_TAKES);
             sheet = MemoryAddress(loaded_blocks[SHEET_MENU]);
             SheetSpriteDrawLit(o->x, menu_question_step[0] * 16 + o->y - 0x30, sheet, 0x12, 0x20, 0x20, 0, o->bright, 7);
         }

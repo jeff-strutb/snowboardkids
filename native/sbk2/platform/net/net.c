@@ -1100,6 +1100,20 @@ static void packet_take(Packet *p)
     }
 }
 
+#ifndef _WIN32
+/* a phone takes a sleeping app's socket away. A search goes on with a new one, and so does a guest's
+ * game over Bluetooth, which does not need it; any other game is lost */
+static void sock_lost(void)
+{
+    sock_close(s_sock);
+    s_sock = NO_SOCK;
+    if (V.phase == NET_SEARCH || (!s_hosting && V.phase != NET_OFF && near_link(&P[0].at)))
+        s_sock = sock_open(0);
+    if (s_sock == NO_SOCK)
+        turn_off(NET_WHY_LOST);
+}
+#endif
+
 static void *net_main(void *v)
 {
     static Packet p;
@@ -1142,6 +1156,9 @@ static void *net_main(void *v)
 #ifdef _WIN32
                 if (WSAGetLastError() != WSAEWOULDBLOCK)
                     continue;           /* (about a packet that did not get there) */
+#else
+                if (errno == EBADF || errno == ENOTCONN || errno == ENOTSOCK)
+                    sock_lost();
 #endif
                 break;
             }

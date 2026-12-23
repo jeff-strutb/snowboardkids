@@ -671,7 +671,7 @@ s32 MachinePauseRun(s32 at_title)
                 s_player = i < players() ? i : 0;
             }
         for (; vk; vk = sbk_key_pop())
-            if (vk == SBK_KEY_ESCAPE && !s_open) {
+            if (!s_open && !sbk_key_back(vk) && vk == SBK_KEY_ESCAPE) {
                 s_open = 1;
                 s_by_pad = s_player = 0;
             }

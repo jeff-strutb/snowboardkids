@@ -67,7 +67,7 @@ void CourseCursorDraw(CourseCursor *o) {
     if (o->state < 3) {
         SheetSpriteDrawLit(o->x, o->y + course * o->step, SPRITES, 0x12, 0x20, 0x20, 0, o->alpha, 0);
         if (o->state == 1) {
-            TapRows(course_count + 1, course, o->x - 0x10, o->y, o->step, 0x78, scene_signal == course_count + 1 ? TAP_TAKES : 0);
+            course = TapRows(course_count + 1, course, o->x - 0x10, o->y, o->step, 0x78, scene_signal == course_count + 1 ? TAP_TAKES : 0);
             MachineTapBack(scene_signal == course_count + 1);
         }
     }

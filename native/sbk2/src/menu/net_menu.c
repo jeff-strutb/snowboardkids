@@ -1,5 +1,5 @@
 /* The first screen of the network game: open a game, or look for one and join it. It has the look of
- * the screen that asks how many play, whose pictures it uses. */
+ * the screen that asks how many play, whose pictures it uses. A button below leads back from everything. */
 #include "sbk2.h"
 #include "menu.h"
 #include "net_race.h"
@@ -20,6 +20,7 @@ enum { TAKEN_STEPS = 17 };      /* the ball flashes for so long, as on that scre
 enum { BALL_ONE = 8, BALL_FOUR = 26, BALL_SIZE = 64, BALL_Y = -26, RIBBON_Y = 32, TITLE_Y = -104 };
 /* the list of games */
 enum { ROWS = 5, ROW_Y = -56, ROW_HIGH = 26, ROW_X = -96, NAME_WIDTH = 124, COUNT_X = 48, ROW_WIDTH = 192 };
+enum { BACK_X = -24, BACK_Y = 80, BACK_WIDE = 48, BACK_HIGH = 16, BACK_AROUND = 5 };
 
 typedef struct NetMenu {
     View view;
@@ -31,6 +32,8 @@ typedef struct NetMenu {
     s32 count;
     s32 cursor;                 /* the game */
     s32 way;                    /* the ball */
+    s32 back;                   /* 1: the cursor is on the button that leads back instead */
+    s32 moved;                  /* it was moved since the search began */
     s32 state;
     s32 clock;                  /* steps in this state */
     s32 result;
@@ -128,10 +131,20 @@ void NetMenuComeUp(void) {
 }
 
 /*
+ * WHAT IT DOES: Draws the button that leads back.
+ */
+static void BackDraw(const NetMenu *menu) {
+    PanelBox(menu->boxes, menu->letters, 1, BACK_X, BACK_Y, 4, "Back", menu->back ? PanelGlow(menu->clock) : 0, VIEW, 1);
+    if (menu->state == MENU_WAYS || menu->state == MENU_GAMES || menu->state == MENU_JOINING) {
+        TapButton(VIEW, BACK_X - BACK_AROUND, BACK_Y - BACK_AROUND, BACK_WIDE + 2 * BACK_AROUND, BACK_HIGH + 2 * BACK_AROUND, BUTTON_B);
+    }
+}
+
+/*
  * WHAT IT DOES: Draws the two balls, the ribbon and the words.
  * HOW: As the screen for the number of players has them: the one under the cursor turns, the other is small and dark.
  */
-static void WaysDraw(const NetMenu *menu) {
+static void WaysDraw(NetMenu *menu) {
     static const char *const names[WAYS] = { "Host", "Join" };
     static const char *const does[WAYS] = { "Open a game", "Find a game" };
     s32 way;
@@ -147,7 +160,7 @@ static void WaysDraw(const NetMenu *menu) {
         size = 0xCD;
         if (way == menu->way) {
             size = 0x100;
-            if (menu->state == MENU_WAYS) {
+            if (menu->state == MENU_WAYS && !menu->back) {
                 frame += count_number_frames[menu->clock / 4 & 3] * 2;
             }
         }
@@ -158,13 +171,17 @@ static void WaysDraw(const NetMenu *menu) {
                               way != menu->way ? 0x80 : menu->state == MENU_WAY_TAKEN && (menu->clock & 1) ? 0xA0 : 0xFF, VIEW, 0);
         }
         if (menu->state == MENU_WAYS) {
-            TapColumn(VIEW, x - 48, BALL_Y - 56, 96, 96, way, menu->way, BUTTON_A);
+            if (TapColumn(VIEW, x - 48, BALL_Y - 56, 96, 96, way, menu->way, BUTTON_A)) {
+                menu->way = way;
+                menu->back = 0;
+            }
         }
     }
     for (half = 0; half < 4; half++) {
         PanelPicture(menu->balls, half / 2, count_corner_places[half * 2], count_corner_places[half * 2 + 1], half & 1, 0xFF, VIEW, 0);
     }
-    PanelWriteMiddle(menu->letters, does[menu->way], 0, RIBBON_Y + 9, 0, 5, VIEW, 1);
+    PanelWriteMiddle(menu->letters, menu->back ? "To the title" : does[menu->way], 0, RIBBON_Y + 9, 0, 5, VIEW, 1);
+    BackDraw(menu);
 }
 
 /*
@@ -184,7 +201,7 @@ static s32 FirstShown(const NetMenu *menu) {
  * WHAT IT DOES: Draws the list of games.
  * HOW: A row for each: its host's name and how many are in it. One that cannot be joined is dark.
  */
-static void GamesDraw(const NetMenu *menu) {
+static void GamesDraw(NetMenu *menu) {
     static const char *const dots[4] = { "", ".", "..", "..." };
     const NetGame *game;
     const char *heading;
@@ -202,7 +219,7 @@ static void GamesDraw(const NetMenu *menu) {
     for (i = first; i < menu->count && i < first + ROWS; i++) {
         game = &menu->games[i];
         y = ROW_Y + (i - first) * ROW_HIGH;
-        glow = i == menu->cursor ? PanelGlow(menu->clock) : 0;
+        glow = i == menu->cursor && !menu->back ? PanelGlow(menu->clock) : 0;
         if (i == menu->cursor && menu->state == MENU_JOINING) {
             glow = menu->clock & 1 ? 0xFF : 0;
         }
@@ -211,7 +228,11 @@ static void GamesDraw(const NetMenu *menu) {
         sprintf(text, "%d/%d", game->players, NET_PLACES);
         PanelBox(menu->boxes, menu->letters, 1, COUNT_X, y, game->fits && game->players < NET_PLACES ? 4 : 3, text, glow, VIEW, 0);
         if (menu->state == MENU_GAMES) {
-            TapRow(VIEW, ROW_X - 8, y - 5, ROW_WIDTH + 16, ROW_HIGH, i, menu->cursor, BUTTON_A);
+            if (TapRow(VIEW, ROW_X - 8, y - 5, ROW_WIDTH + 16, ROW_HIGH, i, menu->cursor, BUTTON_A)) {
+                menu->cursor = i;
+                menu->back = 0;
+                menu->moved = 1;
+            }
         }
     }
     if (menu->count == 0) {
@@ -225,6 +246,7 @@ static void GamesDraw(const NetMenu *menu) {
             PanelWriteSmallMiddle("BLUETOOTH IS NOT ALLOWED", 26, 0, VIEW, 1);
         }
     }
+    BackDraw(menu);
 }
 
 /*
@@ -232,6 +254,7 @@ static void GamesDraw(const NetMenu *menu) {
  */
 static void MenuDraw(NetMenu *menu) {
     MachineTouchScreen(TOUCH_MENU, 0);
+    MachineKeysBack();
     if (menu->state == MENU_GAMES || menu->state == MENU_JOINING || (menu->state == MENU_LEAVES && menu->count != 0)) {
         GamesDraw(menu);
     } else {
@@ -244,6 +267,7 @@ static void MenuDraw(NetMenu *menu) {
 
 /*
  * WHAT IT DOES: Takes over the games there are now, with the cursor on the one it was on.
+ * HOW: It is on the way back as long as there is none, and goes to the first one that is found.
  */
 static void GamesTake(NetMenu *menu) {
     u32 key;
@@ -258,6 +282,12 @@ static void GamesTake(NetMenu *menu) {
     }
     if (menu->cursor >= menu->count) {
         menu->cursor = menu->count != 0 ? menu->count - 1 : 0;
+    }
+    if (menu->count == 0) {
+        menu->back = 1;
+        menu->moved = 0;
+    } else if (!menu->moved) {
+        menu->back = 0;
     }
 }
 
@@ -275,11 +305,16 @@ static void WaysRun(NetMenu *menu) {
     } else if (pressed & PRESS_LEFT) {
         way = WAY_HOST;
     }
-    if (way != menu->way) {
+    if (menu->back ? pressed & (PRESS_UP | PRESS_LEFT | PRESS_RIGHT) : pressed & PRESS_DOWN) {
+        menu->back = !menu->back;
         menu->way = way;
         menu->clock = 0;
         ChannelPlayFullLowEcho(SOUND_MOVE, 0);
-    } else if (pressed & BUTTON_B) {
+    } else if (way != menu->way) {
+        menu->way = way;
+        menu->clock = 0;
+        ChannelPlayFullLowEcho(SOUND_MOVE, 0);
+    } else if ((pressed & BUTTON_B) || (menu->back && (pressed & (BUTTON_A | BUTTON_START)))) {
         SoundOnceFullLowEcho(SOUND_BACK);
         MenuGo(menu, NET_WENT_BACK);
     } else if (pressed & (BUTTON_A | BUTTON_START)) {
@@ -302,6 +337,8 @@ static void WayTake(NetMenu *menu) {
         } else {
             menu->count = 0;
             menu->cursor = 0;
+            menu->back = 1;
+            menu->moved = 0;
             MenuTurnTo(menu, MENU_GAMES);
         }
     } else {
@@ -319,19 +356,30 @@ static void GamesRun(NetMenu *menu) {
 
     GamesTake(menu);
     pressed = pads_pressed[0];
-    if (pressed & BUTTON_B) {
+    if ((pressed & BUTTON_B) || (menu->back && (pressed & (BUTTON_A | BUTTON_START)))) {
         SoundOnceFullLowEcho(SOUND_BACK);
         NetLeave();
         menu->count = 0;
+        menu->back = 0;
         menu->message = NULL;
         MenuTurnTo(menu, MENU_WAYS);
     } else if (menu->count == 0) {
         return;
+    } else if ((pressed & PRESS_UP) && menu->back) {
+        menu->back = 0;
+        menu->moved = 1;
+        ChannelPlayFullLowEcho(SOUND_MOVE, 0);
     } else if ((pressed & PRESS_UP) && menu->cursor > 0) {
         menu->cursor--;
+        menu->moved = 1;
         ChannelPlayFullLowEcho(SOUND_MOVE, 0);
-    } else if ((pressed & PRESS_DOWN) && menu->cursor < menu->count - 1) {
-        menu->cursor++;
+    } else if ((pressed & PRESS_DOWN) && !menu->back) {
+        if (menu->cursor < menu->count - 1) {
+            menu->cursor++;
+        } else {
+            menu->back = 1;
+        }
+        menu->moved = 1;
         ChannelPlayFullLowEcho(SOUND_MOVE, 0);
     } else if (pressed & (BUTTON_A | BUTTON_START)) {
         game = &menu->games[menu->cursor];
@@ -341,6 +389,7 @@ static void GamesRun(NetMenu *menu) {
             menu->message = WhyInWords(NET_WHY_FULL);
         } else if (NetJoin(game->key)) {
             menu->message = NULL;
+            menu->back = 1;
             ChannelPlayFullLowEcho(SOUND_ACCEPT, 0);
             MenuTurnTo(menu, MENU_JOINING);
             return;
@@ -353,7 +402,7 @@ static void GamesRun(NetMenu *menu) {
 
 /*
  * WHAT IT DOES: Waits for the host's answer.
- * HOW: When he does not let us in, the search goes on.
+ * HOW: When he does not let us in, or the player goes back, the search goes on.
  */
 static void JoinRun(NetMenu *menu) {
     NetView net;
@@ -362,10 +411,12 @@ static void JoinRun(NetMenu *menu) {
     if (net.phase == NET_IN) {
         ChannelPlayFullLowEcho(SOUND_DECIDE, 0);
         MenuGo(menu, NET_WENT_ON);
-    } else if (net.phase == NET_OFF || (pads_pressed[0] & BUTTON_B)) {
+    } else if (net.phase == NET_OFF || (pads_pressed[0] & (BUTTON_A | BUTTON_B | BUTTON_START))) {
         menu->message = WhyInWords(net.phase == NET_OFF ? net.why : NET_WHY_LEFT);
         SoundOnceFullLowEcho(SOUND_BACK);
         NetLeave();
+        menu->moved = 0;
+        menu->back = 0;
         MenuTurnTo(menu, NetSearch() ? MENU_GAMES : MENU_WAYS);
     }
 }

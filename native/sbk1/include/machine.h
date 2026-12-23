@@ -34,7 +34,13 @@ void MachineHolds(s32 red, s32 blue, s32 air);
  * screen. None of it does anything elsewhere */
 #define TAP_TAKES 0x8000        /* A: what a tap on a choice presses */
 void MachineTap(s32 id, s32 way, s32 press, s32 x, s32 y, s32 w, s32 h);
+/* 1 while a tap is on its way to that one: the menu puts its cursor there itself, before it
+ * tells it, and the next press takes it */
+s32 MachineTapGoes(s32 id);
 void MachineTapBack(s32 ready);             /* B is the way back from here; 0 not heeded yet */
+/* Told every tick by a screen where Escape and Backspace are the way back, B, instead of
+ * opening the pause menu */
+void MachineKeysBack(void);
 /* 1 where the player uses his fingers: texts and lines may be made for them */
 s32 MachineTouched(void);
 /* 1 on a telephone or a tablet: one plays there, and others over the network alone */

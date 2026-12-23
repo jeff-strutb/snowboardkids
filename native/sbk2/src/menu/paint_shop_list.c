@@ -175,7 +175,12 @@ void PaintListChoose(DesignList *t) {
         }
         DrawAdd(8, 0, SheetSpriteDrawRow, &t->designs[i]);
         if (shop->state == PAINT_DESIGN) {
-            TapRow(8, t->designs[i].x - TAP_WIDTH / 2, paint_list_rows[i] - ROW_HEIGHT / 2, TAP_WIDTH, ROW_HEIGHT, i, shop->row, TAP_A);
+            if (TapRow(8, t->designs[i].x - TAP_WIDTH / 2, paint_list_rows[i] - ROW_HEIGHT / 2, TAP_WIDTH, ROW_HEIGHT, i, shop->row, TAP_A)) {
+                if (shop->row != i) {
+                    shop->row = i;
+                    shop->timer = 0;
+                }
+            }
         }
     }
     if (shop->state == PAINT_CLOSE_LIST) {

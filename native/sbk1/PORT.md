@@ -175,8 +175,10 @@ Android).
 - **Menus.** The picture itself is what is touched. Each menu says every tick what it has to
   tap, where, which button moves its cursor closer and which takes the line (`MachineTap`,
   `src/menu/tap_rows.c`), or that it does not heed that button yet, while its pictures slide
-  in. A tap moves the menu's own cursor there and takes the line, so the menu does all it does
-  for a pad. A swipe is one move, the list following the finger. Where there is nothing to
+  in. A line that is tapped has the cursor at once, which the menu itself puts there (it asks
+  `MachineTapGoes`; `TapRows` and `TapColumns` give back the line to be on), and then its button
+  is pressed, so the menu does all it does for a pad. In a menu that does not put it there the
+  cursor is walked, one press at a time. A swipe is one move, the list following the finger. Where there is nothing to
   choose a tap goes on.
 - **The way back.** The arrow in the upper left corner is B, on every screen that B backs out
   of (`MachineTapBack`). There is never one in a race. Android's own Back does the same, and
@@ -214,6 +216,10 @@ starts; each has his view over his whole screen; after the results all are in th
   `platform/os/net.c` is all that is said between machines, on a thread of its own; its head
   tells how. The game sees `MachineNet...` (`include/machine.h`) and nothing of either. The
   screens are `src/menu/net_menu.c` and `net_lobby.c`, the race's part is `src/race/net_race.c`.
+- **The way back.** B, the arrow in the corner, Escape and Backspace all lead back on every one of
+  these screens, and each has a line for it that A and START take. `MachineKeysBack`, told every
+  tick, is what makes Escape and Backspace B there, in place of the pause menu. The lobby asks
+  first when others are in it.
 - **A race is run by every machine**, from the same start, a tick only when all controllers for
   it are there (`NetRaceTick`, before `TaskRunFrame`). What a tick does may therefore go by
   nothing that is another on each machine: the time, the sound (`SongBusy`), the size of the

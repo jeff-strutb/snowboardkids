@@ -178,6 +178,14 @@ s32 NetPauseLine(void) {
 }
 
 /*
+ * WHAT IT DOES: Puts the cursor of this player's pause window on a line.
+ * Entry: the line, while the window is open. Exit: nothing.
+ */
+void NetPauseLinePut(s32 line) {
+    net.menu = line;
+}
+
+/*
  * WHAT IT DOES: Runs the pause window of the player at this machine.
  * HOW: Only a scripted run has it: else START opens the pause menu (menu/pause_menu.c).
  *   The race does not stand still for it: START opens it here alone, and as long as it is open he presses nothing in the

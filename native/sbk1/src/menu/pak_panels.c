@@ -495,7 +495,7 @@ void PakAnswersDraw(Object *arg) {
                 }
                 SheetSpriteDrawLit(o->x[i], o->first_y[i], MemoryAddress(loaded_blocks[SLOT_SPRITES]), pak_answer_sprites[(pak_findings[i] - PAK_UNREADABLE) * 2], FULL, FULL, 0, bright, 0);
                 if (i == 0 && (menu_question_step[i] == ANSWER_1 || menu_question_step[i] == ANSWER_2)) {
-                    TapRows(2, menu_question_step[i] - ANSWER_1, o->x[i], o->first_y[i], 16, 0x60, TAP_TAKES);
+                    menu_question_step[i] = ANSWER_1 + TapRows(2, menu_question_step[i] - ANSWER_1, o->x[i], o->first_y[i], 16, 0x60, TAP_TAKES);
                 }
                 if (menu_question_step[i] == ANSWER_1 || menu_question_step[i] == ANSWER_2) {
                     SheetSpriteDrawLit(o->x[i], o->first_y[i] + menu_question_step[i] * 16 - 48, MemoryAddress(loaded_blocks[SLOT_SPRITES]), SPRITE_HAND, FULL, FULL, 0, o->hand_bright[i], i + 7);

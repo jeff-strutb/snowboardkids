@@ -1161,10 +1161,20 @@ static void anew(int state, int host)
     memset(&R, 0, sizeof R);
 }
 
+/* under the lock: a game that was just left is gone, which the thread sees to at once; else what
+ * is begun right behind it would be lost */
+static void left_first(void)
+{
+    int i;
+    for (i = 0; i < 20 && s_order == ORDER_LEAVE; i++)
+        host_cond_wait(s_news, N, 10);
+}
+
 void MachineNetHost(s32 character, s32 board)
 {
     started();
     host_mutex_lock(N);
+    left_first();
     if (s_state == NET_OFF) {
         anew(NET_OPENS, 1);
         s_session = chance() | 1;
@@ -1183,6 +1193,7 @@ void MachineNetSearch(void)
 {
     started();
     host_mutex_lock(N);
+    left_first();
     if (s_state == NET_OFF) {
         anew(NET_SEARCHES, 0);
         order(ORDER_SEARCH);

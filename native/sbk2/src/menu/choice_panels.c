@@ -482,7 +482,9 @@ void ChoiceEntriesDraw(EntryList *w) {
         DrawAdd(w->player + 12, 0, SheetSpriteDrawLit, &w->entries[i]);
         if (w->player == 0 && (scene->state[0] == CHOOSE_GO || scene->state[0] == CHOOSE_GO_MOVED)) {
             picture = &w->entries[i].sheet->pictures[w->entries[i].frame];
-            TapColumn(FIRST_VIEW, w->entries[i].x, w->entries[i].y, picture->width, picture->height, i, scene->menu[0], TAP_A);
+            if (TapColumn(FIRST_VIEW, w->entries[i].x, w->entries[i].y, picture->width, picture->height, i, scene->menu[0], TAP_A)) {
+                RiderSelectMenuPut(scene, i);
+            }
         }
     }
     if (scene->state[w->player] == CHOOSE_ASKED) {

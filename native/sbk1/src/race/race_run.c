@@ -79,7 +79,7 @@ void RacePauseDraw(void *unused) {
         colours = CHOSEN;
     }
     SpriteDrawRecoloured(-28, 2 * pitch, MemoryAddress(loaded_blocks[31]), 90, colours);
-    TapRows(3, pause_choice, -40, 4 - pitch / 2, pitch, 80, START);
+    pause_choice = TapRows(3, pause_choice, -40, 4 - pitch / 2, pitch, 80, START);
 }
 
 /*

@@ -4,8 +4,9 @@
  * (MachineTapPlace, src/draw/taps.c), a swipe is the cross with the content following the
  * finger, a tap with two fingers is START and the button at the top left B, for the game shows
  * no prompt that could be tapped for it. All of it is played to the pad as
- * presses of six retraces with six between, a quick thumb; for a row of a list the cursor is
- * taken there one press at a time, read anew from each tick, and then the row's own button.
+ * presses of six retraces with six between, a quick thumb. A row of a list that is tapped has
+ * the cursor at once, which its menu puts there (MachineTapGoes), and then its own button is
+ * pressed; in a menu that does not, the cursor is taken there one press at a time.
  *
  * Races: the left thumb has a joystick, which begins wherever the thumb lands on its side and
  * goes along when the thumb leaves its ring. The right one has a green button with an arrow up
@@ -63,6 +64,7 @@ typedef struct Finger {
 #define PRESS_OFF 6
 #define QUIET 15                        /* ticks without a word until a menu's button goes */
 #define ROW_GONE 30                     /* ticks a row may be missing while a tap goes to it */
+#define ROW_JUMPS 6                     /* ticks the menu has to put the cursor there itself */
 #define ROW_STEPS 40                    /* presses to reach a row at most */
 #define NEAR 10.0f                      /* the console's dots a tap may miss by */
 
@@ -88,9 +90,9 @@ static struct {
     uint16_t buttons;
     int left;                           /* retraces of this press to go, on and then off */
     int row;                            /* being gone to, -1: none */
-    int steps, gone;
+    int steps, gone, jumps;
     TapPlace place;
-} s_play = { 0, 0, -1, 0, 0, { 0, 0, 0, 0, 0, 0, 0, 0, 0 } };
+} s_play = { 0, 0, -1, 0, 0, 0, { 0, 0, 0, 0, 0, 0, 0, 0, 0 } };
 static struct { int weapon, item, count; } s_holds;     /* what the red and the blue button show */
 #ifdef SBK_PHONE
 static int s_shown = 1;                 /* the screen is what is played on */
@@ -299,7 +301,7 @@ static void tap(float x, float y)
     s_play.left = 0;
     s_play.place = s_seen.place[hit];
     s_play.row = s_play.place.row;
-    s_play.steps = s_play.gone = 0;
+    s_play.steps = s_play.gone = s_play.jumps = 0;
 }
 
 static void finger_leaves(Finger *f)
@@ -433,6 +435,15 @@ void MachineTapPlace(const TapPlace *place)
         s_made.place[s_made.n++] = *place;
 }
 
+s32 MachineTapGoes(const TapPlace *place)
+{
+    int goes;
+    sbk_os_lock();
+    goes = s_play.row >= 0 && s_play.row == place->row && s_play.place.buttons == place->buttons;
+    sbk_os_unlock();
+    return goes;
+}
+
 /* the tick that was made is the one the fingers go by. Those on the glass are let go when the
  * screen becomes another kind, so that a thumb on a menu does not begin to play. While the game says
  * nothing there is a way back only if there was one: none comes up while a race loads or ends */
@@ -484,6 +495,10 @@ static void row_next(void)
             t = &s_seen.place[i];
     if (!t && s_play.gone++ < ROW_GONE)
         return;
+    if (t && t->cursor != t->row && s_play.jumps < ROW_JUMPS) {
+        s_play.jumps++;
+        return;
+    }
     if (!t || s_play.steps++ >= ROW_STEPS) {
         s_play.row = -1;
         return;

@@ -43,7 +43,7 @@ void ModeNamesDraw(Object *object) {
         SheetSpriteDraw(o->x[i], o->y + i * 20, SPRITES, i + 8, 0x20, 0x20, 0, colour);
     }
     if (o->state != SLIDE_IN && choice_blink == 0) {
-        TapRows(o->count, menu_mode, X_SHOWN, o->y, 20, 0x68, scene_signal == o->count ? TAP_TAKES : 0);
+        menu_mode = TapRows(o->count, menu_mode, X_SHOWN, o->y, 20, 0x68, scene_signal == o->count ? TAP_TAKES : 0);
         MachineTapBack(scene_signal == o->count);
     }
 }

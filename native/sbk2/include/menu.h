@@ -250,6 +250,7 @@ typedef struct RiderSelect {
     s16 step[MENU_PLAYERS];                     /* how far a menu's wheel turns in this step */
     u8 turning;                                 /* how many of the players' menus and boards do */
 } RiderSelect; /* 0x18E0 */
+void RiderSelectMenuPut(RiderSelect *scene, s32 entry);
 
 /* The tasks rider_select.c makes; it gives player. */
 typedef struct ShownRider {

@@ -28,14 +28,15 @@ enum { CARD_X = -150, CARD_Y = -88, CARD_WIDE = 146, CARD_HIGH = 42, CARD_STEP_X
 enum { HEAD_STEP = 33, HEADS_Y = 26, HEADS_X = -HEAD_STEP * (NET_RIDERS - 1) / 2, CELL = 30, HEAD_TWICE = 0x200 };
 enum { COURSE_Y = 62, COURSE_WIDE = 208, COURSE_HIGH = 24 };
 enum { BUTTONS_Y = 94, BUTTON_WIDE = 48, BUTTON_STEP = 64, BUTTON_HIGH = 16, AROUND = 5 };
-enum { ASK_X = -44, ASK_Y = -14, ASK_WIDE = 88, ASK_HIGH = 40 };
+enum { ASK_Y = 2 };
+enum { ASK_YES, ASK_NO, ASKS };  /* the answers to whether to leave */
 /* pictures of FILE_WINDOW_MARKS */
-enum { MARK_LARGE = 0, MARK_SMALL = 8, MARK_OK = 13 };
+enum { MARK_LARGE = 0, MARK_SMALL = 8 };
 
 typedef struct NetLobby {
     View back;
     View view;
-    const SpriteSheet *marks;       /* 1P to 4P, and "OK?" */
+    const SpriteSheet *marks;       /* 1P to 4P */
     const SpriteSheet *boxes;
     const SpriteSheet *letters;
     const SpriteSheet *courses;     /* their names */
@@ -45,6 +46,7 @@ typedef struct NetLobby {
     s32 state;
     s32 row;
     s32 turn;                       /* the button under the cursor */
+    s32 answer;                     /* the one under the cursor when it asks */
     s32 clock;
     s32 wish;                       /* the rider the cursor is on, -1: not known yet */
     s32 wish_age;                   /* steps since it was moved */
@@ -218,10 +220,22 @@ static void CardDraw(const NetLobby *lobby, s32 place) {
 }
 
 /*
+ * WHAT IT DOES: Puts our cursor on a rider and wishes for him.
+ */
+static void WishPut(NetLobby *lobby, s32 rider) {
+    if (rider != lobby->wish) {
+        lobby->wish = rider;
+        lobby->wish_age = 0;
+        ChannelPlayFullLowEcho(rider_taken_sounds[place_of_rider[rider]], 8);
+        ChannelPlayFullLowEcho(SOUND_MOVE, 0);
+    }
+}
+
+/*
  * WHAT IT DOES: Draws the row of heads to choose from.
  * HOW: One that is taken has the colour and the mark of who has him; the others can be tapped. Ours glows under the cursor.
  */
-static void HeadsDraw(const NetLobby *lobby) {
+static void HeadsDraw(NetLobby *lobby) {
     s32 holder;
     s32 rider;
     s32 at;
@@ -243,7 +257,9 @@ static void HeadsDraw(const NetLobby *lobby) {
             PanelPicture(lobby->marks, MARK_SMALL + holder, x - 8, HEADS_Y + 10, 0, 0xFF, VIEW, 3);
         }
         if (lobby->state == LOBBY_OPEN && lobby->row == ROW_RIDERS && (holder < 0 || holder == lobby->net.me)) {
-            TapColumn(VIEW, x - HEAD_STEP / 2, HEADS_Y - 18, HEAD_STEP, 40, at, lobby->wish, 0);
+            if (TapColumn(VIEW, x - HEAD_STEP / 2, HEADS_Y - 18, HEAD_STEP, 40, at, lobby->wish, 0)) {
+                WishPut(lobby, rider);
+            }
         }
     }
 }
@@ -298,24 +314,33 @@ static void ButtonsDraw(const NetLobby *lobby) {
 /*
  * WHAT IT DOES: Draws the question whether to leave.
  */
-static void AskDraw(const NetLobby *lobby) {
+static void AskDraw(NetLobby *lobby) {
+    static const char *const words[ASKS] = { "Yes", "No" };
     const char *ask;
+    s32 i;
+    s32 x;
 
     ask = LobbyHosts(lobby) ? "Close the game?" : "Leave the game?";
     PanelFill(-100, -48, 200, 84, 0xFFFFFF, VIEW, 4);
     PanelFill(-98, -46, 196, 80, 0x002A62, VIEW, 5);
     PanelWriteMiddle(lobby->letters, ask, 0, -40, 0, 5, VIEW, 6);
-    PanelPicture(lobby->marks, MARK_OK, ASK_X, ASK_Y, 0, 0xFF, VIEW, 6);
-    TapButton(VIEW, ASK_X, ASK_Y, ASK_WIDE, ASK_HIGH, BUTTON_A);
+    for (i = 0; i < ASKS; i++) {
+        x = i * 80 - 40 - BUTTON_WIDE / 2;
+        if (TapColumn(VIEW, x - 12, ASK_Y - 10, BUTTON_WIDE + 24, BUTTON_HIGH + 20, i, lobby->answer, BUTTON_A)) {
+            lobby->answer = i;
+        }
+        PanelBox(lobby->boxes, lobby->letters, 1, x, ASK_Y, 4, words[i], i == lobby->answer ? PanelGlow(lobby->clock) : 0, VIEW, 6);
+    }
 }
 
 /*
  * WHAT IT DOES: Draws the lobby in a tick.
  */
-static void LobbyDraw(const NetLobby *lobby) {
+static void LobbyDraw(NetLobby *lobby) {
     s32 i;
 
-    MachineTouchScreen(TOUCH_MENU, lobby->state == LOBBY_ASKS ? 0 : TOUCH_NO_BACK);
+    MachineTouchScreen(TOUCH_MENU, lobby->state == LOBBY_LEAVES ? TOUCH_NO_BACK : 0);
+    MachineKeysBack();
     PanelWriteMiddle(lobby->letters, LobbyTitle(lobby), 0, TITLE_Y, 0, 5, VIEW, 2);
     for (i = 0; i < NET_PLACES; i++) {
         CardDraw(lobby, i);
@@ -351,12 +376,7 @@ static void WishMove(NetLobby *lobby, s32 way) {
         rider = (rider + way + NET_RIDERS) % NET_RIDERS;
         holder = RiderHolder(lobby, rider);
     } while (holder >= 0 && holder != lobby->net.me);
-    if (rider != lobby->wish) {
-        lobby->wish = rider;
-        lobby->wish_age = 0;
-        ChannelPlayFullLowEcho(rider_taken_sounds[place_of_rider[rider]], 8);
-        ChannelPlayFullLowEcho(SOUND_MOVE, 0);
-    }
+    WishPut(lobby, rider);
 }
 
 /*
@@ -382,6 +402,7 @@ static void WishTell(NetLobby *lobby) {
 
 /*
  * WHAT IT DOES: Does what a button of the lobby says.
+ * HOW: One who is alone leaves at once; else it asks first.
  */
 static void TurnTake(NetLobby *lobby, s32 turn) {
     switch (turn) {
@@ -398,7 +419,12 @@ static void TurnTake(NetLobby *lobby, s32 turn) {
         break;
     case TURN_LEAVE:
         SoundOnceFullLowEcho(SOUND_BACK);
-        lobby->state = LOBBY_ASKS;
+        if (PlayersThere(lobby) < 2) {
+            LobbyGo(lobby, NET_WENT_BACK);
+        } else {
+            lobby->state = LOBBY_ASKS;
+            lobby->answer = ASK_YES;
+        }
         break;
     }
 }
@@ -406,7 +432,7 @@ static void TurnTake(NetLobby *lobby, s32 turn) {
 /*
  * WHAT IT DOES: Goes by the pad for a step.
  * HOW: Up and down lead from the heads to the buttons and back; a finger does not need that, so there the cursor stays
- *   on the heads. START, R and B are the buttons themselves.
+ *   on the heads. START, R and B are the buttons themselves; but on the buttons START takes the one under the cursor.
  */
 static void LobbyPress(NetLobby *lobby) {
     s32 pressed;
@@ -417,9 +443,16 @@ static void LobbyPress(NetLobby *lobby) {
         if (pressed & BUTTON_B) {
             SoundOnceFullLowEcho(SOUND_BACK);
             lobby->state = LOBBY_OPEN;
-        } else if (pressed & BUTTON_A) {
+        } else if (pressed & (BUTTON_A | BUTTON_START)) {
             ChannelPlayFullLowEcho(SOUND_ACCEPT, 0);
-            LobbyGo(lobby, NET_WENT_BACK);
+            if (lobby->answer == ASK_YES) {
+                LobbyGo(lobby, NET_WENT_BACK);
+            } else {
+                lobby->state = LOBBY_OPEN;
+            }
+        } else if (pressed & (lobby->answer == ASK_YES ? PRESS_RIGHT : PRESS_LEFT)) {
+            lobby->answer = !lobby->answer;
+            ChannelPlayFullLowEcho(SOUND_MOVE, 0);
         }
         return;
     }
@@ -432,12 +465,12 @@ static void LobbyPress(NetLobby *lobby) {
     }
     if (pressed & BUTTON_B) {
         TurnTake(lobby, TURN_LEAVE);
+    } else if (lobby->row == ROW_BUTTONS && (pressed & (BUTTON_A | BUTTON_START))) {
+        TurnTake(lobby, lobby->turn);
     } else if (LobbyHosts(lobby) && (pressed & BUTTON_START)) {
         TurnTake(lobby, TURN_START);
     } else if (LobbyHosts(lobby) && (pressed & BUTTON_R)) {
         TurnTake(lobby, TURN_COURSE);
-    } else if (lobby->row == ROW_BUTTONS && (pressed & BUTTON_A)) {
-        TurnTake(lobby, lobby->turn);
     } else if ((pressed & (PRESS_UP | PRESS_DOWN)) && !MachineTouchShown()) {
         lobby->row = lobby->row == ROW_RIDERS ? ROW_BUTTONS : ROW_RIDERS;
         ChannelPlayFullLowEcho(SOUND_MOVE, 0);

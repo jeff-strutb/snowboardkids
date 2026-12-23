@@ -240,7 +240,7 @@ void PakReplyButtonsDraw(ButtonRow *self) {
     if (pak_screen.part == PICK_REPLY) {
         sheet = MemoryAddress(loaded_blocks[SHEET_SCREEN]);
         SheetSpriteDrawLit(self->x + pak_screen.reply * 0x70, self->y, sheet, TILE_BUTTON_CURSOR, FULL_SIZE, FULL_SIZE, 0, self->brightness, 0);
-        TapColumns(0, 2, pak_screen.reply, self->x, self->y, 0x70, 0x18, TAP_TAKES);
+        pak_screen.reply = TapColumns(0, 2, pak_screen.reply, self->x, self->y, 0x70, 0x18, TAP_TAKES);
         MachineTapBack(1);
     }
 }
@@ -479,7 +479,9 @@ void PakNoteListDraw(NoteList *self) {
         sheet = MemoryAddress(loaded_blocks[SHEET_SCREEN]);
         SheetSpriteDrawLit(self->cursor_x, self->cursor_y + pak_screen.row * 16, sheet, TILE_ROW_CURSOR, FULL_SIZE, FULL_SIZE, 0, self->brightness, 0);
         if (pak_screen.part == PICK_NOTE) {
-            TapRows(NOTE_ROWS, pak_screen.row, self->cursor_x, self->cursor_y, 16, 0x108, TAP_TAKES);
+            row = TapRows(NOTE_ROWS, pak_screen.row, self->cursor_x, self->cursor_y, 16, 0x108, TAP_TAKES);
+            pak_screen.note += row - pak_screen.row;
+            pak_screen.row = row;
             MachineTapBack(1);
         }
         sheet = MemoryAddress(loaded_blocks[SHEET_SCREEN]);
@@ -727,7 +729,7 @@ void EraseSureDraw(SureWindow *self) {
         }
     }
     TextDrawColour(self->x + 0x1C, self->y + 4, text_are_you_sure, 1, BRIGHT, 0);
-    TapRows(2, self->cursor, self->x + 0x2C, self->y + 0x18, 16, 0x40, TAP_TAKES);
+    TapRowsTell(2, self->cursor, self->x + 0x2C, self->y + 0x18, 16, 0x40, TAP_TAKES);
     MachineTapBack(1);
     if (self->cursor == 0) {
         brightness = BRIGHT;
@@ -756,6 +758,9 @@ void EraseSureDraw(SureWindow *self) {
  * Entry: self, the window. Exit: nothing.
  */
 void EraseSureRun(SureWindow *self) {
+    if (pak_screen.part == PICK_SURE) {
+        pak_screen.reply = TapGoes(0, 2, pak_screen.reply, TAP_TAKES);
+    }
     self->cursor = pak_screen.reply;
     if (self->timer < TICKS(16)) {
         self->brightness -= TickStep(9);

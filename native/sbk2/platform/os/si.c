@@ -436,13 +436,28 @@ void sbk_input_mouse(float x, float y, int clicked)
 int sbk_menu_open(void) { return s_menu_on; }
 
 /* ---- the keyboard ------------------------------------------------------------------ */
+#define BACK_LASTS 4                    /* retraces after which a screen that says nothing is no longer there */
+static uint32_t s_back_told;
+static int s_back_there;
+
+void MachineKeysBack(void)
+{
+    sbk_os_lock();
+    s_back_told = sbk_frame();
+    s_back_there = 1;
+    sbk_os_unlock();
+}
+
+/* Escape and Backspace are the way back on the screen that is on */
+static int keys_back(void) { return s_back_there && sbk_frame() - s_back_told <= BACK_LASTS; }
+
 void sbk_input_key(int vk, int down)
 {
     if (vk <= 0 || vk > 255)
         return;
     if (down && !(s_vk[vk] & KEY_HELD)) {
         if (s_wait_input < 0) {
-            if (vk == SBK_KEY_ESCAPE && !s_menu_on)
+            if (vk == SBK_KEY_ESCAPE && !s_menu_on && !keys_back())
                 s_menu_asked = 1;
         } else if (vk == SBK_KEY_ESCAPE)
             s_wait_input = -1;      /* as it was */
@@ -470,12 +485,16 @@ static int key_down(int vk) { return vk && s_vk[vk] && !s_quiet_vk[vk]; }
 static State keyboard(int set)
 {
     State s = { 0, 0, 0 };
-    int in, held[SBK_INPUTS];
+    int in, used = 0, held[SBK_INPUTS];
     for (in = 0; in < SBK_INPUTS; in++) {
         held[in] = key_down(s_key[set][in][0]) || key_down(s_key[set][in][1]);
         if (held[in])
             s.buttons |= sbk_inputs[in].button;
+        if (s_key[set][in][0] == SBK_KEY_BACKSPACE || s_key[set][in][1] == SBK_KEY_BACKSPACE)
+            used = 1;               /* (a key the player has for something is that) */
     }
+    if (set == 0 && keys_back() && (key_down(SBK_KEY_ESCAPE) || (!used && key_down(SBK_KEY_BACKSPACE))))
+        s.buttons |= sbk_inputs[SBK_IN_B].button;
     stick_from_ways(&s, held[SBK_IN_STICK_UP], held[SBK_IN_STICK_DOWN], held[SBK_IN_STICK_LEFT], held[SBK_IN_STICK_RIGHT]);
     return s;
 }

@@ -202,8 +202,10 @@ void OptionsSwitchesDraw(OptionsSwitches *switches) {
                 switches->boxes[i].bright = 0;
                 switches->words[i].bright = 0;
             }
-            TapRow(8, switches->boxes[i].x, switches->boxes[i].y - ROW_AROUND, SWITCH_WIDTH, BOX_HEIGHT + 2 * ROW_AROUND, i / 2,
-                   RowInOrder(scene->row), on == (i & 1) ? 0 : TAP_RIGHT);
+            if (TapRow(8, switches->boxes[i].x, switches->boxes[i].y - ROW_AROUND, SWITCH_WIDTH, BOX_HEIGHT + 2 * ROW_AROUND, i / 2,
+                       RowInOrder(scene->row), on == (i & 1) ? 0 : TAP_RIGHT)) {
+                scene->row = i / 2;
+            }
         } else {
             switches->boxes[i].bright = 0;
             switches->words[i].bright = 0;
@@ -298,8 +300,10 @@ void OptionsRowNamesDraw(OptionsNames *names) {
                 box->bright = 0;
                 name->bright = 0;
             }
-            TapRow(8, box->x, box->y - ROW_AROUND, BOX_WIDTH, BOX_HEIGHT + 2 * ROW_AROUND, RowInOrder(i), RowInOrder(scene->row),
-                   i < SWITCH_ROWS ? 0 : TAP_A);
+            if (TapRow(8, box->x, box->y - ROW_AROUND, BOX_WIDTH, BOX_HEIGHT + 2 * ROW_AROUND, RowInOrder(i), RowInOrder(scene->row),
+                       i < SWITCH_ROWS ? 0 : TAP_A)) {
+                scene->row = i;
+            }
         } else {
             if (scene->state == OPTIONS_LEAVE && scene->row == i) {
                 if (scene->timer & 1) {

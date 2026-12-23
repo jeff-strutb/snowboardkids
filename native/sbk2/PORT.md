@@ -162,8 +162,9 @@ iOS and Android are two more hosts of the same game: `platform/host/ios` with th
   go away; a finger brings them back.
   - Menus: tap an option and it is chosen; a swipe moves on, the content following the finger; a tap on a screen that
     only waits is A. Two fingers are START, and the button at the top left is B. The game names what can be tapped in
-    each tick beside what it draws (`src/draw/taps.c`, `MachineTapPlace`); for a row of a list the cursor is taken
-    there by presses, read anew from each tick, so that the game's own rules hold.
+    each tick beside what it draws (`src/draw/taps.c`, `MachineTapPlace`); a row of a list that
+    is tapped has the cursor at once: `TapRow` and `TapColumn` return 1 and the caller puts it there. Then its button is
+    pressed, so that the game's own rules hold. In a list that does not, the cursor is walked there by presses.
   - Races: a joystick under the left thumb, wherever that lands; a green button with the first game's arrow, held to
     crouch and let go to jump; a red one that shoots and a blue one that uses the item, each with the
     picture of what he holds (`MachineTouchHolds`), empty and dim while there is nothing to use. Tricks are the joystick's: held over
@@ -215,6 +216,9 @@ page has the line NET PLAY, which the cartridge has not; a scripted run of the c
 - `src/menu/net_flow.c` leads through it: `net_menu.c` (host or join, the list of games), `net_lobby.c` (places, riders, the
   course, start, leave), the game's own choice of a course for the host, the race, and the lobby again. The host gives out
   the riders, nobody twice. All nine riders and every battle course can be chosen, whatever is saved.
+- B, the arrow in the corner, Escape and Backspace lead back on each of these screens, and each has a button for it that
+  A and START take. `MachineKeysBack`, told in each tick, makes Escape and Backspace B there, in place of the pause menu.
+  The lobby asks first when others are in it.
 - **A change by which a race comes out differently needs a new `VERSION` in `net_flow.c`**: machines with
   different ones see but do not join each other.
 - On a desktop the game runs on while another window is in front. A phone sleeps, and after five seconds has left the game.

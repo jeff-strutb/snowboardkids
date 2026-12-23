@@ -189,9 +189,9 @@ void LessonAnswersUpdate(AnswerWindow *o) {
 
     old = o->choice;
     if (lesson_tried != LAST_LESSON) {
-        TapRows(ANSWERS, o->choice, o->x + 8, o->y + 0x18, TILE, 0x50, TAP_TAKES);
+        o->choice = TapRows(ANSWERS, o->choice, o->x + 8, o->y + 0x18, TILE, 0x50, TAP_TAKES);
     } else {
-        TapRows(ANSWERS - 1, o->choice - 1, o->x + 8, o->y + 0x20, TILE, 0x50, TAP_TAKES);
+        o->choice = 1 + TapRows(ANSWERS - 1, o->choice - 1, o->x + 8, o->y + 0x20, TILE, 0x50, TAP_TAKES);
     }
     if (buttons_pressed[0] & BUTTON_UP) {
         if (lesson_tried != LAST_LESSON) {

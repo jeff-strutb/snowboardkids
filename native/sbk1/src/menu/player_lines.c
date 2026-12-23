@@ -619,7 +619,7 @@ void FourPlayerLineInit(PlayerLine *o) {
  */
 void PlayerHandDraw(PlayerHand *o) {
     if (choice_blink == 0) {
-        TapRows(controller_count, player_count - 1, o->x, o->y, 32, 0xD8, TAP_TAKES);
+        player_count = 1 + TapRows(controller_count, player_count - 1, o->x, o->y, 32, 0xD8, TAP_TAKES);
     }
     SheetSpriteDrawLit(o->x, o->y + player_count * 32 - 32, MemoryAddress(loaded_blocks[SLOT_SPRITES]), SPRITE_HAND, FULL, FULL, 0, o->bright, 0);
 }

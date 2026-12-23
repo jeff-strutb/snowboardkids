@@ -2,9 +2,9 @@
  *
  * It is played as Top Gear Rally Remastered is on a telephone. In the menus the picture itself
  * is what is touched. Each
- * menu says every tick what it has to tap and where (MachineTap, machine.h): a tap on a line
- * moves the menu's own cursor there, a press at a time, and then takes it, so the menu does
- * all it does for a pad. A swipe is one move, the picture following the finger: to the left
+ * menu says every tick what it has to tap and where (MachineTap, machine.h): at a tap on a line
+ * the menu puts its own cursor there at once (MachineTapGoes), and a press takes it, so the menu
+ * does all it does for a pad. (One that does not do so is walked there, a press at a time.) A swipe is one move, the picture following the finger: to the left
  * is the way right, upward the way down. Where there is nothing to choose a tap goes on. An arrow in the upper left corner is the way back, B, where a menu
  * has one. A tap with two fingers is START anywhere, in a race one beside its buttons.
  *
@@ -60,6 +60,7 @@
 #define PRESSED 6               /* ticks a press lasts, and those before the next one: a quick thumb */
 #define TWO_LAST 24             /* a tap with two fingers may take a little longer */
 #define STEPS 28                /* the most moves to a line */
+#define JUMPS 6                 /* ticks the menu has to put its cursor on the line by itself */
 #define WAITS 40                /* ticks a line may be gone while the cursor is on its way, */
 #define READY_WAITS 120         /* and may not be ready to be taken: pictures slide in first */
 #define QUEUE 8
@@ -134,7 +135,7 @@ static struct { int fingers, spoilt; uint32_t at; } s_hand;     /* from the firs
 static struct {
     uint16_t queue[QUEUE], now; /* presses to come, and the one that is made */
     int queued, on, off;        /* ticks it is still down, and up */
-    int seeks, id, steps, waits;    /* the line the cursor is on its way to */
+    int seeks, id, steps, waits, jumps;     /* the line the cursor is on its way to */
     int back;                   /* B waits until the menu heeds it */
     uint16_t press;
 } s_play;
@@ -235,6 +236,17 @@ void MachineTap(s32 id, s32 way, s32 press, s32 x, s32 y, s32 w, s32 h)
     sbk_os_unlock();
 }
 
+s32 MachineTapGoes(s32 id)
+{
+    int goes;
+    if (!sbk_touch_there())
+        return 0;
+    sbk_os_lock();
+    goes = s_play.seeks && s_play.id == id;
+    sbk_os_unlock();
+    return goes;
+}
+
 void MachineTapBack(s32 ready)
 {
     sbk_os_lock();
@@ -296,14 +308,16 @@ static uint16_t play(void)
         if (i == s_taps) {              /* (the menu moves) */
             if (++s_play.waits > WAITS)
                 s_play.seeks = 0;
-        } else if (s_tap[i].way) {
-            if (++s_play.steps > STEPS)
-                s_play.seeks = 0;
-            else
-                s_play.now = s_tap[i].way;
         } else if (!s_tap[i].press) {   /* (it can not be taken yet) */
             if (++s_play.waits > READY_WAITS)
                 s_play.seeks = 0;
+        } else if (s_tap[i].way) {
+            if (s_play.jumps < JUMPS)
+                s_play.jumps++;
+            else if (++s_play.steps > STEPS)
+                s_play.seeks = 0;
+            else
+                s_play.now = s_tap[i].way;
         } else {
             s_play.now = s_tap[i].press;
             s_play.seeks = 0;
@@ -358,7 +372,7 @@ static void tapped(const Pad *p, float x, float y)
     if (best) {
         s_play.seeks = 1;
         s_play.id = best->id;
-        s_play.steps = s_play.waits = 0;
+        s_play.steps = s_play.waits = s_play.jumps = 0;
     }
 }
 

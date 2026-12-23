@@ -292,7 +292,7 @@ void ShopConfirmDraw(BuyConfirm *o) {
     sheet = MemoryAddress(loaded_blocks[SHEET_CONFIRM]);
     SheetSpriteDraw(o->x + 0xB0, o->y, sheet, 2, 0x20, 0x20, 0, 0);
     TextDrawColour(o->x + 0x30, o->y + 4, shop_confirm_text, 0, FULL_BRIGHT, 0);
-    TapRows(2, o->answer, o->x + 0x50, o->y + 0x14, 16, 0x40, TAP_TAKES);
+    TapRowsTell(2, o->answer, o->x + 0x50, o->y + 0x14, 16, 0x40, TAP_TAKES);
     MachineTapBack(1);
     if (o->answer == 0) {
         bright = FULL_BRIGHT;
@@ -320,6 +320,9 @@ void ShopConfirmDraw(BuyConfirm *o) {
  * Entry: o, the object. Exit: nothing.
  */
 void ShopConfirmUpdate(BuyConfirm *o) {
+    if (current_task->count < 2) {      /* (else it is answered) */
+        current_task->count = TapGoes(0, 2, current_task->count, TAP_TAKES);
+    }
     o->answer = current_task->count;
     if (o->phase < TICKS(0x10)) {
         o->bright -= TickStep(9);

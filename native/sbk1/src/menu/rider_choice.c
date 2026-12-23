@@ -202,7 +202,7 @@ void RiderBoxDraw(Object *arg) {
         TextDrawColour(o->x, o->y, rider_box_texts[i], 0, o->bright, 0);
         if (o->state == BOX_IS_THIS_OK) {
             if (o->bright == BRIGHT) {
-                TapRows(2, o->answer, o->x + 76, o->y + 16, 16, 0x40, TAP_TAKES);
+                TapRowsTell(2, o->answer, o->x + 76, o->y + 16, 16, 0x40, TAP_TAKES);
                 MachineTapBack(1);
             }
             if (o->bright != BRIGHT) {
@@ -252,6 +252,9 @@ void RiderBoxUpdate(Object *arg) {
         o->bright = rider_menu.bright;
         o->pulse = rider_menu.pulse;
         o->hand_bright = rider_menu.hand_bright;
+    }
+    if (rider_menu.box == BOX_IS_THIS_OK) {
+        rider_menu.answer = TapGoes(0, 2, rider_menu.answer, TAP_TAKES);
     }
     if (rider_menu.answer != o->answer) {
         o->answer = rider_menu.answer;
@@ -546,7 +549,7 @@ void RiderHandsDraw(Object *arg) {
 
     if (o->state == 1 && riders[0].menu_stage == 0) {
         i = rider_menu.first_open ? 0 : 1;
-        TapColumns(i, (rider_menu.last_open ? 7 : 6) - i, menu_places[0], i * 32 + o->first_x, o->y, 32, 0x38, TAP_TAKES);
+        menu_places[0] = TapColumns(i, (rider_menu.last_open ? 7 : 6) - i, menu_places[0], i * 32 + o->first_x, o->y, 32, 0x38, TAP_TAKES);
     } else if (o->state == 1) {
         MachineTapBack(1);
     }

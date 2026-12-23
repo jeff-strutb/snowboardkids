@@ -1565,8 +1565,10 @@ void StartPromptDraw(Object *o);
 void StartPromptUpdate(Object *o);
 
 /* menu/tap_rows.c */
-void TapRows(s32 count, s32 cursor, s32 x, s32 y, s32 pitch, s32 width, s32 press);
-void TapColumns(s32 first, s32 count, s32 cursor, s32 x, s32 y, s32 pitch, s32 height, s32 press);
+s32 TapGoes(s32 first, s32 count, s32 cursor, s32 press);
+void TapRowsTell(s32 count, s32 cursor, s32 x, s32 y, s32 pitch, s32 width, s32 press);
+s32 TapRows(s32 count, s32 cursor, s32 x, s32 y, s32 pitch, s32 width, s32 press);
+s32 TapColumns(s32 first, s32 count, s32 cursor, s32 x, s32 y, s32 pitch, s32 height, s32 press);
 void TapScreen(s32 press);
 
 /* menu/three_choice.c */

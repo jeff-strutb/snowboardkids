@@ -48,9 +48,11 @@ static const u16 *QuestionLine(s32 number) {
 }
 
 /* The window is up: names an answer, which the cursor goes to with up and down. */
-static void AnswerTap(const SaveSlots *scene, s32 answer) {
+static void AnswerTap(SaveSlots *scene, s32 answer) {
     if (scene->state == SLOTS_WINDOW) {
-        TapRow(8, -ANSWER_WIDTH / 2, answer * ANSWER_HEIGHT - 20, ANSWER_WIDTH, ANSWER_HEIGHT, answer, scene->choice, TAP_A);
+        if (TapRow(8, -ANSWER_WIDTH / 2, answer * ANSWER_HEIGHT - 20, ANSWER_WIDTH, ANSWER_HEIGHT, answer, scene->choice, TAP_A)) {
+            scene->choice = answer;
+        }
     }
 }
 

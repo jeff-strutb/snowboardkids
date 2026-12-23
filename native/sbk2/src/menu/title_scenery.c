@@ -218,7 +218,9 @@ void TitleLinesDraw(MenuLines *lines) {
             }
             line = &lines->line[i + menu->page * 4];
             DrawAdd(8, 1, SheetSpriteDrawFaded, line);
-            TapRow(8, line->x, line->y, LINE_WIDTH, LINE_HEIGHT, i, menu->cursor, TAP_A);
+            if (TapRow(8, line->x, line->y, LINE_WIDTH, LINE_HEIGHT, i, menu->cursor, TAP_A)) {
+                menu->cursor = i;
+            }
         }
     }
     DrawAdd(8, 1, SheetSpriteDraw, &lines->rights[0]);

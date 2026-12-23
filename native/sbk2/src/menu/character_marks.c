@@ -382,7 +382,7 @@ void CharacterModelEnd(CharacterModel *work) {
  *   down to the other row first and then along it, so each rider's next step is found anew in every tick.
  * Entry: the scene. Exit: nothing.
  */
-static void CharacterTaps(const RiderChoice *scene) {
+static void CharacterTaps(RiderChoice *scene) {
     TapPlace place;
     s32 middle_x;
     s32 middle_y;
@@ -411,6 +411,14 @@ static void CharacterTaps(const RiderChoice *scene) {
             place.on = at < FIRST_BELOW ? BUTTON_DOWN : BUTTON_UP;
         } else {
             place.on = i < at ? BUTTON_LEFT : BUTTON_RIGHT;
+        }
+        if (MachineTapGoes(&place)) {   /* (what was tapped is the choice at once) */
+            place.cursor = i;
+            if (at != i) {
+                at = i;
+                scene->at[0] = i;
+                scene->same[0] = 0;
+            }
         }
         MachineTapPlace(&place);
     }

@@ -134,7 +134,9 @@ void SlotLabelDraw(SlotLabel *label) {
         DrawAdd(label->slot + 9, priority, SheetSpriteDrawLit, &label->pieces[i]);
     }
     if (scene->state == SLOTS_CHOOSE && label->slot < NEW_GAME) {
-        TapRow(label->slot + 9, -PANEL_WIDTH / 2, -PANEL_HEIGHT / 2, PANEL_WIDTH, PANEL_HEIGHT, label->slot, scene->slot, TAP_A);
+        if (TapRow(label->slot + 9, -PANEL_WIDTH / 2, -PANEL_HEIGHT / 2, PANEL_WIDTH, PANEL_HEIGHT, label->slot, scene->slot, TAP_A)) {
+            scene->slot = label->slot;
+        }
     }
 }
 

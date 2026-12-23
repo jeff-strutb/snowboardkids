@@ -791,8 +791,8 @@ void SheetSpriteMakeWhitePalette(void);
 
 /* draw/taps.c */
 void TapButton(u16 view, s32 x, s32 y, s32 width, s32 height, u16 buttons);
-void TapRow(u16 view, s32 x, s32 y, s32 width, s32 height, s32 row, s32 cursor, u16 buttons);
-void TapColumn(u16 view, s32 x, s32 y, s32 width, s32 height, s32 column, s32 cursor, u16 buttons);
+s32 TapRow(u16 view, s32 x, s32 y, s32 width, s32 height, s32 row, s32 cursor, u16 buttons);
+s32 TapColumn(u16 view, s32 x, s32 y, s32 width, s32 height, s32 column, s32 cursor, u16 buttons);
 
 /* draw/tile_map.c */
 void TileMapDraw(TileMap *map);
@@ -3418,6 +3418,7 @@ void NetRaceExit(void);
 void NetRaceSeed(void);
 void NetRaceWins(u8 *wins);
 s32 NetPauseLine(void);
+void NetPauseLinePut(s32 line);
 s32 NetTickReady(void);
 u8 NetPadsRead(OSContPad pads[4]);
 void NetTickDone(void);
