@@ -220,4 +220,8 @@ EOF
   OBJS="$(for o in $OBJS; do [ "$o" = "$PLAIN" ] || echo "$o"; done) $OUT/plat/pack_embed.o $OUT/plat/sbkdata.o"
 fi
 $LD $LDFLAGS_SBK -o "$GAME" $OBJS $LIBS $OSLIBS
+if [ $HOST = ios ]; then                # the same as a library, for the app Xcode archives (testflight.sh)
+  rm -f "$OUT/libsnowboardkids2.a"
+  xcrun libtool -static -no_warning_for_no_symbols -o "$OUT/libsnowboardkids2.a" $OBJS
+fi
 echo "linked $GAME (host $HOST, renderer $RENDER, data $ROMDATA)"

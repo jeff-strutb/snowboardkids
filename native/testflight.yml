@@ -1,0 +1,36 @@
+# The app of either game as it goes to TestFlight (xcodegen): libgame.a, the icon, the
+# Info.plist and the privacy manifest. testflight.sh lays them out in the build's folder, makes
+# the project there with the values in ${...}, and archives it.
+name: ${SBK_NAME}
+options:
+  deploymentTarget:
+    iOS: "${SBK_MINOS}"
+targets:
+  ${SBK_NAME}:
+    type: application
+    platform: iOS
+    sources:
+      - path: main.m
+      - path: Assets.xcassets
+      - path: PrivacyInfo.xcprivacy
+        buildPhase: resources
+    settings:
+      base:
+        DEVELOPMENT_TEAM: "${SBK_TEAM}"
+        CODE_SIGN_STYLE: Automatic
+        PRODUCT_BUNDLE_IDENTIFIER: "${SBK_BUNDLE_ID}"
+        PRODUCT_NAME: "${SBK_TITLE}"
+        EXECUTABLE_NAME: "${SBK_EXE}"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_FILE: Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        # (the whole library: main of the second game is in it)
+        OTHER_LDFLAGS: "-Wl,-force_load,$(SRCROOT)/libgame.a -framework UIKit -framework Foundation -framework QuartzCore
+          -framework Metal -framework CoreGraphics -framework AudioToolbox -framework AVFoundation -framework AVFAudio
+          -framework GameController -framework CoreHaptics -framework CoreBluetooth -framework Network"
+        DEAD_CODE_STRIPPING: YES
+        # the names of the functions for Apple's crash reports, nothing of this machine
+        DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+        OTHER_CFLAGS: "-fdebug-prefix-map=$(SRCROOT)=. -fdebug-compilation-dir=. -fno-modules"
+        CLANG_ENABLE_MODULES: NO
