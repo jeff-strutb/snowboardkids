@@ -8,7 +8,11 @@ const char *rb_target_what(int game, int target)
     case RB_MACOS: return "An app, for macOS 12 or later, on Apple silicon and Intel.";
     case RB_IOS: return game == RB_SBK1 ? "An .ipa, for iOS and iPadOS 15 or later." : "An .ipa, for iOS and iPadOS 16 or later.";
     case RB_WINDOWS: return "A folder with the game in it, for 64-bit Windows 10 or later.";
-    case RB_LINUX: return "A folder with the game in it, for 64-bit PCs and the Steam Deck. It draws with Vulkan.";
+    case RB_LINUX_X86: return "A folder with the game in it, for 64-bit PCs and the Steam Deck. It draws with Vulkan.";
+    case RB_LINUX_ARM: return "A folder with the game in it, for computers and handhelds with a 64-bit ARM processor. It draws with Vulkan.";
+    case RB_ANDROID_X86: return game == RB_SBK1
+        ? "An .apk, for Chromebooks, tablets and emulators with Android 9 or later, a 64-bit Intel or AMD processor and Vulkan."
+        : "An .apk, for Chromebooks, tablets and emulators with Android 8 or later, a 64-bit Intel or AMD processor and Vulkan.";
     default: return game == RB_SBK1 ? "An .apk, for phones and tablets with Android 9 or later, a 64-bit ARM processor and Vulkan."
                                     : "An .apk, for phones and tablets with Android 8 or later, a 64-bit ARM processor and Vulkan.";
     }
@@ -28,7 +32,7 @@ const char *rb_mismatch(void)
 
 const char *rb_saves_kept(int target)
 {
-    return target == RB_IOS || target == RB_ANDROID
+    return target == RB_IOS || rb_is_android(target)
         ? "Your saved games are on the device, not in this file."
         : target == RB_MACOS ? "Your saved games are kept; they are in your Library, not in the app."
         : target == RB_WINDOWS ? "Your saved games are kept; they are in your AppData folder, not in the game's."
@@ -50,7 +54,14 @@ void rb_ready_text(int game, int target, int is_signed, char *out, size_t n)
     case RB_WINDOWS:
         snprintf(out, n, "%s%s README.txt, beside the game, lists them all.\n\nAlt+Enter switches to full screen and back.", keys, more);
         break;
-    case RB_LINUX:
+    case RB_LINUX_X86: case RB_LINUX_ARM:
+        if (!rb_runs_here(target)) {
+            snprintf(out, n, "It is for another processor than this computer's. Copy the whole folder to the computer it is "
+                             "for and start snowboardkids%s in it; install.sh puts the game in the desktop's menu there.\n\n"
+                             "%s%s README.txt, beside the game, lists them all. Alt+Enter switches to full screen and back.",
+                     game == RB_SBK2 ? "2" : "", keys, more);
+            break;
+        }
         snprintf(out, n, "%s%s README.txt, beside the game, lists them all.\n\nAlt+Enter switches to full screen and back. "
                          "Add to Applications puts the game in your desktop's menu, where Steam's Add a Non-Steam Game "
                          "finds it (on a Steam Deck, it then plays in Game Mode).", keys, more);

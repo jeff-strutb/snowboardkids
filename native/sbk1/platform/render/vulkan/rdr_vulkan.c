@@ -878,12 +878,14 @@ static int make_instance(void)
         }
     }
 #endif
+#ifdef VK_KHR_portability_enumeration       /* (headers before 1.3.208 have it not: Ubuntu 22.04's) */
     if (has_ext(ext, n, VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME)) {   /* MoltenVK is listed only if asked */
         want[nw++] = VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME;
         ci.flags |= VK_INSTANCE_CREATE_ENUMERATE_PORTABILITY_BIT_KHR;
         if (has_ext(ext, n, VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME))
             want[nw++] = VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME;   /* its device side needs it */
     }
+#endif
     app.pApplicationName = "Snowboard Kids";
     app.apiVersion = VK_API_VERSION_1_0;
     ci.pApplicationInfo = &app;

@@ -10,7 +10,8 @@
  * It is for the system the builder runs on, or for a phone or tablet:
  *   macOS     the Mac (.app), iPhone and iPad (.ipa), Android (.apk)
  *   Windows   Windows (a folder), Android
- *   Linux     Linux (a folder), Android
+ *   Linux     Linux (a folder), on x86-64 or on ARM, Android
+ * Android's is for ARM or for x86-64, whatever the builder itself runs on.
  * One conversion serves them all: the data's layout is the same on each (build.sh proves it).
  *
  * Paths are UTF-8 everywhere. rb_build reports progress through an rb_progress and stops
@@ -30,7 +31,7 @@ extern "C" {
 /* which game */
 enum { RB_SBK1, RB_SBK2, RB_GAMES };
 /* what the build is for */
-enum { RB_MACOS, RB_IOS, RB_WINDOWS, RB_LINUX, RB_ANDROID, RB_TARGETS };
+enum { RB_MACOS, RB_IOS, RB_WINDOWS, RB_LINUX_X86, RB_LINUX_ARM, RB_ANDROID_ARM, RB_ANDROID_X86, RB_TARGETS };
 
 typedef void (*rb_progress)(void *ctx, double fraction, const char *status);
 
@@ -42,11 +43,14 @@ const char *rb_game_name(int game);           /* "Snowboard Kids" / "Snowboard K
 const char *rb_game_what(int game);           /* a line on it, for the first page */
 const char *rb_rom_name(int game);            /* "Snowboard Kids (USA)" / "Snowboard Kids 2 (USA)" */
 const char *rb_rom_md5(int game);
-const char *rb_target_name(int target);       /* "Mac" / "iPhone and iPad" / "Windows" / "Linux" / "Android" */
+const char *rb_target_name(int target);       /* "Mac" / "iPhone and iPad" / "Windows" / "Linux (ARM)" / "Android (ARM)" / ... */
 /* what this system's builder builds for, its own system first; how many */
 int rb_targets(int out[RB_TARGETS]);
+int rb_runs_here(int target);                 /* the build runs on this computer: the first of them alone */
+int rb_is_android(int target);
 /* what the build is called in its folder: "Snowboard Kids 2.app", ".ipa", ".apk", or the
- * folder "Snowboard Kids 2" */
+ * folder "Snowboard Kids 2"; with the processor behind the name where it is a Linux build for
+ * another than this computer's, or Android's for x86-64 */
 const char *rb_output_name(int game, int target);
 
 /* ---- checking what the player provides ---------------------------------------- */
@@ -89,8 +93,10 @@ void rb_android_key_path(char *out, size_t n);
 
 /* a build without a window: --cli --game 1|2 --target NAME --rom FILE --dest DIR; the exit status */
 int rb_cli(int argc, char **argv);
-/* the target an argument names ("mac", "ios", "windows", "linux", "android"), -1 none of this system's */
+/* the target an argument names ("mac", "ios", "windows", "linux-x86_64", "linux-arm64", "android-arm64",
+ * "android-x86_64"; "linux": of this computer's processor; "android": for ARM), -1 none of this system's */
 int rb_target_arg(const char *s);
+const char *rb_target_arg_of(int target);     /* and the other way round */
 int rb_game_arg(const char *s);               /* "1", "sbk1" / "2", "sbk2"; -1 */
 
 /* ---- what the pages say (text.c) -------------------------------------------------- */
@@ -103,7 +109,8 @@ void rb_ready_text(int game, int target, int is_signed, char *out, size_t n);
 
 /* ---- supplied by each front end -------------------------------------------------- */
 /* the folder with the games the builder ships: in it sbk1 and sbk2, each with
- * mac/, ios/, windows/, linux/ (those this system builds for) and android.apk */
+ * mac/, ios/, windows/, linux-x86_64/, linux-arm64/ (those this system builds for), android-arm64.apk
+ * and android-x86_64.apk */
 void rb_host_games(char *path, size_t n);
 
 /* ---- MD5 (md5.c) ------------------------------------------------------------------ */

@@ -10,8 +10,11 @@
 #     SnowboardKidsBuilder-VERSION-Windows.zip            Snowboard Kids Builder\SnowboardKidsBuilder.exe
 #                                                         and games\, x64: for Windows or Android
 #     SnowboardKidsBuilder-VERSION-Linux-x86_64.AppImage  the GTK 3 builder with the games in it
-#                                                         (usr/share/snowboard-kids-builder/games): for
-#                                                         Linux or Android
+#     SnowboardKidsBuilder-VERSION-Linux-arm64.AppImage   (usr/share/snowboard-kids-builder/games), for a
+#                                                         PC and for a computer with an ARM processor:
+#                                                         each for Linux on either, or Android
+#
+# Android's packages are for ARM and for x86-64, both in every one of them.
 #
 # Each carries both games as their own package scripts make them (native/sbk1, native/sbk2), with
 # none of the games' data: they are linked with ROMDATA=file and sbkdata.bin is taken out.
@@ -25,11 +28,14 @@
 #                   Android's version number for them, which must never go down
 #        SBK_ROM1, SBK_ROM2  the two ROMs (default references/Snowboard Kids (USA).z64 and
 #                   references/Snowboard Kids 2 (USA).z64)
-#        SBK_TOOLCHAINS, PYTHON, ANDROID_HOME, ANDROID_NDK_HOME  as native/sbkN/link.sh
+#        SBK_TOOLCHAINS, LINUX_ARM_SYSROOT, PYTHON, ANDROID_HOME, ANDROID_NDK_HOME  as native/sbkN/link.sh
+#        ARM_RUNTIME  the AppImage runtime for ARM (default: SBK_TOOLCHAINS' linux/appimage/runtime-aarch64,
+#                   else ../remotecodec/app/third_party/appimage/runtime-aarch64)
+#        JOBS       files compiled at a time (default one for each processor), between the two games
 #
 # Runs on a Mac. Needs what the games' builds need: Xcode with the iOS SDK and xcodegen;
-# mingw-w64; the Linux sysroot, SDL 3 and LLVM's ld.lld; the Android SDK, NDK and a JDK; and for
-# the AppImage its runtime (SBK_TOOLCHAINS' linux/appimage) and mksquashfs, and rsvg-convert for
+# mingw-w64; the two Linux sysroots, SDL 3 and LLVM's ld.lld; the Android SDK, NDK and a JDK; and for
+# the AppImages their runtimes (SBK_TOOLCHAINS' linux/appimage) and mksquashfs, and rsvg-convert for
 # the icon.
 set -eu
 DO_MAC=1 DO_WIN=1 DO_LINUX=1
@@ -60,7 +66,9 @@ if [ -z "${PYTHON:-}" ]; then
     [ -x "$PYTHON" ] || PYTHON=python3
 fi
 export SBK_TOOLCHAINS PYTHON
-unset SBK_ROM SBK_ICON OUT HOST RENDER CC
+unset SBK_ROM SBK_ICON SBK_ARCH OUT HOST RENDER CC
+JOBS=$(((${JOBS:-$(sysctl -n hw.ncpu)} + 1) / 2))
+export JOBS
 ROM1=${SBK_ROM1:-$ROOT/references/Snowboard Kids (USA).z64}
 ROM2=${SBK_ROM2:-$ROOT/references/Snowboard Kids 2 (USA).z64}
 B=build/builder
@@ -74,7 +82,6 @@ REV=$(git rev-parse --verify "${REV:-HEAD}^{commit}")
 git -C "$T" checkout -q --force --detach "$REV"
 echo "$NAME $VERSION, the games at $(git -C "$T" log -1 --format=%h)"
 
-LAID=                                   # the builds whose layouts must be one
 game() {                                # which one the functions below build
     G=$1
     case $G in
@@ -91,7 +98,7 @@ link() {                                # HOST RENDER folder [NAME=value...]
     (cd "$T" && env HOST=$H RENDER=$R OUT=$N/$D ROMDATA=file GFLAG=-g0 "$@" native/$G/link.sh) > "$LOG" 2>&1 ||
         { tail -30 "$LOG" >&2; echo "build.sh: $G did not build for $D ($LOG)" >&2; exit 1; }
     grep '^linked' "$LOG" | tail -1
-    LAID="$LAID $G/$D"
+    echo "$G/$D" >> "$ROOT/$B/laid-$G"    # the builds whose layouts must be one
 }
 package() {                             # script [argument...]: with --no-build
     S=$1
@@ -105,21 +112,25 @@ ship() {                                # folder it is in now, where it goes: wi
     find "$2" -name sbkdata.bin -type f -delete
 }
 
-rm -rf "${B:?}/payload"
-for g in sbk1 sbk2; do
-    game $g
+android() {                             # folder: Android's packages, for either processor, into it
+    for A in arm64 x86_64; do cp $B/payload/android/$G-$A.apk "$1/android-$A.apk"; done
+}
+
+one() {                                 # a game, for every system asked for
+    game $1
+    rm -f $B/laid-$G
     # ---- Android: every Builder's
-    link android vulkan android-vulkan
-    package package_android.sh
-    mkdir -p $B/payload/android
-    python3 builder/tools/apk_template.py "$T/$N/android-vulkan/$TITLE.apk" $B/payload/android/$G.apk
+    for A in arm64 x86_64; do
+        D=android-vulkan; [ $A = arm64 ] || D=android-$A-vulkan
+        link android vulkan $D SBK_ARCH=$A
+        package package_android.sh --arch $A
+        python3 builder/tools/apk_template.py "$T/$N/$D/$TITLE.apk" $B/payload/android/$G-$A.apk
+    done
 
     # ---- the Mac, for both its processors; the iPhone and iPad (not signed: the Builder adds the
     # data first)
     if [ -n "$DO_MAC" ]; then
         for A in arm64 x86_64; do
-            printf '#!/bin/sh\nexec clang --target=%s-apple-macos12.0 "$@"\n' $A > $B/cc-$A
-            chmod 755 $B/cc-$A
             link macos metal macos-metal-$A CC="$ROOT/$B/cc-$A" MACOSX_DEPLOYMENT_TARGET=12.0
         done
         mkdir -p "$T/$N/macos-metal"
@@ -136,22 +147,37 @@ for g in sbk1 sbk2; do
         ship "$T/$N/$APP" $B/payload/macos/$G/ios
         # (Xcode leaves the places of its object files among the names of the first one's functions)
         xcrun strip -Sx "$B/payload/macos/$G/ios/$(plutil -extract CFBundleExecutable raw -o - $B/payload/macos/$G/ios/Info.plist)"
-        cp $B/payload/android/$G.apk $B/payload/macos/$G/android.apk
+        android $B/payload/macos/$G
     fi
     # ---- Windows (Direct3D), Linux (Vulkan)
     if [ -n "$DO_WIN" ]; then
         link windows d3d windows-d3d
         package package_windows.sh
         ship "$T/$N/windows-d3d/$TITLE" $B/payload/windows/$G/windows
-        cp $B/payload/android/$G.apk $B/payload/windows/$G/android.apk
+        android $B/payload/windows/$G
     fi
     if [ -n "$DO_LINUX" ]; then
-        link linux vulkan linux-vulkan
-        package package_linux.sh
-        ship "$T/$N/linux-vulkan/$TITLE" $B/payload/linux/$G/linux
-        cp $B/payload/android/$G.apk $B/payload/linux/$G/android.apk
+        for A in x86_64 arm64; do
+            D=linux-vulkan; [ $A = x86_64 ] || D=linux-$A-vulkan
+            link linux vulkan $D SBK_ARCH=$A
+            package package_linux.sh --arch $A
+            ship "$T/$N/$D/$TITLE" $B/payload/linux/$G/linux-$A
+        done
+        android $B/payload/linux/$G
     fi
+}
+rm -rf "${B:?}/payload"
+mkdir -p $B/payload/android
+for A in arm64 x86_64; do
+    printf '#!/bin/sh\nexec clang --target=%s-apple-macos12.0 "$@"\n' $A > $B/cc-$A
+    chmod 755 $B/cc-$A
 done
+(one sbk1) & P1=$!                      # the two share nothing they write
+(one sbk2) & P2=$!
+OK=1
+wait $P1 || OK=
+wait $P2 || OK=
+[ -n "$OK" ] || exit 1
 [ -z "$DO_MAC" ] || cp builder/src/mac/ios_sign.sh $B/payload/macos/
 
 # ---- the proofs, and what the core has to know of the games
@@ -163,7 +189,7 @@ mkdir -p $B/gen
 SBK_ROM=$ROM1 python3 $T/native/sbk1/tools/assets.py $B/gen/sbk1
 SBK_ROM=$ROM2 python3 $T/native/sbk2/tools/assets.py $B/gen/sbk2
 python3 builder/check_payload.py --data $B/gen/sbk1/romdata.bin $B/gen/sbk2/romdata.bin --in $PAY
-python3 builder/tools/games_h.py $T $B/gen/games.h $LAID
+python3 builder/tools/games_h.py $T $B/gen/games.h $(cat $B/laid-sbk1 $B/laid-sbk2)
 CORE="-O2 -Wall -Wextra -DRB_VERSION=\"$VERSION\" -Ibuilder/src/core -I$B/gen"
 
 # ---- macOS: Snowboard Kids Builder.app
@@ -215,24 +241,46 @@ EOF
     (cd $B/win && zip -qrX "$ROOT/$DIST/$EXE-$VERSION-Windows.zip" "$NAME")
 fi
 
-# ---- Linux: the AppImage: its runtime with a squashfs of the AppDir after it
+# ---- Linux: the AppImages: each its runtime with a squashfs of the AppDir after it. GTK is the Steam
+# Runtime's for both: its headers are the same for either processor, and for ARM its libraries are made
+# into stubs, the names in them and no code, which is all that is linked against.
 if [ -n "$DO_LINUX" ]; then
     LCC=$T/native/sbk2/tools/linuxcc.sh
-    AD=$B/linux/$EXE.AppDir
+    LLVM=$(dirname "$($T/native/sbk2/tools/androidcc.sh -print-prog-name=clang)")   # (its tools read any system's files)
     SR=$SBK_TOOLCHAINS/linux/sysroot
-    IMAGE=$DIST/$EXE-$VERSION-Linux-x86_64.AppImage
+    STUBS=$B/linux/stubs
+    if [ -z "${ARM_RUNTIME:-}" ]; then
+        ARM_RUNTIME=$SBK_TOOLCHAINS/linux/appimage/runtime-aarch64
+        [ -f "$ARM_RUNTIME" ] || ARM_RUNTIME=$(cd .. && pwd)/remotecodec/app/third_party/appimage/runtime-aarch64
+    fi
     rm -rf "${B:?}/linux"
-    mkdir -p $AD/usr/bin $AD/usr/share/snowboard-kids-builder
-    GTK=$(PKG_CONFIG_SYSROOT_DIR=$SR PKG_CONFIG_LIBDIR=$SR/usr/lib/x86_64-linux-gnu/pkgconfig:$SR/usr/share/pkgconfig \
-          pkg-config --cflags --libs gtk+-3.0)
-    $LCC $CORE -Wno-unused-command-line-argument builder/src/core/*.c builder/src/linux/main.c -Wl,--as-needed $GTK \
-        -o $AD/usr/bin/$EXE
-    x86_64-w64-mingw32-strip $AD/usr/bin/$EXE       # (mingw-w64's binutils read ELF too)
-    cp -R $B/payload/linux $AD/usr/share/snowboard-kids-builder/games
-    ln -s usr/bin/$EXE $AD/AppRun
-    png 256 $AD/snowboard-kids-builder.png
-    ln -s snowboard-kids-builder.png $AD/.DirIcon
-    cat > $AD/snowboard-kids-builder.desktop <<EOF
+    mkdir -p $STUBS
+    GTK_FLAGS=$(PKG_CONFIG_SYSROOT_DIR=$SR PKG_CONFIG_LIBDIR=$SR/usr/lib/x86_64-linux-gnu/pkgconfig:$SR/usr/share/pkgconfig \
+                pkg-config --cflags gtk+-3.0 | sed "s|-I$SR/usr/include ||")       # (the C library's are each sysroot's own)
+    GTK_LIBS="gtk-3 gdk-3 pango-1.0 gdk_pixbuf-2.0 gio-2.0 gobject-2.0 glib-2.0"
+    for l in $GTK_LIBS; do
+        "$LLVM/llvm-ifs" --input-format=ELF --strip-ifs-target --output-ifs=$STUBS/lib$l.ifs $SR/usr/lib/x86_64-linux-gnu/lib$l.so
+        "$LLVM/llvm-ifs" --input-format=IFS --arch=AArch64 --bitwidth=64 --endianness=little \
+            --output-elf=$STUBS/lib$l.so $STUBS/lib$l.ifs
+    done
+    find "$DIST" -name "$EXE-*-Linux-*.AppImage" -type f -delete
+    for A in x86_64 arm64; do
+        AD=$B/linux/$A/$EXE.AppDir
+        IMAGE=$DIST/$EXE-$VERSION-Linux-$A.AppImage
+        case $A in
+            x86_64) LIBS=$SR/usr/lib/x86_64-linux-gnu RUNTIME=$SBK_TOOLCHAINS/linux/appimage/runtime-x86_64;;
+            arm64) LIBS=$STUBS RUNTIME=$ARM_RUNTIME;;
+        esac
+        mkdir -p $AD/usr/bin $AD/usr/share/snowboard-kids-builder
+        SBK_ARCH=$A $LCC $CORE -Wno-unused-command-line-argument $GTK_FLAGS builder/src/core/*.c builder/src/linux/main.c \
+            -L$LIBS -Wl,--as-needed $(printf ' -l%s' $GTK_LIBS) -lpthread -lm -o $AD/usr/bin/$EXE
+        "$LLVM/llvm-strip" $AD/usr/bin/$EXE
+        chmod 755 $AD/usr/bin/$EXE
+        cp -R $B/payload/linux $AD/usr/share/snowboard-kids-builder/games
+        ln -s usr/bin/$EXE $AD/AppRun
+        png 256 $AD/snowboard-kids-builder.png
+        ln -s snowboard-kids-builder.png $AD/.DirIcon
+        cat > $AD/snowboard-kids-builder.desktop <<EOF
 [Desktop Entry]
 Type=Application
 Name=$NAME
@@ -243,15 +291,15 @@ Terminal=false
 Categories=Game;
 X-AppImage-Version=$VERSION
 EOF
-    mksquashfs $AD $B/linux/fs.squashfs -root-owned -noappend -no-xattrs -comp zstd -quiet -no-progress
-    find "$DIST" -name "$EXE-*-Linux-x86_64.AppImage" -type f -delete
-    cat "$SBK_TOOLCHAINS/linux/appimage/runtime-x86_64" $B/linux/fs.squashfs > "$IMAGE"
-    chmod 755 "$IMAGE"
+        mksquashfs $AD $B/linux/$A.squashfs -root-owned -noappend -no-xattrs -comp zstd -quiet -no-progress
+        cat "$RUNTIME" $B/linux/$A.squashfs > "$IMAGE"
+        chmod 755 "$IMAGE"
+    done
 fi
 
 # no folder of this machine's, and not its user's name, in what is given away
 if grep -rlaF -e "$HOME" -e "/$(id -un)/" $PAY ${DO_MAC:+$B/mac} ${DO_WIN:+"$B/win/$NAME"} \
-        ${DO_LINUX:+$B/linux/$EXE.AppDir}; then
+        ${DO_LINUX:+$B/linux/x86_64/$EXE.AppDir $B/linux/arm64/$EXE.AppDir}; then
     echo "build.sh: those name this machine's folders" >&2
     exit 1
 fi

@@ -1,7 +1,7 @@
 /* main.c: the builder's Windows front end (Win32, common controls 6).
  *
  *   1 which game: Snowboard Kids or Snowboard Kids 2
- *   2 what to build for: Windows or Android
+ *   2 what to build for: Windows, or Android on ARM or x86-64
  *   3 the player's ROM of that game, checked by MD5, and the folder to build into; a ROM that
  *     does not match builds only after a warning the player accepts
  *   4 the build (core/build.c), with progress
@@ -11,7 +11,7 @@
  * The games are plain files in the games folder beside it.
  *
  * Arguments fill in the choices, and --build starts the build:
- *   --game 1|2  --target windows|android  --rom FILE  --dest DIR  --build
+ *   --game 1|2  --target windows|android-arm64|android-x86_64  --rom FILE  --dest DIR  --build
  * With --cli first it builds without a window (core/cli.c), saying how it goes where its output is
  * sent (a file or a pipe) or in the console it was started from. RB_SNAPSHOT=DIR goes through the
  * pages by itself and writes each to DIR as a bitmap. */
@@ -85,8 +85,8 @@ static const wchar_t *dest_dir(void)
     if (s_dest[0])
         return s_dest;
     own[0] = 0;
-    if (SUCCEEDED(SHGetKnownFolderPath(s_target == RB_ANDROID ? &FOLDERID_Desktop : &FOLDERID_Documents, 0, NULL, &p)))
-        swprintf(own, PATHS, s_target == RB_ANDROID ? L"%ls" : L"%ls\\Games", p);
+    if (SUCCEEDED(SHGetKnownFolderPath(rb_is_android(s_target) ? &FOLDERID_Desktop : &FOLDERID_Documents, 0, NULL, &p)))
+        swprintf(own, PATHS, rb_is_android(s_target) ? L"%ls" : L"%ls\\Games", p);
     CoTaskMemFree(p);
     return own;
 }
@@ -298,7 +298,7 @@ static void page_result(void)
                 flow(to16(p, w, 4096), X, &y, WIDE, s_font, 8);
             p = e;
         }
-        if (s_target == RB_ANDROID)
+        if (rb_is_android(s_target))
             buttons(file, file_id, 2);
         else
             buttons(played, played_id, 3);
@@ -527,7 +527,7 @@ static void open_build(int play)
         job.dest_dir = dest;
         rb_program_path(&job, exe, sizeof exe);
         ShellExecuteW(s_wnd, L"open", to16(exe, w, PATHS), NULL, o, SW_SHOWNORMAL);
-    } else if (s_target == RB_ANDROID) {
+    } else if (rb_is_android(s_target)) {
         swprintf(w, PATHS + 16, L"/select,\"%ls\"", o);
         ShellExecuteW(s_wnd, L"open", L"explorer.exe", w, NULL, SW_SHOWNORMAL);
     } else {

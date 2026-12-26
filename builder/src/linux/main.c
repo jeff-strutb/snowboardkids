@@ -1,7 +1,7 @@
 /* main.c: the builder's Linux front end (GTK 3), on a desktop or a Steam Deck in its desktop mode.
  *
  *   1 which game: Snowboard Kids or Snowboard Kids 2
- *   2 what to build for: Linux or Android
+ *   2 what to build for: Linux or Android, each on ARM or x86-64
  *   3 the player's ROM of that game, checked by MD5, and the folder to build into; a ROM that
  *     does not match builds only after a warning the player accepts
  *   4 the build (core/build.c), with progress
@@ -13,7 +13,7 @@
  * beside usr/bin; else games/ beside the builder.
  *
  * Arguments fill in the choices, and --build starts the build:
- *   --game 1|2  --target linux|android  --rom FILE  --dest DIR  --build
+ *   --game 1|2  --target linux-x86_64|linux-arm64|android-arm64|android-x86_64  --rom FILE  --dest DIR  --build
  * With --cli first it builds without a window (core/cli.c): over SSH, say. RB_SNAPSHOT=DIR goes
  * through the pages by itself, off the screen, and writes each to DIR as a PNG. */
 #include <gtk/gtk.h>
@@ -26,7 +26,7 @@
 enum { P_GAME = 1, P_TARGET, P_ROM, P_BUILD, P_RESULT };
 
 static GtkWidget *s_win, *s_page_box, *s_bar, *s_status, *s_build, *s_cancel_btn, *s_romtext;
-static int s_page, s_game, s_target = RB_LINUX;
+static int s_page, s_game, s_target = -1;
 static char s_dest[4096];                   /* chosen; empty: the target's own (dest_dir) */
 static char s_rom[4096];
 static int s_check_state;                   /* of s_rom: 0 not checked, 1 being read, 2 s_check has it */
@@ -56,7 +56,7 @@ static const char *dest_dir(void)
     const char *home = g_get_home_dir(), *desk = g_get_user_special_dir(G_USER_DIRECTORY_DESKTOP);
     if (s_dest[0])
         return s_dest;
-    if (s_target == RB_ANDROID)
+    if (rb_is_android(s_target))
         snprintf(own, sizeof own, "%s", desk ? desk : home);
     else
         snprintf(own, sizeof own, "%s/Games", home);
@@ -352,7 +352,7 @@ static void page_build(void)
 /* the build's folder: for an .apk the one it is in */
 static void on_show(void)
 {
-    char *dir = s_target == RB_ANDROID ? g_path_get_dirname(s_out) : g_strdup(s_out), *uri = g_filename_to_uri(dir, NULL, NULL);
+    char *dir = rb_is_android(s_target) ? g_path_get_dirname(s_out) : g_strdup(s_out), *uri = g_filename_to_uri(dir, NULL, NULL);
     if (uri)
         gtk_show_uri_on_window(GTK_WINDOW(s_win), uri, GDK_CURRENT_TIME, NULL);
     g_free(uri);
@@ -417,7 +417,7 @@ static void page_result(void)
         rb_ready_text(s_game, s_target, 0, t, sizeof t);
         text(t);
         r = buttons();
-        if (s_target == RB_ANDROID) {
+        if (!rb_runs_here(s_target)) {
             button(r, "_Open Folder", G_CALLBACK(on_show), 1);
         } else {
             button(r, "_Play", G_CALLBACK(on_play), 1);
@@ -623,12 +623,14 @@ int main(int argc, char **argv)
         const char *k = argv[i], *v = i + 1 < argc ? argv[i + 1] : "";
         if (!strcmp(k, "--build")) { go = 1; continue; }
         if (!strcmp(k, "--game")) s_game = MAX(0, rb_game_arg(v));
-        else if (!strcmp(k, "--target")) s_target = rb_target_arg(v) < 0 ? RB_LINUX : rb_target_arg(v);
+        else if (!strcmp(k, "--target")) s_target = rb_target_arg(v);
         else if (!strcmp(k, "--dest")) snprintf(s_dest, sizeof s_dest, "%s", v);
         else if (!strcmp(k, "--rom")) snprintf(s_rom, sizeof s_rom, "%s", v);
         else continue;
         i++;
     }
+    if (s_target < 0)                       /* (none named, or none of this system's) */
+        s_target = rb_target_arg("linux");
     s_snapshots = getenv("RB_SNAPSHOT");
     g_set_prgname("snowboard-kids-builder");
     if (!gtk_init_check(&argc, &argv)) {

@@ -13,7 +13,9 @@
 # Saves (the Controller Paks) and keys.cfg are in ~/.local/share/Snowboard Kids 2
 # ($XDG_DATA_HOME).
 #
-# Usage: native/sbk2/package_linux.sh [--rom FILE] [--icon FILE] [--no-build]
+# Usage: native/sbk2/package_linux.sh [--arch arm64] [--rom FILE] [--icon FILE] [--no-build]
+#   --arch A     the processor: x86_64 or arm64 (default: on Linux this machine's, else x86_64);
+#                arm64 goes to build/native/sbk2/linux-arm64-vulkan
 #   --rom FILE   the ROM to build from (default: $SBK_ROM, else references/Snowboard Kids 2
 #                (USA).z64)
 #   --icon FILE  the icon, .png (default: $SBK_ICON, else icon/icon_linux.png)
@@ -21,9 +23,14 @@
 set -e
 cd "$(dirname "$0")/../.."
 BUILD=1
+if [ -z "$SBK_ARCH" ]; then
+    SBK_ARCH=x86_64
+    case "$(uname -sm)" in "Linux aarch64"|"Linux arm64") SBK_ARCH=arm64 ;; esac
+fi
 ICON=${SBK_ICON:-native/sbk2/icon/icon_linux.png}
 while [ $# -gt 0 ]; do
     case $1 in
+        --arch) SBK_ARCH=${2:?package_linux: --arch names no processor}; shift 2 ;;
         --rom) SBK_ROM=${2:?package_linux: --rom names no file}; export SBK_ROM; shift 2 ;;
         --icon) ICON=${2:?package_linux: --icon names no file}; shift 2 ;;
         --no-build) BUILD=0; shift ;;
@@ -32,7 +39,12 @@ while [ $# -gt 0 ]; do
 done
 [ -f "$ICON" ] || { echo "package_linux: no icon at $ICON" >&2; exit 1; }
 
-OUT=build/native/sbk2/linux-vulkan
+case $SBK_ARCH in
+    x86_64) OUT=build/native/sbk2/linux-vulkan ;;
+    arm64) OUT=build/native/sbk2/linux-arm64-vulkan ;;
+    *) echo "package_linux: --arch is x86_64 or arm64 (got $SBK_ARCH)" >&2; exit 2 ;;
+esac
+export SBK_ARCH
 DIR="$OUT/Snowboard Kids 2"
 if [ $BUILD = 1 ]; then
     OUT=$OUT HOST=linux RENDER=vulkan ROMDATA=embed GFLAG=-g0 native/sbk2/link.sh
@@ -46,7 +58,7 @@ cp $OUT/snowboardkids2 "$DIR/snowboardkids2"
 # was built in, which one of its messages has: what follows it stays, as long as it was
 STRIP=${STRIP:-$(command -v llvm-strip || ls /opt/homebrew/opt/llvm/bin/llvm-strip 2>/dev/null || echo strip)}
 "$STRIP" "$DIR/snowboardkids2"
-perl -0777 -pi -e 's{/[^\0]{1,300}/sysroot/usr/include/([^\0]{1,200})\0}{$1 . "\0" x (length($&) - length($1))}ge' "$DIR/snowboardkids2"
+perl -0777 -pi -e 's{/[^\0]{1,300}/[^/\0]*sysroot[^/\0]*/usr/include/([^\0]{1,200})\0}{$1 . "\0" x (length($&) - length($1))}ge' "$DIR/snowboardkids2"
 chmod 755 "$DIR/snowboardkids2"
 # a game built with ROMDATA=file has its data beside it, not inside
 if ! nm $OUT/snowboardkids2 2>/dev/null | grep -q ' sbk_pack_blob$'; then

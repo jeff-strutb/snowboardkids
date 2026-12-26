@@ -12,7 +12,7 @@ STRIP=$1
 shift
 "$STRIP" "$@"
 for f; do
-    perl -0777 -pi -e 's{/[^\0]{1,300}/sysroot/usr/include/([^\0]{1,200})\0}{$1 . "\0" x (length($&) - length($1))}ge' "$f"
+    perl -0777 -pi -e 's{/[^\0]{1,300}/[^/\0]*sysroot[^/\0]*/usr/include/([^\0]{1,200})\0}{$1 . "\0" x (length($&) - length($1))}ge' "$f"
     if strings -a "$f" | grep -F -e "$HOME" -e "/$(id -un)/" >&2; then
         echo "package_clean: $f still names this machine's folders" >&2
         exit 1

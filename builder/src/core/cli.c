@@ -1,8 +1,8 @@
 /* cli.c: a build without a window, the same on every system:
  *
- *   --cli --game 1|2 --target mac|ios|windows|linux|android --rom FILE --dest DIR
+ *   --cli --game 1|2 --target NAME --rom FILE --dest DIR
  *
- * --target is this system by default. A ROM that does not match is refused, unless
+ * --target is this system by default; the others: rb_target_arg (rb.h). A ROM that does not match is refused, unless
  * RB_BUILD_ANYWAY=1. An earlier build of this builder's is replaced. */
 #include <stdlib.h>
 #include <string.h>
@@ -43,8 +43,7 @@ int rb_cli(int argc, char **argv)
     if (job.game < 0 || job.target < 0 || !job.rom || !job.rom[0] || !job.dest_dir || !job.dest_dir[0]) {
         fprintf(stderr, RB_PRODUCT " " RB_VERSION "\n--cli --game 1|2 --target");
         for (i = 0; i < n; i++)
-            fprintf(stderr, "%s%s", i ? "|" : " ", t[i] == RB_MACOS ? "mac" : t[i] == RB_IOS ? "ios" : t[i] == RB_WINDOWS ? "windows"
-                                                 : t[i] == RB_LINUX ? "linux" : "android");
+            fprintf(stderr, "%s%s", i ? "|" : " ", rb_target_arg_of(t[i]));
         fprintf(stderr, " --rom FILE --dest DIR\n");
         return 2;
     }
@@ -68,7 +67,7 @@ int rb_cli(int argc, char **argv)
     printf("Built %s\n", out);
     if (job.target == RB_IOS)
         printf(rb_ios_signing(job.game, err, sizeof err) ? "Signed by %s\n" : "Not signed: sign it when you install it\n", err);
-    if (job.target == RB_ANDROID) {
+    if (rb_is_android(job.target)) {
         rb_android_key_path(out, sizeof out);
         printf("Signed with your key, %s: keep it, for Android takes an update only with the same one\n", out);
     }

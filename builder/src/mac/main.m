@@ -2,14 +2,14 @@
  *
  *   1 which game: Snowboard Kids or Snowboard Kids 2
  *   2 what to build for: the Mac, the iPhone and iPad (signed with the player's own Xcode
- *     signing when this Mac has it, else an unsigned .ipa), or Android
+ *     signing when this Mac has it, else an unsigned .ipa), or Android on ARM or x86-64
  *   3 the player's ROM of that game, checked by MD5, and the folder to build into; a ROM that
  *     does not match builds only after a warning the player accepts
  *   4 the build (core/build.c), with progress
  *   5 the result: the app, .ipa or .apk and what to do with it, or the error that stopped it
  *
  * Arguments fill in the choices:
- *   --game 1|2  --target mac|ios|android  --rom FILE  --dest DIR
+ *   --game 1|2  --target mac|ios|android-arm64|android-x86_64  --rom FILE  --dest DIR
  * With --cli first it builds without a window (core/cli.c). RB_SNAPSHOT=DIR goes through the
  * pages by itself, with no window on the screen, and writes each to DIR as a PNG. */
 #import <Cocoa/Cocoa.h>

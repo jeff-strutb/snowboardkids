@@ -1,9 +1,9 @@
 #!/bin/sh
 # package_android.sh: build "Snowboard Kids 2.apk" for Android phones and tablets (64-bit ARM,
-# Android 8.0 or later, Vulkan): the native game (link.sh, Android host, Vulkan renderer). The
+# or x86-64 with --arch; Android 8.0 or later, Vulkan): the native game (link.sh, Android host, Vulkan renderer). The
 # game's data is made from your cartridge's ROM while it builds and is part of the program.
 #
-#   build/native/sbk2/android-vulkan/Snowboard Kids 2.apk
+#   build/native/sbk2/android-vulkan/Snowboard Kids 2.apk          (--arch x86_64: android-x86_64-vulkan/)
 #       adb install -r "build/native/sbk2/android-vulkan/Snowboard Kids 2.apk"
 #
 # Android installs only what is signed, and a newer build over an older one only with the same
@@ -13,8 +13,9 @@
 # Saves (the Controller Paks) and keys.cfg are in the app's own folder. They stay when a newer
 # build is installed over it, and go when the app is removed (Android asks).
 #
-# Usage: native/sbk2/package_android.sh [--rom FILE] [--icon FILE] [--keystore FILE --alias NAME]
+# Usage: native/sbk2/package_android.sh [--arch x86_64] [--rom FILE] [--icon FILE] [--keystore FILE --alias NAME]
 #                                       [--debuggable] [--no-build]
+#   --arch A         the processor: arm64 (default) or x86_64
 #   --rom FILE       the ROM to build from (default: $SBK_ROM, else references/Snowboard Kids 2
 #                    (USA).z64)
 #   --icon FILE      the app's icon, .png or .icns, square (default: $SBK_ICON, else
@@ -33,12 +34,14 @@ cd "$(dirname "$0")/../.."
 S=native/sbk2
 A=$S/platform/host/android
 BUILD=1
+SBK_ARCH=${SBK_ARCH:-arm64}
 ICON=$SBK_ICON
 KEYSTORE=
 ALIAS=
 DEBUG=
 while [ $# -gt 0 ]; do
     case $1 in
+        --arch) SBK_ARCH=${2:?package_android: --arch names no processor}; shift 2 ;;
         --rom) SBK_ROM=${2:?package_android: --rom names no file}; export SBK_ROM; shift 2 ;;
         --icon) ICON=${2:?package_android: --icon names no file}; shift 2 ;;
         --keystore) KEYSTORE=${2:?package_android: --keystore names no file}; shift 2 ;;
@@ -62,7 +65,14 @@ JAR=$(newest "$SDK/platforms/android-")/android.jar
 [ -f "$JAR" ] || fail "no platform in $SDK/platforms"
 for t in javac keytool zip; do command -v $t >/dev/null || fail "no $t"; done
 
-OUT=build/native/sbk2/android-vulkan
+case $SBK_ARCH in
+    arm64) OUT=build/native/sbk2/android-vulkan ABI=arm64-v8a ;;
+    x86_64) OUT=build/native/sbk2/android-x86_64-vulkan ABI=x86_64 ;;
+    *) echo "package_android: --arch is arm64 or x86_64 (got $SBK_ARCH)" >&2; exit 2 ;;
+esac
+export SBK_ARCH
+SDL=build/native/sbk2/android-sdl3
+[ $SBK_ARCH = arm64 ] || SDL=build/native/sbk2/android-$SBK_ARCH-sdl3
 APK="$OUT/Snowboard Kids 2.apk"
 LIB=libsnowboardkids2.so
 if [ $BUILD = 1 ]; then
@@ -72,14 +82,14 @@ fi
 
 W=$OUT/apk
 rm -rf "$W" "$APK"
-mkdir -p "$W/root/lib/arm64-v8a" "$W/classes" "$W/dex" "$W/res"
+mkdir -p "$W/root/lib/$ABI" "$W/classes" "$W/dex" "$W/res"
 
 # ---- the program, without the names of the game's functions
 CLANG=$($S/tools/androidcc.sh -print-prog-name=clang)
-"${CLANG%/*}/llvm-strip" -o "$W/root/lib/arm64-v8a/$LIB" $OUT/$LIB
+"${CLANG%/*}/llvm-strip" -o "$W/root/lib/$ABI/$LIB" $OUT/$LIB
 
 # ---- the activity: SDL's own and the game's
-find build/native/sbk2/android-sdl3/java $A/java -name '*.java' > "$W/java.txt"
+find $SDL/java $A/java -name '*.java' > "$W/java.txt"
 javac -nowarn -Xlint:-options --release 17 -g:lines,source -classpath "$JAR" -d "$W/classes" "@$W/java.txt" 2> "$W/javac.log" ||
     { cat "$W/javac.log" >&2; exit 1; }
 find "$W/classes" -name '*.class' > "$W/classes.txt"
@@ -107,7 +117,7 @@ fi
     "$W/res.zip"
 
 # ---- the package: the program in it as it is, on a page's edge, to be run from there
-(cd "$W/root" && zip -q -X ../base.apk classes*.dex && zip -q -X -0 ../base.apk lib/arm64-v8a/$LIB)
+(cd "$W/root" && zip -q -X ../base.apk classes*.dex && zip -q -X -0 ../base.apk lib/$ABI/$LIB)
 "$BT/zipalign" -P 16 4 "$W/base.apk" "$W/aligned.apk"
 if [ -z "$KEYSTORE" ]; then
     KEYSTORE=build/native/sbk2/android-debug.keystore

@@ -5,6 +5,7 @@
 #   HOST=macos RENDER=metal native/sbk1/link.sh      build/native/sbk1/macos-metal/snowboardkids
 #   HOST=windows RENDER=d3d native/sbk1/link.sh      .../windows-d3d/snowboardkids.exe
 #   HOST=linux RENDER=vulkan native/sbk1/link.sh     .../linux-vulkan/snowboardkids
+#   SBK_ARCH=arm64 HOST=linux RENDER=vulkan native/sbk1/link.sh     .../linux-arm64-vulkan/snowboardkids
 #   HOST=ios RENDER=metal native/sbk1/link.sh        .../ios-metal/libsnowboardkids.a, for
 #                                                    the app (package_ios.sh)
 #   HOST=android RENDER=vulkan native/sbk1/link.sh   .../android-vulkan/libsnowboardkids.so,
@@ -14,7 +15,10 @@
 #                 ios | android
 #        RENDER   null (default) | metal (macos, ios, null) | vulkan (linux, android, null) |
 #                 d3d (windows: Direct3D 12, else 11)
-#        OUT      the build's folder (default build/native/sbk1/HOST-RENDER)
+#        SBK_ARCH the processor, for HOST=linux and android: arm64 | x86_64. Without it Android is built
+#                 for arm64, and Linux for x86_64 or, on Linux, for the machine this runs on
+#        OUT      the build's folder (default build/native/sbk1/HOST-RENDER, or HOST-SBK_ARCH-RENDER for
+#                 linux-arm64-vulkan and android-x86_64-vulkan)
 #        SBK_ROM  your ROM of Snowboard Kids (USA) (default references/Snowboard Kids (USA).z64)
 #        ROMDATA  embed (default): the game's data is inside the program | file: it is beside
 #                 it, sbkdata.bin
@@ -38,7 +42,19 @@ set -e
 cd "$(dirname "$0")/../.."
 HOST=${HOST:-null}
 RENDER=${RENDER:-null}
-OUT=${OUT:-build/native/sbk1/$HOST${IOS_SIM:+-sim}-$RENDER}
+THIS=$(uname -s)
+case "$THIS" in MINGW*|MSYS*|CYGWIN*) THIS=Windows;; esac
+HARCH=$(uname -m); case "$HARCH" in aarch64) HARCH=arm64;; amd64) HARCH=x86_64;; esac
+ARCH=                                   # the processor's name in the folder, where it is not the usual one
+case $HOST in
+  linux) [ "$THIS" != Linux ] || SBK_ARCH=${SBK_ARCH:-$HARCH}
+         SBK_ARCH=${SBK_ARCH:-x86_64}; [ $SBK_ARCH = x86_64 ] || ARCH=-$SBK_ARCH;;
+  android) SBK_ARCH=${SBK_ARCH:-arm64}; [ $SBK_ARCH = arm64 ] || ARCH=-$SBK_ARCH;;
+  *) SBK_ARCH=;;
+esac
+case "$SBK_ARCH" in ''|arm64|x86_64) ;; *) echo "link: SBK_ARCH is arm64 or x86_64 (got $SBK_ARCH)" >&2; exit 2;; esac
+export SBK_ARCH
+OUT=${OUT:-build/native/sbk1/$HOST${IOS_SIM:+-sim}$ARCH-$RENDER}
 ROMDATA=${ROMDATA:-embed}
 case "$OUT" in build/*) ;; *) echo "link: OUT must be under build/ (got $OUT)" >&2; exit 2;; esac
 case "$ROMDATA" in embed|file) ;; *) echo "link: ROMDATA is embed or file" >&2; exit 2;; esac
@@ -46,12 +62,10 @@ S=native/sbk1
 P=$S/platform
 TOOLS=${SBK_TOOLCHAINS:-$(cd .. && pwd)/brally/tools/toolchains}
 SBK_TOOLCHAINS=$TOOLS
-THIS=$(uname -s)
-case "$THIS" in MINGW*|MSYS*|CYGWIN*) THIS=Windows;; esac
 if [ -z "$CC" ]; then
   case "$HOST-$THIS" in
     windows-*) CC=$S/tools/wincc.sh;;
-    linux-Linux) CC=clang;;
+    linux-Linux) CC=clang; [ $SBK_ARCH = "$HARCH" ] || CC=$S/tools/linuxcc.sh;;
     linux-*) CC=$S/tools/linuxcc.sh;;
     ios-*) CC=$S/tools/ioscc.sh;;
     android-*) CC=$S/tools/androidcc.sh;;
@@ -79,8 +93,10 @@ case "$RENDER-$HOST" in
   metal-null) [ $TOS = Darwin ] || { echo "link: RENDER=metal is macOS's" >&2; exit 2; };;
   *) echo "link: no RENDER=$RENDER with HOST=$HOST" >&2; exit 2;;
 esac
-HARCH=$(uname -m); case "$HARCH" in aarch64) HARCH=arm64;; amd64) HARCH=x86_64;; esac
 TARCH=${SBK_TARGET%%-*}; case "$TARCH" in aarch64|arm64*) TARCH=arm64;; amd64) TARCH=x86_64;; esac
+if [ -n "$SBK_ARCH" ] && [ "$TARCH" != "$SBK_ARCH" ]; then
+  echo "link: SBK_ARCH=$SBK_ARCH cannot be built by $CC ($SBK_TARGET)" >&2; exit 2
+fi
 RUNS=
 if [ "$TOS" = "$THIS" ] && [ "$TARCH" = "$HARCH" ]; then RUNS=1; fi
 
@@ -89,8 +105,6 @@ $S/build.sh
 # ---- the platform: its files, and the system's libraries
 TL=$TOOLS/linux
 TW=$TOOLS/windows
-SYSLIB=$TL/sysroot/usr/lib/x86_64-linux-gnu
-[ "$THIS" = Linux ] && SYSLIB=
 OSINC="-I$P/host -I$P/render"           # the system's side: the system's headers, few of the game's
 LIBS=
 LD=$CC
@@ -110,8 +124,11 @@ case $HOST in
   android) OSSRC="$OSSRC $P/host/android/*.c"; LIBS="-landroid -llog -laaudio";;
   linux) OSSRC="$OSSRC $P/host/linux/*.c $P/host/sdl/*.c"
          [ $RENDER = vulkan ] && OSINC="$OSINC -DHOST_LINUX_VULKAN"
-         SDL=$TL/sdl3
-         if [ "$THIS" != Linux ] && [ -f "$TL/sdl3-src/CMakeLists.txt" ] && ! grep -q libwayland-client "$SDL/lib/libSDL3.a"; then
+         SDL=$TL/sdl3                             # (x86-64's)
+         if [ $TARCH = arm64 ]; then
+           SDL=build/native/sbk1/linux-arm64-sdl3
+           [ "$THIS-$HARCH" = Linux-arm64 ] || $S/tools/linux_sdl.sh
+         elif [ "$THIS" != Linux ] && [ -f "$TL/sdl3-src/CMakeLists.txt" ] && ! grep -q libwayland-client "$SDL/lib/libSDL3.a"; then
            $S/tools/linux_sdl.sh && SDL=build/native/sbk1/linux-sdl3     # (that one knows X11 alone)
          fi
          if [ -f "$SDL/lib/libSDL3.a" ]; then
@@ -171,7 +188,7 @@ if [ -n "$RUNS" ]; then
 else
   N=build/native/sbk1/null-null
   echo "link: the data for $SBK_TARGET is made by this machine's build, $N"
-  env -u SBK_TARGET -u IOS_SIM CC="${NATIVE_CC:-clang}" HOST=null RENDER=null OUT=$N ROMDATA=file LDFLAGS_SBK= $S/link.sh
+  env -u SBK_TARGET -u SBK_ARCH -u IOS_SIM CC="${NATIVE_CC:-clang}" HOST=null RENDER=null OUT=$N ROMDATA=file LDFLAGS_SBK= $S/link.sh
   if ! cmp -s "$N/gen/layout.hash" "$OUT/gen/layout.hash"; then
     echo "link: $SBK_TARGET lays the game's data out differently from this machine:" >&2
     diff "$N/gen/layout.txt" "$OUT/gen/layout.txt" | head -20 >&2

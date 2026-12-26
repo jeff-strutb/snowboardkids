@@ -1,14 +1,15 @@
 #!/bin/sh
-# package_android.sh: the native game for Android 9 or later on 64-bit ARM (link.sh, Android
-# host, Vulkan renderer). The game's data is made from your cartridge's ROM while it builds
+# package_android.sh: the native game for Android 9 or later on 64-bit ARM, or on x86-64
+# (link.sh, Android host, Vulkan renderer). The game's data is made from your cartridge's ROM while it builds
 # and is part of the package.
 #
-#   build/native/sbk1/android-vulkan/Snowboard Kids.apk
+#   build/native/sbk1/android-vulkan/Snowboard Kids.apk            (--arch x86_64: android-x86_64-vulkan/)
 #
 # Saves (the Controller Paks) and keys.cfg are in the app's own folder.
 #
-# Usage: native/sbk1/package_android.sh [--rom FILE] [--icon FILE] [--no-build] [--debuggable]
-#                                       [--install [--device SERIAL]]
+# Usage: native/sbk1/package_android.sh [--arch x86_64] [--rom FILE] [--icon FILE] [--no-build]
+#                                       [--debuggable] [--install [--device SERIAL]]
+#   --arch A      the processor: arm64 (default) or x86_64
 #   --rom FILE    the ROM to build from (default: $SBK_ROM, else references/Snowboard Kids
 #                 (USA).z64)
 #   --icon FILE   the icon, .png, square (default: $SBK_ICON, else the one in android/res)
@@ -23,9 +24,10 @@
 # Needs Android's SDK (ANDROID_HOME: build-tools, a platform, the NDK) and a JDK (javac, keytool).
 set -e
 cd "$(dirname "$0")/../.."
-BUILD=1 DEBUGGABLE= INSTALL= DEVICE= ICON=$SBK_ICON
+BUILD=1 SBK_ARCH=${SBK_ARCH:-arm64} DEBUGGABLE= INSTALL= DEVICE= ICON=$SBK_ICON
 while [ $# -gt 0 ]; do
     case $1 in
+        --arch) SBK_ARCH=${2:?package_android: --arch names no processor}; shift 2 ;;
         --rom) SBK_ROM=${2:?package_android: --rom names no file}; export SBK_ROM; shift 2 ;;
         --icon) ICON=${2:?package_android: --icon names no file}; shift 2 ;;
         --no-build) BUILD=0; shift ;;
@@ -46,7 +48,12 @@ PLATFORM=$(ls -d "$SDK"/platforms/android-*/ 2>/dev/null | sort -V | tail -1)
 for T in javac keytool zip; do command -v $T >/dev/null || { echo "package_android: no $T" >&2; exit 1; }; done
 
 S=native/sbk1
-OUT=build/native/sbk1/android-vulkan
+case $SBK_ARCH in
+    arm64) OUT=build/native/sbk1/android-vulkan ABI=arm64-v8a ;;
+    x86_64) OUT=build/native/sbk1/android-x86_64-vulkan ABI=x86_64 ;;
+    *) echo "package_android: --arch is arm64 or x86_64 (got $SBK_ARCH)" >&2; exit 2 ;;
+esac
+export SBK_ARCH
 APK="$OUT/Snowboard Kids.apk"
 if [ $BUILD = 1 ]; then
     OUT=$OUT HOST=android RENDER=vulkan ROMDATA=embed GFLAG=-g0 $S/link.sh
@@ -55,11 +62,11 @@ fi
 
 W=$OUT/apk
 rm -rf $W "$APK"
-mkdir -p $W/lib/arm64-v8a $W/res
-cp $OUT/libsnowboardkids.so $W/lib/arm64-v8a/
+mkdir -p $W/lib/$ABI $W/res
+cp $OUT/libsnowboardkids.so $W/lib/$ABI/
 NDKBIN=$(dirname "$($S/tools/androidcc.sh -print-prog-name=clang)")
 [ -x "$NDKBIN/llvm-strip" ] || NDKBIN=$(ls -d "$SDK"/ndk/*/toolchains/llvm/prebuilt/*/bin | sort -V | tail -1)
-$S/tools/package_clean.sh "$NDKBIN/llvm-strip" $W/lib/arm64-v8a/libsnowboardkids.so
+$S/tools/package_clean.sh "$NDKBIN/llvm-strip" $W/lib/$ABI/libsnowboardkids.so
 
 # Bluetooth's part (Near.java)
 mkdir -p $W/classes
@@ -79,7 +86,7 @@ fi
 "${BT}aapt2" link -o $W/base.apk -I "${PLATFORM}android.jar" --manifest $W/AndroidManifest.xml \
     --min-sdk-version 28 --target-sdk-version 35 --version-name "${VERSION:-1.0}" --version-code "${VERSION_CODE:-1}" \
     ${DEBUGGABLE:+--debug-mode} $W/res.zip
-(cd $W && zip -q base.apk classes.dex && zip -q -0 base.apk lib/arm64-v8a/libsnowboardkids.so)
+(cd $W && zip -q base.apk classes.dex && zip -q -0 base.apk lib/$ABI/libsnowboardkids.so)
 "${BT}zipalign" -f -P 16 4 $W/base.apk $W/aligned.apk
 if [ -z "$KEYSTORE" ]; then
     KEYSTORE=build/native/sbk1/android.keystore KEYSTORE_PASS=android KEY_ALIAS=game

@@ -13,7 +13,9 @@
 # Saves (the Controller Paks) and keys.cfg are in ~/.local/share/Snowboard Kids
 # ($XDG_DATA_HOME).
 #
-# Usage: native/sbk1/package_linux.sh [--rom FILE] [--icon FILE] [--no-build]
+# Usage: native/sbk1/package_linux.sh [--arch arm64] [--rom FILE] [--icon FILE] [--no-build]
+#   --arch A     the processor: x86_64 or arm64 (default: on Linux this machine's, else x86_64);
+#                arm64 goes to build/native/sbk1/linux-arm64-vulkan
 #   --rom FILE   the ROM to build from (default: $SBK_ROM, else references/Snowboard Kids
 #                (USA).z64)
 #   --icon FILE  the icon, .png (default: $SBK_ICON, else icon/icon_linux.png)
@@ -21,9 +23,14 @@
 set -e
 cd "$(dirname "$0")/../.."
 BUILD=1
+if [ -z "$SBK_ARCH" ]; then
+    SBK_ARCH=x86_64
+    case "$(uname -sm)" in "Linux aarch64"|"Linux arm64") SBK_ARCH=arm64 ;; esac
+fi
 ICON=${SBK_ICON:-native/sbk1/icon/icon_linux.png}
 while [ $# -gt 0 ]; do
     case $1 in
+        --arch) SBK_ARCH=${2:?package_linux: --arch names no processor}; shift 2 ;;
         --rom) SBK_ROM=${2:?package_linux: --rom names no file}; export SBK_ROM; shift 2 ;;
         --icon) ICON=${2:?package_linux: --icon names no file}; shift 2 ;;
         --no-build) BUILD=0; shift ;;
@@ -32,7 +39,12 @@ while [ $# -gt 0 ]; do
 done
 [ -f "$ICON" ] || { echo "package_linux: no icon at $ICON" >&2; exit 1; }
 
-OUT=build/native/sbk1/linux-vulkan
+case $SBK_ARCH in
+    x86_64) OUT=build/native/sbk1/linux-vulkan ;;
+    arm64) OUT=build/native/sbk1/linux-arm64-vulkan ;;
+    *) echo "package_linux: --arch is x86_64 or arm64 (got $SBK_ARCH)" >&2; exit 2 ;;
+esac
+export SBK_ARCH
 DIR="$OUT/Snowboard Kids"
 if [ $BUILD = 1 ]; then
     OUT=$OUT HOST=linux RENDER=vulkan ROMDATA=embed GFLAG=-g0 native/sbk1/link.sh

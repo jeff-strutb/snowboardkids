@@ -58,7 +58,9 @@ what to build it for, and your ROM.
 |---|---|
 | macOS | the Mac, the iPhone and iPad, Android |
 | Windows | Windows, Android |
-| Linux | Linux, Android |
+| Linux, x86-64 or ARM | Linux on either processor, Android |
+
+Android's build is for ARM, as nearly every phone is, or for x86-64, whichever computer the Builder runs on.
 
 There is no game data in it: the ROM is yours, it is checked by its MD5, and the finished game does
 not need it any more. What each system needs, how a phone's build is signed, and how the Builder is
@@ -125,7 +127,9 @@ in recorded runs, which step 30 times a second as the original does.*
 - **Sound** has been checked in recordings, not by ear in play.
 - **Platforms:** Windows has been run in a virtual machine on an AMD graphics
   card, with both versions of Direct3D. Linux has been run in a virtual machine
-  whose Vulkan is passed on to Direct3D, not yet on a Linux graphics driver. The
+  whose Vulkan is passed on to Direct3D, not yet on a Linux graphics driver. On
+  ARM Linux it has been run without a window alone, and the x86-64 Android build
+  not yet on a device. The
   macOS game has been run without showing its window. Nvidia and Intel graphics
   and Windows 10 have not been tried.
 - **At 60 ticks a few movements are not quite the original's:** springs throw a
@@ -139,7 +143,7 @@ ever committed.
 
 ```sh
 native/sbk1/package_app.sh --rom "your ROM.z64"        # build/native/sbk1/macos-metal/Snowboard Kids.app
-native/sbk1/package_linux.sh --rom "your ROM.z64"      # build/native/sbk1/linux-vulkan/Snowboard Kids/
+native/sbk1/package_linux.sh --rom "your ROM.z64"      # build/native/sbk1/linux-vulkan/Snowboard Kids/ (--arch arm64: linux-arm64-vulkan/)
 native/sbk1/package_windows.sh --rom "your ROM.z64"    # build/native/sbk1/windows-d3d/Snowboard Kids/
 ```
 
@@ -148,7 +152,9 @@ built with mingw-w64. Windows and Linux also need SDL 3, and Linux built on anot
 system a sysroot: both are looked for in
 [Boss Rally's](https://github.com/jeff-strutb/brally) `tools/toolchains`, in a
 checkout beside this one, or where `SBK_TOOLCHAINS` says; the `setup.sh` in its
-`linux` and `windows` folders makes them. All keys and the save folder are in the
+`linux` and `windows` folders makes them. Linux for ARM is built against an
+Ubuntu 22.04 (arm64) root with its development packages, at `~/jammy-sysroot-arm64`
+or where `LINUX_ARM_SYSROOT` says. All keys and the save folder are in the
 `README.txt` beside the Windows and Linux games.
 
 | | Controller | Keyboard, player 1 |
@@ -330,6 +336,8 @@ original does.*
 - **Sound** has been checked in recordings, not by ear in play.
 - **Platforms:** Linux has been run in a virtual machine whose Vulkan is passed on
   to Direct3D, and on a software driver, not yet on a Linux graphics driver.
+  On ARM Linux it has been run without a window alone, and the x86-64 Android build
+  not yet on a device.
   iOS and Android have been run in a simulator and an emulator, not yet on a phone.
 - **Known faults:** upright seams show in the night sky of Crazy Jungle. In very
   wide windows some scenery ends in view, such as one side of the room in Wendy's
@@ -343,10 +351,10 @@ is ever committed.
 
 ```sh
 native/sbk2/package_app.sh --rom "your ROM.z64"        # build/native/sbk2/macos-metal/Snowboard Kids 2.app
-native/sbk2/package_linux.sh --rom "your ROM.z64"      # build/native/sbk2/linux-vulkan/Snowboard Kids 2/
+native/sbk2/package_linux.sh --rom "your ROM.z64"      # build/native/sbk2/linux-vulkan/Snowboard Kids 2/ (--arch arm64: linux-arm64-vulkan/)
 native/sbk2/package_windows.sh --rom "your ROM.z64"    # build/native/sbk2/windows-d3d/Snowboard Kids 2/
 native/sbk2/package_ios.sh --rom "your ROM.z64"        # build/native/sbk2/ios-metal/Snowboard Kids 2.ipa, and one for the simulator
-native/sbk2/package_android.sh --rom "your ROM.z64"    # build/native/sbk2/android-vulkan/Snowboard Kids 2.apk
+native/sbk2/package_android.sh --rom "your ROM.z64"    # build/native/sbk2/android-vulkan/Snowboard Kids 2.apk (--arch x86_64: android-x86_64-vulkan/)
 ```
 
 It needs the same tools as the first game's build, looked for in the same places: `clang`, a
