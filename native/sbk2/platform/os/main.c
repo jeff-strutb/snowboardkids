@@ -184,7 +184,7 @@ int main(int argc, char **argv)
         return sbk_convert(convert, pass2);
 #else                                   /* a release: the data is made the first time, from the player's ROM */
     if (!getenv(SBK_PACK_ENV) && !setup_first_launch())
-        return 0;
+        return setup_go;                    /* (the player has left; or --go could not set it up) */
 #endif
     sbk_os_init();
     host_init(argc, argv);

@@ -318,7 +318,15 @@ for g in $GAMES; do
         drop macOS.zip
         APP="$P/$G-macos/$TITLE.app"
         [ -z "$NOTARIZED" ] || APP="$B/notary-$G/done/$TITLE.app"
-        ditto -c -k --keepParent "$APP" "$DIST/$FILE-macOS.zip"
+        # (without the "._" files ditto makes of the Mac's own marks: a program other than Finder unpacks them into the app,
+        # which breaks its signature, and macOS calls it damaged. So it is taken out again with one such, and looked at)
+        ditto -c -k --norsrc --noextattr --noqtn --keepParent "$APP" "$DIST/$FILE-macOS.zip"
+        rm -rf "${B:?}/unpacked"
+        mkdir "$B/unpacked"
+        unzip -q "$DIST/$FILE-macOS.zip" -d "$B/unpacked"
+        codesign --verify --deep --strict "$B/unpacked/$TITLE.app"
+        [ -z "$NOTARIZED" ] || spctl --assess --type execute "$B/unpacked/$TITLE.app"
+        rm -rf "${B:?}/unpacked"
     fi
     if want windows; then
         drop Windows.zip

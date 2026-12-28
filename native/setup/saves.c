@@ -93,7 +93,7 @@ static int begin(const char *dir, const char *from)
     const char *ctx[2] = { from, made };
     snprintf(made, sizeof made, "%s.new", dir);
     setup_rmtree(made);
-    if (setup_mkdirs(made) && setup_each_file(from, bring, ctx) && setup_rename(made, dir))
+    if (setup_mkdirs(made) && (!setup_is_dir(from) || setup_each_file(from, bring, ctx)) && setup_rename(made, dir))
         return 1;
     setup_rmtree(made);
     return 0;
@@ -122,7 +122,7 @@ const char *host_save_dir(void)
         snprintf(last, sizeof last, "%s", old);
     if (beside)
         setup_join(dir, sizeof dir, beside, SETUP_SAVES);
-    if (!beside || (!setup_is_dir(dir) && !begin(dir, last)) || !can_write(dir)) {
+    if (!beside || (!setup_is_dir(dir) && (!can_write(beside) || !begin(dir, last))) || !can_write(dir)) {
         const char *ctx[2] = { last, dir };
         snprintf(dir, sizeof dir, "%s", old);
         if (strcmp(last, dir) && setup_mkdirs(dir) && setup_each_file(dir, no_save, NULL))
