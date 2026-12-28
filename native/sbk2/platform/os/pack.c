@@ -24,11 +24,18 @@
  * data, a string) or a value that changes, is reported with where it is and the conversion
  * fails.
  *
+ * A release has none of the cartridge's data in it and converts on the player's machine, the first time it is
+ * started (setup/setup.c, SBK_FIRST_LAUNCH). It does that in one run and in its own process (sbk_convert_here): where
+ * the pointers are is known from the two runs that were made when it was built, a list of places with nothing of
+ * the data (setup/sites.py), and so is the MD5 that the pack must have. A release never starts a process: the two runs
+ * are not in it.
+ *
  * Play: sbk_pack_load copies the regions' bytes into the objects and the arena into memory,
  * and makes the pointers again. Nothing is converted then.
  *
  * A pack goes with one layout (gen/layout.txt), not one machine: a build for another system
  * whose layout has the same hash uses the same pack. */
+#include <setjmp.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -82,6 +89,16 @@ typedef struct Reg {
 static Reg *s_reg;
 static uint32_t s_nreg;
 
+/* the conversion cannot go on: the converter's process ends, or sbk_convert_here says so */
+static jmp_buf s_stop;
+static int s_here;
+void sbk_convert_stop(void)
+{
+    if (s_here)
+        longjmp(s_stop, 1);
+    exit(1);
+}
+
 static void die(const char *fmt, ...)
 {
     va_list ap;
@@ -90,7 +107,7 @@ static void die(const char *fmt, ...)
     vfprintf(stderr, fmt, ap);
     fprintf(stderr, "\n");
     va_end(ap);
-    exit(1);
+    sbk_convert_stop();
 }
 
 static void reg_build(void)
@@ -426,7 +443,7 @@ static int all_zero(const uint8_t *p, uint64_t n)
 /* the pack of what has been converted, this run's: the bytes as they are, every candidate pointer listed */
 static void pack_build(Buf *out)
 {
-    Buf data = {0}, rel = {0}, tab = {0}, ftab = {0}, ar = {0};
+    Buf data = {0}, rel = {0}, tab = {0}, ftab = {0};
     PkHead h;
     uint32_t i;
     uint64_t used = (s_top + 15) & ~(uint64_t)15;
@@ -450,7 +467,6 @@ static void pack_build(Buf *out)
         bput(&tab, &e, sizeof e);
     }
     bpad16(&data);
-    bput(&ar, s_arena, (size_t)used);
     scan(s_arena, used, ARENA_SEC, &rel);
     for (i = 0; i < s_nfile; i++) {
         PkFile f;
@@ -469,17 +485,20 @@ static void pack_build(Buf *out)
     h.nreg = s_nreg;
     h.nfile = s_nfile;
     h.data_bytes = data.n;
-    h.arena_bytes = ar.n;
+    h.arena_bytes = used;
     h.nreloc = rel.n / sizeof(PkReloc);
     h.nfn = (uint32_t)sbk_nfns;
     memset(out, 0, sizeof *out);
+    out->cap = sizeof h + tab.n + ftab.n + data.n + (size_t)used + rel.n + 64;     /* (all of it at once: it is large for a phone) */
+    if (!(out->p = (uint8_t *)malloc(out->cap)))
+        die("out of memory");
     bput(out, &h, sizeof h);
     bput(out, tab.p, tab.n);
     bput(out, ftab.p, ftab.n);
     bput(out, data.p, data.n);
-    bput(out, ar.p, ar.n);
+    bput(out, s_arena, (size_t)used);
     bput(out, rel.p, rel.n);
-    free(data.p); free(rel.p); free(tab.p); free(ftab.p); free(ar.p);
+    free(data.p); free(rel.p); free(tab.p); free(ftab.p);
 }
 
 /* ---- the second run's pack against this one's ----------------------------------------- */
@@ -577,26 +596,27 @@ static int pack_merge(Buf *a, const uint8_t *b0, size_t bn)
         } else if (kx > ky) {
             j++;
         } else {
-            if (memcmp(&x, &y, sizeof x)) {
+            uint32_t sec = (uint32_t)(x.site >> 40) & ARENA_SEC;
+            uint64_t off = x.site & 0xFFFFFFFFFFull, pa, pb;
+            if (sec == ARENA_SEC) {
+                pa = la.arena + off;
+                pb = lb.arena + off;
+            } else {
+                pa = la.data + da[sec] + off;
+                pb = lb.data + da[sec] + off;
+            }
+            if (memcmp(&x, &y, sizeof x) && !memcmp(a->p + pa, b + pb, 8)) {
+                ;                               /* a number that lies in both runs' arenas: it stays as it is */
+            } else if (memcmp(&x, &y, sizeof x)) {
                 char w[160];
-                uint32_t sec = (uint32_t)(x.site >> 40) & ARENA_SEC;
                 if (sec == ARENA_SEC)
-                    file_at(x.site & 0xFFFFFFFFFFull, w, sizeof w);
+                    file_at(off, w, sizeof w);
                 else
-                    reg_describe(w, sizeof w, sec, x.site & 0xFFFFFFFFFFull);
+                    reg_describe(w, sizeof w, sec, off);
                 fprintf(stderr, "snowboardkids2: convert: %s is a pointer to different things in the two runs (%u+%u, %u+%u)\n",
                         w, x.tidx, x.toff, y.tidx, y.toff);
                 ok = 0;
             } else {
-                uint32_t sec = (uint32_t)(x.site >> 40) & ARENA_SEC;
-                uint64_t off = x.site & 0xFFFFFFFFFFull, pa, pb;
-                if (sec == ARENA_SEC) {
-                    pa = la.arena + off;
-                    pb = lb.arena + off;
-                } else {
-                    pa = la.data + da[sec] + off;
-                    pb = lb.data + da[sec] + off;
-                }
                 memset(a->p + pa, 0, 8);
                 memset(b + pb, 0, 8);
                 bput(&keep, &x, sizeof x);
@@ -665,6 +685,109 @@ static int write_all(const char *path, const void *p, size_t n)
     return ok;
 }
 
+static void convert_all(void)
+{
+    /* the models first: the program's data points into them */
+    conv_models();
+    sbk_lift();
+    conv_sheets();
+    conv_ground();
+    conv_sounds();
+    conv_program();
+}
+
+#ifdef SBK_FIRST_LAUNCH
+/* one run's pack made final with the places its pointers have (sbk_pack_sites, in the pack's order): a word that
+ * looks like one and is not in the list is a number, and stays. 1 when each of the list is there */
+static int pack_known(Buf *a)
+{
+    PkHead h;
+    Layout l;
+    Buf keep = {0};
+    uint64_t *da, i, j = 0, dat = 0;
+    uint32_t r;
+    memcpy(&h, a->p, sizeof h);
+    l = layout(&h);
+    if (!(da = (uint64_t *)calloc(h.nreg ? h.nreg : 1, sizeof *da)))
+        die("out of memory");
+    for (r = 0; r < h.nreg; r++) {              /* where each region's bytes are in the pack's data */
+        PkReg e;
+        memcpy(&e, a->p + l.regtab + (uint64_t)r * sizeof e, sizeof e);
+        da[r] = dat;
+        if (!(e.flags & (RF_SKIP | RF_ZERO)))
+            dat += e.size;
+    }
+    for (i = 0; i < sbk_pack_nsites; i++) {
+        PkReloc x;
+        uint32_t sec;
+        uint64_t off;
+        do {
+            if (j == h.nreloc) {
+                fprintf(stderr, "snowboardkids2: convert: pointer %llu of %llu is not in the data\n", (unsigned long long)i,
+                        (unsigned long long)sbk_pack_nsites);
+                free(da);
+                free(keep.p);
+                return 0;
+            }
+            memcpy(&x, a->p + l.reloc + j++ * sizeof x, sizeof x);
+        } while (x.site != sbk_pack_sites[i]);
+        sec = (uint32_t)(x.site >> 40) & ARENA_SEC;
+        off = x.site & 0xFFFFFFFFFFull;
+        memset(a->p + (sec == ARENA_SEC ? l.arena + off : l.data + da[sec] + off), 0, 8);
+        bput(&keep, &x, sizeof x);
+    }
+    h.nreloc = sbk_pack_nsites;
+    memcpy(a->p, &h, sizeof h);
+    a->n = l.reloc;
+    bput(a, keep.p, keep.n);
+    free(keep.p);
+    free(da);
+    return 1;
+}
+
+/* what the conversion took is given back, so that the game can go on from here */
+static void convert_leave(void)
+{
+    if (s_arena)
+        pkos_release(s_arena, ARENA_MAX);
+    s_arena = NULL;
+    s_top = s_commit = 0;
+    free(s_file);
+    s_file = NULL;
+    s_nfile = s_filecap = 0;
+    s_open = 0;
+    s_here = 0;
+    sbk_converting = 0;
+}
+
+uint8_t *sbk_convert_here(const uint8_t *rom, size_t rom_size, size_t *size)
+{
+    static int once;                            /* (the converters' own variables are as they were only the first time) */
+    static Buf pk;
+    if (once) {
+        fprintf(stderr, "snowboardkids2: convert: a second time in one run of the program\n");
+        return NULL;
+    }
+    once = 1;
+    s_here = 1;
+    if (setjmp(s_stop)) {
+        convert_leave();
+        return NULL;
+    }
+    sbk_converting = 1;
+    if (!sbk_romdata_use(rom, rom_size))
+        sbk_convert_stop();
+    arena_open(0);
+    reg_build();
+    convert_all();
+    pack_build(&pk);
+    if (!pack_known(&pk))
+        sbk_convert_stop();
+    convert_leave();
+    *size = pk.n;
+    return pk.p;
+}
+#else
 /* the second run: the same process again, its arena elsewhere */
 static intptr_t start_second(const char *tmp)
 {
@@ -717,13 +840,7 @@ int sbk_convert(const char *out, int pass2)
     reg_build();
     if (!pass2 && !(second = start_second(tmp)))
         return 1;
-    /* the models first: the program's data points into them */
-    conv_models();
-    sbk_lift();
-    conv_sheets();
-    conv_ground();
-    conv_sounds();
-    conv_program();
+    convert_all();
     pack_build(&pk);
     if (pass2) {                                /* for the first run: the pack, and where its arena was */
         uint64_t base = (uint64_t)(uintptr_t)s_arena;
@@ -764,10 +881,16 @@ int sbk_convert(const char *out, int pass2)
     }
     return 0;
 }
+#endif
 
 /* ---- play ----------------------------------------------------------------------------- */
 #ifdef SBK_PACK_EMBED
 extern const uint8_t sbk_pack_blob[], sbk_pack_blob_end[];
+#endif
+#ifdef SBK_FIRST_LAUNCH
+static uint8_t *s_given;                        /* the pack setup/setup.c has read */
+static size_t s_given_n;
+void sbk_pack_give(uint8_t *p, size_t n) { s_given = p; s_given_n = n; }
 #endif
 
 int sbk_pack_load(void)
@@ -788,6 +911,14 @@ int sbk_pack_load(void)
         path[0] = 0;
 #else
         snprintf(path, sizeof path, "%s/%s", host_resource_dir(), SBK_PACK_NAME);
+#endif
+#ifdef SBK_FIRST_LAUNCH
+    if (!e && s_given) {
+        p = own = s_given;
+        n = s_given_n;
+        s_given = NULL;
+        path[0] = 0;
+    }
 #endif
     if (path[0]) {
 #ifdef __ANDROID__
@@ -844,6 +975,7 @@ int sbk_pack_load(void)
     }
     /* the arena */
     free(s_arena);
+    s_arena = NULL;
     s_arena_n = (size_t)h.arena_bytes;
     s_arena = (uint8_t *)malloc(s_arena_n ? s_arena_n : 16);
     if (!s_arena || ((uintptr_t)s_arena & 15)) {

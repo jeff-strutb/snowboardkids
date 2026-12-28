@@ -125,7 +125,7 @@ void conv_stop(const char *format, ...) {
     vfprintf(stderr, format, args);
     fprintf(stderr, "\n");
     va_end(args);
-    exit(1);
+    sbk_convert_stop();
 }
 
 /* a run of files from a table: count of them, their starts step bytes apart, each end

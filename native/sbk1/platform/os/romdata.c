@@ -34,11 +34,18 @@ int sbk_romdata_load(void)
     p = (uint8_t *)malloc(ROM_END - ROM_FIRST + 1);
     n = p ? fread(p, 1, ROM_END - ROM_FIRST + 1, f) : 0;
     fclose(f);
-    if (n != ROM_END - ROM_FIRST) {
+    if (!sbk_romdata_use(p, n)) {
         fprintf(stderr, "snowboardkids: %s is not the cartridge's data (tools/assets.py makes it)\n", path);
         free(p);
         return 0;
     }
+    return 1;
+}
+
+int sbk_romdata_use(const uint8_t *p, size_t n)
+{
+    if (!p || n != ROM_END - ROM_FIRST)
+        return 0;
     sbk_romdata = p;
     sbk_romdata_end = p + n;
     return 1;
@@ -48,7 +55,7 @@ const uint8_t *sbk_rom_bytes(uint32_t rom, uint32_t n)
 {
     if (!sbk_romdata || rom < ROM_FIRST || rom > ROM_END || n > ROM_END - rom) {
         fprintf(stderr, "snowboardkids: convert: ROM %X, %u bytes: not in the cartridge's data\n", rom, n);
-        exit(1);
+        sbk_convert_stop();
     }
     return sbk_romdata + (rom - ROM_FIRST);
 }
@@ -62,7 +69,7 @@ const uint8_t *sbk_data_bytes(uint32_t addr, uint32_t n)
 {
     if (addr < DATA_ADDR || addr > DATA_END || n > DATA_END - addr) {
         fprintf(stderr, "snowboardkids: convert: %08X, %u bytes: not in the program's initialised data\n", addr, n);
-        exit(1);
+        sbk_convert_stop();
     }
     return sbk_rom_bytes(addr - DATA_ADDR + ROM_FIRST, n);
 }

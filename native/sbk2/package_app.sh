@@ -7,7 +7,8 @@
 #     Contents/MacOS/snowboardkids2        the game, its data inside
 #     Contents/Resources/icon.icns        the icon
 #
-# Saves (the Controller Paks) and keys.cfg are in ~/Library/Application Support/Snowboard Kids 2.
+# Saves (the Controller Paks) and keys.cfg are in ~/Library/Application Support/Snowboard Kids 2;
+# a release's are in "Snowboard Kids 2 Saves", beside the app (../setup/saves.c).
 #
 # Usage: native/sbk2/package_app.sh [--rom FILE] [--icon FILE] [--no-build]
 #   --rom FILE   the ROM to build from (default: $SBK_ROM, else references/Snowboard Kids 2
@@ -15,6 +16,8 @@
 #   --icon FILE  the app's icon, .icns or .png (default: $SBK_ICON, else icon/icon_mac.png)
 #   --no-build   package what link.sh built last
 #   VERSION=1.0  the version the app says it is
+#   env: RELEASE=1  a release: none of the data in it. The player's ROM is asked for on the first launch
+#                (../setup), and it is made in build/native/sbk2/release-... (link.sh, ROMDATA=ask)
 set -e
 cd "$(dirname "$0")/../.."
 BUILD=1
@@ -30,9 +33,11 @@ done
 [ -f "$ICON" ] || { echo "package_app: no icon at $ICON" >&2; exit 1; }
 
 OUT=build/native/sbk2/macos-metal
+ROMDATA=embed
+if [ -n "$RELEASE" ]; then ROMDATA=ask OUT=build/native/sbk2/release-${OUT##*/}; fi
 APP="$OUT/Snowboard Kids 2.app"
 if [ $BUILD = 1 ]; then
-    OUT=$OUT HOST=macos RENDER=metal ROMDATA=embed GFLAG=-g0 native/sbk2/link.sh
+    OUT=$OUT HOST=macos RENDER=metal ROMDATA=$ROMDATA GFLAG=-g0 native/sbk2/link.sh
 fi
 [ -x $OUT/snowboardkids2 ] || { echo "package_app: no build at $OUT/snowboardkids2" >&2; exit 1; }
 
@@ -41,7 +46,7 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp $OUT/snowboardkids2 "$APP/Contents/MacOS/snowboardkids2"
 strip "$APP/Contents/MacOS/snowboardkids2" 2>/dev/null       # (the names of the game's functions; signed below)
 # a game built with ROMDATA=file has its data beside it, not inside
-if ! nm "$OUT/snowboardkids2" 2>/dev/null | grep -q ' _sbk_pack_blob$'; then
+if [ $ROMDATA != ask ] && ! nm "$OUT/snowboardkids2" 2>/dev/null | grep -q ' _sbk_pack_blob$'; then
     cp $OUT/sbkdata.bin "$APP/Contents/Resources/sbkdata.bin"
 fi
 case "$ICON" in

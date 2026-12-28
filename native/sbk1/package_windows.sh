@@ -8,7 +8,8 @@
 #     icon.ico              the window's icon, when another is given
 #     README.txt            the controls, and where the saves are
 #
-# Saves (the Controller Paks) and keys.cfg are in %APPDATA%\Snowboard Kids.
+# Saves (the Controller Paks) and keys.cfg are in %APPDATA%\Snowboard Kids; a release's are in the
+# folder saves beside it (../setup/saves.c).
 #
 # Usage: native/sbk1/package_windows.sh [--rom FILE] [--icon FILE] [--no-build]
 #   --rom FILE   the ROM to build from (default: $SBK_ROM, else references/Snowboard Kids
@@ -16,6 +17,8 @@
 #   --icon FILE  the window's icon, .ico (default: $SBK_ICON, else the exe's, icon/windows)
 #   --no-build   package what link.sh built last
 #   VERSION=1.0  the version the exe says it is
+#   env: RELEASE=1  a release: none of the data in it. The player's ROM is asked for on the first launch
+#                (../setup), and it is made in build/native/sbk1/release-... (link.sh, ROMDATA=ask)
 set -e
 cd "$(dirname "$0")/../.."
 BUILD=1
@@ -32,9 +35,11 @@ done
 
 RENDER=d3d
 OUT=build/native/sbk1/windows-$RENDER
+ROMDATA=embed
+if [ -n "$RELEASE" ]; then ROMDATA=ask OUT=build/native/sbk1/release-${OUT##*/}; fi
 DIR="$OUT/Snowboard Kids"
 if [ $BUILD = 1 ]; then
-    OUT=$OUT HOST=windows RENDER=$RENDER ROMDATA=embed GFLAG=-g0 native/sbk1/link.sh
+    OUT=$OUT HOST=windows RENDER=$RENDER ROMDATA=$ROMDATA GFLAG=-g0 native/sbk1/link.sh
 fi
 EXE=$OUT/snowboardkids.exe
 [ -f $EXE ] || { echo "package_windows: no build at $EXE" >&2; exit 1; }
@@ -47,9 +52,11 @@ mkdir -p "$DIR"
 cp $EXE "$DIR/snowboardkids.exe"
 native/sbk1/tools/package_clean.sh x86_64-w64-mingw32-strip "$DIR/snowboardkids.exe"
 # a game built with ROMDATA=file has its data beside it, not inside
-if ! x86_64-w64-mingw32-nm $EXE 2>/dev/null | grep -q ' sbk_pack_blob$'; then
+if [ $ROMDATA != ask ] && ! x86_64-w64-mingw32-nm $EXE 2>/dev/null | grep -q ' sbk_pack_blob$'; then
     cp $OUT/sbkdata.bin "$DIR/sbkdata.bin"
 fi
 [ -z "$ICON" ] || cp "$ICON" "$DIR/icon.ico"
-sh native/sbk1/tools/package_readme.sh '%APPDATA%\Snowboard Kids' 'F11 or Alt+Enter' | sed 's/$/\r/' > "$DIR/README.txt"
+SAVES='%APPDATA%\Snowboard Kids'
+[ $ROMDATA != ask ] || SAVES='the folder saves beside this file'
+sh native/sbk1/tools/package_readme.sh "$SAVES" 'F11 or Alt+Enter' $ROMDATA | sed 's/$/\r/' > "$DIR/README.txt"
 echo "packaged $DIR"

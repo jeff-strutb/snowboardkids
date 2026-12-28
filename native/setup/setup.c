@@ -1,0 +1,511 @@
+/* setup.c: the player's ROM made into the game's data folder, and that folder found again (setup.h).
+ *
+ * The folder is made beside its place (data.new) and renamed when it is whole, so a setup that stops partway, or an
+ * app closed in the middle of one, leaves the old data or none. */
+#include <stdlib.h>
+#include <string.h>
+#include "setup.h"
+#include "packrt.h"
+#if SBK_GAME == 2
+#include "sbk_syms.h"
+#endif
+#ifdef _WIN32
+#include <windows.h>
+#else
+#include <pthread.h>
+#endif
+
+#define DATA SBK_PACK_NAME
+#define KEPT "romdata.bin"
+#define DONE "setup.txt"
+#define ROM_SIZE ((size_t)SETUP_ROM_MB << 20)
+#define KEPT_SIZE (ROM_SIZE - SETUP_ROM_DATA)
+
+/* ---- the ROM ----------------------------------------------------------------------------- */
+static void md5_hex(const uint8_t *p, size_t n, char hex[33])
+{
+    setup_md5 m;
+    uint8_t d[16];
+    setup_md5_init(&m);
+    setup_md5_update(&m, p, n);
+    setup_md5_final(&m, d);
+    setup_md5_hex(d, hex);
+}
+
+/* the cartridge's own byte order (.z64): a .v64 has the bytes of each half swapped, a .n64
+ * those of each word. The order it was in: "" for the cartridge's */
+static const char *to_z64(uint8_t *r, size_t n)
+{
+    static const uint8_t v64[4] = { 0x37, 0x80, 0x40, 0x12 }, n64[4] = { 0x40, 0x12, 0x37, 0x80 };
+    size_t i;
+    uint8_t t;
+    if (n < 4 || n % 4)
+        return "";
+    if (!memcmp(r, v64, 4)) {
+        for (i = 0; i < n; i += 2)
+            t = r[i], r[i] = r[i + 1], r[i + 1] = t;
+        return ".v64";
+    }
+    if (!memcmp(r, n64, 4)) {
+        for (i = 0; i < n; i += 4) {
+            t = r[i], r[i] = r[i + 3], r[i + 3] = t;
+            t = r[i + 1], r[i + 1] = r[i + 2], r[i + 2] = t;
+        }
+        return ".n64";
+    }
+    return "";
+}
+
+/* the ROM, read, in .z64 order, when it is the dump the game is made from; else NULL, with what it is in out */
+static uint8_t *load_rom(const char *path, setup_check *out)
+{
+    size_t n = 0;
+    uint8_t *r;
+    char md5[33];
+    const char *order;
+    memset(out, 0, sizeof *out);
+    if (setup_file_size(path) > 64u << 20) {    /* (no N64 ROM: not read whole to say so) */
+        snprintf(out->note, sizeof out->note, "This is not " SETUP_ROM_NAME " (" SETUP_ROM_KIND ").");
+        return NULL;
+    }
+    if (!(r = setup_read_file(path, &n))) {
+        snprintf(out->note, sizeof out->note, "The file could not be read.");
+        return NULL;
+    }
+    md5_hex(r, n, out->md5);
+    order = to_z64(r, n);
+    md5_hex(r, n, md5);
+    if (n == ROM_SIZE && !strcmp(md5, SETUP_ROM_MD5)) {
+        out->ok = 1;
+        if (order[0])
+            snprintf(out->note, sizeof out->note, SETUP_ROM_NAME ", a %s dump: in .z64 byte order its MD5 is %s.", order, md5);
+        else
+            snprintf(out->note, sizeof out->note, SETUP_ROM_NAME ".");
+        return r;
+    }
+    if (n > 4 && !memcmp(r, "PK\3", 3))
+        snprintf(out->note, sizeof out->note, "This is a zip: unzip it and choose the ROM that is in it.");
+    else if (n > 0x40 && !memcmp(r + 0x3B, SETUP_ROM_CODE, 3))
+        snprintf(out->note, sizeof out->note, "This is another version of " SETUP_PRODUCT ", or a changed copy: only "
+                 SETUP_ROM_NAME " is supported.");
+    else if (n > 0x40 && !memcmp(r + 0x3B, SETUP_OTHER_CODE, 3))
+        snprintf(out->note, sizeof out->note, "This is " SETUP_OTHER ". The one needed here is " SETUP_ROM_NAME ".");
+    else
+        snprintf(out->note, sizeof out->note, "This is not " SETUP_ROM_NAME " (" SETUP_ROM_KIND ").");
+    free(r);
+    return NULL;
+}
+
+int setup_check_rom(const char *path, setup_check *out)
+{
+    free(load_rom(path, out));
+    return out->ok;
+}
+
+/* what is data in the ROM, as the conversion reads it (platform/os/romdata.c) and the game's tools/assets.py writes it:
+ * the ROM from the end of the program's code on, with zeros for the code of the parts that are loaded later */
+static uint8_t *rom_data(const uint8_t *rom)
+{
+    uint8_t *d = malloc(KEPT_SIZE);
+    if (!d)
+        return NULL;
+    memcpy(d, rom + SETUP_ROM_DATA, KEPT_SIZE);
+#if SBK_GAME == 2
+    {
+        int i;
+        for (i = 1; i < sbk_nparts; i++)
+            memset(d + (sbk_parts[i].rom - SETUP_ROM_DATA), 0, sbk_parts[i].text - sbk_parts[i].va);
+    }
+#endif
+    return d;
+}
+
+/* ---- the folder -------------------------------------------------------------------------- */
+enum { NONE, OLD, READY };                  /* no data; another version of the game converted it; play */
+static char s_dir[2048];                    /* the data folder */
+static char s_from[2048];                   /* another copy's, to be taken */
+static uint8_t *s_pack;                     /* the data, right: converted in this run of the program, or read and checked */
+static size_t s_pack_n;
+
+const char *setup_data_dir(void) { return s_dir; }
+
+static uint64_t size_in(const char *dir, const char *name)
+{
+    char p[2300];
+    setup_join(p, sizeof p, dir, name);
+    return setup_file_size(p);
+}
+
+static int state(const char *dir)
+{
+    char p[2300], *t;
+    size_t n = 0;
+    int same;
+    if (size_in(dir, KEPT) != KEPT_SIZE)
+        return NONE;
+    setup_join(p, sizeof p, dir, DONE);
+    if (!(t = setup_read_file(p, &n)))
+        return OLD;
+    same = n >= 6 + 32 && !memcmp(t, "build=", 6) && !memcmp(t + 6, sbk_pack_md5, 32);
+    free(t);
+    return same && size_in(dir, DATA) == sbk_pack_size ? READY : OLD;
+}
+
+static int is_the_pack(const uint8_t *p, size_t n, char md5[33])
+{
+    md5_hex(p, n, md5);
+    return n == sbk_pack_size && !strcmp(md5, sbk_pack_md5);
+}
+
+/* the folder's data into s_pack, when it is what it should be */
+static int read_pack(void)
+{
+    char p[2300], md5[33];
+    if (s_pack)
+        return 1;
+    setup_join(p, sizeof p, s_dir, DATA);
+    s_pack = setup_read_file(p, &s_pack_n);
+    if (s_pack && is_the_pack(s_pack, s_pack_n, md5))
+        return 1;
+    free(s_pack);
+    s_pack = NULL;
+    return 0;
+}
+
+static int can_write(const char *dir)
+{
+    char p[2300];
+    int ok;
+    setup_join(p, sizeof p, dir, "." SETUP_EXE "-write");
+    ok = setup_mkdirs(dir) && setup_write_file(p, "x", 1);
+    setup_rmtree(p);
+    return ok;
+}
+
+/* the player's own note of the folder played from last */
+static int note_path(char *out, size_t n)
+{
+    if (!setup_beside() || !setup_home())
+        return 0;
+    setup_join(out, n, setup_home(), "data-folder.txt");
+    return 1;
+}
+
+static int noted(char *out, size_t n)
+{
+    char p[2300], *t;
+    size_t k = 0;
+    if (!note_path(p, sizeof p) || !(t = setup_read_file(p, &k)))
+        return 0;
+    if (k >= n)
+        k = 0;
+    memcpy(out, t, k);
+    out[k] = 0;
+    free(t);
+    return k > 0;
+}
+
+static void note(void)
+{
+    char p[2300], was[2048];
+    if (!note_path(p, sizeof p) || (noted(was, sizeof was) && !strcmp(was, s_dir)))
+        return;
+    if (setup_mkdirs(setup_home()))
+        setup_write_file(p, s_dir, strlen(s_dir));
+}
+
+static void find(void)
+{
+    const char *e = getenv("SBK_DATADIR"), *beside = setup_beside(), *home = setup_home();
+    char own[2048] = "";
+    if (e && e[0]) {
+        snprintf(s_dir, sizeof s_dir, "%s", e);
+        return;
+    }
+    if (home)
+        setup_join(own, sizeof own, home, "data");
+    if (!beside) {
+        snprintf(s_dir, sizeof s_dir, "%s", own);
+        return;
+    }
+    setup_join(s_dir, sizeof s_dir, beside, "data");
+    if (state(s_dir) == NONE && own[0] && (state(own) != NONE || !can_write(beside)))
+        snprintf(s_dir, sizeof s_dir, "%s", own);
+}
+
+/* ---- the work ----------------------------------------------------------------------------- */
+typedef struct job {
+    setup_progress cb;
+    void *ctx;
+    volatile int *cancel;
+    char *err;
+    size_t n;
+} job;
+
+static void say(job *j, double f, const char *s)
+{
+    if (j->cb)
+        j->cb(j->ctx, f, s);
+}
+
+static int go_on(job *j)
+{
+    if (!j->cancel || !*j->cancel)
+        return 1;
+    setup_error(j->err, j->n, "the setup was stopped");
+    return 0;
+}
+
+static int put(job *j, const char *dir, const char *name, const void *p, size_t n)
+{
+    char path[2300];
+    setup_join(path, sizeof path, dir, name);
+    if (setup_write_file(path, p, n))
+        return 1;
+    setup_error(j->err, j->n, "%s could not be written. Is there enough free space? The game's data takes " SETUP_SPACE ".", path);
+    return 0;
+}
+
+/* romdata.bin made into the pack, s_pack, which is always the same one. rom is freed */
+static int convert(job *j, uint8_t *rom)
+{
+    char md5[33];
+    say(j, 0.3, "Converting the game's data. This takes a moment");
+    if (!s_pack)
+        s_pack = sbk_convert_here(rom, KEPT_SIZE, &s_pack_n);
+    free(rom);
+    if (!s_pack) {
+        setup_error(j->err, j->n, "The game's data could not be converted. Close the game, start it again and try once more.");
+        return 0;
+    }
+    if (!is_the_pack(s_pack, s_pack_n, md5)) {
+        setup_error(j->err, j->n, "The converted data is not what it should be (%s, not %s).", md5, sbk_pack_md5);
+        free(s_pack);
+        s_pack = NULL;
+        return 0;
+    }
+    return go_on(j);
+}
+
+/* the pack and, last of all, setup.txt */
+static int put_pack(job *j, const char *dir)
+{
+    char p[2300], t[64];
+    setup_join(p, sizeof p, dir, DONE);
+    setup_rmtree(p);
+    snprintf(t, sizeof t, "build=%s\n", sbk_pack_md5);
+    say(j, 0.85, "Writing the game's data");
+    return put(j, dir, DATA, s_pack, s_pack_n) && put(j, dir, DONE, t, strlen(t));
+}
+
+/* the new folder into its place; the old one stays until it is there */
+static int place(job *j, const char *made)
+{
+    char old[2100];
+    snprintf(old, sizeof old, "%s.old", s_dir);
+    setup_rmtree(old);
+    if (setup_exists(s_dir) && !setup_rename(s_dir, old)) {
+        setup_error(j->err, j->n, "%s could not be replaced. Is a file in it open?", s_dir);
+        return 0;
+    }
+    if (!setup_rename(made, s_dir)) {
+        setup_rename(old, s_dir);
+        setup_error(j->err, j->n, "%s could not be written.", s_dir);
+        return 0;
+    }
+    setup_rmtree(old);
+    return 1;
+}
+
+static int make(job *j, const char *path)
+{
+    char made[2100];
+    setup_check c;
+    uint8_t *rom, *data;
+    int ok;
+    say(j, 0.02, "Reading the ROM");
+    if (!(rom = load_rom(path, &c))) {
+        setup_error(j->err, j->n, "%s", c.note);
+        return 0;
+    }
+    data = rom_data(rom);
+    free(rom);
+    if (!data) {
+        setup_error(j->err, j->n, "There is not enough memory.");
+        return 0;
+    }
+    if (!go_on(j)) {
+        free(data);
+        return 0;
+    }
+    snprintf(made, sizeof made, "%s.new", s_dir);
+    setup_rmtree(made);
+    if (!setup_mkdirs(made)) {
+        setup_error(j->err, j->n, "The folder %s could not be made.", made);
+        free(data);
+        return 0;
+    }
+    say(j, 0.2, "Writing the game's data");
+    ok = put(j, made, KEPT, data, KEPT_SIZE) && go_on(j);
+    if (!ok)
+        free(data);
+    ok = ok && convert(j, data) && put_pack(j, made) && go_on(j) && place(j, made);
+    if (!ok)
+        setup_rmtree(made);
+    return ok;
+}
+
+/* the data converted again for this version, from what is kept in the folder */
+static int update(job *j)
+{
+    char p[2300], md5[33];
+    size_t n = 0;
+    uint8_t *rom;
+    say(j, 0.05, "Reading the game's data");
+    setup_join(p, sizeof p, s_dir, KEPT);
+    rom = setup_read_file(p, &n);
+    if (rom)
+        md5_hex(rom, n, md5);
+    if (!rom || strcmp(md5, SETUP_KEPT_MD5)) {
+        free(rom);
+        setup_rmtree(p);                        /* (so that the next start asks for the ROM) */
+        setup_error(j->err, j->n, "The game's data is damaged. It has to be made from your ROM again.");
+        return 0;
+    }
+    return convert(j, rom) && put_pack(j, s_dir);
+}
+
+/* the data of the copy played before this one, which keeps its own */
+static int take(job *j)
+{
+    static const char *const names[] = { KEPT, DATA, DONE };
+    char made[2100], p[2300];
+    int i, ok, all = state(s_from) == READY;
+    snprintf(made, sizeof made, "%s.new", s_dir);
+    setup_rmtree(made);
+    ok = setup_mkdirs(made);
+    if (!ok)
+        setup_error(j->err, j->n, "The folder %s could not be made.", made);
+    for (i = 0; ok && i < (all ? 3 : 1); i++) {
+        size_t n = 0;
+        void *d;
+        say(j, 0.05 + 0.05 * i, "Bringing the game's data from the version you had");
+        setup_join(p, sizeof p, s_from, names[i]);
+        if (!(d = setup_read_file(p, &n)))
+            setup_error(j->err, j->n, "%s could not be read.", p);
+        ok = d && put(j, made, names[i], d, n) && go_on(j);
+        free(d);
+    }
+    ok = ok && place(j, made);
+    if (!ok) {
+        setup_rmtree(made);
+        return 0;
+    }
+    return (state(s_dir) == READY && read_pack()) || update(j);
+}
+
+int setup_work(int why, const char *rom, setup_progress cb, void *ctx, volatile int *cancel, char *err, size_t n)
+{
+    job j = { cb, ctx, cancel, err, n };
+    int ok;
+    if (err && n)
+        err[0] = 0;
+    say(&j, 0, "Starting");
+    ok = why == SETUP_UPDATE ? update(&j) : why == SETUP_TAKE ? take(&j) : make(&j, rom);
+    if (ok)
+        say(&j, 1, "Done");
+    return ok;
+}
+
+const char *setup_given;
+int setup_go;
+
+/* ---- a scripted run (--go): no window, what it does is said on stderr ------------------------ */
+static int s_plain_why, s_plain_ok;
+
+static void told(void *ctx, double f, const char *what)
+{
+    (void)ctx;
+    if (what)
+        fprintf(stderr, "setup: %3d%%  %s\n", (int)(f * 100), what);
+}
+
+#ifdef _WIN32
+static DWORD WINAPI plain_main(LPVOID p)
+#else
+static void *plain_main(void *p)
+#endif
+{
+    char err[1024];
+    (void)p;
+    s_plain_ok = setup_work(s_plain_why, setup_given, told, NULL, NULL, err, sizeof err);
+    if (!s_plain_ok)
+        fprintf(stderr, "setup: %s\n", err);
+    return 0;
+}
+
+int setup_plain(int why)
+{
+    s_plain_why = why;
+    if (why == SETUP_ASK && !setup_given) {
+        fprintf(stderr, "setup: --go needs --rom FILE\n");
+        return 0;
+    }
+#ifdef _WIN32
+    {
+        HANDLE h = CreateThread(NULL, SETUP_STACK, plain_main, NULL, STACK_SIZE_PARAM_IS_A_RESERVATION, NULL);
+        if (h) {
+            WaitForSingleObject(h, INFINITE);
+            CloseHandle(h);
+        }
+    }
+#else
+    {
+        pthread_attr_t a;
+        pthread_t t;
+        pthread_attr_init(&a);
+        pthread_attr_setstacksize(&a, SETUP_STACK);
+        if (pthread_create(&t, &a, plain_main, NULL) == 0)
+            pthread_join(t, NULL);
+        pthread_attr_destroy(&a);
+    }
+#endif
+    return s_plain_ok;
+}
+
+/* ---- the start ---------------------------------------------------------------------------- */
+int setup_look(void)
+{
+    int now;
+    find();
+    now = state(s_dir);
+    if (now == READY && !read_pack()) {
+        setup_forget();
+        now = OLD;
+    }
+    if (now == READY)
+        return SETUP_READY;
+    if (now == OLD)
+        return SETUP_UPDATE;
+    return noted(s_from, sizeof s_from) && strcmp(s_from, s_dir) && state(s_from) != NONE ? SETUP_TAKE : SETUP_ASK;
+}
+
+int setup_first_launch(void)
+{
+    int why = setup_look();
+    if (why != SETUP_READY && (!(setup_go ? setup_plain(why) : host_setup(why)) || state(s_dir) != READY))
+        return 0;
+    if (!read_pack())
+        return 0;
+    note();
+    sbk_pack_give(s_pack, s_pack_n);
+    s_pack = NULL;
+    return 1;
+}
+
+void setup_forget(void)
+{
+    char p[2300];
+    setup_join(p, sizeof p, s_dir, DONE);
+    setup_rmtree(p);
+}

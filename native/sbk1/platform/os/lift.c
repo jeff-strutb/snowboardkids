@@ -152,6 +152,6 @@ void sbk_lift(void)
     }
     if (s_bad) {
         fprintf(stderr, "snowboardkids: convert: %d pointers of the program's data lead nowhere\n", s_bad);
-        exit(1);
+        sbk_convert_stop();
     }
 }

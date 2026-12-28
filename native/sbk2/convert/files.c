@@ -739,7 +739,7 @@ void conv_stop(const char *format, ...) {
     vfprintf(stderr, format, args);
     fprintf(stderr, "\n");
     va_end(args);
-    exit(1);
+    sbk_convert_stop();
 }
 
 const u8 *conv_file(s32 file, u32 *size) {

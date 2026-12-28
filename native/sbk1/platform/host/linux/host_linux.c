@@ -71,6 +71,9 @@ static const char *exe_dir(void)
     return here;
 }
 
+#ifdef SBK_FIRST_LAUNCH                  /* (a release's saves are with the game, setup/saves.c; here is where they were before) */
+#define host_save_dir host_old_save_dir
+#endif
 const char *host_save_dir(void)
 {
     static char dir[1024];
@@ -88,6 +91,7 @@ const char *host_save_dir(void)
     mkdirs(dir);
     return dir;
 }
+#undef host_save_dir
 
 const char *host_resource_dir(void)
 {

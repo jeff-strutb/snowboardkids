@@ -93,4 +93,6 @@ Gfx *conv_list(u32 address);
 #define PAINT_PALETTE 0x800     /* where its 16 colours lie, behind the texels of 4 bits */
 #define PAINT_SIZE 0x820
 
+/* the conversion cannot go on, for a reason already said on stderr (os/pack.c) */
+void sbk_convert_stop(void) __attribute__((noreturn));
 #endif

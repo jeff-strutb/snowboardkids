@@ -9,9 +9,9 @@ and Android, Direct3D 12 on Windows with Direct3D 11 behind it.
 
 1. **The original game first.** What it draws, plays and computes is what the cartridge
    does. The recorded demos and lessons replay the simulation, so its arithmetic is exact.
-2. **The player's own ROM, at build time.** Nothing derived from the cartridge is
-   committed. The build converts the ROM once into the game's native data (the pack). A
-   built game needs no ROM and converts nothing when it runs.
+2. **The player's own ROM.** Nothing derived from the cartridge is committed. The ROM is
+   converted once into the game's native data (the pack): by the build, which puts it into
+   the program, or, in a release, by the game on its first launch (Releases, below).
 3. **`src/sbk` is never edited for the port.** `src/` here is a fork of it
    (`tools/fork.py`, `src/FORKED-FROM`), ported by hand from there.
 
@@ -21,7 +21,8 @@ and Android, Direct3D 12 on Windows with Direct3D 11 behind it.
 |---|---|
 | `include/` | what every file shares: `sbk.h` (includes the rest), `types.h`, `gbi.h` (drawing commands), `records.h` (records several files share), `files.h` (the game's files and their records), `models.h` (the models' lists), `machine.h` (what the game asks of the platform), `functions.h` (generated: one prototype of every function), `player.h`, `save.h`, `frame.h` |
 | `src/` | the game |
-| `convert/` | the converter: cartridge data to native records, when the game is built |
+| `convert/` | the converter: cartridge data to native records, when the game is built, or on a release's first launch |
+| `../setup/` | a release's first launch, both games': the player's ROM checked, the data made, the saves' folder, and the screens for it on each system |
 | `platform/os` | the run, the pack, controllers, Controller Paks, files |
 | `platform/gfx` | the drawer: runs a display list onto a renderer |
 | `platform/render` | the renderers, behind `rdr.h` |
@@ -130,6 +131,19 @@ drawn on another thread (see The display). The mixer has its own thread; it and 
 `snowboardkids --convert OUT` converts: `conv_models`, `sbk_lift`, `conv_program`,
 `conv_sheets`, `conv_ground`, `conv_sounds`, then the pack is written
 (`platform/os/pack.c`). The build runs it and links the game again with the pack inside.
+The converter finds the pointers in the data by running twice, the second time in a process of
+its own whose objects are somewhere else: what differs is a pointer.
+
+## Releases
+
+A release (`ROMDATA=ask`, `RELEASE=1` for the package scripts, `../../release/build.sh` for all of them) has no
+data in it. `../setup/setup.h` explains its first launch. It converts in one run, in the game's own process: where
+the pointers are was found when it was built and is in the program (`../setup/sites.py`), with the MD5 the result must
+have. The converter's errors do not end the program there (`sbk_convert_stop`). A release has no code that starts another
+program: SDL's calls for that are answered by the setup's own, which do nothing.
+
+`--rom FILE` names the ROM beforehand and `--go` sets up without a window. A release keeps its saves beside the game
+(`../setup/saves.c`), and any other build in the player's own folder of the system.
 
 ## The controllers
 

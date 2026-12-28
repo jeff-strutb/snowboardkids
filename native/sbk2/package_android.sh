@@ -29,6 +29,8 @@
 #                    be lower than the installed one's
 #   ANDROID_HOME     the SDK: build-tools and a platform, 35 or later, and its NDK. No other tool
 #                    than those and a JDK is used
+#   env: RELEASE=1  a release: none of the data in it. The player's ROM is asked for on the first launch
+#                (../setup), and it is made in build/native/sbk2/release-... (link.sh, ROMDATA=ask)
 set -e
 cd "$(dirname "$0")/../.."
 S=native/sbk2
@@ -71,12 +73,14 @@ case $SBK_ARCH in
     *) echo "package_android: --arch is arm64 or x86_64 (got $SBK_ARCH)" >&2; exit 2 ;;
 esac
 export SBK_ARCH
+ROMDATA=embed
+if [ -n "$RELEASE" ]; then ROMDATA=ask OUT=build/native/sbk2/release-${OUT##*/}; fi
 SDL=build/native/sbk2/android-sdl3
 [ $SBK_ARCH = arm64 ] || SDL=build/native/sbk2/android-$SBK_ARCH-sdl3
 APK="$OUT/Snowboard Kids 2.apk"
 LIB=libsnowboardkids2.so
 if [ $BUILD = 1 ]; then
-    OUT=$OUT HOST=android RENDER=vulkan ROMDATA=embed GFLAG=-g0 $S/link.sh
+    OUT=$OUT HOST=android RENDER=vulkan ROMDATA=$ROMDATA GFLAG=-g0 $S/link.sh
 fi
 [ -f $OUT/$LIB ] || fail "no build at $OUT/$LIB"
 
@@ -88,8 +92,10 @@ mkdir -p "$W/root/lib/$ABI" "$W/classes" "$W/dex" "$W/res"
 CLANG=$($S/tools/androidcc.sh -print-prog-name=clang)
 "${CLANG%/*}/llvm-strip" -o "$W/root/lib/$ABI/$LIB" $OUT/$LIB
 
-# ---- the activity: SDL's own and the game's
-find $SDL/java $A/java -name '*.java' > "$W/java.txt"
+# ---- the activity: SDL's own and the game's; and a release's first launch
+SETUP=
+[ $ROMDATA != ask ] || SETUP=native/setup/android/java
+find $SDL/java $A/java $SETUP -name '*.java' > "$W/java.txt"
 javac -nowarn -Xlint:-options --release 17 -g:lines,source -classpath "$JAR" -d "$W/classes" "@$W/java.txt" 2> "$W/javac.log" ||
     { cat "$W/javac.log" >&2; exit 1; }
 find "$W/classes" -name '*.class' > "$W/classes.txt"
@@ -97,6 +103,12 @@ find "$W/classes" -name '*.class' > "$W/classes.txt"
 
 # ---- the icon, the names and the manifest
 cp -R $A/res/. "$W/res/"
+MANIFEST=$A/AndroidManifest.xml
+if [ $ROMDATA = ask ]; then
+    cp -R native/setup/android/res/. "$W/res/"
+    MANIFEST=$W/AndroidManifest.xml
+    python3 native/setup/android/manifest.py $A/AndroidManifest.xml "$MANIFEST" snowboardkids2 com.strutb.snowboardkids2.GameActivity
+fi
 if [ -n "$ICON" ]; then             # the whole of it inside the part every launcher shows, 72 of 108
     rm "$W/res/drawable-nodpi/icon_front.png"
     mkdir -p "$W/res/drawable"
@@ -112,7 +124,7 @@ if [ -n "$ICON" ]; then             # the whole of it inside the part every laun
 XML
 fi
 "$BT/aapt2" compile --dir "$W/res" -o "$W/res.zip"
-"$BT/aapt2" link -o "$W/base.apk" -I "$JAR" --manifest $A/AndroidManifest.xml $DEBUG \
+"$BT/aapt2" link -o "$W/base.apk" -I "$JAR" --manifest "$MANIFEST" $DEBUG \
     --min-sdk-version 26 --target-sdk-version 36 --version-code "${VERSION_CODE:-1}" --version-name "${VERSION:-1.0}" \
     "$W/res.zip"
 

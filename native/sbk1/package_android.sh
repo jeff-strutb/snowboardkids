@@ -22,6 +22,8 @@
 #                 one signed with the same key)
 #
 # Needs Android's SDK (ANDROID_HOME: build-tools, a platform, the NDK) and a JDK (javac, keytool).
+#   env: RELEASE=1  a release: none of the data in it. The player's ROM is asked for on the first launch
+#                (../setup), and it is made in build/native/sbk1/release-... (link.sh, ROMDATA=ask)
 set -e
 cd "$(dirname "$0")/../.."
 BUILD=1 SBK_ARCH=${SBK_ARCH:-arm64} DEBUGGABLE= INSTALL= DEVICE= ICON=$SBK_ICON
@@ -54,9 +56,11 @@ case $SBK_ARCH in
     *) echo "package_android: --arch is arm64 or x86_64 (got $SBK_ARCH)" >&2; exit 2 ;;
 esac
 export SBK_ARCH
+ROMDATA=embed
+if [ -n "$RELEASE" ]; then ROMDATA=ask OUT=build/native/sbk1/release-${OUT##*/}; fi
 APK="$OUT/Snowboard Kids.apk"
 if [ $BUILD = 1 ]; then
-    OUT=$OUT HOST=android RENDER=vulkan ROMDATA=embed GFLAG=-g0 $S/link.sh
+    OUT=$OUT HOST=android RENDER=vulkan ROMDATA=$ROMDATA GFLAG=-g0 $S/link.sh
 fi
 [ -f $OUT/libsnowboardkids.so ] || { echo "package_android: no build at $OUT/libsnowboardkids.so" >&2; exit 1; }
 
@@ -68,15 +72,21 @@ NDKBIN=$(dirname "$($S/tools/androidcc.sh -print-prog-name=clang)")
 [ -x "$NDKBIN/llvm-strip" ] || NDKBIN=$(ls -d "$SDK"/ndk/*/toolchains/llvm/prebuilt/*/bin | sort -V | tail -1)
 $S/tools/package_clean.sh "$NDKBIN/llvm-strip" $W/lib/$ABI/libsnowboardkids.so
 
-# Bluetooth's part (Near.java)
+# Bluetooth's part (Near.java), and a release's first launch
+SETUP=
+[ $ROMDATA != ask ] || SETUP=native/setup/android/java
 mkdir -p $W/classes
 javac -nowarn -Xlint:-options --release 17 -g:lines,source -classpath "${PLATFORM}android.jar" -d $W/classes \
-    $(find $S/android/java -name '*.java') 2> $W/javac.log || { cat $W/javac.log >&2; exit 1; }
+    $(find $S/android/java $SETUP -name '*.java') 2> $W/javac.log || { cat $W/javac.log >&2; exit 1; }
 find $W/classes -name '*.class' > $W/classes.txt
 "${BT}d8" --release --min-api 28 --lib "${PLATFORM}android.jar" --output $W @$W/classes.txt
 
 cp -R $S/android/res/. $W/res/
 cp $S/android/AndroidManifest.xml $W/AndroidManifest.xml
+if [ $ROMDATA = ask ]; then
+    cp -R native/setup/android/res/. $W/res/
+    python3 native/setup/android/manifest.py $S/android/AndroidManifest.xml $W/AndroidManifest.xml snowboardkids android.app.NativeActivity
+fi
 if [ -n "$ICON" ]; then             # in place of the one in android/res
     rm -r $W/res/mipmap-anydpi-v26 $W/res/drawable-nodpi
     mkdir -p $W/res/mipmap-xxxhdpi

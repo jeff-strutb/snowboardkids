@@ -8,9 +8,9 @@ Vulkan on Linux, Direct3D 12 on Windows with Direct3D 11 behind it.
 
 1. **The original game first.** What it computes, draws and plays is the cartridge's.
    At 30 ticks a second (`SBK2_TICK=30`) every value is the original's, bit for bit.
-2. **The player's own ROM, at build time.** Nothing from the cartridge is committed. The
-   build converts the ROM once into native data (the pack). The game converts nothing
-   when it runs.
+2. **The player's own ROM.** Nothing from the cartridge is committed. The ROM is converted
+   once into native data (the pack): by the build, or, in a release, by the game on its
+   first launch (`../setup/setup.h`; Releases in `../sbk1/PORT.md`).
 3. **`src/sbk2` is never edited for the port.** `src/` is a fork of it (`tools/fork.py`),
    ported by hand. The fork as it was made is in `build/native/sbk2/fork-base`; what the
    decompilation changes later is merged against it.

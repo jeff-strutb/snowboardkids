@@ -11,7 +11,7 @@
 #     README.txt                the controls, and where the saves are
 #
 # Saves (the Controller Paks) and keys.cfg are in ~/.local/share/Snowboard Kids
-# ($XDG_DATA_HOME).
+# ($XDG_DATA_HOME); a release's are in the folder saves beside it (../setup/saves.c).
 #
 # Usage: native/sbk1/package_linux.sh [--arch arm64] [--rom FILE] [--icon FILE] [--no-build]
 #   --arch A     the processor: x86_64 or arm64 (default: on Linux this machine's, else x86_64);
@@ -20,6 +20,8 @@
 #                (USA).z64)
 #   --icon FILE  the icon, .png (default: $SBK_ICON, else icon/icon_linux.png)
 #   --no-build   package what link.sh built last
+#   env: RELEASE=1  a release: none of the data in it. The player's ROM is asked for on the first launch
+#                (../setup), and it is made in build/native/sbk1/release-... (link.sh, ROMDATA=ask)
 set -e
 cd "$(dirname "$0")/../.."
 BUILD=1
@@ -45,9 +47,11 @@ case $SBK_ARCH in
     *) echo "package_linux: --arch is x86_64 or arm64 (got $SBK_ARCH)" >&2; exit 2 ;;
 esac
 export SBK_ARCH
+ROMDATA=embed
+if [ -n "$RELEASE" ]; then ROMDATA=ask OUT=build/native/sbk1/release-${OUT##*/}; fi
 DIR="$OUT/Snowboard Kids"
 if [ $BUILD = 1 ]; then
-    OUT=$OUT HOST=linux RENDER=vulkan ROMDATA=embed GFLAG=-g0 native/sbk1/link.sh
+    OUT=$OUT HOST=linux RENDER=vulkan ROMDATA=$ROMDATA GFLAG=-g0 native/sbk1/link.sh
 fi
 [ -f $OUT/snowboardkids ] || { echo "package_linux: no build at $OUT/snowboardkids" >&2; exit 1; }
 
@@ -57,10 +61,11 @@ cp $OUT/snowboardkids "$DIR/snowboardkids"
 native/sbk1/tools/package_clean.sh "${STRIP:-$(command -v llvm-strip || ls /opt/homebrew/opt/llvm/bin/llvm-strip 2>/dev/null || echo strip)}" "$DIR/snowboardkids"
 chmod 755 "$DIR/snowboardkids"
 # a game built with ROMDATA=file has its data beside it, not inside
-if ! nm $OUT/snowboardkids 2>/dev/null | grep -q ' sbk_pack_blob$'; then
+if [ $ROMDATA != ask ] && ! nm $OUT/snowboardkids 2>/dev/null | grep -q ' sbk_pack_blob$'; then
     cp $OUT/sbkdata.bin "$DIR/sbkdata.bin"
 fi
 cp "$ICON" "$DIR/icon.png"
+if [ $ROMDATA != ask ]; then            # (a release puts itself in the menu, at the end of its setup)
 cat > "$DIR/snowboard-kids.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
@@ -90,5 +95,8 @@ done < "$D/snowboard-kids.desktop" > "$A/snowboard-kids.desktop"
 echo "installed $A/snowboard-kids.desktop"
 EOF
 chmod 755 "$DIR/install.sh"
-sh native/sbk1/tools/package_readme.sh '~/.local/share/Snowboard Kids' 'F11 or Alt+Enter' > "$DIR/README.txt"
+fi
+SAVES='~/.local/share/Snowboard Kids'
+[ $ROMDATA != ask ] || SAVES='the folder saves beside this file'
+sh native/sbk1/tools/package_readme.sh "$SAVES" 'F11 or Alt+Enter' $ROMDATA > "$DIR/README.txt"
 echo "packaged $DIR"

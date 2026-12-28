@@ -30,6 +30,8 @@
 #   VERSION=1.0      the version the app says it is
 #   BUNDLE_ID=...    its bundle identifier (default com.strutb.snowboardkids2), for a profile
 #                    that is for another
+#   env: RELEASE=1  a release: none of the data in it. The player's ROM is asked for on the first launch
+#                (../setup), and it is made in build/native/sbk2/release-... (link.sh, ROMDATA=ask)
 set -e
 cd "$(dirname "$0")/../.."
 BUILD=1
@@ -73,16 +75,18 @@ package() {
     else
         SDK=iphoneos PLATFORM=iPhoneOS OUT=build/native/sbk2/ios-metal
     fi
+    ROMDATA=embed
+    if [ -n "$RELEASE" ]; then ROMDATA=ask OUT=build/native/sbk2/release-${OUT##*/}; fi
     APP="$OUT/$NAME.app"
     if [ $BUILD = 1 ]; then
-        env OUT=$OUT HOST=ios RENDER=metal IOS_SDK=$SDK ROMDATA=embed GFLAG=-g0 native/sbk2/link.sh
+        env OUT=$OUT HOST=ios RENDER=metal IOS_SDK=$SDK ROMDATA=$ROMDATA GFLAG=-g0 native/sbk2/link.sh
     fi
     [ -x $OUT/snowboardkids2 ] || { echo "package_ios: no build at $OUT/snowboardkids2" >&2; exit 1; }
     rm -rf "$APP"
     mkdir -p "$APP"
     cp $OUT/snowboardkids2 "$APP/snowboardkids2"
     # a game built with ROMDATA=file has its data beside it, not inside
-    if ! nm "$APP/snowboardkids2" 2>/dev/null | grep -q ' _sbk_pack_blob$'; then
+    if [ $ROMDATA != ask ] && ! nm "$APP/snowboardkids2" 2>/dev/null | grep -q ' _sbk_pack_blob$'; then
         cp $OUT/sbkdata.bin "$APP/sbkdata.bin"
     fi
     strip -x "$APP/snowboardkids2" 2>/dev/null          # (the names of the game's functions)

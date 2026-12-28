@@ -1,5 +1,5 @@
-/* what the game's library shows to the system: SDL's start and GameActivity's native methods */
+/* what the game's library shows to the system: SDL's start and the native methods of GameActivity and of the setup */
 {
-    global: JNI_OnLoad; Java_com_strutb_snowboardkids2_*;
+    global: JNI_OnLoad; Java_com_strutb_snowboardkids2_*; Java_com_strutb_setup_*;
     local: *;
 };

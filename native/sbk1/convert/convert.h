@@ -45,4 +45,6 @@ Gfx *conv_list(const u8 *model, u32 model_size, const u8 *pictures, u32 pictures
 /* ... and count vertices of the model file, one behind the other */
 Vtx *conv_vertices(const u8 *model, u32 model_size, const u8 *pictures, u32 pictures_size, u32 offset, s32 count);
 
+/* the conversion cannot go on, for a reason already said on stderr (os/pack.c) */
+void sbk_convert_stop(void) __attribute__((noreturn));
 #endif

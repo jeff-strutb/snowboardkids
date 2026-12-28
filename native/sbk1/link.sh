@@ -21,13 +21,17 @@
 #                 linux-arm64-vulkan and android-x86_64-vulkan)
 #        SBK_ROM  your ROM of Snowboard Kids (USA) (default references/Snowboard Kids (USA).z64)
 #        ROMDATA  embed (default): the game's data is inside the program | file: it is beside
-#                 it, sbkdata.bin
+#                 it, sbkdata.bin | ask: a release: it has none, and makes it from the player's ROM the
+#                 first time it is started (../setup/). Your ROM is used all the same, to learn where the
+#                 data's pointers are and its MD5 (../setup/sites.py)
 #        SBK_TOOLCHAINS  where linux/ (sysroot, SDL 3) and windows/ (SDL 3) are (default Boss
 #                 Rally's tools/toolchains, beside this repository). Without a Wayland driver
 #                 in that Linux SDL, one is built from its source, once (tools/linux_sdl.sh)
 #        IOS_SIM  1: HOST=ios for the Simulator (.../ios-sim-metal)
 #        ANDROID_NDK_HOME  the Android NDK (default: the newest in ANDROID_HOME)
-#        CC, JOBS, GFLAG, PYTHON  as build.sh
+#        SBK_DATA_MADE=1  null-null (below) is built already, from these sources: several systems can then be
+#                 built at the same time (../../release/build.sh)
+#        CC, JOBS, GFLAG, PYTHON  as build.sh; LDFLAGS_SBK  more for the linker
 #
 # The data (the pack, platform/os/pack.c) is made by the game itself: it is linked, run with
 # --convert, and linked again with the result inside. A build for a system that cannot run
@@ -57,7 +61,9 @@ export SBK_ARCH
 OUT=${OUT:-build/native/sbk1/$HOST${IOS_SIM:+-sim}$ARCH-$RENDER}
 ROMDATA=${ROMDATA:-embed}
 case "$OUT" in build/*) ;; *) echo "link: OUT must be under build/ (got $OUT)" >&2; exit 2;; esac
-case "$ROMDATA" in embed|file) ;; *) echo "link: ROMDATA is embed or file" >&2; exit 2;; esac
+case "$ROMDATA" in embed|file) ;;
+  ask) [ "$HOST" != null ] || { echo "link: ROMDATA=ask needs a HOST with screens" >&2; exit 2; };;
+  *) echo "link: ROMDATA is embed, file or ask" >&2; exit 2;; esac
 S=native/sbk1
 P=$S/platform
 TOOLS=${SBK_TOOLCHAINS:-$(cd .. && pwd)/brally/tools/toolchains}
@@ -144,6 +150,26 @@ case $HOST in
          LIBS="$TW/sdl3/lib/libSDL3.a -lmfplat -lmfreadwrite -lmfuuid -lgdi32 -luser32 -lshell32 -lole32 -loleaut32 -luuid
                -lwinmm -limm32 -lversion -ladvapi32 -lsetupapi -ldinput8 -lkernel32 -mwindows";;
 esac
+# a release's first launch: its work, and the system's screens for it (../setup); else those are left out
+SETUP=
+FIRST=
+if [ "$ROMDATA" = ask ]; then
+  FIRST="-DSBK_FIRST_LAUNCH -DSBK_GAME=1 -Inative/setup"
+  SETUP="native/setup/setup.c native/setup/files.c native/setup/md5.c"
+  case $HOST in
+    macos) SETUP="$SETUP native/setup/saves.c native/setup/macos/setup_macos.m";;
+    windows) SETUP="$SETUP native/setup/saves.c native/setup/windows/setup_windows.c"; LIBS="$LIBS -lcomctl32";;
+    linux) SETUP="$SETUP native/setup/saves.c native/setup/linux/setup_linux.c"
+      if [ "$THIS" = Linux ] && pkg-config --exists gtk+-3.0; then GTK=$(pkg-config --cflags gtk+-3.0)
+      else                                  # (its headers are the same for either processor)
+        SR=$TL/sysroot
+        GTK=$(PKG_CONFIG_SYSROOT_DIR=$SR PKG_CONFIG_LIBDIR=$SR/usr/lib/x86_64-linux-gnu/pkgconfig:$SR/usr/share/pkgconfig \
+              pkg-config --cflags gtk+-3.0 | sed "s|-I$SR/usr/include ||")
+      fi;;
+    ios) SETUP="$SETUP native/setup/ios/setup_ios.m"; LIBS="$LIBS -framework UniformTypeIdentifiers";;
+    android) SETUP="$SETUP native/setup/android/setup_android.c";;
+  esac
+fi
 RSRC=
 case $RENDER in
   null)   RSRC="$P/render/null/*.c";;
@@ -159,12 +185,16 @@ line() { printf '%s' "$1"; shift; for f in "$@"; do printf '\t%s' "$f"; done; pr
 {
   for f in $P/os/*.c $P/gfx/*.c $P/audio/*.c $P/render/*.c; do
     X=; case "$f" in */os/main.c) X=$MAIN;; esac
-    [ -f "$f" ] && line "$f" -I$P/host -I$P/render -I$P/gfx -I$P/audio -Wno-error=format $X
+    [ -f "$f" ] && line "$f" -I$P/host -I$P/render -I$P/gfx -I$P/audio -Wno-error=format $X $FIRST
   done
   for f in $OSSRC $RSRC; do
     X=; case "$f" in *.m) X=-fobjc-arc;; esac
     case "$f" in $P/host/macos/*|$P/host/apple/*) X=;; esac      # (these count their references themselves)
-    [ -f "$f" ] && line "$f" $OSINC -Wno-error=format $X
+    [ -f "$f" ] && line "$f" $OSINC -Wno-error=format $X $FIRST
+  done
+  for f in $SETUP; do
+    X=; case "$f" in *.m) X=-fobjc-arc;; */linux/*) X="$GTK -DG_DISABLE_CAST_CHECKS";; */windows/*) X="-DUNICODE -D_UNICODE";; esac
+    line "$f" $OSINC -Wno-error=format $X $FIRST
   done
 } > "$OUT/platform.txt"
 python3 $S/tools/compile.py "$OUT/plat" < "$OUT/platform.txt"
@@ -180,7 +210,7 @@ GAME=$OUT/snowboardkids$EXE
 PACK=$OUT/sbkdata.bin
 
 # ---- the data
-if [ -n "$RUNS" ]; then
+if [ -n "$RUNS" ] && [ "$ROMDATA" != ask ]; then
   $LD $LDFLAGS_SBK -o "$OUT/convert$EXE" $OBJS $LIBS $OSLIBS
   python3 $S/tools/assets.py "$OUT/assets"
   rm -f "$PACK"
@@ -188,13 +218,15 @@ if [ -n "$RUNS" ]; then
 else
   N=build/native/sbk1/null-null
   echo "link: the data for $SBK_TARGET is made by this machine's build, $N"
-  env -u SBK_TARGET -u SBK_ARCH -u IOS_SIM CC="${NATIVE_CC:-clang}" HOST=null RENDER=null OUT=$N ROMDATA=file LDFLAGS_SBK= $S/link.sh
+  [ -n "$SBK_DATA_MADE" ] ||
+    env -u SBK_TARGET -u SBK_ARCH -u IOS_SIM CC="${NATIVE_CC:-clang}" HOST=null RENDER=null OUT=$N ROMDATA=file LDFLAGS_SBK= $S/link.sh
   if ! cmp -s "$N/gen/layout.hash" "$OUT/gen/layout.hash"; then
     echo "link: $SBK_TARGET lays the game's data out differently from this machine:" >&2
     diff "$N/gen/layout.txt" "$OUT/gen/layout.txt" | head -20 >&2
     echo "link: make its pack there: snowboardkids --convert (SBK_ROMDATA names romdata.bin)" >&2
     exit 1
   fi
+  rm -f "$PACK"
   cp "$N/sbkdata.bin" "$PACK"
 fi
 # the pack is of this layout: its hash follows its first 8 bytes, low byte first
@@ -229,6 +261,11 @@ EOF
   $S/cc.sh -I$P/host -DSBK_PACK_EMBED -c $P/os/pack.c -o "$OUT/plat/pack_embed.o"
   PLAIN=$OUT/plat/$(echo "$P/os/pack.c" | sed 's#/#__#g').o
   OBJS="$(for o in $OBJS; do [ "$o" = "$PLAIN" ] || echo "$o"; done) $OUT/plat/pack_embed.o $OUT/plat/sbkdata.o"
+fi
+if [ "$ROMDATA" = ask ]; then           # what it knows of the data, and nothing of the data itself
+  python3 native/setup/sites.py "$PACK" "$OUT/plat/sites.S"
+  $CC -c "$OUT/plat/sites.S" -o "$OUT/plat/sites.o"
+  OBJS="$OBJS $OUT/plat/sites.o"
 fi
 case $HOST in
   ios) rm -f "$GAME"; xcrun libtool -static -no_warning_for_no_symbols -o "$GAME" $OBJS;;

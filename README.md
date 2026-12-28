@@ -48,23 +48,15 @@ The native game, **Snowboard Kids Remastered**, is made from that C and runs on
 macOS, Windows and Linux with no emulation
 ([below](#the-native-game-snowboard-kids-remastered)).
 
-## Play them: Snowboard Kids Builder
+## Play them
 
-[Snowboard Kids Builder](https://github.com/jeff-strutb/snowboardkids/releases) makes either native
-game for your devices from your own cartridge ROM. It is an app of a few clicks: choose the game,
-what to build it for, and your ROM.
+[The downloads](https://github.com/jeff-strutb/snowboardkids/releases) are the finished native games, for macOS, Windows,
+Linux (x86-64 and ARM), Android and the iPhone and iPad. You need your own ROM of the cartridge, once: the first time a
+game is started it asks for it, checks it by its MD5 and makes the game's data from it in a few seconds. There is no game
+data in a download, and the ROM is not needed after that.
 
-| The Builder on | builds for |
-|---|---|
-| macOS | the Mac, the iPhone and iPad, Android |
-| Windows | Windows, Android |
-| Linux, x86-64 or ARM | Linux on either processor, Android |
-
-Android's build is for ARM, as nearly every phone is, or for x86-64, whichever computer the Builder runs on.
-
-There is no game data in it: the ROM is yours, it is checked by its MD5, and the finished game does
-not need it any more. What each system needs, how a phone's build is signed, and how the Builder is
-made: [builder/README.md](builder/README.md).
+On a computer your saves are in the game's own folder, and a new version brings them along. What each system needs, where
+everything is kept and how the downloads are made: [release/README.md](release/README.md).
 
 ## The native game: Snowboard Kids Remastered
 
@@ -137,7 +129,7 @@ in recorded runs, which step 30 times a second as the original does.*
 
 ### Building it from source
 
-[Snowboard Kids Builder](#play-them-snowboard-kids-builder) does this without any tools. From source, the build takes the game's data from your own ROM of Snowboard Kids (USA) and puts
+[The downloads](#play-them) need no tools. From source, the build takes the game's data from your own ROM of Snowboard Kids (USA) and puts
 it inside the program. The ROM is not needed after that, and none of its data is
 ever committed.
 
@@ -345,7 +337,7 @@ original does.*
 
 ### Building it from source
 
-[Snowboard Kids Builder](#play-them-snowboard-kids-builder) does this without any tools. From source, the build takes the game's data from your own ROM of Snowboard Kids 2 (USA) and
+[The downloads](#play-them) need no tools. From source, the build takes the game's data from your own ROM of Snowboard Kids 2 (USA) and
 puts it inside the program. The ROM is not needed after that, and none of its data
 is ever committed.
 
@@ -642,6 +634,8 @@ check.
     tools/sbk/              ROM reader, code map, type inference, grading, build, names, progress
     native/sbk1/            the native game: Snowboard Kids Remastered
     */sbk2/                 the same places for the second game
+    native/setup/           both games' first launch: the data made from your own ROM
+    release/                the downloads: built, checked and published
     tools/common/           the commit checks
     .githooks/              the hooks that run them
     docs/sbk/               the standard, the compiler, the pictures

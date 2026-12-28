@@ -59,6 +59,8 @@ int         host_rename(const char *from, const char *to);
  * $XDG_DATA_HOME/Snowboard Kids (~/.local/share), %APPDATA%\Snowboard Kids; the app's own
  * folder on iOS and Android */
 const char *host_save_dir(void);
+/* a release on a computer has them beside the game (setup/saves.c), and this is the folder named above */
+const char *host_old_save_dir(void);
 /* where the program's own files are: a macOS app's Resources, else the executable's
  * folder */
 const char *host_resource_dir(void);

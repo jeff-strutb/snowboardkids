@@ -24,6 +24,8 @@
 #   BUNDLE_ID=... its identifier (default com.strutb.snowboardkids)
 #
 # Needs Xcode and xcodegen.
+#   env: RELEASE=1  a release: none of the data in it. The player's ROM is asked for on the first launch
+#                (../setup), and it is made in build/native/sbk1/release-... (link.sh, ROMDATA=ask)
 set -e
 cd "$(dirname "$0")/../.."
 BUILD=1 SIM= UNSIGNED= INSTALL= DEVICE= ICON=${SBK_ICON:-native/sbk1/icon/icon.png}
@@ -55,8 +57,10 @@ if [ -n "$SIM" ]; then
     OUT=build/native/sbk1/ios-sim-metal SDK=iphonesimulator DEST="generic/platform=iOS Simulator"
     IOS_SIM=1; export IOS_SIM
 fi
+ROMDATA=embed
+if [ -n "$RELEASE" ]; then ROMDATA=ask OUT=build/native/sbk1/release-${OUT##*/}; fi
 if [ $BUILD = 1 ]; then
-    OUT=$OUT HOST=ios RENDER=metal ROMDATA=embed GFLAG=-g0 native/sbk1/link.sh
+    OUT=$OUT HOST=ios RENDER=metal ROMDATA=$ROMDATA GFLAG=-g0 native/sbk1/link.sh
 fi
 [ -f $OUT/libsnowboardkids.a ] || { echo "package_ios: no build at $OUT/libsnowboardkids.a" >&2; exit 1; }
 
