@@ -110,23 +110,6 @@ in recorded runs, which step 30 times a second as the original does.*
 - **macOS (Metal), Windows (Direct3D 12, or Direct3D 11 without it) and Linux
   (Vulkan)** from one source.
 
-### Not done
-
-- **Testing by hand.** The game has been run and compared by machine, not played
-  through.
-- **Controllers and rumble** have been tried with virtual controllers, not yet
-  with a real one.
-- **Sound** has been checked in recordings, not by ear in play.
-- **Platforms:** Windows has been run in a virtual machine on an AMD graphics
-  card, with both versions of Direct3D. Linux has been run in a virtual machine
-  whose Vulkan is passed on to Direct3D, not yet on a Linux graphics driver. On
-  ARM Linux it has been run without a window alone, and the x86-64 Android build
-  not yet on a device. The
-  macOS game has been run without showing its window. Nvidia and Intel graphics
-  and Windows 10 have not been tried.
-- **At 60 ticks a few movements are not quite the original's:** springs throw a
-  rider about 3% less high, and flights off an edge are about 7% longer.
-
 ### Building it from source
 
 [The downloads](#play-them) need no tools. From source, the build takes the game's data from your own ROM of Snowboard Kids (USA) and puts
@@ -317,23 +300,6 @@ original does.*
   The game's texts speak of taps and of these buttons.
 - **macOS, iOS (Metal), Windows (Direct3D 12, or Direct3D 11 without it), Linux and
   Android (Vulkan)** from one source.
-
-### Not done
-
-- **Testing by hand.** The game has been run and compared by machine, not played
-  through. Winning the story's race on six of the courses, the title's codes and
-  the retry after a failed save have not been reached.
-- **Controllers and rumble** have been tried with virtual controllers, not yet
-  with a real one.
-- **Sound** has been checked in recordings, not by ear in play.
-- **Platforms:** Linux has been run in a virtual machine whose Vulkan is passed on
-  to Direct3D, and on a software driver, not yet on a Linux graphics driver.
-  On ARM Linux it has been run without a window alone, and the x86-64 Android build
-  not yet on a device.
-  iOS and Android have been run in a simulator and an emulator, not yet on a phone.
-- **Known faults:** upright seams show in the night sky of Crazy Jungle. In very
-  wide windows some scenery ends in view, such as one side of the room in Wendy's
-  House and the ground of the town.
 
 ### Building it from source
 
